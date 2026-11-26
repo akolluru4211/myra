@@ -207,7 +207,7 @@ export async function generateAndSendOtp(
     identifier,
     hashedOtp,
     expiresAt: now + 5 * 60 * 1000, // 5 minutes TTL
-    resendAvailableAt: now + 45 * 1000, // 45s resend cooldown
+    resendAvailableAt: now + 40 * 1000, // 40s server cooldown (5s buffer under 45s UI timer)
     attempts: 0,
     maxAttempts: 5,
     used: false,
@@ -230,15 +230,17 @@ export async function generateAndSendOtp(
     identifier.endsWith("@edworld.test");
 
   if (identifier.includes("@") && !isTestAccount) {
-    try {
-      await sendOtpVerificationEmail({
-        email: identifier,
-        otp: rawCode,
-        purpose,
-        expiresMinutes: 5,
-      });
-    } catch (emailErr: any) {
-      console.error("[generateAndSendOtp] Failed to dispatch Resend email:", emailErr?.message || emailErr);
+    const emailResult = await sendOtpVerificationEmail({
+      email: identifier,
+      otp: rawCode,
+      purpose,
+      expiresMinutes: 5,
+    });
+    if (!emailResult.success) {
+      // Roll back stored OTP so the user can retry immediately without hitting cooldown
+      otpStore.delete(identifier);
+      console.error("[generateAndSendOtp] Failed to dispatch Resend email:", emailResult.error);
+      throw new Error(emailResult.error || "Unable to send verification email via Resend. Please try again.");
     }
   } else if (isTestAccount) {
     console.info(`[OTP Test Mode] Suppressed outbound Resend email for test account: ${identifier}`);

@@ -84,6 +84,7 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
     }
 
     let messageId: string | undefined;
+    let dispatchError: string | undefined;
 
     // 1. Dispatch via Resend SDK if configured
     if (resend) {
@@ -99,14 +100,18 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
         });
 
         if (error) {
-          console.warn("[Resend SDK Warning]:", error);
+          dispatchError = error.message || JSON.stringify(error);
+          console.error("[Resend SDK Error]:", error);
         } else if (data) {
           messageId = data.id;
           console.info(`[Resend SDK Sent] Message ID: ${data.id} -> ${recipients.join(", ")}`);
         }
       } catch (dispatchErr: any) {
-        console.warn("[Resend Dispatch Error]:", dispatchErr?.message || dispatchErr);
+        dispatchError = dispatchErr?.message || String(dispatchErr);
+        console.error("[Resend Dispatch Exception]:", dispatchError);
       }
+    } else {
+      console.warn("[Resend Warning]: RESEND_API_KEY is missing or placeholder.");
     }
 
     // 2. Persist in system audit / notification log in database
@@ -121,6 +126,7 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
           subject: payload.subject,
           category: payload.category,
           messageId,
+          error: dispatchError,
           metadata: payload.metadata,
           dispatched_at: new Date().toISOString(),
         },
@@ -129,7 +135,14 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
       console.warn("[Email DB Audit Log Note]:", dbErr);
     }
 
-    const isMock = !getResendClient();
+    const isMock = !resend;
+    if (dispatchError) {
+      return { success: false, error: dispatchError, isMock };
+    }
+    if (isMock && process.env.NODE_ENV === "production") {
+      return { success: false, error: "Resend API key is not configured in production.", isMock: true };
+    }
+
     console.info(`[Email Routing Active] Subject: "${payload.subject}" | Target: ${recipients.join(", ")} | Master Admin: ${PRIMARY_ADMIN_EMAIL}`);
     return { success: true, id: messageId, isMock };
   } catch (err: any) {

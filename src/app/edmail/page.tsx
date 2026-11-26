@@ -553,12 +553,16 @@ export default function EdMailWebmailPage() {
               <Menu className="w-5 h-5" />
             </button>
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-xs">
-                <Mail className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-xl bg-black overflow-hidden flex items-center justify-center shadow-xs border border-black shrink-0">
+                <img
+                  src="/images/edworld-logo.png"
+                  alt="EdWorld Co. Logo"
+                  className="w-full h-full object-cover bg-black"
+                />
               </div>
               <div>
                 <span className="font-extrabold text-slate-900 tracking-tight font-display">EdMail</span>
-                <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200">
+                <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-black border border-neutral-300">
                   @edworld.co.in
                 </span>
               </div>
@@ -606,10 +610,19 @@ export default function EdMailWebmailPage() {
 
           <div className="flex items-center gap-3">
             {mailbox && (
-              <div className="text-right hidden sm:block">
-                <div className="text-xs font-bold text-slate-800">{mailbox.address}</div>
-                <div className="text-[10px] text-slate-400">
-                  {(mailbox.storageUsedBytes / (1024 * 1024)).toFixed(1)} MB / 512 MB
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-black overflow-hidden border border-black shrink-0 hidden sm:flex items-center justify-center">
+                  <img
+                    src="/images/edworld-logo.png"
+                    alt="EdMail Profile"
+                    className="w-full h-full object-cover bg-black"
+                  />
+                </div>
+                <div className="text-right hidden sm:block">
+                  <div className="text-xs font-bold text-slate-800">{mailbox.address}</div>
+                  <div className="text-[10px] text-slate-400">
+                    {(mailbox.storageUsedBytes / (1024 * 1024)).toFixed(1)} MB / 512 MB
+                  </div>
                 </div>
               </div>
             )}

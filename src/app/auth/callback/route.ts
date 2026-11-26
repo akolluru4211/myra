@@ -1,19 +1,76 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { sendSignupWelcomeEmail } from "@/lib/email-service";
-import { resolvePostSignInDestination } from "@/lib/auth/redirect-validator";
+import { resolvePostSignInDestination, validateRedirectDestination } from "@/lib/auth/redirect-validator";
 
 export const dynamic = "force-dynamic";
+
+function resolvePublicOrigin(req: NextRequest): string {
+  const requestUrl = new URL(req.url);
+  const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const hostHeader = req.headers.get("host")?.split(",")[0]?.trim();
+  const effectiveHost = forwardedHost || hostHeader;
+
+  if (effectiveHost && !effectiveHost.includes("0.0.0.0")) {
+    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const isLocalHost =
+      effectiveHost.startsWith("localhost") ||
+      effectiveHost.startsWith("127.0.0.1") ||
+      effectiveHost.includes(".localhost");
+    const proto = forwardedProto || (isLocalHost ? "http" : "https");
+    return `${proto}://${effectiveHost}`;
+  }
+
+  return requestUrl.origin;
+}
 
 export async function GET(req: NextRequest) {
   const requestUrl = new URL(req.url);
   const code = requestUrl.searchParams.get("code");
-  const nextParam = requestUrl.searchParams.get("next") || requestUrl.searchParams.get("redirectUrl");
-  const origin = requestUrl.origin;
+  const oauthError = requestUrl.searchParams.get("error");
+  const oauthErrorDescription = requestUrl.searchParams.get("error_description");
+  const rawNextParam = requestUrl.searchParams.get("next") || requestUrl.searchParams.get("redirectUrl");
+  const nextParam = validateRedirectDestination(rawNextParam);
+  const origin = resolvePublicOrigin(req);
+
+  // Surface provider/Supabase OAuth errors directly if returned on callback
+  if (oauthError) {
+    console.error("[OAuth Callback Provider Error]:", oauthError, oauthErrorDescription);
+    const loginUrl = new URL("/auth/login", origin);
+    loginUrl.searchParams.set("error", oauthErrorDescription || oauthError);
+    if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
+    return NextResponse.redirect(loginUrl);
+  }
 
   if (code) {
     try {
-      // 1. Establish & verify the session
+      const supabaseUrl =
+        process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        process.env.SUPABASE_URL ||
+        "https://wgyscapdywroefsjenno.supabase.co";
+      const supabaseKey =
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+        "sb_publishable_yMDIL5s3D-bmR65upYpUdg_7H_TkXdn";
+
+      const pendingCookies: Array<{ name: string; value: string; options: CookieOptions }> = [];
+
+      const supabase = createServerClient(supabaseUrl, supabaseKey, {
+        cookies: {
+          get(name: string) {
+            return req.cookies.get(name)?.value;
+          },
+          set(name: string, value: string, options: CookieOptions) {
+            pendingCookies.push({ name, value, options });
+          },
+          remove(name: string, options: CookieOptions) {
+            pendingCookies.push({ name, value: "", options });
+          },
+        },
+      });
+
+      // 1. Exchange PKCE authorization code using request cookies (code_verifier)
       const { data, error } = await supabase.auth.exchangeCodeForSession(code);
       if (error) {
         console.error("[OAuth Callback Exchange Error]:", error.message);
@@ -28,7 +85,7 @@ export async function GET(req: NextRequest) {
         const meta = user.user_metadata || {};
         const userName = meta.full_name || meta.name || user.email?.split("@")[0] || "Learner";
 
-        // 2. Fetch or initialize profile
+        // 2. Fetch or initialize profile using authenticated SSR client
         const { data: existingProfile, error: profileFetchError } = await supabase
           .from("profiles")
           .select("id, onboarding_completed, role, career_stage")
@@ -37,7 +94,6 @@ export async function GET(req: NextRequest) {
 
         if (profileFetchError) {
           console.error("[OAuth Profile Fetch Error]:", profileFetchError.message);
-          // Distinguish profile load error from onboarding state
           const loginUrl = new URL("/auth/login", origin);
           loginUrl.searchParams.set("error", "Unable to load student profile. Please retry.");
           if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
@@ -45,8 +101,8 @@ export async function GET(req: NextRequest) {
         }
 
         let onboardingCompleted = existingProfile?.onboarding_completed;
-        let userRole = existingProfile?.role || "CLIENT";
-        let careerStage = existingProfile?.career_stage || "STUDENT";
+        const userRole = existingProfile?.role || "CLIENT";
+        const careerStage = existingProfile?.career_stage || "STUDENT";
 
         if (!existingProfile) {
           // Initialize new profile for Google user
@@ -90,12 +146,17 @@ export async function GET(req: NextRequest) {
 
         const response = NextResponse.redirect(new URL(destination, origin));
 
-        // 4. Set session cookies
+        // 4. Attach Supabase SSR auth cookies + Edworld session cookies to redirect response
+        for (const { name, value, options } of pendingCookies) {
+          response.cookies.set({ name, value, ...options });
+        }
+
+        const isHttps = origin.startsWith("https://") || process.env.NODE_ENV === "production";
         const maxAge = 60 * 60 * 24 * 7; // 7 days
         response.cookies.set("edworld_session", data.session.access_token, {
           path: "/",
           httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
+          secure: isHttps,
           sameSite: "lax",
           maxAge,
         });
@@ -103,7 +164,7 @@ export async function GET(req: NextRequest) {
         response.cookies.set("sb-access-token", data.session.access_token, {
           path: "/",
           httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
+          secure: isHttps,
           sameSite: "lax",
           maxAge,
         });
@@ -111,7 +172,7 @@ export async function GET(req: NextRequest) {
         response.cookies.set("edworld_auth", "true", {
           path: "/",
           httpOnly: false,
-          secure: process.env.NODE_ENV === "production",
+          secure: isHttps,
           sameSite: "lax",
           maxAge,
         });

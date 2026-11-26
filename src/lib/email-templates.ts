@@ -56,6 +56,8 @@ export function escapeHtml(str: string | number | null | undefined): string {
 export function renderBrandedEmailHtml(props: EmailLayoutProps): string {
   const { previewText, title, contentHtml, ctaText, ctaUrl, footerNote, isAlert, alertType } = props;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://edworld.co.in";
+  const publicAssetBase = appUrl.includes("localhost") || appUrl.includes("127.0.0.1") ? "https://edworld.co.in" : appUrl;
+  const resolvedLogoUrl = props.logoUrl || `${publicAssetBase}/images/edworld-logo.png`;
   const verifiedCtaUrl = ctaUrl ? validateUrl(ctaUrl) : "";
   const manageAlertsUrl = props.manageAlertsUrl || `${appUrl}/settings/alerts`;
   const unsubscribeUrl = props.unsubscribeUrl || `${appUrl}/newsletter/unsubscribe`;
@@ -204,12 +206,12 @@ export function renderBrandedEmailHtml(props: EmailLayoutProps): string {
                 <td align="center" valign="middle">
                   <a href="${appUrl}" target="_blank" style="text-decoration: none; display: inline-block;">
                     <img
-                      src="${appUrl}/images/edworld-logo.png"
+                      src="${resolvedLogoUrl}"
                       alt="EdWorld Co."
                       width="52"
                       height="52"
                       class="logo-img"
-                      style="display: block; margin: 0 auto; width: 52px; height: 52px; border: 0; outline: none; border-radius: 10px;"
+                      style="display: block; margin: 0 auto; width: 52px; height: 52px; background-color: #000000; border: 0; outline: none; border-radius: 12px;"
                     />
                   </a>
                 </td>

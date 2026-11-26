@@ -101,18 +101,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Dedicated standalone rendering for Landing Page (Navbar & Footer self-contained on landing)
+  // Dedicated standalone rendering for Root Auth / Landing Page (No outer navbar, footer, or floating chatbot)
   if (isLandingPage) {
     return (
-      <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative selection:bg-[#2563EB] selection:text-white">
+      <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative selection:bg-black selection:text-white">
         {children}
         <CookieConsentBanner />
         <AegisClientShield />
-        <ReconsentModal
-          isOpen={showReconsent}
-          onAccept={handleReconsentAccept}
-        />
-        <MyraChatbot />
       </div>
     );
   }

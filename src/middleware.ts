@@ -161,7 +161,10 @@ function applySecurityHeaders(res: NextResponse, requestId: string): NextRespons
   res.headers.set("X-Permitted-Cross-Domain-Policies", "none");
   res.headers.set("X-Robots-Tag", "noai, noimageai");
   res.headers.set("X-Sentinel-Shield", "active");
-  res.headers.set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:;");
+  res.headers.set(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src 'self' https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com;"
+  );
   return res;
 }
 
@@ -255,7 +258,7 @@ export function middleware(req: NextRequest) {
       effectivePathname = `/sector-landing/${matchedSector}`;
       subdomainRewriteTarget = effectivePathname;
     } else if (originalPathname === "/login" || originalPathname === "/signup" || originalPathname.startsWith("/auth")) {
-      const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN || "edworldco.in";
+      const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN || "edworld.co.in";
       const isLocal = host.endsWith(".localhost");
       if (!isLocal) {
         subdomainRedirectUrl = `https://${appDomain}${originalPathname}${req.nextUrl.search}`;
