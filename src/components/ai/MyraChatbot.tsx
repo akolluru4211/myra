@@ -76,14 +76,14 @@ const STARTER_PROMPTS = [
   },
 ];
 
-export default function MyraChatbot({ showLauncher = true }: { showLauncher?: boolean }) {
+export default function MyraChatbot({ showLauncher = true, initiallyOpen = false, initialPrompt = "" }: { showLauncher?: boolean; initiallyOpen?: boolean; initialPrompt?: string }) {
   const { user, profile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialPrompt);
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [copiedSnippetIndex, setCopiedSnippetIndex] = useState<number | null>(null);
@@ -1091,3 +1091,4 @@ export default function MyraChatbot({ showLauncher = true }: { showLauncher?: bo
     </div>
   );
 }
+

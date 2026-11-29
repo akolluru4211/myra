@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { CURRENT_TOS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/types";
@@ -8,18 +9,19 @@ import ReconsentModal from "@/components/legal/ReconsentModal";
 import ModernEdworldNavbar from "@/components/layout/ModernEdworldNavbar";
 import ModernEdworldFooter from "@/components/layout/ModernEdworldFooter";
 import CurvySideDock from "@/components/layout/CurvySideDock";
-import MyraChatbot from "@/components/ai/MyraChatbot";
-import FloatingMyraSignupBuddy from "@/components/auth/FloatingMyraSignupBuddy";
 import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
 import { cn } from "@/lib/utils";
+
+const MyraChatbot = dynamic(() => import("@/components/ai/MyraChatbot"), { ssr: false });
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [showReconsent, setShowReconsent] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [myraRequest, setMyraRequest] = useState<{ prompt?: string } | null>(null);
 
   const isLandingPage = pathname === "/";
   const isAuthPage =
@@ -29,30 +31,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/auth/signup" ||
     pathname?.startsWith("/auth/");
 
-  const isSignupPage = pathname === "/signup" || pathname === "/auth/signup";
   const isMobilePrototype = pathname === "/mobile" || pathname?.startsWith("/mobile/");
   const isAdminPage = pathname === "/admin" || pathname?.startsWith("/admin/");
 
-  const [isSiteLaunched, setIsSiteLaunched] = useState<boolean | null>(null);
-  const [isPreview, setIsPreview] = useState(false);
-
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("preview") === "true") {
-        setIsPreview(true);
-      }
-    }
-
-    if (isLandingPage) {
-      fetch("/api/feature-flags")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          setIsSiteLaunched(Boolean(data?.isSiteLaunched));
-        })
-        .catch(() => setIsSiteLaunched(false));
-    }
-  }, [isLandingPage]);
+    const requestMyra = (event: Event) => {
+      const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt;
+      setMyraRequest((previous) => previous ?? { prompt });
+    };
+    window.addEventListener("open-myra-copilot", requestMyra);
+    return () => window.removeEventListener("open-myra-copilot", requestMyra);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -171,7 +160,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       {/* Floating Smart Career & Study Mentor */}
-      <MyraChatbot showLauncher={false} />
+      {myraRequest && <MyraChatbot showLauncher={false} initiallyOpen initialPrompt={myraRequest.prompt} />}
 
       {/* Global Privacy & Cookie Consent */}
       <CookieConsentBanner />
@@ -181,3 +170,4 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
