@@ -24,6 +24,27 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-logithon-2026",
+    title: "LogiTHON 2026",
+    organization: "Softlink Global",
+    location: "Mumbai, India",
+    url: "https://unstop.com/o/UhduW2I?lb=useE8xuc",
+    deadline: "2026-11-30T18:29:00Z",
+    source: "Unstop",
+    summary: "Develop solutions for logistics and supply-chain challenges. Shortlisted teams meet at Atharva University for the final round.",
+    teamSize: "2–4 participants",
+  },
+  {
+    id: "unstop-1773120",
+    title: "HACKDAY 2.0",
+    organization: "DECODEP",
+    location: "Online",
+    url: "https://unstop.com/hackathons/hackday-20-decodep-community-1773120",
+    deadline: "2026-12-12T00:00:00+05:30",
+    source: "Unstop",
+    summary: "A 24-hour online hackathon for students, developers, and designers on December 19–20.",
+  },
+  {
     id: "unstop-1827472",
     title: "Finance Next Hackathon 2026",
     organization: "Proton Solutions",
