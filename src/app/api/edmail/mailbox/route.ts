@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import {
   validateEdMailUsername,
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized: Authentication required." }, { status: 401 });
     }
 
-    const { data: mailbox, error } = await supabase
+    const { data: mailbox, error } = await edMailDb()
       .from("edmail_mailboxes")
       .select("*")
       .eq("user_id", userId)
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { username, guardianConsent = true } = body;
+    const { username, guardianConsent = false } = body;
 
     const val = validateEdMailUsername(username);
     if (!val.valid) {
@@ -80,19 +80,25 @@ export async function POST(req: NextRequest) {
     }
 
     // Check student profile & age band for compliance
-    const { data: profile } = await supabase
+    const { data: profile } = await edMailDb()
       .from("profiles")
       .select("id, email, age_band")
       .eq("id", userId)
       .maybeSingle();
 
-    const recoveryEmail = profile?.email || req.cookies.get("edworld_user_email")?.value || `${val.normalized}@recovery.edworld.co.in`;
+    if (!profile?.email) {
+      return NextResponse.json({ error: "A verified profile email is required to activate EdMail." }, { status: 409 });
+    }
+    if (profile.age_band !== "18+" && guardianConsent !== true) {
+      return NextResponse.json({ error: "Guardian consent is required to activate this mailbox." }, { status: 403 });
+    }
+    const recoveryEmail = profile.email;
     const fullAddress = `${val.normalized}@${EDMAIL_DOMAIN}`;
 
-    // Upsert mailbox provisioning record
-    const { data: newMailbox, error: insertError } = await supabase
+    // Create mailbox once without resetting existing state
+    const { data: newMailbox, error: insertError } = await edMailDb()
       .from("edmail_mailboxes")
-      .upsert(
+      .insert(
         {
           user_id: userId,
           username: val.normalized,
@@ -107,11 +113,13 @@ export async function POST(req: NextRequest) {
           eligibility_verified: true,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "user_id" }
       )
       .select()
       .single();
 
+    if (insertError?.code === "23505") {
+      return NextResponse.json({ error: "A mailbox already exists or this username is taken." }, { status: 409 });
+    }
     if (insertError) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
@@ -119,7 +127,7 @@ export async function POST(req: NextRequest) {
     // Seed welcoming onboarding message in student inbox
     try {
       const welcomeThreadId = `thread_${Date.now()}`;
-      await supabase.from("edmail_messages").insert({
+      await edMailDb().from("edmail_messages").insert({
         mailbox_id: newMailbox.id,
         thread_id: welcomeThreadId,
         direction: "inbound",

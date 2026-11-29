@@ -383,7 +383,7 @@ export default function EdMailWebmailPage() {
 
       const data = await res.json();
       if (data.success) {
-        setComposeSuccess(`Message dispatched via provider! Status: ${data.deliveryStatus}`);
+        setComposeSuccess(data.warning || "Message accepted for delivery.");
         setTimeout(() => {
           setIsComposeOpen(false);
           setComposeTo("");
@@ -1160,7 +1160,13 @@ export default function EdMailWebmailPage() {
                         {/* Email Body */}
                         <div className="p-6 flex-1 text-slate-800 text-sm leading-relaxed prose max-w-none">
                           {selectedMessage.body_html ? (
-                            <div dangerouslySetInnerHTML={{ __html: selectedMessage.body_html }} />
+                            <iframe
+                              title="Email message"
+                              sandbox=""
+                              referrerPolicy="no-referrer"
+                              className="min-h-56 w-full border-0 bg-white"
+                              srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">${selectedMessage.body_html}`}
+                            />
                           ) : (
                             <pre className="whitespace-pre-wrap font-sans">{selectedMessage.body_text}</pre>
                           )}

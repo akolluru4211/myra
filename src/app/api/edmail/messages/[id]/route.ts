@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import { sanitizeEmailHtml } from "@/lib/edmail/edmail-service";
 
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     // Ensure student owns the mailbox containing this message
-    const { data: mailbox } = await supabase
+    const { data: mailbox } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id")
       .eq("user_id", userId)
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: "Mailbox not found" }, { status: 404 });
     }
 
-    const { data: message, error } = await supabase
+    const { data: message, error } = await edMailDb()
       .from("edmail_messages")
       .select("*")
       .eq("id", messageId)
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     // Automatically mark as read if unread
     if (!message.is_read) {
-      await supabase
+      await edMailDb()
         .from("edmail_messages")
         .update({ is_read: true, updated_at: new Date().toISOString() })
         .eq("id", messageId);
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     // Fetch attachments
-    const { data: attachments } = await supabase
+    const { data: attachments } = await edMailDb()
       .from("edmail_attachments")
       .select("*")
       .eq("mailbox_id", mailbox.id)
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // Fetch entire thread if part of a conversation
     let threadMessages: any[] = [];
     if (message.thread_id) {
-      const { data: thread } = await supabase
+      const { data: thread } = await edMailDb()
         .from("edmail_messages")
         .select("id, from_address, from_name, to_addresses, snippet, created_at, delivery_status")
         .eq("mailbox_id", mailbox.id)
