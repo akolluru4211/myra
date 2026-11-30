@@ -24,6 +24,17 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1828678",
+    title: "Hackday Dec",
+    organization: "TrishulX",
+    location: "Online",
+    url: "https://unstop.com/hackathons/hackday-dec-trishulx-1828678",
+    deadline: "2026-12-11T23:59:00+05:30",
+    source: "Unstop",
+    summary: "Build an AI project in a 12-hour online hackathon on December 12.",
+    teamSize: "1–4 participants",
+  },
+  {
     id: "unstop-1827472",
     title: "Finance Next Hackathon 2026",
     organization: "Proton Solutions",
@@ -42,19 +53,6 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     source: "Unstop",
     summary: "Build solutions for electric mobility and battery swapping. Finale dates are to be announced.",
     teamSize: "1–4 participants",
-  },
-  {
-    id: "unstop-1818968",
-    title: "Campus to Cloud Hackathon",
-    organization: "IIT Bombay Techfest and AWS",
-    location: "Hybrid · Mumbai, India",
-    url: "https://unstop.com/hackathons/campus-to-cloud-hackathon-iit-bombay-1818968",
-    deadline: "2026-11-30T00:00:00+05:30",
-    source: "Unstop",
-    summary: "Build and deploy a solution on AWS. Shortlisted teams present at IIT Bombay.",
-    eligibility: "Students aged 18+ enrolled in Indian institutions",
-    teamSize: "1–4 participants",
-    prize: "₹1,50,000 prize pool",
   },
   {
     id: "unstop-1826867",
@@ -170,6 +168,28 @@ const hackathons: (Opportunity & { deadline: string })[] = [
 ];
 
 const listedRoles: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-1829943",
+    title: "Software Developer Internship",
+    organization: "AI Raccoon",
+    location: "Remote",
+    url: "https://unstop.com/internships/software-developer-internship-ai-raccoon-1829943",
+    deadline: "2026-12-10T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    summary: "Help develop, test, and document software features in a remote team.",
+  },
+  {
+    id: "unstop-1816920",
+    title: "Web Application Developer",
+    organization: "Corivaone",
+    location: "Thane, India",
+    url: "https://unstop.com/jobs/web-application-developer-corivaone-1816920",
+    deadline: "2026-12-01T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "job",
+    summary: "Build and maintain responsive web applications and API integrations.",
+  },
   {
     id: "unstop-1818776",
     title: "Software Intern",
