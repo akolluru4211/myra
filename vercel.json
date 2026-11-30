@@ -1,5 +1,5 @@
 {
   "framework": "nextjs",
-  "buildCommand": "node scripts/apply-ai-staff-schema.cjs && npm run build",
+  "buildCommand": "npm run build",
   "installCommand": "npm install"
 }
