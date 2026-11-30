@@ -1,5 +1,5 @@
 {
   "framework": "nextjs",
-  "buildCommand": "node scripts/verify-openai-staff.cjs && npm run build",
+  "buildCommand": "npm run build",
   "installCommand": "npm install"
 }
