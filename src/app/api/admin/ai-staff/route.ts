@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { UniversalAI } from "@/lib/ai/universal-ai";
+import { completeStaffAssignment } from "@/lib/ai/staff-completion";
 import { staffRoles, type StaffRun } from "@/lib/ai/staff-roles";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import { rateLimit } from "@/lib/rate-limiter";
@@ -72,13 +72,12 @@ export async function POST(req: NextRequest) {
     );
     const id = rows[0].id;
     try {
-      const result = await UniversalAI.complete({
+      const result = await completeStaffAssignment({
         systemPrompt: `You are EdWorld Co.'s AI ${role.name}. ${role.brief} Produce a draft for human review. Use only facts provided; flag missing inputs and never invent company metrics, commitments, eligibility, or completed actions. You have no access to accounts, repositories, personal records, or tools. Do not ask for personal records, credentials, or signing keys.`,
         prompt: brief,
         maxTokens: 1200,
-        allowLocalFallback: false,
         temperature: 0.35,
-      });
+      }, req.headers.get("x-vercel-oidc-token"));
       const output = result.text.trim();
       if (!output || /deterministic|microservice/i.test(result.model)) throw new Error("Staff model unavailable");
       await queryDb(
