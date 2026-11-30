@@ -11,7 +11,7 @@ const columns = [
   ],
   [
     { title: "Explore", links: [["Jobs", "/jobs"], ["Internships", "/internships"], ["Hackathons", "/hackathons"], ["Application Tracker", "/profile/applied"]] },
-    { title: "EdWorld", links: [["About", "/about"], ["For Colleges", "/for/colleges"], ["Pricing", "/pricing"]] },
+    { title: "EdWorld", links: [["About", "/about"], ["Updates", "/updates"], ["For Colleges", "/for/colleges"], ["Pricing", "/pricing"]] },
   ],
   [
     { title: "Learn", links: [["EdLearn Courses", "/learn"], ["Practice Papers", "/learn/papers"], ["Career Roadmap", "/career/roadmap"]] },

@@ -11,6 +11,7 @@ export interface AICompletionOptions {
   temperature?: number;
   maxTokens?: number;
   responseFormat?: "json" | "text";
+  allowLocalFallback?: boolean;
 }
 
 export interface InterviewQuestionItem {
@@ -145,6 +146,10 @@ export class UniversalAI {
       } catch (err) {
         console.warn("[OpenAI Completion Fallback Triggered]:", err);
       }
+    }
+
+    if (options.allowLocalFallback === false) {
+      throw new Error("No configured AI provider completed the request.");
     }
 
     // 3.5. Try local Myra AI Microservice (Chroma Syllabus RAG + Fine-Tuned Model)

@@ -47,6 +47,7 @@ const EXACT_PUBLIC_PAGES = new Set([
   "/refund",
   "/feedback",
   "/about",
+  "/updates",
   "/contact",
   "/pricing",
   "/opportunities",

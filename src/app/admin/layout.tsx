@@ -9,6 +9,7 @@ import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import { useAuth } from "@/lib/auth-context";
 import { 
   LayoutDashboard,
+  Bot,
   Hammer,
   Users, 
   Briefcase, 
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 
 const ADMIN_NAV_LINKS = [
+  { href: "/admin/ai-staff", label: "AI Staff", icon: Bot },
   {
     href: "/admin",
     label: "Overview",
