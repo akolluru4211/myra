@@ -1,6 +1,10 @@
 import { UniversalAI, type AICompletionOptions } from "@/lib/ai/universal-ai";
 
 export async function completeStaffAssignment(input: AICompletionOptions, oidcToken: string | null) {
+  if (process.env.OPENAI_API_KEY?.trim()) {
+    return UniversalAI.complete({ ...input, allowLocalFallback: false });
+  }
+
   const key = process.env.AI_GATEWAY_API_KEY ||
     (process.env.VERCEL === "1" ? oidcToken : null) ||
     process.env.VERCEL_OIDC_TOKEN;
