@@ -24,6 +24,16 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1829467",
+    title: "Infriqa Design. Build. Operate. Challenge",
+    organization: "Infriqa",
+    location: "Online",
+    url: "https://unstop.com/hackathons/infriqa-design-build-operate-challenge-infriqa-1829467",
+    deadline: "2026-12-10T00:00:00+05:30",
+    source: "Unstop",
+    summary: "Design, deploy, and document a working cloud application.",
+  },
+  {
     id: "unstop-1828678",
     title: "Hackday Dec",
     organization: "TrishulX",
@@ -169,6 +179,17 @@ const hackathons: (Opportunity & { deadline: string })[] = [
 
 const listedRoles: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1821519",
+    title: "Software Engineer Internship 2027",
+    organization: "Agoda",
+    location: "Gurugram, India",
+    url: "https://unstop.com/internships/software-engineer-internship-2027-agoda-1821519",
+    deadline: "2026-12-04T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    summary: "Six-month software engineering internship for students pursuing computer science or a related degree.",
+  },
+  {
     id: "unstop-1829943",
     title: "Software Developer Internship",
     organization: "AI Raccoon",
@@ -178,17 +199,6 @@ const listedRoles: (Opportunity & { deadline: string })[] = [
     source: "Unstop",
     employmentType: "internship",
     summary: "Help develop, test, and document software features in a remote team.",
-  },
-  {
-    id: "unstop-1816920",
-    title: "Web Application Developer",
-    organization: "Corivaone",
-    location: "Thane, India",
-    url: "https://unstop.com/jobs/web-application-developer-corivaone-1816920",
-    deadline: "2026-12-01T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "job",
-    summary: "Build and maintain responsive web applications and API integrations.",
   },
   {
     id: "unstop-1818776",
