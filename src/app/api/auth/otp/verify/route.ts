@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyOtp } from "@/lib/otp-service";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/server";
+import { invalidateSession, verifyOtp } from "@/lib/otp-service";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 
 export async function POST(req: NextRequest) {
@@ -28,9 +30,9 @@ export async function POST(req: NextRequest) {
       gradeLevel: body.gradeLevel,
     };
 
-    if (!identifier || !code) {
+    if (!identifier || !code || purpose !== "login") {
       return NextResponse.json(
-        { error: "MISSING_FIELDS", message: "Identifier and 6-digit OTP are required." },
+        { error: "MISSING_FIELDS", message: "Provide an email and its sign-in code." },
         { status: 400 }
       );
     }
@@ -42,6 +44,57 @@ export async function POST(req: NextRequest) {
         { error: "ACCOUNT_SUSPENDED", message: "Your account is temporarily suspended. Please contact EdWorld support." },
         { status: 403 }
       );
+    }
+
+    if (process.env.NODE_ENV === "production" && identifier.includes("@")) {
+      const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const unavailable = () => NextResponse.json({
+        error: "SESSION_SETUP_FAILED",
+        message: "Unable to save your sign-in session. Request a new code and try again.",
+      }, { status: 503 });
+      invalidateSession(result.token);
+      if (!url || !key) return unavailable();
+
+      try {
+        const admin = createSupabaseClient(url, key, {
+          auth: { persistSession: false, autoRefreshToken: false },
+        });
+        const { data, error } = await admin.auth.admin.generateLink({
+          type: "magiclink",
+          email: result.user.email,
+        });
+        if (error || data.user?.id !== result.user.uid || !data.properties?.hashed_token) {
+          return unavailable();
+        }
+        const supabase = createClient();
+        const { data: auth, error: sessionError } = await supabase.auth.verifyOtp({
+          type: "magiclink",
+          token_hash: data.properties.hashed_token,
+        });
+        if (sessionError || auth.user?.id !== result.user.uid || !auth.session) return unavailable();
+
+        const response = NextResponse.json({
+          success: true,
+          user: result.user,
+          profile: result.user,
+          role: result.role,
+          status: result.status,
+          redirectUrl: result.redirectUrl,
+          redirectTo: result.redirectUrl,
+        });
+        response.cookies.set("edworld_auth", "true", {
+          secure: true,
+          sameSite: "lax",
+          maxAge: 30 * 24 * 60 * 60,
+          path: "/",
+        });
+        response.cookies.delete("edworld_session");
+        response.cookies.delete("sb-access-token");
+        return response;
+      } catch {
+        return unavailable();
+      }
     }
 
     const response = NextResponse.json({

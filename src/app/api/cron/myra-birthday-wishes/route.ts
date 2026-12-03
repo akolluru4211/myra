@@ -29,16 +29,8 @@ async function handleBirthdayCron(req: NextRequest) {
     const authHeader = req.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    // Optional CRON_SECRET security check
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      const url = new URL(req.url);
-      const queryKey = url.searchParams.get("key");
-      if (queryKey !== cronSecret) {
-        // Allow in development, restrict in production if secret configured
-        if (process.env.NODE_ENV === "production") {
-          return NextResponse.json({ error: "Unauthorized cron execution" }, { status: 401 });
-        }
-      }
+    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+      return NextResponse.json({ error: "Unauthorized cron execution" }, { status: 401 });
     }
 
     const now = new Date();

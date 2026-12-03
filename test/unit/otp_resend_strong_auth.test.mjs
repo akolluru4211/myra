@@ -5,6 +5,7 @@ import { resendTools } from "../../src/lib/mcp/tools/resend.ts";
 import {
   generateAndSendOtp,
   verifyOtp,
+  consumeOtp,
   normalizeIdentifier,
   maskIdentifier,
 } from "../../src/lib/otp-service.ts";
@@ -76,10 +77,14 @@ async function runTests() {
 
   // Test 5: Verify Valid OTP & Session Creation
   console.log("Test 5: OTP Verification & Single-Use Consumption...");
-  const verifyResult = await verifyOtp(testEmail, sendResult.devOtp, "login");
-  assert.equal(verifyResult.success, true);
-  assert.ok(verifyResult.token.startsWith("edw_sess_"), "Must return secure session token");
-  assert.ok(verifyResult.redirectUrl, "Must return authorized portal redirect");
+  // Signup cannot consume a login code and a rejected purpose keeps the code usable.
+  await assert.rejects(consumeOtp(testEmail, sendResult.devOtp, "signup"), /No active verification code/);
+  await consumeOtp(testEmail, sendResult.devOtp, "login");
+  const signupEmail = "test_user_new@edworld.test";
+  const signup = await generateAndSendOtp(signupEmail, "signup");
+  await assert.rejects(verifyOtp(signupEmail, signup.devOtp, "login"), /No active verification code/);
+  await consumeOtp(signupEmail, signup.devOtp, "signup");
+  await assert.rejects(consumeOtp(signupEmail, signup.devOtp, "signup"), /already been used/);
 
   // Anti-Replay: Attempting to verify the exact same code again must fail
   await assert.rejects(
@@ -99,11 +104,13 @@ async function runTests() {
   const lockoutSend = await generateAndSendOtp(lockoutEmail, "login");
   assert.ok(lockoutSend.devOtp);
 
+  const wrongCode = lockoutSend.devOtp === "999999" ? "999998" : "999999";
+
   // 4 incorrect attempts
   for (let i = 1; i <= 4; i++) {
     await assert.rejects(
       async () => {
-        await verifyOtp(lockoutEmail, "999999", "login");
+        await verifyOtp(lockoutEmail, wrongCode, "login");
       },
       (err) => {
         return err.message.includes("attempts remaining");
@@ -114,7 +121,7 @@ async function runTests() {
   // 5th incorrect attempt -> triggers 15-minute lockout
   await assert.rejects(
     async () => {
-      await verifyOtp(lockoutEmail, "999999", "login");
+      await verifyOtp(lockoutEmail, wrongCode, "login");
     },
     (err) => {
       return err.message.includes("Account verification is locked for 15 minutes");

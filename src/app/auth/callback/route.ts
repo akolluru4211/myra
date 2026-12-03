@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const origin = requestUrl.origin;
 
   function redirectToLogin(message?: string) {
-    const loginUrl = new URL("/auth/login", origin);
+    const loginUrl = new URL("/login", origin);
     if (message) loginUrl.searchParams.set("error", message);
     if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
     return NextResponse.redirect(loginUrl);
@@ -54,7 +54,12 @@ export async function GET(req: NextRequest) {
           return redirectToLogin("Unable to load student profile. Please retry.");
         }
 
-        let onboardingCompleted = existingProfile?.onboarding_completed;
+        // Supabase may create the public profile in its auth.users insert trigger.
+        const createdAt = Date.parse(user.created_at);
+        const signedInAt = Date.parse(user.last_sign_in_at ?? "");
+        const firstGoogleSignIn = user.app_metadata.provider === "google" &&
+          Math.abs(signedInAt - createdAt) < 1000;
+        let createdProfile = firstGoogleSignIn && existingProfile?.onboarding_completed !== true;
         const userRole = existingProfile?.role || "CLIENT";
         const careerStage = existingProfile?.career_stage || "STUDENT";
 
@@ -78,7 +83,7 @@ export async function GET(req: NextRequest) {
               updated_at: new Date().toISOString(),
             }, { onConflict: "id", ignoreDuplicates: true }).select("id").maybeSingle();
             if (profileError) throw profileError;
-            onboardingCompleted = false;
+            createdProfile = createdProfile || Boolean(newProfile);
 
             // Send custom welcome email for first-time Google sign-up
             if (newProfile && user.email) {
@@ -96,7 +101,7 @@ export async function GET(req: NextRequest) {
         // 3. Centralized Landing Decision
         const { destination } = resolvePostSignInDestination({
           role: userRole,
-          onboardingCompleted: onboardingCompleted ?? false,
+          onboardingCompleted: createdProfile ? false : undefined,
           requestedDestination: nextParam,
           careerStage,
         });

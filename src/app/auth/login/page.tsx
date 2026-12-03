@@ -14,7 +14,6 @@ import {
   EyeOff,
   Mail,
   Loader2,
-  Smartphone,
   RotateCw,
   RefreshCw
 } from "lucide-react";
@@ -115,8 +114,8 @@ function LoginForm() {
     if (loading || googleLoading) return;
 
     const cleanId = identifier.trim();
-    if (!cleanId) {
-      setError("Please enter your Email or Mobile Number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanId)) {
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -248,12 +247,11 @@ function LoginForm() {
     setIsProfileErrorRetryable(false);
 
     try {
-      const { role, careerStage, onboardingCompleted } = await loginWithEmail(email, password);
+      const { role, careerStage } = await loginWithEmail(email, password);
 
       // Centralized post-sign-in resolution
       const { destination } = resolvePostSignInDestination({
         role: role || "CLIENT",
-        onboardingCompleted,
         requestedDestination: validatedRedirect,
         careerStage,
       });
@@ -341,7 +339,7 @@ function LoginForm() {
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
+            <Mail className="w-3.5 h-3.5" />
             <span>Email OTP</span>
           </button>
           <button
@@ -410,16 +408,18 @@ function LoginForm() {
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Email or Mobile Number
+                    Email address
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      type="text"
+                      id="otp-email"
+                      type="email"
+                      autoComplete="email"
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="student@university.edu or +91 9876543210"
+                      placeholder="student@university.edu"
                       disabled={loading || googleLoading}
                       className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
                     />

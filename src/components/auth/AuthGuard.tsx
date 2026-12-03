@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { UserRole } from "@/lib/types";
@@ -20,16 +20,14 @@ export default function AuthGuard({
   const router = useRouter();
   const pathname = usePathname();
   const { user, profile, role, loading } = useAuth();
-  const [isAuthorized, setIsAuthorized] = useState(false);
 
-  useEffect(() => {
-    if (loading) return;
+  const destination = (() => {
+    if (loading) return null;
 
     // 1. Not Authenticated
     if (requireAuth && !user) {
       const redirectUrl = pathname ? `?redirectUrl=${encodeURIComponent(pathname)}` : "";
-      router.replace(`/auth/login${redirectUrl}`);
-      return;
+      return `/auth/login${redirectUrl}`;
     }
 
     // 2. Role-Based Access Control (RBAC) Verification
@@ -47,35 +45,23 @@ export default function AuthGuard({
                 else if (currentRole === "COLLEGE_ADMIN" || currentRole === "PLACEMENT_OFFICER") targetPortal = "/colleges";
         else if (currentRole === "ADMIN" || currentRole === "SUPER_ADMIN") targetPortal = "/admin";
 
-        router.replace(targetPortal);
-        return;
+        return targetPortal;
       }
     }
 
-    // 3. Strict Onboarding Gate: If user has not completed onboarding, do not allow into dashboard!
-    const currentRole = role || "CLIENT";
-    const isStandardUser = currentRole === "CLIENT";
     const isOnboardingPage = pathname === "/onboarding" || pathname?.startsWith("/onboarding/");
-
-    if (requireAuth && user && isStandardUser) {
-      const isOnboarded = Boolean(profile?.onboarding_completed);
-      
-      if (!isOnboarded && !isOnboardingPage) {
-        router.replace("/onboarding");
-        return;
-      }
-
-      if (isOnboarded && isOnboardingPage) {
-        router.replace("/dashboard");
-        return;
-      }
+    if (requireAuth && user && (!role || role === "CLIENT") && profile?.onboarding_completed && isOnboardingPage) {
+      return "/dashboard";
     }
 
-    // 4. User is authenticated and authorized
-    setIsAuthorized(true);
-  }, [user, profile, role, loading, pathname, allowedRoles, requireAuth, router]);
+    return null;
+  })();
 
-  if (loading || !isAuthorized) {
+  useEffect(() => {
+    if (destination) router.replace(destination);
+  }, [destination, router]);
+
+  if (loading || destination) {
     return <PageLoadingScreen />;
   }
 
