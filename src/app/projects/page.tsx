@@ -25,21 +25,15 @@ import {
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useAuth } from "@/lib/auth-context";
 import { 
-  PROBLEM_STATEMENTS_DATA, 
+  PROBLEM_STATEMENTS_DATA,
+  PROBLEM_DOMAINS,
   ProblemStatement, 
   ProblemDomain, 
   ProblemDifficulty 
 } from "@/lib/projects/problem-statements-data";
 import ProblemStatementDetailModal from "@/components/project/ProblemStatementDetailModal";
 
-const ALL_DOMAINS: ("All" | ProblemDomain)[] = [
-  "All",
-  "Distributed Systems",
-  "AI & Machine Learning",
-  "Full-Stack Web",
-  "DevOps & Cloud",
-  "FinTech & Data",
-];
+const ALL_DOMAINS = ["All", ...PROBLEM_DOMAINS] as const;
 
 const ALL_DIFFICULTIES: ("All" | ProblemDifficulty)[] = [
   "All",
@@ -83,7 +77,10 @@ export default function ProjectStudioPage() {
         const matchesIndustry = problem.industryRelevance.toLowerCase().includes(query);
         const matchesSponsor = problem.companySponsor?.name.toLowerCase().includes(query) || problem.companySponsor?.hiringTrack.toLowerCase().includes(query);
 
-        if (!matchesTitle && !matchesSummary && !matchesStatement && !matchesTech && !matchesIndustry && !matchesSponsor) {
+        const matchesSolution = [problem.domain, problem.starterArchitecture, ...(problem.acceptanceCriteria ?? [])]
+          .some(value => value.toLowerCase().includes(query));
+
+        if (!matchesTitle && !matchesSummary && !matchesStatement && !matchesTech && !matchesIndustry && !matchesSponsor && !matchesSolution) {
           return false;
         }
       }
@@ -495,6 +492,7 @@ export default function ProjectStudioPage() {
 
         {/* 5. INTERACTIVE PROBLEM STATEMENT DETAIL MODAL */}
         <ProblemStatementDetailModal
+          key={isModalOpen ? activeProblem?.id : "closed"}
           problem={activeProblem}
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

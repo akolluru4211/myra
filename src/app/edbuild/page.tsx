@@ -84,6 +84,7 @@ function EdBuildContent() {
   const [enteredKey, setEnteredKey] = useState("");
   const [keyError, setKeyError] = useState<string | null>(null);
   const [isJoiningKey, setIsJoiningKey] = useState(false);
+  const selectedBrief = PROBLEM_STATEMENTS_DATA.find(project => project.id === selectedProblemPreset);
 
   // Filter state for public groups
   const [searchFilter, setSearchFilter] = useState("");
@@ -731,6 +732,16 @@ function EdBuildContent() {
                         ))}
                       </select>
                     </div>
+
+                    {selectedBrief && (
+                      <details className="rounded-lg border border-blue-200 px-3 py-2">
+                        <summary className="cursor-pointer text-sm font-medium text-blue-800">Suggested solution and deliverables</summary>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedBrief.starterArchitecture}</p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                          {selectedBrief.deliverables.map(item => <li key={item}>{item}</li>)}
+                        </ul>
+                      </details>
+                    )}
 
                     {/* Problem Statement Text Area */}
                     <div className="space-y-1">

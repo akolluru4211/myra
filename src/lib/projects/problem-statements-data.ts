@@ -1,11 +1,20 @@
+import { STUDENT_PROJECT_BRIEFS } from "./student-project-briefs";
+
 export type ProblemDifficulty = "Beginner" | "Intermediate" | "Advanced" | "Industry Grade";
 
-export type ProblemDomain = 
-  | "Distributed Systems" 
-  | "AI & Machine Learning" 
-  | "Full-Stack Web" 
-  | "DevOps & Cloud" 
-  | "FinTech & Data";
+export const PROBLEM_DOMAINS = [
+  "Distributed Systems",
+  "AI & Machine Learning",
+  "Full-Stack Web",
+  "DevOps & Cloud",
+  "FinTech & Data",
+  "Electronics & Embedded",
+  "VLSI & Chip Design",
+  "Robotics & Control",
+  "Energy & Sustainability",
+  "Civil & Environmental",
+] as const;
+export type ProblemDomain = (typeof PROBLEM_DOMAINS)[number];
 
 export interface CompanySponsor {
   name: string;
@@ -28,6 +37,7 @@ export interface ProblemStatement {
   industryRelevance: string;
   starterArchitecture: string;
   deliverables: string[];
+  acceptanceCriteria?: string[];
   suggestedRoadmap: {
     phase: string;
     description: string;
@@ -36,6 +46,7 @@ export interface ProblemStatement {
 }
 
 export const PROBLEM_STATEMENTS_DATA: ProblemStatement[] = [
+  ...STUDENT_PROJECT_BRIEFS,
   {
     id: "ps-distributed-rate-limiter",
     title: "High-Throughput Distributed Rate Limiter",
