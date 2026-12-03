@@ -113,8 +113,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const checkSession = async () => {
       try {
         // 1. Check server-side HTTP-only session cookie
-        const res = await fetch("/api/auth/session", { method: "GET" });
-        if (res.ok) {
+        const res = await fetch("/api/auth/session", {
+          method: "GET",
+          signal: AbortSignal.timeout(5000),
+        }).catch(() => null);
+        if (res?.ok) {
           const sessionData = await res.json();
           if (sessionData.authenticated && sessionData.user && isMounted) {
             setUser(sessionData.user);
@@ -183,17 +186,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkSession();
 
     // Listen for Supabase auth state changes
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user && isMounted) {
-        await syncUserData(session.user);
-      } else if (!session && isMounted) {
-        // If logged out externally
-        // Keep current state unless explicitly logged out
-      }
+    let pendingSync: ReturnType<typeof setTimeout> | undefined;
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      clearTimeout(pendingSync);
+      if (!session?.user) return;
+      const nextUser = session.user;
+      // Supabase holds its auth lock while notifying subscribers. Query after the callback returns.
+      pendingSync = setTimeout(() => {
+        if (isMounted) void syncUserData(nextUser);
+      }, 0);
     });
 
     return () => {
       isMounted = false;
+      clearTimeout(pendingSync);
       authListener?.subscription?.unsubscribe();
     };
   }, []);
@@ -418,6 +425,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // 1. Attempt server-side verified login endpoint
+      let serverRejectedLogin = false;
       try {
         const apiRes = await fetch("/api/auth/login", {
           method: "POST",
@@ -426,6 +434,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         const apiData = await apiRes.json().catch(() => null);
+        serverRejectedLogin = apiRes.status >= 400 && apiRes.status < 500;
 
         if (apiRes.ok && apiData?.success && apiData?.user) {
           setUser(apiData.user);
@@ -477,8 +486,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           throw new Error(apiData.message);
         }
+        if (serverRejectedLogin) throw new Error("Sign-in was rejected. Check your details and try again.");
       } catch (err: any) {
-        if (err.message && (err.message.includes("No account found") || err.message.includes("Incorrect password") || err.message.includes("Too many"))) {
+        if (serverRejectedLogin) {
           throw err;
         }
         console.warn("[Login API attempt notice]:", err);
