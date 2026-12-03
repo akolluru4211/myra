@@ -17,6 +17,13 @@ export async function GET(req: NextRequest) {
       req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
       req.headers.get("x-session-token");
 
+    const hasSupabaseSession = req.cookies.getAll().some(({ name }) =>
+      /^sb-.+-auth-token(?:\.\d+)?$/.test(name)
+    );
+    if (!token && !hasSupabaseSession) {
+      return NextResponse.json({ authenticated: false }, { status: 401 });
+    }
+
     const session = await resolveVerifiedSession(token);
     if (!session) {
       return NextResponse.json({ authenticated: false }, { status: 401 });

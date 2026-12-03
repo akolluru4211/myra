@@ -64,6 +64,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   subscription: UserSubscription | null;
   loading: boolean;
+  sessionCheckFailed: boolean;
+  retrySessionCheck: () => void;
   role: UserRole;
   isMinor: boolean;
   isStudent: boolean;
@@ -103,17 +105,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+
+  function retrySessionCheck() {
+    setSessionCheckFailed(false);
+    setLoading(true);
+    setSessionAttempt(attempt => attempt + 1);
+  }
 
   const [activeRole, setActiveRole] = useState<UserRole>("CLIENT");
 
   // Initialize from the server-verified session.
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
 
     const checkSession = async () => {
       try {
         // 1. Check server-side HTTP-only session cookie
-        const res = await fetch("/api/auth/session", { method: "GET", signal: AbortSignal.timeout(8000) });
+        const res = await fetch("/api/auth/session", { signal: controller.signal, cache: "no-store" });
+        if (!res.ok && res.status !== 401 && res.status !== 403) {
+          throw new Error("Session verification unavailable.");
+        }
         if (res.ok) {
           const sessionData = await res.json();
           if (sessionData.authenticated && sessionData.user && isMounted) {
@@ -145,11 +160,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setProfile(null);
           setLoading(false);
         }
-      } catch (err) {
-        console.warn("[Auth Initialization Warning]:", err);
+      } catch {
         if (isMounted) {
+          setSessionCheckFailed(true);
           setLoading(false);
         }
+      } finally {
+        window.clearTimeout(timeout);
       }
     };
 
@@ -170,10 +187,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return () => {
       isMounted = false;
+      controller.abort();
+      window.clearTimeout(timeout);
       clearTimeout(pendingSync);
       authListener?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [sessionAttempt]);
 
   // Sync profile & subscription from Supabase PostgreSQL in parallel
   const syncUserData = async (supabaseUser: SupabaseUser) => {
@@ -391,6 +410,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const role = result.role || "CLIENT";
+      setSessionCheckFailed(false);
       setUser(result.user);
       setProfile(result.profile);
       setActiveRole(role);
@@ -540,6 +560,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data.user) {
+      setSessionCheckFailed(false);
       setUser(data.user);
       const userRole = data.role || "CLIENT";
       setActiveRole(userRole);
@@ -845,6 +866,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile,
         subscription,
         loading,
+        sessionCheckFailed,
+        retrySessionCheck,
         role: activeRole,
         isMinor,
         isStudent,

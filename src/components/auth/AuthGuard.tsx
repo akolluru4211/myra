@@ -19,10 +19,10 @@ export default function AuthGuard({
 }: AuthGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, profile, role, loading } = useAuth();
+  const { user, profile, role, loading, sessionCheckFailed, retrySessionCheck } = useAuth();
 
   const destination = (() => {
-    if (loading) return null;
+    if (loading || (requireAuth && sessionCheckFailed)) return null;
 
     // 1. Not Authenticated
     if (requireAuth && !user) {
@@ -60,6 +60,19 @@ export default function AuthGuard({
   useEffect(() => {
     if (destination) router.replace(destination);
   }, [destination, router]);
+
+  if (requireAuth && sessionCheckFailed) {
+    return (
+      <main className="grid min-h-[50vh] place-items-center p-6 text-center">
+        <div>
+          <p role="alert" className="text-slate-700">We couldn’t verify your session. Try again in a moment.</p>
+          <button onClick={retrySessionCheck} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 font-medium text-white">
+            Retry
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (loading || destination) {
     return <PageLoadingScreen />;
