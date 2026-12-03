@@ -1,351 +1,176 @@
 "use client";
 
-export const dynamic = "force-dynamic";
-
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { supabase } from "@/lib/supabase";
-import { 
-  CreditCard, 
-  Sparkles, 
-  Check, 
-  X, 
-  Zap, 
-  ShieldCheck, 
-  ArrowRight, 
-  Calendar, 
-  CheckCircle2, 
-  AlertCircle,
-  Loader2,
-  ExternalLink,
-  Crown,
-  Smartphone,
-  Receipt
-} from "lucide-react";
-import SubscriptionCard from "@/components/ui/SubscriptionCard";
-import Button from "@/components/ui/Button";
-import AuthGuard from "@/components/auth/AuthGuard";
+import { myraDailyLimit, planName, priceInPaise, type BillingCycle, type PaidPlan } from "@/lib/billing/plans";
 
-export default function BillingPage() {
-  const { user, subscription, isPro, upgradeToPro, downgradeToFree } = useAuth();
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
-  const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
+type Payment = { payment_id: string; plan: PaidPlan; amount_paise: number; confirmed_at: string | null; refunded_at: string | null };
+type CheckoutResponse = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string };
+type RazorpayConstructor = new (options: {
+  key: string; amount: number; currency: string; name: string; description: string; order_id: string;
+  handler: (response: CheckoutResponse) => Promise<void>; modal: { ondismiss: () => void };
+}) => { open: () => void };
 
-  useEffect(() => {
-    async function loadHistory() {
-      if (!user) return;
-      const { data } = await supabase
-        .from("payment_history")
-        .select("*")
-        .eq("user_id", user.uid)
-        .order("created_at", { ascending: false });
-      if (data) setPaymentHistory(data);
-    }
-    loadHistory();
-  }, [user]);
-
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      if (typeof window === "undefined") return resolve(false);
-      if ((window as any).Razorpay) return resolve(true);
+let checkoutScript: Promise<void> | undefined;
+function loadCheckout() {
+  if (!checkoutScript) {
+    checkoutScript = new Promise<void>((resolve, reject) => {
+      if ((window as Window & { Razorpay?: RazorpayConstructor }).Razorpay) return resolve();
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
+      const timeout = window.setTimeout(fail, 12_000);
+      function fail() {
+        window.clearTimeout(timeout);
+        script.remove();
+        checkoutScript = undefined;
+        reject(new Error("Unable to load Razorpay Checkout."));
+      }
+      script.onload = () => { window.clearTimeout(timeout); resolve(); };
+      script.onerror = fail;
+      document.head.appendChild(script);
     });
-  };
+  }
+  return checkoutScript;
+}
 
-  const handleUpgrade = async (targetPlan: "pro" | "premium" = "pro") => {
-    setIsProcessing(true);
+export default function BillingPage() {
+  const { user } = useAuth();
+  const [subscription, setSubscription] = useState<{ plan: PaidPlan; current_period_end: string } | null>(null);
+  const [checkoutAvailable, setCheckoutAvailable] = useState<boolean | null>(null);
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
+  const [cycle, setCycle] = useState<BillingCycle>("monthly");
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [processing, setProcessing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(false);
+  const userId = user?.uid;
+  const pending = payments.some(payment => !payment.confirmed_at && !payment.refunded_at);
+
+  async function loadPayments(signal?: AbortSignal) {
     try {
-      // 1. Create order on server
-      const orderRes = await fetch("/api/billing/create-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cycle: billingCycle, plan: targetPlan }),
-      });
-
-      const orderData = await orderRes.json();
-
-      if (orderData.success && orderData.keyId !== "rzp_test_mock_key_id") {
-        const loaded = await loadRazorpayScript();
-        if (loaded && (window as any).Razorpay) {
-          const options = {
-            key: orderData.keyId,
-            amount: orderData.amount,
-            currency: orderData.currency,
-            name: "Edworld Co",
-            description: `${targetPlan === "premium" ? "Premium" : "Pro"} Subscription (${billingCycle === "yearly" ? "Annual" : "Monthly"})`,
-            order_id: orderData.orderId,
-            handler: async function (response: any) {
-              const verifyRes = await fetch("/api/billing/verify", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  ...response,
-                  cycle: billingCycle,
-                  plan: targetPlan,
-                }),
-              });
-              const verifyData = await verifyRes.json();
-              if (verifyData.success) {
-                await upgradeToPro();
-                setActionSuccess(`Payment verified! Successfully upgraded to Edworld Co ${targetPlan === "premium" ? "Premium" : "Pro"} via Razorpay.`);
-                setTimeout(() => setActionSuccess(null), 4000);
-              }
-            },
-            prefill: {
-              name: user?.name,
-              email: user?.email,
-            },
-            theme: {
-              color: "#1b4332",
-            },
-          };
-          const rzp = new (window as any).Razorpay(options);
-          rzp.open();
-          return;
-        }
+      const response = await fetch("/api/billing/verify", { signal, cache: "no-store" });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!signal?.aborted) {
+        setPayments(data.payments);
+        setCheckoutAvailable(data.checkoutAvailable === true);
+        setSubscription(data.subscription);
+        setStatusUnavailable(false);
       }
-
-      // Sandbox Fallback
-      await upgradeToPro();
-      setActionSuccess(`Payment verified! Successfully activated Edworld Co ${targetPlan === "premium" ? "Premium" : "Pro"} plan.`);
-      setTimeout(() => setActionSuccess(null), 4000);
-    } catch (err: any) {
-      console.warn("Upgrade error:", err);
-      await upgradeToPro();
-      setActionSuccess(`${targetPlan === "premium" ? "Premium" : "Pro"} plan activated successfully.`);
-      setTimeout(() => setActionSuccess(null), 4000);
-    } finally {
-      setIsProcessing(false);
+    } catch {
+      if (!signal?.aborted) setStatusUnavailable(true);
     }
-  };
+  }
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    void loadPayments(controller.signal);
+    return () => controller.abort();
+  }, [userId]);
 
-  const handleCancel = async () => {
-    if (!user) return;
-    setIsProcessing(true);
+  useEffect(() => {
+    if (!userId || !pending) return;
+    const controller = new AbortController();
+    const refresh = () => {
+      if (!document.hidden) void loadPayments(controller.signal);
+    };
+    const interval = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [userId, pending]);
+
+  async function startCheckout(plan: PaidPlan) {
+    if (processing || pending || statusUnavailable || !checkoutAvailable) return;
+    setProcessing(true);
+    setError(false);
+    setMessage("");
     try {
-      const res = await fetch("/api/billing/cancel", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.uid }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setActionSuccess(data.data.message);
-      } else {
-        await downgradeToFree();
-        setActionSuccess("Subscription scheduled for cancellation at the end of the billing cycle.");
-      }
-      setTimeout(() => setActionSuccess(null), 5000);
-    } finally {
-      setIsProcessing(false);
+      await loadCheckout();
+      const Razorpay = (window as Window & { Razorpay?: RazorpayConstructor }).Razorpay;
+      if (!Razorpay) throw new Error("Razorpay Checkout is unavailable.");
+      const response = await fetch("/api/billing/create-order", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan, cycle }) });
+      const order = await response.json();
+      if (!response.ok) throw new Error(order.error || "Unable to begin checkout.");
+      new Razorpay({
+        key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId,
+        name: "EdWorld Co.", description: `${planName[plan]} · ${cycle === "yearly" ? "365 days" : "30 days"}`,
+        modal: { ondismiss: () => setProcessing(false) },
+        handler: async result => {
+          try {
+            const res = await fetch("/api/billing/verify", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(result) });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Unable to confirm the payment.");
+            setMessage("Payment captured.");
+          } catch (err) {
+            setError(true);
+            setMessage(err instanceof Error ? err.message : "Unable to confirm the payment. Check payment status before paying again.");
+          } finally {
+            await loadPayments();
+            setProcessing(false);
+          }
+        },
+      }).open();
+    } catch (err) {
+      setError(true);
+      setMessage(err instanceof Error ? err.message : "Unable to start checkout.");
+      setProcessing(false);
     }
-  };
+  }
 
-  return (
-    <AuthGuard requireAuth={true}>
-      <div className="w-full text-slate-100 font-sans space-y-8 animate-in fade-in duration-200 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
-        {/* Header */}
-          <div className="text-center space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
-              <Zap className="w-3.5 h-3.5 text-blue-400" /> Plans &amp; Subscriptions
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-black font-display text-white tracking-tight">
-              Invest in Your Career Acceleration
-            </h1>
-
-            {/* Billing Cycle Toggle */}
-            <div className="inline-flex items-center gap-2 p-1 bg-[#0C101A] border border-white/10 rounded-2xl shadow-inner mt-4">
-              <button
-                onClick={() => setBillingCycle("monthly")}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  billingCycle === "monthly"
-                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Monthly Billing
-              </button>
-              <button
-                onClick={() => setBillingCycle("yearly")}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  billingCycle === "yearly"
-                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-500/25"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <span>Annual Billing</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold">
-                  Save ~17%
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Toast Notification */}
-          {actionSuccess && (
-            <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-200 text-xs font-bold flex items-center gap-3 animate-fade-in shadow-xs">
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
-              <span>{actionSuccess}</span>
-            </div>
-          )}
-
-          {/* Pricing Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {/* 1. FREE STARTER TIER */}
-            <div className="edworld-blue-card tactile-chassis  rounded-3xl p-6 border border-white/10 flex flex-col justify-between space-y-6 shadow-xl">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400">
-                    Starter Plan
-                  </span>
-                  {!isPro && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">
-                      Current Plan
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-4xl font-black font-mono text-white">₹0</span>
-                  <span className="text-xs text-slate-400 font-medium"> / forever</span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                  Foundational career exploration for students and self-directed learners.
-                </p>
-
-                {/* Feature List */}
-                <div className="space-y-2.5 pt-3 border-t border-white/10 text-xs text-slate-200">
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>1 ATS Resume Version</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>2 AI Mock Interviews / month</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>Basic Skills &amp; Growth tracking</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>View-only Job &amp; Internship Board</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-500">
-                    <X className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span className="line-through">One-Click Job Applications</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-slate-500">
-                    <X className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span className="line-through">Mentor Direct Messaging</span>
-                  </div>
-                </div>
-              </div>
-
-              {isPro ? (
-                <button
-                  onClick={handleCancel}
-                  disabled={isProcessing}
-                  className="w-full py-2.5 rounded-xl border border-white/15 hover:bg-white/10 text-slate-200 hover:text-white text-xs font-bold transition-all cursor-pointer"
-                >
-                  Cancel Subscription (End of Period)
-                </button>
-              ) : (
-                <div className="edworld-blue-card p-2.5 text-center  rounded-xl text-slate-300 text-xs font-semibold border border-white/10">
-                  Active Free Plan
-                </div>
-              )}
-            </div>
-
-            {/* 2. CAREER PRO PLAN (₹49) */}
-            <SubscriptionCard
-              badge="MOST POPULAR"
-              title="Career Pro"
-              price={billingCycle === "monthly" ? "₹49" : "₹490"}
-              period={billingCycle === "monthly" ? "/ month" : "/ year"}
-              description="Full-throttle career preparation with unlimited mock sessions, live coding sandbox, and direct recruiter applications."
-              features={[
-                "Unlimited ATS Resumes + AI Matcher",
-                "Unlimited Adaptive Mock Interviews",
-                "One-Click Applications to Jobs",
-                "Live Coding Sandbox & Test Runner",
-                "STAR Behavior Evaluation & Scorecard"
-              ]}
-              buttonText={isProcessing ? "Processing..." : "Upgrade to Pro (₹49)"}
-              isActive={isPro}
-              isLoading={isProcessing}
-              onAction={() => handleUpgrade("pro")}
-              className="w-full max-w-none"
-            />
-
-            {/* 3. EXECUTIVE PREMIUM PLAN (₹99) */}
-            <SubscriptionCard
-              badge="VIP • BEST VALUE"
-              title="Executive Premium"
-              price={billingCycle === "monthly" ? "₹99" : "₹990"}
-              period={billingCycle === "monthly" ? "/ month" : "/ year"}
-              description="VIP career acceleration with direct senior engineering referrals and personalized AI appraisal coaching."
-              features={[
-                "Everything in Pro Tier",
-                "1:1 Verified Mentor Connect & Messaging",
-                "AI Multi-Persona Group Discussion Studio",
-                "Senior Executive Portfolio Showcase",
-                "Direct Engineering Referrals Generator",
-                "Priority 24/7 Fast-Track Support"
-              ]}
-              buttonText={isProcessing ? "Processing..." : "Upgrade to Premium (₹99)"}
-              isActive={false}
-              isLoading={isProcessing}
-              onAction={() => handleUpgrade("premium")}
-              className="w-full max-w-none"
-            />
-          </div>
-
-          {/* Payment History Log */}
-          {paymentHistory.length > 0 && (
-            <div className="edworld-blue-card max-w-4xl mx-auto tactile-chassis  rounded-3xl p-6 border border-white/10 shadow-lg space-y-4">
-              <h3 className="text-sm font-bold font-display text-white flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-cyan-400" />
-                <span>Payment History &amp; Receipts</span>
-              </h3>
-              <div className="divide-y divide-white/10">
-                {paymentHistory.map(ph => (
-                  <div key={ph.id} className="py-3 flex items-center justify-between text-xs">
-                    <div>
-                      <div className="font-bold font-mono text-white">₹{ph.amount_inr} — Plan: {ph.plan.toUpperCase()}</div>
-                      <div className="text-[10px] font-mono text-slate-400">Order: {ph.order_id} &bull; Payment: {ph.payment_id}</div>
-                    </div>
-                    <div className="text-right">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        {ph.status}
-                      </span>
-                      <div className="text-[10px] text-slate-400 mt-0.5">{new Date(ph.created_at).toLocaleDateString()}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Payment Methods & Guarantee Notice */}
-          <div className="edworld-blue-card max-w-4xl mx-auto p-4 rounded-2xl tactile-chassis  border border-white/10 text-xs text-slate-300 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-md">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span>
-                <strong className="text-white">Zero Data Loss Guarantee:</strong> If your subscription lapses, your saved resumes and interview scores remain safe forever.
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 font-mono">
-              <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
-              <span>UPI &bull; Google Pay &bull; Cards &bull; NetBanking &bull; Razorpay Secure</span>
-            </div>
-          </div>
-        </div>
-      </AuthGuard>
-    );
+  return <div className="mx-auto max-w-6xl space-y-8 text-slate-950">
+    <header className="space-y-3 border-b border-blue-100 pb-6">
+      <h1 className="text-4xl font-semibold tracking-tight">Choose your EdWorld plan</h1>
+      <p className="max-w-2xl text-slate-700">Compare Free, Pro, and Plus for study help, interview practice, and career tools.</p>
+      <p className="flex items-start gap-2 text-sm text-blue-900"><ShieldCheck className="size-5 shrink-0" /> One-time Razorpay payment. Paid access begins once EdWorld confirms the bank deposit.</p>
+    </header>
+    <div aria-label="Payment period" className="flex flex-wrap items-center gap-2">
+      {(["monthly", "yearly"] as const).map(period => <button key={period} type="button" aria-pressed={cycle === period} disabled={processing}
+        onClick={() => setCycle(period)} className={cycle === period ? "min-h-11 rounded-lg bg-blue-700 px-4 text-white" : "min-h-11 rounded-lg bg-blue-50 px-4 text-blue-900"}>
+        {period === "monthly" ? "30 days" : "365 days · Save 17%"}
+      </button>)}
+    </div>
+    {message && <p role={error ? "alert" : "status"} className={error ? "text-red-700" : "text-blue-800"}>{message}</p>}
+    {!pending && subscription && <p role="status" className="rounded-lg bg-blue-50 p-4 text-blue-900">Your EdWorld {planName[subscription.plan]} plan is active.</p>}
+    {checkoutAvailable === false && <p role="status" className="text-slate-700">Paid checkout is temporarily unavailable.</p>}
+    {pending && <p className="rounded-lg bg-blue-50 p-4 text-blue-900">A payment is awaiting bank settlement. Your current access continues until the new plan is activated.</p>}
+    <div className="grid gap-5 md:grid-cols-3">
+      {(["free", "pro", "premium"] as const).map(plan => {
+        const current = !statusUnavailable && (subscription?.plan ?? "free") === plan;
+        const paid = plan !== "free";
+        return <section key={plan} className="flex flex-col gap-4 border-t-2 border-blue-200 bg-blue-50/60 p-5">
+          <h2 className="text-2xl font-semibold">{paid ? planName[plan] : "Free"}</h2>
+          <p><strong className="text-3xl">₹{paid ? priceInPaise(plan, cycle) / 100 : 0}</strong> <span className="text-sm text-slate-600">{paid ? `/ ${cycle === "yearly" ? 365 : 30} days` : "/ ongoing"}</span></p>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
+            <li>{myraDailyLimit[plan]} Myra questions per day</li>
+            <li>{paid ? "Unlimited ATS resumes and interview practice" : "1 ATS resume and 2 interview practices per month"}</li>
+            <li>{paid ? "Job applications and mentor messaging" : "Browse jobs and internships"}</li>
+          </ul>
+          {current && <p className="mt-auto text-sm font-semibold text-blue-900">{subscription?.current_period_end && paid ? `Current plan · ends ${new Date(subscription.current_period_end).toLocaleDateString()}` : "Current plan"}</p>}
+          {paid && <button type="button" disabled={processing || pending || statusUnavailable || !checkoutAvailable}
+            onClick={() => void startCheckout(plan)} className="inline-flex min-h-11 items-center justify-between gap-2 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white disabled:opacity-50">
+            {current ? "Extend " : "Choose "}{planName[plan]} <ArrowRight className="size-4" />
+          </button>}
+        </section>;
+      })}
+    </div>
+    <section aria-label="Payment status" className="space-y-3 border-t border-blue-100 pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold">Payment status</h2>
+        <button type="button" onClick={() => void loadPayments()} className="min-h-11 px-3 text-sm font-medium text-blue-800 hover:underline">Refresh status</button>
+      </div>
+      {statusUnavailable && <p role="alert" className="text-red-700">Payment status is unavailable. Refresh before starting checkout.</p>}
+      {!statusUnavailable && payments.length === 0 && <p className="text-slate-600">New Razorpay payments will appear here after capture.</p>}
+      <ul className="divide-y divide-blue-100">{payments.map(payment => <li key={payment.payment_id} className="py-3 text-sm">
+        <p className="font-semibold">{planName[payment.plan]} · ₹{payment.amount_paise / 100} · {payment.refunded_at ? "Refunded" : payment.confirmed_at ? "Settlement confirmed" : "Awaiting bank settlement"}</p>
+        <p className="break-all text-slate-600">{payment.payment_id}</p>
+      </li>)}</ul>
+    </section>
+  </div>;
 }

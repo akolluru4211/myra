@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 const ADMIN_NAV_LINKS = [
+  { href: "/admin/billing-settlements", label: "Billing Settlements", icon: Briefcase },
   { href: "/admin/ai-staff", label: "AI Staff", icon: Bot },
   {
     href: "/admin",

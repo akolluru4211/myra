@@ -1,4 +1,6 @@
 import { supabase } from "./supabase.ts";
+import { queryDb } from "./db-server.ts";
+import { myraDailyLimit } from "./billing/plans.ts";
 
 export type EntitlementAction = "create_resume" | "start_mock_interview" | "live_voice_interview" | "apply_to_job" | "mentor_messaging" | "ask_myra";
 
@@ -42,29 +44,20 @@ export async function checkEntitlement(
     };
   }
 
-  // 1. Fetch user subscription state
-  const { data: subData } = await supabase
-    .from("subscriptions")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const subData = (await queryDb(
+    `SELECT s.plan, s.status, s.current_period_end FROM public.subscriptions s WHERE s.user_id = $1
+      AND NOT EXISTS (SELECT 1 FROM public.billing_settlement_queue q WHERE q.payment_id = s.razorpay_payment_id AND q.refunded_at IS NOT NULL)`, [userId]
+  )).rows[0];
+  const paidPlan = (subData?.plan === "pro" || subData?.plan === "premium") &&
+    subData.status === "active" && Date.parse(subData.current_period_end) > Date.now()
+    ? subData.plan as "pro" | "premium" : null;
 
-  const isPro = subData?.plan === "pro";
-  const isActive = subData?.status === "active";
-  const inGracePeriod = subData?.grace_period_until && new Date(subData.grace_period_until) > new Date();
-
-  // If active Pro or within valid grace period -> unlimited access
-  if (isPro && (isActive || inGracePeriod)) {
-    return {
-      allowed: true,
-      plan: "pro",
-      status: subData?.status || "active"
-    };
+  if (paidPlan && action !== "ask_myra") {
+    return { allowed: true, plan: "pro", status: "active" };
   }
 
-  // 2. Free Plan & Lapsed Entitlement Evaluation
-  const currentPlan = "free";
-  const currentStatus = subData?.status || "active";
+  const currentPlan = paidPlan ? "pro" : "free";
+  const currentStatus = paidPlan || !subData ? "active" : "lapsed";
 
   switch (action) {
     case "create_resume": {
@@ -137,37 +130,25 @@ export async function checkEntitlement(
       todayStart.setUTCHours(0, 0, 0, 0);
       const tomorrow = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
 
-      const { count, error } = await supabase
-        .from("myra_interactions")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId)
-        .eq("feature_context", "ask_myra")
-        .gte("created_at", todayStart.toISOString());
-
-      if (error) {
-        return {
-          allowed: false,
-          plan: currentPlan,
-          status: currentStatus,
-          unavailable: true,
-          reason: "Entitlement service is temporarily unavailable."
-        };
-      }
-
-      const queryCount = count || 0;
-      const freeLimit = 25;
-      if (queryCount >= freeLimit) {
+      const { rows } = await queryDb<{ count: number }>(
+        `SELECT count(*)::integer AS count FROM public.myra_interactions
+          WHERE user_id = $1 AND feature_context = 'ask_myra' AND created_at >= $2`,
+        [userId, todayStart.toISOString()]
+      );
+      const queryCount = rows[0].count;
+      const dailyLimit = myraDailyLimit[paidPlan ?? "free"];
+      if (queryCount >= dailyLimit) {
         return {
           allowed: false,
           plan: currentPlan,
           status: currentStatus,
           currentCount: queryCount,
-          limit: freeLimit,
+          limit: dailyLimit,
           resetTime: tomorrow.toISOString(),
-          reason: `You've reached your daily limit of ${freeLimit} queries with Myra on the Free plan — upgrade to Pro for unlimited AI guidance.`
+          reason: `You have reached your daily limit of ${dailyLimit} Myra questions.`
         };
       }
-      return { allowed: true, plan: currentPlan, status: currentStatus, currentCount: queryCount, limit: freeLimit, resetTime: tomorrow.toISOString() };
+      return { allowed: true, plan: currentPlan, status: currentStatus, currentCount: queryCount, limit: dailyLimit, resetTime: tomorrow.toISOString() };
     }
 
     default:
@@ -176,7 +157,7 @@ export async function checkEntitlement(
 }
 
 /**
- * Atomically reserves a usage entitlement slot before initiating external provider or model calls.
+ * Reserves a usage entitlement slot before initiating external provider or model calls.
  * If provider execution fails, caller can rollback using rollbackEntitlementReservation.
  */
 export async function reserveEntitlement(
@@ -199,31 +180,11 @@ export async function reserveEntitlement(
     }
 
     if (action === "ask_myra") {
-      // Insert reserved row with pending status to atomically claim quota slot
-      const reservationId = `res_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-      const { error: insertErr } = await supabase
-        .from("myra_interactions")
-        .insert({
-          id: reservationId,
-          user_id: userId,
-          feature_context: "ask_myra",
-          input_summary: "[RESERVED]",
-          output_summary: "[PENDING]",
-          model_version: "pending",
-          status: "reserved",
-          metadata: { reservationId, reservedAt: new Date().toISOString() },
-        });
-
-      if (insertErr) {
-        // If error occurred on insert, check if it was due to database unavailability
-        return {
-          allowed: false,
-          plan: check.plan,
-          status: check.status,
-          unavailable: true,
-          reason: "Entitlement reservation failed due to service unavailability."
-        };
-      }
+      const { rows } = await queryDb<{ id: string }>(
+        `INSERT INTO public.myra_interactions (user_id, feature_context, model_version, status)
+         VALUES ($1, 'ask_myra', 'pending', 'reserved') RETURNING id`, [userId]
+      );
+      const reservationId = rows[0].id;
 
       return {
         ...check,
@@ -250,10 +211,7 @@ export async function reserveEntitlement(
 export async function rollbackEntitlementReservation(reservationId?: string | null): Promise<void> {
   if (!reservationId) return;
   try {
-    await supabase
-      .from("myra_interactions")
-      .delete()
-      .eq("id", reservationId);
+    await queryDb("DELETE FROM public.myra_interactions WHERE id = $1 AND status = 'reserved'", [reservationId]);
   } catch (err) {
     console.warn("[Entitlement Rollback Warning]:", err);
   }

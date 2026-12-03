@@ -1,84 +1,47 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { createClient } from "@/lib/supabase/server";
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { queryDb } from "@/lib/db-server";
+import { priceInPaise } from "@/lib/billing/plans";
+import { liveCheckoutConfigured, razorpayCredentials } from "@/lib/billing/settlement";
+import { rateLimit } from "@/lib/rate-limiter";
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (req.headers.get("sec-fetch-site") === "cross-site" || !req.headers.get("content-type")?.startsWith("application/json")) {
+      return NextResponse.json({ error: "Send a same-site JSON request." }, { status: 415 });
     }
-
-    // Server-Side Age-Band Enforcement: Career Track (18+) Only
-    const { data: userProfile } = await supabase
-      .from("users")
-      .select("id, age_band")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (userProfile && userProfile.age_band !== "18+") {
-      return NextResponse.json(
-        { error: "Monetization and paid subscriptions are restricted to 18+ Career Track accounts per minor safety policies." },
-        { status: 403 }
-      );
+    const session = await resolveVerifiedSession(req.cookies.get("edworld_session")?.value);
+    if (!session) return NextResponse.json({ error: "Sign in to continue." }, { status: 401 });
+    if (!liveCheckoutConfigured()) {
+      return NextResponse.json({ error: "Live checkout is temporarily unavailable." }, { status: 503 });
     }
-
-    const body = await req.json().catch(() => ({}));
-    const cycle = body.cycle || "monthly";
-    const plan = (body.plan || "pro").toLowerCase();
-
-    // Pro Monthly: ₹49 (4900 paise) | Pro Annual: ₹490 (49000 paise)
-    // Premium Monthly: ₹99 (9900 paise) | Premium Annual: ₹990 (99000 paise)
-    let amount = 4900;
-    if (plan === "premium") {
-      amount = cycle === "yearly" ? 99000 : 9900;
-    } else {
-      amount = cycle === "yearly" ? 49000 : 4900;
+    const userId = session.userId;
+    const { plan, cycle } = await req.json().catch(() => ({})) ?? {};
+    if ((plan !== "pro" && plan !== "premium") || (cycle !== "monthly" && cycle !== "yearly")) {
+      return NextResponse.json({ error: "Choose a valid plan and payment period." }, { status: 400 });
     }
-
-    const currency = "INR";
-    const receipt = `rcpt_${user.id.substring(0, 8)}_${Date.now()}`;
-
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || "rzp_test_mock_key_id";
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || "mock_secret_key_secret_12345";
-
-    let orderId = `order_${Math.random().toString(36).substring(2, 12)}`;
-
-    // If real Razorpay credentials are configured, create order via SDK
-    if (keyId !== "rzp_test_mock_key_id" && process.env.RAZORPAY_KEY_SECRET) {
-      try {
-        const razorpay = new Razorpay({
-          key_id: keyId,
-          key_secret: keySecret,
-        });
-
-        const order = await razorpay.orders.create({
-          amount,
-          currency,
-          receipt,
-          notes: {
-            userId: user.id,
-            plan,
-            cycle,
-          },
-        });
-        orderId = order.id;
-      } catch (err: any) {
-        console.warn("[Razorpay SDK create order fallback]:", err?.message);
-      }
+    if (!rateLimit("billing-order:" + userId, { limit: 5, windowMs: 60_000 }).allowed) {
+      return NextResponse.json({ error: "Please wait before starting another checkout." }, { status: 429 });
     }
-
-    return NextResponse.json({
-      success: true,
-      orderId,
-      amount,
-      currency,
-      keyId,
+    const { rows } = await queryDb<{ age_band: string | null; pending: boolean }>(
+      `SELECT p.age_band, EXISTS (SELECT 1 FROM public.billing_settlement_queue q
+        WHERE q.user_id = p.id AND q.confirmed_at IS NULL AND q.refunded_at IS NULL) AS pending FROM public.profiles p WHERE p.id = $1`, [userId]);
+    if (rows[0]?.age_band !== "18+") {
+      return NextResponse.json({ error: "Paid plans are available to verified 18+ accounts." }, { status: 403 });
+    }
+    if (rows[0].pending) {
+      return NextResponse.json({ error: "A payment is already awaiting bank settlement." }, { status: 409 });
+    }
+    const { key, secret } = razorpayCredentials();
+    const razorpay = new Razorpay({ key_id: key, key_secret: secret });
+    const amount = priceInPaise(plan, cycle);
+    const order = await razorpay.orders.create({
+      amount, currency: "INR", receipt: randomUUID(), notes: { userId, plan, cycle },
     });
-  } catch (error: any) {
-    console.error("[Create Order Error]:", error);
-    return NextResponse.json({ error: error.message || "Failed to create order" }, { status: 500 });
+    return NextResponse.json({ success: true, orderId: order.id, amount, currency: "INR", keyId: key });
+  } catch {
+    return NextResponse.json({ error: "Checkout is temporarily unavailable." }, { status: 503 });
   }
 }
