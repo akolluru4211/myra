@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
-import { createClient } from "@/lib/supabase/server";
 import { queryDb } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 
@@ -30,18 +29,12 @@ export async function GET(req: NextRequest) {
     }
     const { userId, role } = session;
 
-    let profile;
-    if (role) {
-      const { rows } = await queryDb(
-        "SELECT * FROM public.profiles WHERE id::text = $1", [userId]
-      );
-      profile = rows[0];
-    } else {
-      const { data, error } = await createClient().from("profiles")
-        .select("*").eq("id", userId).maybeSingle();
-      if (error) throw error;
-      profile = data;
-    }
+    // Resolve profile data only after the session has been verified.
+    const { rows } = await queryDb(
+      role ? "SELECT * FROM public.profiles WHERE id::text = $1" : "SELECT * FROM public.profiles WHERE id = $1",
+      [userId]
+    );
+    const profile = rows[0];
 
     if (profile?.is_suspended) {
       return NextResponse.json({ authenticated: false, error: "ACCOUNT_SUSPENDED" }, { status: 403 });
@@ -68,7 +61,8 @@ export async function GET(req: NextRequest) {
         onboarding_completed: isOnboardingDone,
       }
     });
-  } catch (err) {
-    return NextResponse.json({ authenticated: false }, { status: 500 });
+  } catch (error) {
+    console.warn("Session profile verification failed", (error as { code?: string })?.code ?? "unknown");
+    return NextResponse.json({ authenticated: false }, { status: 503 });
   }
 }
