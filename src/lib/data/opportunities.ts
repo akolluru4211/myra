@@ -24,6 +24,17 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1836910",
+    title: "Protocol-03 National Level Hackathon",
+    organization: "Code Variant",
+    location: "Online",
+    url: "https://unstop.com/hackathons/protocol-03-code-variant-1836910",
+    deadline: "2026-12-12T23:59:00+05:30",
+    source: "Unstop",
+    summary: "Submit an open-innovation proposal before the deadline. Shortlisted teams will build a prototype on December 19.",
+    teamSize: "1–4 participants",
+  },
+  {
     id: "unstop-1828678",
     title: "Hackday Dec",
     organization: "TrishulX",
