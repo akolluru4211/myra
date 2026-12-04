@@ -216,7 +216,7 @@ export function MobileBottomNav({
 
         <nav
           aria-label="Edworld Mobile Bottom Dock"
-          className="grid grid-cols-4 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 text-slate-700 shadow-[0_8px_24px_#0f172a14]"
+          className="grid grid-cols-4 gap-1 rounded-3xl border border-blue-100 bg-[#f8fbff] p-1.5 text-slate-700 shadow-[0_8px_24px_#0f172a14]"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -230,6 +230,8 @@ export function MobileBottomNav({
                   type="button"
                   onClick={tab.onClick}
                   aria-label={tab.label}
+                  aria-haspopup="dialog"
+                  aria-controls="workspace-navigation-menu"
                   className="flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
                 >
                   <Icon className="w-5 h-5 stroke-[2] transition-transform" />
@@ -249,7 +251,7 @@ export function MobileBottomNav({
                 className={cn(
                   "flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
                   active
-                    ? "bg-[#edede9] text-neutral-950"
+                    ? "bg-blue-700 text-white"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >

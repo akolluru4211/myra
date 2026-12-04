@@ -100,11 +100,15 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
   // Manage body scroll locking and keyboard focus restoration on drawer open/close
   useEffect(() => {
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
     if (isRightDrawerOpen) {
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = "hidden";
-      setTimeout(() => {
-        (searchInputRef.current ?? closeButtonRef.current)?.focus();
+      focusTimer = setTimeout(() => {
+        const target = window.matchMedia("(min-width: 640px) and (pointer: fine)").matches
+          ? searchInputRef.current ?? closeButtonRef.current
+          : closeButtonRef.current;
+        target?.focus();
       }, 50);
     } else {
       document.body.style.overflow = "";
@@ -114,6 +118,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     }
 
     return () => {
+      clearTimeout(focusTimer);
       document.body.style.overflow = "";
     };
   }, [isRightDrawerOpen]);
@@ -340,23 +345,26 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
       {/* Right-Side Slide-Over Menu Drawer & Backdrop Overlay */}
       {isRightDrawerOpen && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity duration-300 animate-in fade-in"
+          className="fixed inset-0 bg-slate-950/45 z-50 transition-opacity duration-300 animate-in fade-in"
           aria-hidden="true"
         />
       )}
 
       <aside
         ref={drawerRef}
-        aria-label="Right Side Navigation Menu"
+        id="workspace-navigation-menu"
+        role="dialog"
+        aria-modal={isRightDrawerOpen || undefined}
+        aria-labelledby="workspace-menu-title"
         aria-hidden={!isRightDrawerOpen}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 w-full max-w-[calc(100vw-2rem)] sm:w-96 sm:max-w-md bg-white border-l border-neutral-200 shadow-2xl flex flex-col transition-transform duration-300 ease-out select-none",
-          isRightDrawerOpen ? "translate-x-0" : "invisible translate-x-full pointer-events-none"
+          "fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-blue-100 bg-[#f8fbff] shadow-2xl motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-96 sm:rounded-none",
+          isRightDrawerOpen ? "translate-x-0" : "invisible translate-y-full pointer-events-none sm:translate-y-0 sm:translate-x-full"
         )}
       >
         {/* Drawer Header */}
-        <div className="p-4 sm:p-5 border-b border-neutral-200/80 flex items-center justify-between shrink-0 bg-[#f7f6f4]">
-          <h2 className="text-sm font-semibold text-black">Browse tools</h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-white px-5 py-3">
+          <h2 id="workspace-menu-title" className="text-xl font-semibold text-slate-950">Workspace menu</h2>
 
           <button
             ref={closeButtonRef}
@@ -371,7 +379,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
         <div className="shrink-0 border-b border-blue-100 px-4 py-3">
           <label htmlFor="browse-tools-search" className="sr-only">Search tools</label>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-3 focus-within:border-blue-700">
             <Search aria-hidden="true" className="size-4 shrink-0 text-blue-700" />
             <input
               id="browse-tools-search"
@@ -380,7 +388,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               value={toolQuery}
               onChange={(event) => setToolQuery(event.target.value)}
               placeholder="Search courses, interviews, jobs…"
-              className="min-h-11 min-w-0 flex-1 border-b border-blue-200 bg-white px-2 text-sm text-black"
+              className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent text-base text-slate-950 focus:outline-none sm:text-sm"
             />
           </div>
           {search && !hasToolMatches && <p role="status" className="mt-2 text-sm text-slate-600">No tools match that search.</p>}
@@ -415,7 +423,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
         )}
 
         {/* Scrollable Navigation Body */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
           {/* Quick Myra Trigger Card */}
           {!user && (
             <div className="lg:hidden">
@@ -453,11 +461,12 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsRightDrawerOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
+                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
                       isActive
-                        ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                        : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                        ? "bg-blue-100 text-blue-900 font-bold"
+                        : "text-slate-900 hover:bg-blue-50"
                     )}
                   >
                     <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
@@ -487,11 +496,12 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsRightDrawerOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
+                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
                       isActive
-                        ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                        : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                        ? "bg-blue-100 text-blue-900 font-bold"
+                        : "text-slate-900 hover:bg-blue-50"
                     )}
                   >
                     <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
@@ -521,11 +531,12 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsRightDrawerOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
+                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
                       isActive
-                        ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                        : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                        ? "bg-blue-100 text-blue-900 font-bold"
+                        : "text-slate-900 hover:bg-blue-50"
                     )}
                   >
                     <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-status-mint group-hover:scale-105 transition-all shrink-0">
@@ -546,8 +557,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
                   pathname === "/messages"
-                    ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                    : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                    ? "bg-blue-100 text-blue-900 font-bold"
+                    : "text-slate-900 hover:bg-blue-50"
                 )}
               >
                 <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
@@ -566,8 +577,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
                   pathname === "/student-record"
-                    ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                    : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                    ? "bg-blue-100 text-blue-900 font-bold"
+                    : "text-slate-900 hover:bg-blue-50"
                 )}
               >
                 <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-amber-500 group-hover:scale-105 transition-all shrink-0">
@@ -586,8 +597,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
                   pathname === "/ambassador"
-                    ? "bg-[#eff6ff] text-[#1d4ed8] font-bold border border-neutral-200"
-                    : "text-black hover:bg-neutral-100 hover:text-slate-900"
+                    ? "bg-blue-100 text-blue-900 font-bold"
+                    : "text-slate-900 hover:bg-blue-50"
                 )}
               >
                 <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-indigo-500 group-hover:scale-105 transition-all shrink-0">
@@ -672,7 +683,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
         </div>
 
         {/* Drawer Footer */}
-        <div className="p-4 border-t border-neutral-200/80 bg-[#f7f6f4] shrink-0 space-y-3">
+        <div className="shrink-0 space-y-3 border-t border-blue-100 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {user ? (
             <button
               type="button"
