@@ -40,17 +40,17 @@ export async function GET(req: NextRequest) {
       SELECT 
         p.id,
         p.name,
-        p.avatar_url,
-        CASE WHEN p.show_college IS DISTINCT FROM false THEN COALESCE(p.college, p.institution) END AS college,
-        CASE WHEN p.show_college IS DISTINCT FROM false THEN p.degree END AS degree,
-        CASE WHEN p.show_experience IS DISTINCT FROM false THEN COALESCE(p.company, p.current_company) END AS company,
+        to_jsonb(p)->>'avatar_url' AS avatar_url,
+        CASE WHEN (to_jsonb(p)->>'show_college')::boolean IS DISTINCT FROM false THEN COALESCE(to_jsonb(p)->>'college', to_jsonb(p)->>'institution') END AS college,
+        CASE WHEN (to_jsonb(p)->>'show_college')::boolean IS DISTINCT FROM false THEN to_jsonb(p)->>'degree' END AS degree,
+        CASE WHEN (to_jsonb(p)->>'show_experience')::boolean IS DISTINCT FROM false THEN COALESCE(to_jsonb(p)->>'company', to_jsonb(p)->>'current_company') END AS company,
         p.username,
         p.age_band,
         p.headline,
         p.bio,
         p.grade_level,
         p.career_stage,
-        CASE WHEN p.show_skills IS DISTINCT FROM false THEN p.interests END AS interests,
+        CASE WHEN (to_jsonb(p)->>'show_skills')::boolean IS DISTINCT FROM false THEN p.interests END AS interests,
         p.is_mentor,
         p.mentor_tags,
         p.is_public,
@@ -63,9 +63,9 @@ export async function GET(req: NextRequest) {
       LEFT JOIN public.users u ON u.id = p.id
       WHERE p.is_public = true
         AND (p.career_stage IS NULL OR LOWER(p.career_stage) != 'junior')
-        AND COALESCE(p.age_band, u.age_band) = '18+'
-        AND p.show_in_network IS DISTINCT FROM false
-        AND UPPER(COALESCE(p.visibility, 'PUBLIC')) = 'PUBLIC'
+        AND COALESCE(p.age_band::text, to_jsonb(u)->>'age_band') = '18+'
+        AND (to_jsonb(p)->>'show_in_network')::boolean IS DISTINCT FROM false
+        AND UPPER(COALESCE(to_jsonb(p)->>'visibility', 'PUBLIC')) = 'PUBLIC'
       ORDER BY p.created_at DESC
     `);
 
