@@ -248,7 +248,7 @@ export function renderBrandedEmailHtml(props: EmailLayoutProps): string {
             </p>
 
             <p style="margin: 0 0 12px; color: #64748B;">
-              Support &amp; Grievance Redressal: <a href="mailto:edworld.eden@gmail.com" style="color: #059669; font-weight: 600;">edworld.eden@gmail.com</a>
+              Support &amp; Grievance Redressal: <a href="mailto:office@edworld.co.in" style="color: #059669; font-weight: 600;">office@edworld.co.in</a>
             </p>
 
             <!-- Quick Navigation Links -->
@@ -503,7 +503,7 @@ export function renderPasswordChangedConfirmationEmail(params: {
       <p>If you made this change, no further action is required.</p>
       
       <div style="background-color: #EFF6FF; border: 2px solid #3B82F6; border-radius: 12px; padding: 16px; margin: 24px 0; font-size: 12.5px; color: #1E40AF; line-height: 1.5;">
-        <strong style="color: #1E3A8A;">Did not make this change?</strong> Please contact support immediately at <a href="mailto:edworld.eden@gmail.com" style="color: #1D4ED8; font-weight: 700; text-decoration: underline;">edworld.eden@gmail.com</a> to lock down and protect your account.
+        <strong style="color: #1E3A8A;">Did not make this change?</strong> Please contact support immediately at <a href="mailto:office@edworld.co.in" style="color: #1D4ED8; font-weight: 700; text-decoration: underline;">office@edworld.co.in</a> to lock down and protect your account.
       </div>
     `,
     ctaText: "Sign In to Your Account",
@@ -587,7 +587,7 @@ export function renderSignupWelcomeEmail(params: {
       </div>
 
       <p style="font-size: 13px; color: #64748B; line-height: 1.5; margin-top: 20px;">
-        If you ever need help, simply reply to this email or reach our support team anytime at <a href="mailto:edworld.eden@gmail.com" style="color: #2563EB; font-weight: 700; text-decoration: underline;">edworld.eden@gmail.com</a>.
+        If you ever need help, simply reply to this email or reach our support team anytime at <a href="mailto:office@edworld.co.in" style="color: #2563EB; font-weight: 700; text-decoration: underline;">office@edworld.co.in</a>.
       </p>
     `,
     ctaText: "Go to Your Dashboard",
@@ -721,7 +721,7 @@ export function renderOtpVerificationEmail(params: {
       </div>
 
       <p style="font-size: 13px; color: #64748B; line-height: 1.6;">
-        If you did not request this verification code, please ignore this email or reach out immediately to our grievance redressal officer at <a href="mailto:edworld.eden@gmail.com" style="color: #2563EB; font-weight: 700; text-decoration: underline;">edworld.eden@gmail.com</a>.
+        If you did not request this verification code, please ignore this email or reach out immediately to our grievance redressal officer at <a href="mailto:office@edworld.co.in" style="color: #2563EB; font-weight: 700; text-decoration: underline;">office@edworld.co.in</a>.
       </p>
     `,
     ctaText: "Open EdWorld Co.",

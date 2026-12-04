@@ -181,6 +181,9 @@ export default function InterviewsHubPage() {
               <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-2 font-display">
                 Full AI interview studio is for career track (18+)
               </h1>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-myra-copilot", { detail: { prompt: "Help me prepare for a mock interview using my connected profile skills and career goals." } }))} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50">
+                <Sparkles aria-hidden="true" className="size-4" /> Prepare with Myra
+              </button>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Minors practice presentation and verbal clarity inside foundational practice modules.
               </p>

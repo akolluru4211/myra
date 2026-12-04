@@ -38,14 +38,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Forward to edworld.eden@gmail.com
-    await forwardContactInquiry({
+    // Forward to office@edworld.co.in
+    const delivery = await forwardContactInquiry({
       name: name.trim(),
       email: email.trim(),
       category: category || "General Support",
       message: message.trim(),
       ip: req.headers.get("x-forwarded-for") || undefined,
     });
+
+    if (!delivery.success || !delivery.id) {
+      return NextResponse.json({ success: false, error: "Couldn’t deliver your message. Please email office@edworld.co.in." }, { status: 503 });
+    }
 
     // Optionally record in database inquiries table if exists
     try {
@@ -55,7 +59,7 @@ export async function POST(req: NextRequest) {
         category: category || "General Support",
         message: message.trim(),
         status: "NEW",
-        destination_email: "edworld.eden@gmail.com",
+        destination_email: "office@edworld.co.in",
       });
     } catch (dbErr) {
       // Non-blocking
@@ -63,7 +67,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Your message has been sent to our team at edworld.eden@gmail.com.",
+      message: "Your message has been sent to our team at office@edworld.co.in.",
     });
   } catch (err: any) {
     return NextResponse.json(

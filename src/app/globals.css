@@ -1139,3 +1139,9 @@ textarea {
 ):not([class*="bg-"], button *, a *) {
   color: #000;
 }
+
+.edlearn-content h1 {
+  font-family: var(--font-display), var(--font-sans), "Segoe UI", sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}

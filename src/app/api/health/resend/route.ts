@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import { DEFAULT_FROM_EMAIL, sendSignupWelcomeEmail } from "@/lib/email-service";
+import { DEFAULT_FROM_EMAIL, OFFICE_REPLY_TO, sendSignupWelcomeEmail } from "@/lib/email-service";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const testRecipient = body.to || "edworld.eden@gmail.com";
+    const testRecipient = body.to || "office@edworld.co.in";
 
     // Handle full welcome email template test
     if (body.type === "welcome") {
@@ -67,6 +67,7 @@ export async function POST(req: NextRequest) {
     const resend = new Resend(apiKey);
 
     const result = await resend.emails.send({
+      replyTo: OFFICE_REPLY_TO,
       from: DEFAULT_FROM_EMAIL,
       to: [testRecipient],
       subject: "EdWorld Co. - Resend Integration Test",

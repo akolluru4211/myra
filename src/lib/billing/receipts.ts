@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { queryDb } from "@/lib/db-server";
-import { DEFAULT_FROM_EMAIL, PRIMARY_ADMIN_EMAIL } from "@/lib/email-service";
+import { DEFAULT_FROM_EMAIL, OFFICE_REPLY_TO, PRIMARY_ADMIN_EMAIL } from "@/lib/email-service";
 import { planName, type PaidPlan } from "./plans";
 
 type ReceiptPayment = {
@@ -44,7 +44,7 @@ export async function sendSettlementReceipts(paymentId: string): Promise<boolean
     const results = await Promise.allSettled(targets.map(async target => {
       if (target.saved || !target.to) return;
       const { data, error } = await resend.emails.send({
-        from: DEFAULT_FROM_EMAIL, to: target.to, subject: target.subject, text: target.text,
+        from: DEFAULT_FROM_EMAIL, replyTo: OFFICE_REPLY_TO, to: target.to, subject: target.subject, text: target.text,
       }, { idempotencyKey: `edworld-settlement/${target.key}/${paymentId}` });
       if (error || !data?.id) throw new Error("Resend did not accept the receipt.");
       await queryDb(`UPDATE public.billing_settlement_queue SET ${target.column} = $2 WHERE payment_id = $1`, [paymentId, data.id]);

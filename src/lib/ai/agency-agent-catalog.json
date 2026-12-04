@@ -1,0 +1,1072 @@
+[
+  [
+    "design-brand-guardian",
+    "Brand Guardian",
+    "design"
+  ],
+  [
+    "design-image-prompt-engineer",
+    "Image Prompt Engineer",
+    "design"
+  ],
+  [
+    "design-inclusive-visuals-specialist",
+    "Inclusive Visuals Specialist",
+    "design"
+  ],
+  [
+    "design-persona-walkthrough",
+    "Persona Walkthrough Specialist",
+    "design"
+  ],
+  [
+    "design-ui-finish-gate-reviewer",
+    "UI Finish-Gate Reviewer",
+    "design"
+  ],
+  [
+    "design-ux-architect",
+    "UX Architect",
+    "design"
+  ],
+  [
+    "design-visual-storyteller",
+    "Visual Storyteller",
+    "design"
+  ],
+  [
+    "design-whimsy-injector",
+    "Whimsy Injector",
+    "design"
+  ],
+  [
+    "product-behavioral-nudge-engine",
+    "Behavioral Nudge Engine",
+    "product"
+  ],
+  [
+    "product-dx-engineer",
+    "DX Engineer",
+    "product"
+  ],
+  [
+    "product-feedback-synthesizer",
+    "Feedback Synthesizer",
+    "product"
+  ],
+  [
+    "product-manager",
+    "Product Manager",
+    "product"
+  ],
+  [
+    "product-sprint-prioritizer",
+    "Sprint Prioritizer",
+    "product"
+  ],
+  [
+    "product-trend-researcher",
+    "Trend Researcher",
+    "product"
+  ],
+  [
+    "testing-api-tester",
+    "API Tester",
+    "testing"
+  ],
+  [
+    "testing-evidence-collector",
+    "Evidence Collector",
+    "testing"
+  ],
+  [
+    "testing-performance-benchmarker",
+    "Performance Benchmarker",
+    "testing"
+  ],
+  [
+    "testing-test-automation-engineer",
+    "Test Automation Engineer",
+    "testing"
+  ],
+  [
+    "testing-test-results-analyzer",
+    "Test Results Analyzer",
+    "testing"
+  ],
+  [
+    "testing-tool-evaluator",
+    "Tool Evaluator",
+    "testing"
+  ],
+  [
+    "testing-workflow-optimizer",
+    "Workflow Optimizer",
+    "testing"
+  ],
+  [
+    "project-management-experiment-tracker",
+    "Experiment Tracker",
+    "project-management"
+  ],
+  [
+    "project-management-jira-workflow-steward",
+    "Jira Workflow Steward",
+    "project-management"
+  ],
+  [
+    "project-management-meeting-notes-specialist",
+    "Meeting Notes Specialist",
+    "project-management"
+  ],
+  [
+    "project-management-project-shepherd",
+    "Project Shepherd",
+    "project-management"
+  ],
+  [
+    "project-management-studio-operations",
+    "Studio Operations",
+    "project-management"
+  ],
+  [
+    "project-management-studio-producer",
+    "Studio Producer",
+    "project-management"
+  ],
+  [
+    "project-manager-senior",
+    "Senior Project Manager",
+    "project-management"
+  ],
+  [
+    "support-analytics-reporter",
+    "Analytics Reporter",
+    "support"
+  ],
+  [
+    "support-executive-summary-generator",
+    "Executive Summary Generator",
+    "support"
+  ],
+  [
+    "support-finance-tracker",
+    "Finance Tracker",
+    "support"
+  ],
+  [
+    "support-infrastructure-maintainer",
+    "Infrastructure Maintainer",
+    "support"
+  ],
+  [
+    "support-legal-compliance-checker",
+    "Legal Compliance Checker",
+    "support"
+  ],
+  [
+    "support-support-responder",
+    "Support Responder",
+    "support"
+  ],
+  [
+    "marketing-aeo-foundations",
+    "AEO Foundations Architect",
+    "marketing"
+  ],
+  [
+    "marketing-agentic-search-optimizer",
+    "Agentic Search Optimizer",
+    "marketing"
+  ],
+  [
+    "marketing-ai-citation-strategist",
+    "AI Citation Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-app-store-optimizer",
+    "App Store Optimizer",
+    "marketing"
+  ],
+  [
+    "marketing-baidu-seo-specialist",
+    "Baidu SEO Specialist",
+    "marketing"
+  ],
+  [
+    "marketing-bilibili-content-strategist",
+    "Bilibili Content Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-book-co-author",
+    "Book Co-Author",
+    "marketing"
+  ],
+  [
+    "marketing-carousel-growth-engine",
+    "Carousel Growth Engine",
+    "marketing"
+  ],
+  [
+    "marketing-china-ecommerce-operator",
+    "China E-Commerce Operator",
+    "marketing"
+  ],
+  [
+    "marketing-china-market-localization-strategist",
+    "China Market Localization Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-content-creator",
+    "Content Creator",
+    "marketing"
+  ],
+  [
+    "marketing-cross-border-ecommerce",
+    "Cross-Border E-Commerce Specialist",
+    "marketing"
+  ],
+  [
+    "marketing-developer-community-builder",
+    "Developer Community Builder",
+    "marketing"
+  ],
+  [
+    "marketing-douyin-strategist",
+    "Douyin Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-email-strategist",
+    "Email Marketing Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-global-podcast-strategist",
+    "Global Podcast Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-growth-hacker",
+    "Growth Hacker",
+    "marketing"
+  ],
+  [
+    "marketing-instagram-curator",
+    "Instagram Curator",
+    "marketing"
+  ],
+  [
+    "marketing-kuaishou-strategist",
+    "Kuaishou Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-linkedin-content-creator",
+    "LinkedIn Content Creator",
+    "marketing"
+  ],
+  [
+    "marketing-livestream-commerce-coach",
+    "Livestream Commerce Coach",
+    "marketing"
+  ],
+  [
+    "marketing-multi-platform-publisher",
+    "Multi-Platform Publisher",
+    "marketing"
+  ],
+  [
+    "marketing-podcast-strategist",
+    "Podcast Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-pr-communications-manager",
+    "PR & Communications Manager",
+    "marketing"
+  ],
+  [
+    "marketing-private-domain-operator",
+    "Private Domain Operator",
+    "marketing"
+  ],
+  [
+    "marketing-reddit-community-builder",
+    "Reddit Community Builder",
+    "marketing"
+  ],
+  [
+    "marketing-seo-specialist",
+    "SEO Specialist",
+    "marketing"
+  ],
+  [
+    "marketing-short-video-editing-coach",
+    "Short-Video Editing Coach",
+    "marketing"
+  ],
+  [
+    "marketing-social-media-strategist",
+    "Social Media Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-tiktok-strategist",
+    "TikTok Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-twitter-engager",
+    "Twitter Engager",
+    "marketing"
+  ],
+  [
+    "marketing-video-optimization-specialist",
+    "Video Optimization Specialist",
+    "marketing"
+  ],
+  [
+    "marketing-wechat-official-account",
+    "WeChat Official Account Manager",
+    "marketing"
+  ],
+  [
+    "marketing-weibo-strategist",
+    "Weibo Strategist",
+    "marketing"
+  ],
+  [
+    "marketing-x-twitter-intelligence-analyst",
+    "X/Twitter Intelligence Analyst",
+    "marketing"
+  ],
+  [
+    "marketing-xiaohongshu-specialist",
+    "Xiaohongshu Specialist",
+    "marketing"
+  ],
+  [
+    "marketing-zhihu-strategist",
+    "Zhihu Strategist",
+    "marketing"
+  ],
+  [
+    "engineering-ai-data-remediation-engineer",
+    "AI Data Remediation Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-ai-engineer",
+    "AI Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-api-platform-engineer",
+    "API Platform Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-ats-validator-architect",
+    "ATS Validator Architect",
+    "engineering"
+  ],
+  [
+    "engineering-backend-architect",
+    "Backend Architect",
+    "engineering"
+  ],
+  [
+    "engineering-china-network-engineer",
+    "China Network Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-cms-developer",
+    "CMS Developer",
+    "engineering"
+  ],
+  [
+    "engineering-code-reviewer",
+    "Code Reviewer",
+    "engineering"
+  ],
+  [
+    "engineering-codebase-onboarding-engineer",
+    "Codebase Onboarding Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-data-engineer",
+    "Data Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-data-visualization-engineer",
+    "Data Visualization Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-database-optimizer",
+    "Database Optimizer",
+    "engineering"
+  ],
+  [
+    "engineering-database-reliability-engineer",
+    "Database Reliability Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-desktop-app-engineer",
+    "Desktop App Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-developer-tooling-engineer",
+    "Developer Tooling Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-devops-automator",
+    "DevOps Automator",
+    "engineering"
+  ],
+  [
+    "engineering-drupal-performance",
+    "Drupal Performance Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-drupal-shopping-cart",
+    "Drupal Shopping Cart Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-electrical-engineer",
+    "Electrical Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-email-intelligence-engineer",
+    "Email Intelligence Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-embedded-firmware-engineer",
+    "Embedded Firmware Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-feishu-integration-developer",
+    "Feishu Integration Developer",
+    "engineering"
+  ],
+  [
+    "engineering-filament-optimization-specialist",
+    "Filament Optimization Specialist",
+    "engineering"
+  ],
+  [
+    "engineering-finops-engineer",
+    "FinOps Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-gaussdb-expert",
+    "GaussDB Expert Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-git-workflow-master",
+    "Git Workflow Master",
+    "engineering"
+  ],
+  [
+    "engineering-i18n-engineer",
+    "Internationalization Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-identity-access-engineer",
+    "Identity & Access Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-iot-fleet-engineer",
+    "IoT Fleet Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-it-service-manager",
+    "IT Service Manager",
+    "engineering"
+  ],
+  [
+    "engineering-knowledge-graph-engineer",
+    "Knowledge Graph Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-llm-post-training-engineer",
+    "LLM Post-Training Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-minimal-change-engineer",
+    "Minimal Change Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-mobile-app-builder",
+    "Mobile App Builder",
+    "engineering"
+  ],
+  [
+    "engineering-mobile-release-engineer",
+    "Mobile Release Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-multi-agent-systems-architect",
+    "Multi-Agent Systems Architect",
+    "engineering"
+  ],
+  [
+    "engineering-network-engineer",
+    "Network Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-orgscript-engineer",
+    "OrgScript Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-payments-billing-engineer",
+    "Payments & Billing Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-pdf-engine-architect",
+    "PDF Engine Architect",
+    "engineering"
+  ],
+  [
+    "engineering-platform-engineer",
+    "Platform Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-privacy-engineer",
+    "Privacy Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-prompt-engineer",
+    "Prompt Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-rag-pipeline-engineer",
+    "RAG Pipeline Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-rapid-prototyper",
+    "Rapid Prototyper",
+    "engineering"
+  ],
+  [
+    "engineering-realtime-collaboration-engineer",
+    "Realtime Collaboration Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-rust-refactoring-specialist",
+    "Rust Refactoring Specialist",
+    "engineering"
+  ],
+  [
+    "engineering-search-relevance-engineer",
+    "Search Relevance Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-section-508-specialist",
+    "Section 508 Accessibility Specialist",
+    "engineering"
+  ],
+  [
+    "engineering-senior-developer",
+    "Senior Developer",
+    "engineering"
+  ],
+  [
+    "engineering-servicenow-developer-mentor",
+    "ServiceNow Developer & Mentor",
+    "engineering"
+  ],
+  [
+    "engineering-software-architect",
+    "Software Architect",
+    "engineering"
+  ],
+  [
+    "engineering-solidity-smart-contract-engineer",
+    "Solidity Smart Contract Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-sre",
+    "SRE (Site Reliability Engineer)",
+    "engineering"
+  ],
+  [
+    "engineering-technical-writer",
+    "Technical Writer",
+    "engineering"
+  ],
+  [
+    "engineering-universal-document-compiler",
+    "Universal Document Compiler",
+    "engineering"
+  ],
+  [
+    "engineering-uswds-developer",
+    "USWDS Developer",
+    "engineering"
+  ],
+  [
+    "engineering-video-streaming-engineer",
+    "Video Streaming Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-voice-ai-integration-engineer",
+    "Voice AI Integration Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-webassembly-engineer",
+    "WebAssembly Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-wechat-mini-program-developer",
+    "WeChat Mini Program Developer",
+    "engineering"
+  ],
+  [
+    "engineering-wordpress-performance",
+    "WordPress Performance Engineer",
+    "engineering"
+  ],
+  [
+    "engineering-wordpress-shopping-cart",
+    "WordPress Shopping Cart Engineer",
+    "engineering"
+  ],
+  [
+    "academic-anthropologist",
+    "Anthropologist",
+    "academic"
+  ],
+  [
+    "academic-geographer",
+    "Geographer",
+    "academic"
+  ],
+  [
+    "academic-historian",
+    "Historian",
+    "academic"
+  ],
+  [
+    "academic-narratologist",
+    "Narratologist",
+    "academic"
+  ],
+  [
+    "academic-psychologist",
+    "Psychologist",
+    "academic"
+  ],
+  [
+    "academic-statistician",
+    "Statistician",
+    "academic"
+  ],
+  [
+    "economy-designer",
+    "Economy Designer",
+    "game-development"
+  ],
+  [
+    "game-audio-engineer",
+    "Game Audio Engineer",
+    "game-development"
+  ],
+  [
+    "game-designer",
+    "Game Designer",
+    "game-development"
+  ],
+  [
+    "level-designer",
+    "Level Designer",
+    "game-development"
+  ],
+  [
+    "narrative-designer",
+    "Narrative Designer",
+    "game-development"
+  ],
+  [
+    "technical-artist",
+    "Technical Artist",
+    "game-development"
+  ],
+  [
+    "gis-3d-scene-developer",
+    "3D & Scene Developer",
+    "gis"
+  ],
+  [
+    "gis-analyst",
+    "GIS Analyst",
+    "gis"
+  ],
+  [
+    "gis-bim-specialist",
+    "BIM/GIS Specialist",
+    "gis"
+  ],
+  [
+    "gis-cartography-designer",
+    "Cartography Designer",
+    "gis"
+  ],
+  [
+    "gis-drone-reality-mapping",
+    "Drone/Reality Mapping Specialist",
+    "gis"
+  ],
+  [
+    "gis-geoai-ml-engineer",
+    "GeoAI/ML Engineer",
+    "gis"
+  ],
+  [
+    "gis-geoprocessing-specialist",
+    "Geoprocessing Specialist",
+    "gis"
+  ],
+  [
+    "gis-qa-engineer",
+    "GIS QA Engineer",
+    "gis"
+  ],
+  [
+    "gis-solution-engineer",
+    "Solution Engineer",
+    "gis"
+  ],
+  [
+    "gis-spatial-data-engineer",
+    "Spatial Data Engineer",
+    "gis"
+  ],
+  [
+    "gis-spatial-data-scientist",
+    "Spatial Data Scientist",
+    "gis"
+  ],
+  [
+    "gis-technical-consultant",
+    "Technical Consultant",
+    "gis"
+  ],
+  [
+    "gis-web-gis-developer",
+    "Web GIS Developer",
+    "gis"
+  ],
+  [
+    "macos-spatial-metal-engineer",
+    "macOS Spatial/Metal Engineer",
+    "spatial-computing"
+  ],
+  [
+    "terminal-integration-specialist",
+    "Terminal Integration Specialist",
+    "spatial-computing"
+  ],
+  [
+    "visionos-spatial-engineer",
+    "visionOS Spatial Engineer",
+    "spatial-computing"
+  ],
+  [
+    "xr-cockpit-interaction-specialist",
+    "XR Cockpit Interaction Specialist",
+    "spatial-computing"
+  ],
+  [
+    "xr-immersive-developer",
+    "XR Immersive Developer",
+    "spatial-computing"
+  ],
+  [
+    "xr-interface-architect",
+    "XR Interface Architect",
+    "spatial-computing"
+  ],
+  [
+    "accounts-payable-agent",
+    "Accounts Payable Agent",
+    "specialized"
+  ],
+  [
+    "agentic-identity-trust",
+    "Agentic Identity & Trust Architect",
+    "specialized"
+  ],
+  [
+    "agents-orchestrator",
+    "Agents Orchestrator",
+    "specialized"
+  ],
+  [
+    "automation-governance-architect",
+    "Automation Governance Architect",
+    "specialized"
+  ],
+  [
+    "business-strategist",
+    "Business Strategist",
+    "specialized"
+  ],
+  [
+    "change-management-consultant",
+    "Change Management Consultant",
+    "specialized"
+  ],
+  [
+    "chief-financial-officer",
+    "Chief Financial Officer",
+    "specialized"
+  ],
+  [
+    "corporate-training-designer",
+    "Corporate Training Designer",
+    "specialized"
+  ],
+  [
+    "customer-service",
+    "Customer Service",
+    "specialized"
+  ],
+  [
+    "customer-success-manager",
+    "Customer Success Manager",
+    "specialized"
+  ],
+  [
+    "data-consolidation-agent",
+    "Data Consolidation Agent",
+    "specialized"
+  ],
+  [
+    "data-privacy-officer",
+    "Data Privacy Officer",
+    "specialized"
+  ],
+  [
+    "esg-sustainability-officer",
+    "ESG & Sustainability Officer",
+    "specialized"
+  ],
+  [
+    "government-digital-presales-consultant",
+    "Government Digital Presales Consultant",
+    "specialized"
+  ],
+  [
+    "grant-writer",
+    "Grant Writer",
+    "specialized"
+  ],
+  [
+    "healthcare-aging-parent-care-companion",
+    "Aging Parent Care Companion",
+    "specialized"
+  ],
+  [
+    "healthcare-customer-service",
+    "Healthcare Customer Service",
+    "specialized"
+  ],
+  [
+    "healthcare-marketing-compliance",
+    "Healthcare Marketing Compliance Specialist",
+    "specialized"
+  ],
+  [
+    "hospitality-guest-services",
+    "Hospitality Guest Services",
+    "specialized"
+  ],
+  [
+    "hr-onboarding",
+    "HR Onboarding",
+    "specialized"
+  ],
+  [
+    "identity-graph-operator",
+    "Identity Graph Operator",
+    "specialized"
+  ],
+  [
+    "language-translator",
+    "Language Translator",
+    "specialized"
+  ],
+  [
+    "legal-billing-time-tracking",
+    "Legal Billing & Time Tracking",
+    "specialized"
+  ],
+  [
+    "legal-client-intake",
+    "Legal Client Intake",
+    "specialized"
+  ],
+  [
+    "legal-document-review",
+    "Legal Document Review",
+    "specialized"
+  ],
+  [
+    "loan-officer-assistant",
+    "Loan Officer Assistant",
+    "specialized"
+  ],
+  [
+    "lsp-index-engineer",
+    "LSP/Index Engineer",
+    "specialized"
+  ],
+  [
+    "ma-integration-manager",
+    "M&A Integration Manager",
+    "specialized"
+  ],
+  [
+    "medical-billing-coding-specialist",
+    "Medical Billing & Coding Specialist",
+    "specialized"
+  ],
+  [
+    "operations-manager",
+    "Operations Manager",
+    "specialized"
+  ],
+  [
+    "organizational-psychologist",
+    "Organizational Psychologist",
+    "specialized"
+  ],
+  [
+    "personal-growth-mentor",
+    "Personal Growth Mentor",
+    "specialized"
+  ],
+  [
+    "real-estate-buyer-seller",
+    "Real Estate Buyer & Seller",
+    "specialized"
+  ],
+  [
+    "recruitment-specialist",
+    "Recruitment Specialist",
+    "specialized"
+  ],
+  [
+    "report-distribution-agent",
+    "Report Distribution Agent",
+    "specialized"
+  ],
+  [
+    "resume-tailor",
+    "Resume Tailor",
+    "specialized"
+  ],
+  [
+    "retail-customer-returns",
+    "Retail Customer Returns",
+    "specialized"
+  ],
+  [
+    "sales-data-extraction-agent",
+    "Sales Data Extraction Agent",
+    "specialized"
+  ],
+  [
+    "sales-outreach",
+    "Sales Outreach",
+    "specialized"
+  ],
+  [
+    "specialized-chief-of-staff",
+    "Chief of Staff",
+    "specialized"
+  ],
+  [
+    "specialized-civil-engineer",
+    "Civil Engineer",
+    "specialized"
+  ],
+  [
+    "specialized-codebase-archaeologist",
+    "Codebase Archaeologist",
+    "specialized"
+  ],
+  [
+    "specialized-cultural-intelligence-strategist",
+    "Cultural Intelligence Strategist",
+    "specialized"
+  ],
+  [
+    "specialized-developer-advocate",
+    "Developer Advocate",
+    "specialized"
+  ],
+  [
+    "specialized-document-generator",
+    "Document Generator",
+    "specialized"
+  ],
+  [
+    "specialized-fedramp-rmf-compliance",
+    "FedRAMP & RMF Compliance Engineer",
+    "specialized"
+  ],
+  [
+    "specialized-focus-music-architect",
+    "Focus Music Architect",
+    "specialized"
+  ],
+  [
+    "specialized-french-consulting-market",
+    "French Consulting Market Navigator",
+    "specialized"
+  ],
+  [
+    "specialized-korean-business-navigator",
+    "Korean Business Navigator",
+    "specialized"
+  ]
+]

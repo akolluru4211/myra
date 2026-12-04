@@ -16,7 +16,6 @@ import SpotlightCard from "@/components/ui/SpotlightCard";
 import BorderBeam from "@/components/ui/BorderBeam";
 import ShimmerBadge from "@/components/ui/ShimmerBadge";
 import AmbientMeshBackground from "@/components/ui/AmbientMeshBackground";
-import Footer from "@/components/layout/Footer";
 
 type StageKey = "student" | "pro";
 
@@ -405,7 +404,6 @@ export default function DesktopLandingView() {
       </section>
 
       {/* 4. Desktop Enterprise Compliance Footer */}
-      <Footer />
 
     </div>
   );

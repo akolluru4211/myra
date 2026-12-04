@@ -71,7 +71,7 @@ export class MyraNeuralEngine {
 
     // 0A. Help & Support Inquiries
     if (/\b(help|support|contact|email|phone|grievance|complaint|reach out|customer service)\b/i.test(lower)) {
-      const email = scopedContext?.supportSnapshot?.supportEmail || "edworld.eden@gmail.com";
+      const email = scopedContext?.supportSnapshot?.supportEmail || "office@edworld.co.in";
       const portal = scopedContext?.supportSnapshot?.contactPath || "/contact";
       return {
         topicDetected: "Help & Support",

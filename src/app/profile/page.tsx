@@ -195,7 +195,7 @@ export default function ProfilePage() {
           setSyncedAccounts(JSON.parse(cached));
         }
 
-        const res = await fetch(`/api/integrations/connected-accounts?userId=${user.uid}`);
+        const res = await fetch("/api/integrations/connected-accounts");
         if (res.ok) {
           const json = await res.json();
           if (json.success && Array.isArray(json.data)) {
@@ -219,7 +219,7 @@ export default function ProfilePage() {
                 mapped.linkedin = {
                   connected: true,
                   profileUrl: acc.profileUrl || `https://linkedin.com/in/${acc.username}`,
-                  verified: true
+                  verified: false
                 };
               } else if (prov === "LEETCODE") {
                 const lcData = acc.data?.leetcode || acc.data || {};

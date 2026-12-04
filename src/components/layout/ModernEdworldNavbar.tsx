@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -195,7 +196,11 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
           "px-4 sm:px-8 py-1 flex items-center"
         )}
       >
-        <div className="flex w-full items-center justify-end">
+        <div className="flex w-full items-center justify-between gap-2 lg:justify-end">
+          <Link href={user ? "/dashboard" : "/"} aria-label="EdWorld Co. home" className="relative isolate inline-flex min-h-11 shrink-0 items-center px-1 lg:hidden">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-blue-400/70 blur-md" />
+            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black" />
+          </Link>
 
 
           {/* Right: Floating Action Buttons, Myra, Notifications & Auth/Menu */}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { visualCourses } from "@/lib/learn/visual-courses";
 import { 
   BookOpen, 
   Binary, 
@@ -164,7 +165,7 @@ export default function EdLearnHubPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                <div className="text-[11px] text-slate-600 font-mono">
+                <div className="text-[11px] text-slate-600">
                   Next Step: {activeCourse.progress.completedLessons}/{activeCourse.progress.totalLessons} lessons done
                 </div>
               </div>
@@ -210,6 +211,20 @@ export default function EdLearnHubPage() {
           </div>
         </div>
 
+        <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
+          <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual learning</h2>
+          <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+            {Object.entries(visualCourses).map(([slug, course]) => (
+              <li key={slug} className="border-b border-blue-100">
+                <Link href={`/learn/visual/${slug}`} className="block rounded-md py-4 hover:text-blue-800">
+                  <h3 className="flex items-center justify-between gap-2 text-base font-semibold">{course.title}<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-blue-700" /></h3>
+                  <p className="mt-1 text-sm text-slate-600">{course.summary}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Course Catalog Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {loading ? (
@@ -236,10 +251,10 @@ export default function EdLearnHubPage() {
                 <div className="space-y-4">
                   {/* Top Track & Level Badge */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-blue-200">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-blue-200">
                       {course.track} Track
                     </span>
-                    <span className="flex items-center gap-1 text-[11px] font-mono text-slate-500">
+                    <span className="flex items-center gap-1 text-[11px] text-slate-500">
                       <Clock className="w-3 h-3 text-[#2563EB]" />
                       <span>{course.estimatedHours} hrs</span>
                     </span>
@@ -282,7 +297,7 @@ export default function EdLearnHubPage() {
 
                   {/* Capstone Preview */}
                   <div className="space-y-1 border-l-2 border-blue-200 pl-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#2563EB] uppercase tracking-wider font-mono">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#2563EB] uppercase tracking-wider">
                       <Award className="w-3.5 h-3.5" />
                       <span>Capstone Credential</span>
                     </div>
@@ -296,7 +311,7 @@ export default function EdLearnHubPage() {
                 <div className="pt-5 border-t border-blue-100 mt-5 space-y-3">
                   {/* Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="text-slate-500">
                         {course.progress.completedLessons}/{course.progress.totalLessons} Lessons
                       </span>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getConnectedSkillContext } from "@/lib/ai/connected-skill-context";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 import { 
@@ -326,6 +327,10 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const skillContext = userId && (mode === "interview" || /\b(skill|career|interview|portfolio|github|leetcode|linkedin|r[eé]sum[eé]|preparation)s?\b/i.test(finalStudentQuery))
+        ? await getConnectedSkillContext(userId)
+        : "";
+
       // 3. Build adaptive prompt with learned memory, web data and strict tool registry
       const { systemPrompt, prompt } = buildMyraContextPrompt(
         finalStudentQuery,
@@ -335,7 +340,7 @@ export async function POST(req: NextRequest) {
       );
 
       const toolPrompt = formatToolRegistrySystemPrompt();
-      const combinedSystemPrompt = [systemPrompt, toolPrompt, studentRecordsContext].filter(Boolean).join("\n\n");
+      const combinedSystemPrompt = [systemPrompt, toolPrompt, studentRecordsContext, skillContext].filter(Boolean).join("\n\n");
 
       // 4. Generate AI response through centralized Myra Orchestration Service
       const orchestrationResult = await MyraOrchestrator.execute({

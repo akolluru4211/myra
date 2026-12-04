@@ -7,7 +7,6 @@ import { useAuth } from "@/lib/auth-context";
 import { CURRENT_TOS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/types";
 import ReconsentModal from "@/components/legal/ReconsentModal";
 import ModernEdworldNavbar from "@/components/layout/ModernEdworldNavbar";
-import ModernEdworldFooter from "@/components/layout/ModernEdworldFooter";
 import CurvySideDock from "@/components/layout/CurvySideDock";
 import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
@@ -146,9 +145,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <div className={cn("relative z-20", user && "pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0")}>
-        <ModernEdworldFooter />
-      </div>
 
       {/* Mobile Bottom Navigation for Authenticated Users */}
       {user && !isLandingPage && <MobileBottomNav />}

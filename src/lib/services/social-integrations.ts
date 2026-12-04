@@ -245,7 +245,7 @@ export function verifyLinkedInProfile(profileUrl: string): { success: boolean; d
   // 4. in/username
   // 5. raw username (e.g. 'adarsh-kolluru')
   let username = "";
-  const fullUrlMatch = trimmed.match(/(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)?linkedin\.com\/in\/([a-zA-Z0-9_-]+)/i);
+  const fullUrlMatch = trimmed.match(/^(?:https?:\/\/)?(?:[a-zA-Z0-9-]+\.)?linkedin\.com\/in\/([a-zA-Z0-9_-]{3,100})$/i);
   if (fullUrlMatch) {
     username = fullUrlMatch[1];
   } else if (/^in\/([a-zA-Z0-9_-]+)$/i.test(trimmed)) {
@@ -267,8 +267,7 @@ export function verifyLinkedInProfile(profileUrl: string): { success: boolean; d
     data: {
       username,
       profileUrl: `https://linkedin.com/in/${username}`,
-      verified: true,
-      lastVerifiedAt: new Date().toISOString()
+      verified: false
     }
   };
 }

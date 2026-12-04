@@ -12,6 +12,8 @@ const statusText: Record<StaffRun["status"], string> = {
 
 export default function StaffPage() {
   const [role, setRole] = useState<string>(staffRoles[0].id);
+  const [roleQuery, setRoleQuery] = useState("");
+  const visibleRoles = staffRoles.filter((item) => `${item.name} ${item.team} ${item.id}`.toLowerCase().includes(roleQuery.trim().toLowerCase()));
   const [brief, setBrief] = useState("");
   const [runs, setRuns] = useState<StaffRun[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,7 +101,7 @@ export default function StaffPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-blue-100 pb-6">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">AI staff</h1>
-          <p className="mt-2 text-slate-600">Assign work to EdWorld staff or Agency Agents specialists and review their drafts.</p>
+          <p className="mt-2 text-slate-600">Assign work to EdWorld’s AI staff and review their drafts.</p>
         </div>
         <Link href="/updates" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
           EdWorld updates <ArrowUpRight size={16} aria-hidden="true" />
@@ -107,18 +109,23 @@ export default function StaffPage() {
       </header>
 
       <div className="grid gap-8 py-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <nav aria-label="AI staff roles" className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1">
-          {staffRoles.map(item => {
+        <nav aria-label="AI staff roles" className="min-w-0">
+          <label htmlFor="staff-role-search" className="text-sm font-semibold">Find a role</label>
+          <input id="staff-role-search" type="search" value={roleQuery} onChange={event => setRoleQuery(event.target.value)} className="my-2 min-h-11 w-full rounded-lg border border-blue-200 bg-white px-3 text-base" />
+          <p className="mb-2 text-sm text-slate-600">{visibleRoles.length} roles</p>
+          <div className="grid max-h-80 grid-cols-2 gap-1 overflow-y-auto lg:max-h-[32rem] lg:grid-cols-1">
+          {visibleRoles.map(item => {
             const latest = runs.find(run => run.role_id === item.id);
             return (
               <button type="button" key={item.id} aria-pressed={role === item.id}
                 onClick={() => setRole(item.id)}
-                className={`min-h-11 min-w-0 rounded-lg px-3 py-2 text-left hover:bg-blue-50 ${role === item.id ? "bg-blue-50 text-blue-800" : "text-slate-950"}`}>
-                <span className="block break-words text-sm font-semibold">{item.name}</span>
+                className={`min-w-0 rounded-lg px-3 py-2 text-left hover:bg-blue-50 ${role === item.id ? "bg-blue-50 text-blue-800" : "text-slate-950"}`}>
+                <span className="block text-sm font-semibold">{item.name}</span>
                 <span className="block text-xs text-slate-600">{latest ? statusText[latest.status] : item.team}</span>
               </button>
             );
           })}
+          </div>
         </nav>
 
         <form onSubmit={assign} className="min-w-0 space-y-4" aria-busy={busy}>

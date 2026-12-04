@@ -23,8 +23,8 @@ export async function completeStaffAssignment(input: AICompletionOptions, oidcTo
         max_tokens: input.maxTokens,
       }),
       signal: AbortSignal.timeout(40_000),
-    });
-    const data = response.ok ? await response.json() : null;
+    }).catch(() => null);
+    const data = response?.ok ? await response.json().catch(() => null) : null;
     const content = data?.choices?.[0]?.message?.content;
     if (typeof content === "string" && content.trim()) {
       return { text: content, model: `Vercel AI Gateway (${model})` };

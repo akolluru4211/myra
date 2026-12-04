@@ -75,6 +75,7 @@ const SEGMENT_PUBLIC_PREFIXES = [
   "/certificate/",
   "/u/",
   "/portfolio/",
+  "/learn/visual/",
 ];
 
 // Exact public API endpoints
@@ -93,6 +94,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/landing",
   "/api/billing/webhook",
   "/api/jobs/maintenance",
+  "/api/jobs/employer-feeds",
   "/api/security/sentinel",
   "/api/career/paths",
   "/api/events",

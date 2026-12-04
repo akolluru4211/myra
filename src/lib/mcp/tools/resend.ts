@@ -18,7 +18,7 @@ export const resendTools: MCPToolDefinition[] = [
   {
     name: "resend_send_transactional_email",
     domain: "email",
-    description: "Sends an individual transactional or alert email via Resend to a recipient, with automatic routing/copying to edworld.eden@gmail.com.",
+    description: "Sends an individual transactional or alert email via Resend to a recipient, with automatic routing/copying to office@edworld.co.in.",
     requiredRoles: ["ADMIN", "SUPER_ADMIN", "FOUNDER", "HR", "EMPLOYEE", "CLIENT"],
     isSensitive: true,
     parameters: {
