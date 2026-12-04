@@ -68,19 +68,26 @@ export default function CourseOutlinePage() {
 
   const [course, setCourse] = useState<CourseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     async function fetchCourse() {
       if (!slug) return;
       try {
         setLoading(true);
-        const res = await fetch(`/api/edlearn/courses/${slug}`);
+        setCourse(null);
+        setLoadError(false);
+        const res = await fetch(`/api/edlearn/courses/${encodeURIComponent(slug)}`, { signal: AbortSignal.timeout(12_000) });
+        if (res.status === 404) return;
+        if (!res.ok) throw new Error("Course request failed");
         const data = await res.json();
         if (data.success && data.course) {
           setCourse(data.course);
+        } else {
+          setLoadError(true);
         }
-      } catch (err) {
-        console.warn("Failed to load course detail:", err);
+      } catch {
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -99,7 +106,7 @@ export default function CourseOutlinePage() {
   if (!course) {
     return (
       <div className="min-h-screen bg-[#F4F5FA] flex flex-col items-center justify-center p-6 text-center">
-        <h2 className="text-xl font-bold text-slate-800">Course Not Found</h2>
+        <h2 className="text-xl font-bold text-slate-800">{loadError ? "Course couldn’t load" : "Course not found"}</h2>
         <Link href="/learn" className="mt-4 px-4 py-2 rounded-xl bg-[#5C59E8] text-white text-xs font-bold">
           Back to EdLearn Catalog
         </Link>
@@ -116,42 +123,33 @@ export default function CourseOutlinePage() {
 
   return (
     <div className="min-h-screen bg-[#F4F5FA] font-sans text-slate-800 pb-20">
-      {/* Top Header */}
-      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/learn" className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-black font-display text-slate-900">{course.title}</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                {course.track} Track
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
+      <header className="border-b border-blue-100 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-6">
+          <Link href="/learn" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">
+            <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+            All courses
+          </Link>
+          {allLessons[0] && (
             <Link
-              href={`/learn/${course.slug}/${allLessons[0]?.id}`}
-              className="px-4 py-2 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs"
+              href={`/learn/${course.slug}/${allLessons.find((lesson) => lesson.id === course.userProgress?.current_lesson_id)?.id ?? allLessons[0].id}`}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 max-[360px]:w-full"
             >
-              <span>{completedCount > 0 ? "Resume Workspace" : "Start First Lesson"}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              {completedCount > 0 ? "Resume lesson" : "Start first lesson"}
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
-          </div>
+          )}
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
         {/* Course Banner */}
-        <div className="border-slate-200/80 p-6 sm:p-8 space-y-4 border-b">
+        <div className="border-b border-blue-100 px-1 pb-6 sm:px-3 sm:pb-8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-indigo-50 text-[#5C59E8] border border-indigo-100">
               Interactive Practical Track
             </span>
-            <div className="flex items-center gap-4 text-xs font-mono text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span className="flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#5C59E8]" />
                 {course.estimatedHours} hours
@@ -172,7 +170,7 @@ export default function CourseOutlinePage() {
 
           {/* Progress Tracker */}
           <div className="pt-2 space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
               <span className="text-slate-500 font-bold">
                 Overall Course Progress ({completedCount}/{totalLessons} Lessons)
               </span>
@@ -246,7 +244,7 @@ export default function CourseOutlinePage() {
                           </div>
                         </div>
 
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition-transform group-hover:translate-x-0.5" />
+                        <ChevronRight className="w-4 h-4 shrink-0 text-slate-300 group-hover:text-slate-600 transition-transform group-hover:translate-x-0.5" />
                       </Link>
                     );
                   })}

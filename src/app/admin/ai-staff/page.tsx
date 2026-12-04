@@ -99,7 +99,7 @@ export default function StaffPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-blue-100 pb-6">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">AI staff</h1>
-          <p className="mt-2 text-slate-600">Assign work to EdWorld’s AI staff and review their drafts.</p>
+          <p className="mt-2 text-slate-600">Assign work to EdWorld staff or Agency Agents specialists and review their drafts.</p>
         </div>
         <Link href="/updates" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
           EdWorld updates <ArrowUpRight size={16} aria-hidden="true" />
@@ -113,8 +113,8 @@ export default function StaffPage() {
             return (
               <button type="button" key={item.id} aria-pressed={role === item.id}
                 onClick={() => setRole(item.id)}
-                className={`min-w-0 rounded-lg px-3 py-2 text-left hover:bg-blue-50 ${role === item.id ? "bg-blue-50 text-blue-800" : "text-slate-950"}`}>
-                <span className="block text-sm font-semibold">{item.name}</span>
+                className={`min-h-11 min-w-0 rounded-lg px-3 py-2 text-left hover:bg-blue-50 ${role === item.id ? "bg-blue-50 text-blue-800" : "text-slate-950"}`}>
+                <span className="block break-words text-sm font-semibold">{item.name}</span>
                 <span className="block text-xs text-slate-600">{latest ? statusText[latest.status] : item.team}</span>
               </button>
             );

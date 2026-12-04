@@ -155,7 +155,7 @@ export default function EdLearnHubPage() {
               <div className="pt-2 flex items-center gap-3 flex-wrap">
                 <Link
                   href={`/learn/${activeCourse.slug}`}
-                  className="px-5 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer"
+                  className="min-h-11 px-4 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-white" />
                   <span>
@@ -175,7 +175,7 @@ export default function EdLearnHubPage() {
         {/* Filter & Search Bar */}
         <div className="pb-3 border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-3 border-b">
           {/* Track Filter Buttons */}
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
             {[
               { id: "all", label: "All Tracks" },
               { id: "dsa", label: "DSA" },
@@ -211,7 +211,7 @@ export default function EdLearnHubPage() {
         </div>
 
         {/* Course Catalog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {loading ? (
             <div className="col-span-full py-16 text-center text-sm text-slate-600">
               Loading courses…

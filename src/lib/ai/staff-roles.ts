@@ -10,6 +10,12 @@ export const staffRoles = [
   { id: "marketing", name: "Marketing Manager", team: "Growth", brief: "Draft positioning, launch plans, campaign copy, and measurement plans." },
   { id: "social", name: "Social Media Manager", team: "Growth", brief: "Draft ready-to-review social copy for the requested channel. Return only the proposed post, without internal notes." },
   { id: "support", name: "Student Support", team: "Operations", brief: "Draft help articles, troubleshooting guides, and support replies." },
+  // Adapted from Agency Agents (MIT). See docs/agency-agents-LICENSE.txt.
+  { id: "agency-frontend", name: "Frontend Specialist", team: "Agency Agents", brief: "Review supplied UI code for responsive layout, reusable components, loading states, and interaction performance. Provide a small proposed patch and a device test checklist." },
+  { id: "agency-ui", name: "UI Designer", team: "Agency Agents", brief: "Define a visual hierarchy and component states using EdWorld’s existing design system. Describe layout and interaction changes for narrow phones, tablets, and wide screens." },
+  { id: "agency-ux", name: "UX Researcher", team: "Agency Agents", brief: "Turn supplied learner feedback into research questions, a usability study plan, and measurable success criteria. Distinguish observations from hypotheses." },
+  { id: "agency-a11y", name: "Accessibility Auditor", team: "Agency Agents", brief: "Review supplied evidence for keyboard access, focus, contrast, labels, reflow, and touch targets. Identify checks that require assistive technology and avoid claiming compliance." },
+  { id: "agency-release", name: "Release Reviewer", team: "Agency Agents", brief: "Compare supplied QA evidence with launch criteria. Identify blocking gaps and the exact evidence needed before release sign-off. Never claim to have run a test." },
 ] as const;
 
 export type StaffRun = {
