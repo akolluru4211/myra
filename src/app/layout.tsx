@@ -6,6 +6,13 @@ import { ToastProvider } from "@/lib/toast-context";
 import AppShell from "@/components/AppShell";
 import OfflineNotice from "@/components/ui/OfflineNotice";
 
+const chewy = localFont({
+  src: "./fonts/chewy-latin.woff2",
+  variable: "--font-page-title",
+  display: "swap",
+  weight: "400",
+});
+
 const inter = localFont({
   src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-sans",
@@ -107,7 +114,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth font-sans`}>
+    <html lang="en" className={`${inter.variable} ${chewy.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth font-sans`}>
       <body className="min-h-screen flex flex-col bg-white text-black antialiased selection:bg-[#2563EB] selection:text-white">
         <AuthProvider>
           <ToastProvider>

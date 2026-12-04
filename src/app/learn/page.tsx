@@ -52,25 +52,39 @@ export default function EdLearnHubPage() {
   const [courses, setCourses] = useState<EdLearnCatalogCourse[]>([]);
   const [selectedTrack, setSelectedTrack] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12_000);
+    let mounted = true;
+
     async function loadCatalog() {
+      setLoading(true);
+      setCatalogError(false);
       try {
-        setLoading(true);
-        const res = await fetch("/api/edlearn/catalog");
-        const data = await res.json();
-        if (data.success && Array.isArray(data.courses)) {
-          setCourses(data.courses);
-        }
-      } catch (err) {
-        console.warn("Failed to load EdLearn catalog:", err);
+        const response = await fetch("/api/edlearn/catalog", { signal: controller.signal });
+        if (!response.ok) throw new Error("Catalog request failed");
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.courses)) throw new Error("Catalog response was invalid");
+        if (mounted) setCourses(data.courses);
+      } catch {
+        if (mounted) setCatalogError(true);
       } finally {
-        setLoading(false);
+        clearTimeout(timeout);
+        if (mounted) setLoading(false);
       }
     }
-    loadCatalog();
-  }, []);
+
+    void loadCatalog();
+    return () => {
+      mounted = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [catalogAttempt]);
 
   const filteredCourses = courses.filter((c) => {
     const matchesTrack = selectedTrack === "all" || c.track.toLowerCase() === selectedTrack.toLowerCase();
@@ -126,14 +140,14 @@ export default function EdLearnHubPage() {
       {/* Main Container */}
       <div className="w-full pt-6 space-y-6">
         {/* Hero Section */}
-        <div className="border-b border-blue-100 pb-6 text-black">
+        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 px-5 py-8 text-slate-950 sm:px-8 sm:py-10">
           <div className="relative z-10 max-w-3xl space-y-3">
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-black leading-tight">
-              Master High-Yield Industry Skills Through Active Practice
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl text-slate-950">
+              Build skills by doing
             </h1>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
-              Zero fluff, hands-on engineering tracks. Learn each core concept in minutes, practice in isolated sandboxes with instant test feedback, get staged Myra hints, and prove your ability with an accredited capstone.
+            <p className="max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
+              Learn a concept, practice with instant feedback, and get hints from Myra when you’re stuck. Put what you’ve learned to work in a capstone project.
             </p>
 
             {/* Prominent "Continue Learning" Action for Returning Students */}
@@ -199,8 +213,15 @@ export default function EdLearnHubPage() {
         {/* Course Catalog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {loading ? (
-            <div className="col-span-full py-16 text-center text-slate-400 font-mono text-xs">
-              Loading EdLearn practical tracks...
+            <div className="col-span-full py-16 text-center text-sm text-slate-600">
+              Loading courses…
+            </div>
+          ) : catalogError ? (
+            <div className="col-span-full py-12 text-center text-sm text-slate-700">
+              <p role="alert">Courses couldn’t load. Try again in a moment.</p>
+              <button type="button" onClick={() => setCatalogAttempt((attempt) => attempt + 1)} className="mt-3 min-h-11 rounded-full border border-blue-200 px-5 font-semibold text-blue-800 hover:bg-blue-50">
+                Retry
+              </button>
             </div>
           ) : filteredCourses.length === 0 ? (
             <div className="col-span-full py-16 text-center text-slate-400 text-sm">

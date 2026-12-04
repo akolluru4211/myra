@@ -113,8 +113,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       className={cn(
         "min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
         sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-24",
-        "text-black",
-        "bg-white"
+        "bg-background text-foreground"
       )}
     >
       <a
@@ -140,7 +139,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           "flex-1 outline-none relative z-10 has-[[data-page-loading]]:z-auto",
           isLandingPage
             ? "w-full"
-            : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8",
+            : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9",
           Boolean(user && !isLandingPage) && "pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-6"
         )}
       >

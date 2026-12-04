@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: #f7f9fc;
+    --background: #f8faff;
     --foreground: #0f172a;
     --border: #dbe4f0;
     --card: #ffffff;
@@ -74,6 +74,16 @@
   button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 
   :focus-visible { outline: 3px solid rgba(37, 99, 235, .38); outline-offset: 3px; }
+}
+
+/* Use the rounded display face for page titles and retain the reading fonts for dense UI. */
+h1,
+h1.font-display {
+  font-family: var(--font-page-title), var(--font-display), "Segoe UI", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
 @layer components {
