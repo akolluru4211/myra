@@ -27,6 +27,9 @@ const jetbrainsMono = localFont({
   weight: "100 800",
 });
 
+// The page CSP uses a per-request nonce, so HTML must render per request.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#ffffff",
   width: "device-width",

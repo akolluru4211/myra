@@ -27,12 +27,13 @@ import {
 } from "lucide-react";
 
 export default function NetworkPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"all" | "students" | "professionals" | "connections" | "pending">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSkillFilter, setSelectedSkillFilter] = useState<string>("All");
   const [loading, setLoading] = useState(true);
+  const [memberError, setMemberError] = useState(false);
 
   const [students, setStudents] = useState<PublicUserProfile[]>([]);
   const [professionals, setProfessionals] = useState<PublicUserProfile[]>([]);
@@ -49,21 +50,22 @@ export default function NetworkPage() {
   // Fetch real network members from database
   const loadNetworkData = useCallback(async (query = "") => {
     setLoading(true);
+    setMemberError(false);
     try {
       const url = `/api/network/members?query=${encodeURIComponent(query)}`;
       const headers: Record<string, string> = {};
       if (user?.uid) {
         headers["x-user-id"] = user.uid;
       }
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) throw new Error("Member directory unavailable");
       const data = await res.json();
 
-      if (data.success) {
-        setStudents(data.students || []);
-        setProfessionals(data.professionals || []);
-      }
+      if (!data.success) throw new Error("Member directory unavailable");
+      setStudents(data.students || []);
+      setProfessionals(data.professionals || []);
     } catch (err) {
-      console.warn("Failed to load network members:", err);
+      setMemberError(true);
     } finally {
       setLoading(false);
     }
@@ -88,19 +90,14 @@ export default function NetworkPage() {
   }, [user]);
 
   useEffect(() => {
-    loadNetworkData();
-    if (user) {
-      loadConnections();
-    }
-  }, [user, loadNetworkData, loadConnections]);
+    if (user) void loadConnections();
+  }, [user, loadConnections]);
 
-  // Handle Search Debounce
   useEffect(() => {
-    const handler = setTimeout(() => {
-      loadNetworkData(searchQuery);
-    }, 250);
+    if (!user) return;
+    const handler = setTimeout(() => void loadNetworkData(searchQuery), 250);
     return () => clearTimeout(handler);
-  }, [searchQuery, loadNetworkData]);
+  }, [user, searchQuery, loadNetworkData]);
 
   // Trigger Toast Notification
   const showToast = (message: string, type: "success" | "info" = "success") => {
@@ -349,7 +346,12 @@ export default function NetworkPage() {
         </div>
 
         {/* Member Cards Grid */}
-        {loading ? (
+        {!authLoading && !user ? (
+          <div className="py-10 text-center">
+            <p className="mb-3 text-slate-700">Sign in to browse the member directory.</p>
+            <Link href="/login?redirectUrl=%2Fnetwork" className="font-semibold text-blue-700 underline">Sign in</Link>
+          </div>
+        ) : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className=" rounded-3xl p-6 border border-blue-100 animate-pulse space-y-4 ">
@@ -363,6 +365,11 @@ export default function NetworkPage() {
                 <div className="h-8 bg-blue-50 rounded-xl"></div>
               </div>
             ))}
+          </div>
+        ) : memberError ? (
+          <div className="py-10 text-center">
+            <p role="alert" className="mb-3 text-slate-700">The member directory couldn’t load.</p>
+            <button type="button" onClick={() => void loadNetworkData(searchQuery)} className="font-semibold text-blue-700 underline">Retry</button>
           </div>
         ) : displayedList.length === 0 ? (
           <div className="py-10 text-center max-w-md mx-auto space-y-4  text-black">

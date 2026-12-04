@@ -211,11 +211,7 @@ function renderPage(req: NextRequest, requestId: string, headers?: Headers, rewr
     return rewriteUrl ? NextResponse.rewrite(rewriteUrl, init) : NextResponse.next(init);
   };
   const billingCheckout = path === "/settings/billing";
-  const needsNonce = process.env.NODE_ENV === "production" &&
-    (
-      ["/", "/login", "/auth/login", "/signup", "/auth/signup", "/onboarding", "/dashboard", "/opportunities", "/hackathons",
-        "/profile/applied", "/settings/billing", "/admin/billing-settlements"].includes(path)
-    );
+  const needsNonce = process.env.NODE_ENV === "production";
   if (!needsNonce) return applySecurityHeaders(forward(headers), requestId, undefined, billingCheckout);
 
   headers ??= new Headers(req.headers);
@@ -441,8 +437,7 @@ export async function middleware(req: NextRequest) {
     // Preserve query parameters on rewrites
     const rewriteUrl = new URL(subdomainRewriteTarget, req.url);
     rewriteUrl.search = req.nextUrl.search;
-    const res = NextResponse.rewrite(rewriteUrl);
-    return applySecurityHeaders(res, requestId);
+    return renderPage(req, requestId, undefined, rewriteUrl);
   }
 
   // ---------------------------------------------------------------------------
