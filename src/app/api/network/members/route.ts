@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
           blockedUserIds.push(b.blocker_id === currentUserId ? b.blocked_id : b.blocker_id);
         });
       } catch (blockErr) {
-        console.warn("[User Blocks Query Note]:", blockErr);
+        throw blockErr;
       }
     }
 
@@ -40,13 +40,17 @@ export async function GET(req: NextRequest) {
       SELECT 
         p.id,
         p.name,
+        p.avatar_url,
+        CASE WHEN p.show_college IS DISTINCT FROM false THEN COALESCE(p.college, p.institution) END AS college,
+        CASE WHEN p.show_college IS DISTINCT FROM false THEN p.degree END AS degree,
+        CASE WHEN p.show_experience IS DISTINCT FROM false THEN COALESCE(p.company, p.current_company) END AS company,
         p.username,
         p.age_band,
         p.headline,
         p.bio,
         p.grade_level,
         p.career_stage,
-        p.interests,
+        CASE WHEN p.show_skills IS DISTINCT FROM false THEN p.interests END AS interests,
         p.is_mentor,
         p.mentor_tags,
         p.is_public,
@@ -59,7 +63,9 @@ export async function GET(req: NextRequest) {
       LEFT JOIN public.users u ON u.id = p.id
       WHERE p.is_public = true
         AND (p.career_stage IS NULL OR LOWER(p.career_stage) != 'junior')
-        AND p.age_band = '18+'
+        AND COALESCE(p.age_band, u.age_band) = '18+'
+        AND p.show_in_network IS DISTINCT FROM false
+        AND UPPER(COALESCE(p.visibility, 'PUBLIC')) = 'PUBLIC'
       ORDER BY p.created_at DESC
     `);
 
@@ -67,7 +73,6 @@ export async function GET(req: NextRequest) {
 
     // Filter out current user and blocked users
     const validProfiles = rawProfiles.filter((p: any) => {
-      if (currentUserId && p.id === currentUserId) return false;
       if (blockedUserIds.includes(p.id)) return false;
       return true;
     });
@@ -139,7 +144,7 @@ export async function GET(req: NextRequest) {
       // Parse skills safely from interests JSON array (zero fabricated fallbacks)
       let parsedSkills: string[] = [];
       if (Array.isArray(p.interests)) {
-        parsedSkills = p.interests.map((i: any) => (typeof i === "string" ? i : i.name || i.id)).filter(Boolean);
+        parsedSkills = p.interests.map((i: any) => (typeof i === "string" ? i : i?.name)).filter((skill: unknown) => typeof skill === "string" && Boolean(skill.trim()));
       }
 
       // Compute mutual connections with current user
@@ -167,7 +172,7 @@ export async function GET(req: NextRequest) {
       }
 
       const displayName = p.name || p.username || "Member";
-      const displayUsername = p.username || displayName.toLowerCase().replace(/\s+/g, "_");
+      const displayUsername = p.username || p.id;
 
       return {
         userId: p.id,
@@ -179,10 +184,10 @@ export async function GET(req: NextRequest) {
         bio: p.bio || undefined,
         role: userType,
         userType,
-        college: p.grade_level || p.grade || undefined,
-        degree: undefined,
+        college: p.college || undefined,
+        degree: p.degree || undefined,
         currentRole: p.headline || undefined,
-        company: undefined,
+        company: p.company || undefined,
         skills: parsedSkills,
         timetable: [],
         isPublic: true,
@@ -238,6 +243,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[Network Members Exception]:", err);
-    return NextResponse.json({ success: false, error: err.message || "Internal error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Member directory unavailable." }, { status: 500 });
   }
 }

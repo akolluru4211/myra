@@ -348,7 +348,7 @@ export default function NetworkPage() {
         {/* Member Cards Grid */}
         {!authLoading && !user ? (
           <div className="py-10 text-center">
-            <p className="mb-3 text-slate-700">Sign in to browse the member directory.</p>
+            <p className="mb-3 text-slate-700">Sign in to find students and professionals who have shared their EdWorld profiles.</p>
             <Link href="/login?redirectUrl=%2Fnetwork" className="font-semibold text-blue-700 underline">Sign in</Link>
           </div>
         ) : loading ? (
@@ -405,6 +405,7 @@ export default function NetworkPage() {
                 .slice(0, 2)
                 .toUpperCase();
 
+              const isOwnProfile = member.userId === user?.uid;
               const isConnected = member.connectionStatus === "accepted";
               const isPendingSent = member.connectionStatus === "pending_sent";
               const isPendingReceived = member.connectionStatus === "pending_received";
@@ -498,7 +499,7 @@ export default function NetworkPage() {
 
                   {/* Card Action Buttons */}
                   <div className="mt-5 pt-3.5 border-t border-blue-100 flex items-center gap-2">
-                    {/* View Full Profile & QR Modal */}
+                    {isOwnProfile ? <Link href="/profile" className="text-xs font-semibold text-blue-700">Your public profile · Edit profile</Link> : <>
                     <button
                       onClick={() => setSelectedUserDetail(member)}
                       className="py-2 px-3 rounded-xl bg-blue-100 hover:bg-white/15 text-black text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border border-blue-100"
@@ -568,6 +569,7 @@ export default function NetworkPage() {
                         )}
                       </button>
                     )}
+                    </>}
                   </div>
                 </div>
               );
