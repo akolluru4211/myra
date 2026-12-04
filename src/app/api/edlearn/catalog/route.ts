@@ -78,7 +78,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       courses: filtered,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err: any) {
     console.error("[EdLearn Catalog Error]:", err);
     return NextResponse.json({ success: false, error: "Failed to retrieve EdLearn catalog" }, { status: 500 });

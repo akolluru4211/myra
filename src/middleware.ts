@@ -103,6 +103,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/ai/myra",
   "/api/ai/ocr",
   "/api/learn",
+  "/api/edlearn/catalog",
   "/api/certificates",
   "/api/feature-flags",
   "/api/edmail/check-username",
