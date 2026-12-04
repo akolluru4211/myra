@@ -14,6 +14,7 @@ export interface EntitlementCheckResult {
   reservationId?: string;
   resetTime?: string;
   unavailable?: boolean;
+  retryable?: boolean;
 }
 
 export interface EntitlementReservationResult {
@@ -26,6 +27,7 @@ export interface EntitlementReservationResult {
   reservationId?: string;
   resetTime?: string;
   unavailable?: boolean;
+  retryable?: boolean;
 }
 
 /**
@@ -170,6 +172,17 @@ export async function reserveEntitlement(
       plan: "free",
       status: "lapsed",
       reason: "Authentication required."
+    };
+  }
+
+  if (process.env.NODE_ENV === "development" && !(process.env.DATABASE_URL || process.env.POSTGRES_URL)) {
+    return {
+      allowed: false,
+      plan: "free",
+      status: "active",
+      unavailable: true,
+      retryable: false,
+      reason: "Myra needs a database connection on localhost. Add DATABASE_URL or POSTGRES_URL to .env.local, then restart the dev server.",
     };
   }
 

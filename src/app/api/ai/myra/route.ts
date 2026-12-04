@@ -203,7 +203,7 @@ export async function POST(req: NextRequest) {
           {
             error: "SERVICE_UNAVAILABLE",
             message: reservation.reason || "Entitlement service is temporarily unavailable. Please try again shortly.",
-            retryable: true,
+            retryable: reservation.retryable !== false,
           },
           { status: 503 }
         );

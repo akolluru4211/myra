@@ -403,7 +403,7 @@ export default function MyraChatbot({ showLauncher = true, initiallyOpen = false
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           status: "error",
           errorData: {
-            canRetry: true,
+            canRetry: data.retryable !== false,
             failedPrompt: textToSend.trim(),
           },
         };
@@ -843,15 +843,14 @@ export default function MyraChatbot({ showLauncher = true, initiallyOpen = false
 
                     {/* Temporary Error with Retry State */}
                     {msg.status === "error" && msg.errorData?.canRetry && msg.errorData.failedPrompt && (
-                      <div className="mt-3 pt-3 border-t border-neutral-200 flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-slate-700">Temporary network or service issue</span>
+                      <div className="mt-3 pt-3 border-t border-neutral-200 flex justify-end">
                         <button
                           type="button"
                           onClick={() => handleSend(msg.errorData?.failedPrompt)}
                           disabled={isLoading}
                           className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#efeeeb] hover:bg-[#e5e3df] text-black font-medium text-xs transition-colors cursor-pointer border border-neutral-200"
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <RotateCcw aria-hidden="true" className="w-3 h-3" />
                           <span>Retry</span>
                         </button>
                       </div>
