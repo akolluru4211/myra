@@ -84,13 +84,14 @@ export default function UserProfileDetailModal({
       />
 
       <div className="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
-        <div className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-[#0C101A] text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
+        <div role="dialog" aria-labelledby="network-profile-title" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }} className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-[#0C101A] text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
           {/* Top Banner & Header */}
           <div className="relative bg-[#080B11] p-6 sm:p-7 text-white border-b border-white/10">
             <button
               onClick={onClose}
               className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close profile modal"
+              autoFocus
             >
               <X className="w-5 h-5" />
             </button>
@@ -113,7 +114,7 @@ export default function UserProfileDetailModal({
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-bold text-white truncate font-display">
+                    <h2 id="network-profile-title" className="text-lg sm:text-xl font-bold text-white truncate font-display">
                       {user.name}
                     </h2>
                     {user.edId && (
@@ -204,7 +205,7 @@ export default function UserProfileDetailModal({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-indigo-300 text-[10px] uppercase font-bold tracking-wider">
                     <Sparkles className="w-3 h-3 text-indigo-400" />
-                    <span>Public Student Portfolio</span>
+                    <span>Public portfolio</span>
                   </div>
                   <div className="font-mono text-xs font-bold text-white truncate mt-0.5">
                     {portfolioDisplayUrl}
@@ -235,8 +236,9 @@ export default function UserProfileDetailModal({
                 </button>
 
                 <Link
-                  href={`/${username}`}
+                  href={`/${encodeURIComponent(username)}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-md"
                 >
                   <span>Open</span>

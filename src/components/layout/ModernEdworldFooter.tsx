@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 const columns = [
@@ -49,6 +50,12 @@ export default function ModernEdworldFooter() {
 
   return (
     <footer className="w-full border-t-2 border-blue-300 bg-gradient-to-br from-blue-100 via-blue-50 to-white text-black">
+      <div className="border-b border-blue-200 px-4 py-5 sm:px-6 xl:px-8">
+        <Link href="/" className="inline-flex items-center gap-3 rounded-lg font-display text-lg font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
+          <Image src="/images/edworld-mark.png" alt="" width={40} height={40} className="rounded-xl bg-black" />
+          EdWorld Co.
+        </Link>
+      </div>
       <div className="grid grid-cols-1 gap-8 px-4 py-9 sm:grid-cols-2 sm:px-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(15rem,1.35fr)] xl:px-8">
         {columns.map((groups) => (
           <div key={groups[0].title} className="grid content-start gap-6">

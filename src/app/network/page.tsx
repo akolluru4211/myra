@@ -6,7 +6,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { PublicUserProfile } from "@/lib/types";
-import EdIdBadge from "@/components/ui/EdIdBadge";
 import UserProfileDetailModal from "@/components/networking/UserProfileDetailModal";
 import DirectMessageModal from "@/components/networking/DirectMessageModal";
 import {
@@ -14,16 +13,10 @@ import {
   Search,
   UserPlus,
   Check,
-  GraduationCap,
-  Building2,
-  MapPin,
   Clock,
-  ArrowUpRight,
   Filter,
   CheckCircle2,
-  MessageSquare,
-  Globe,
-  Sparkles
+  Globe
 } from "lucide-react";
 
 export default function NetworkPage() {
@@ -411,167 +404,57 @@ export default function NetworkPage() {
               const isPendingReceived = member.connectionStatus === "pending_received";
 
               return (
-                <div
-                  key={member.userId}
-                  className="border-b border-blue-100 py-5 transition-all flex flex-col justify-between group  text-black"
-                >
-                  <div className="space-y-3.5">
-                    {/* Top Identity Header */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative">
-                          {member.avatarUrl ? (
-                            <img
-                              src={member.avatarUrl}
-                              alt={member.name}
-                              className="w-11 h-11 rounded-2xl object-cover border border-blue-200"
-                            />
-                          ) : (
-                            <div className="w-11 h-11 rounded-2xl bg-blue-100 border border-blue-200 text-black flex items-center justify-center font-bold text-xs font-display">
-                              {initials}
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-black truncate leading-tight font-display">
-                            {member.name}
-                          </h3>
-                          <p className="text-[11px] text-slate-600 truncate mt-0.5 font-normal">
-                            {member.headline || (member.userType === "STUDENT" ? "Student" : "Technology Professional")}
-                          </p>
-                          {member.edId && (
-                            <div className="mt-1">
-                              <EdIdBadge userId={member.userId} customId={member.edId} size="sm" variant="pill" />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <span
-                        className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-slate-600 border border-blue-100 shrink-0 font-mono"
-                      >
-                        {member.userType === "STUDENT" ? "Student" : "Career"}
-                      </span>
-                    </div>
-
-                    {/* Metadata tags */}
-                    <div className="space-y-1 text-xs text-slate-600 pt-1">
-                      {member.college && (
-                        <div className="flex items-center gap-1.5 text-[11px] truncate">
-                          <GraduationCap className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                          <span className="truncate">{member.college}</span>
-                        </div>
-                      )}
-                      {member.company && (
-                        <div className="flex items-center gap-1.5 text-[11px] truncate">
-                          <Building2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                          <span className="truncate">{member.company}</span>
-                        </div>
-                      )}
-                      {member.location && (
-                        <div className="flex items-center gap-1.5 text-[11px] truncate">
-                          <MapPin className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                          <span className="truncate">{member.location}</span>
-                        </div>
+                <article key={member.userId} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white text-slate-950">
+                  <div aria-hidden="true" className="h-20 bg-gradient-to-r from-blue-200 via-sky-100 to-white" />
+                  <div className="flex flex-1 flex-col px-5 pb-5">
+                    <div className="-mt-12 mb-4 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-blue-100 text-2xl font-semibold text-blue-900 relative">
+                      <span aria-hidden="true">{initials}</span>
+                      {member.avatarUrl && (
+                        <img
+                          src={member.avatarUrl}
+                          alt=""
+                          width={96}
+                          height={96}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(event) => { event.currentTarget.hidden = true; }}
+                          className="absolute inset-0 size-full object-cover"
+                        />
                       )}
                     </div>
+                    <h3 className="break-words text-lg font-semibold leading-tight">{member.name}</h3>
+                    {member.headline && <p className="mt-1 break-words text-sm text-slate-700">{member.headline}</p>}
+                    {member.bio?.trim() && <p className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-slate-600">{member.bio.trim()}</p>}
 
-                    {/* Skills preview */}
-                    {member.skills && member.skills.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {member.skills.slice(0, 3).map((sk, sIdx) => (
-                          <span
-                            key={sIdx}
-                            className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-slate-600 border border-blue-100"
-                          >
-                            {sk}
-                          </span>
-                        ))}
-                        {member.skills.length > 3 && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 border border-blue-100 text-slate-600">
-                            +{member.skills.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Card Action Buttons */}
-                  <div className="mt-5 pt-3.5 border-t border-blue-100 flex items-center gap-2">
-                    {isOwnProfile ? <Link href="/profile" className="text-xs font-semibold text-blue-700">Your public profile · Edit profile</Link> : <>
-                    <button
-                      onClick={() => setSelectedUserDetail(member)}
-                      className="py-2 px-3 rounded-xl bg-blue-100 hover:bg-white/15 text-black text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer border border-blue-100"
-                      title="View Profile & QR code"
-                    >
-                      <span>Profile</span>
-                    </button>
-
-                    {/* Direct Public Portfolio Link */}
-                    <Link
-                      href={`/${member.username || member.userId}`}
-                      target="_blank"
-                      className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-black text-xs font-bold transition-all flex items-center justify-center gap-1.5 "
-                      title="View colorful public portfolio"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-200" />
-                      <span>Portfolio</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-black/80" />
-                    </Link>
-
-                    {/* Direct Message (E2E DM) */}
-                    <Link
-                      href={`/messages?peerId=${member.userId}`}
-                      className="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-100 text-slate-600 hover:text-black transition-all shadow-sm"
-                      title="Send Direct Message"
-                    >
-                      <MessageSquare className="w-4 h-4 text-slate-600" />
-                    </Link>
-
-                    {/* Connect / Pending Action */}
-                    {isPendingReceived ? (
+                    <div className="mt-auto flex flex-wrap gap-2 pt-5">
                       <button
-                        onClick={() => handleAcceptConnection(member.connectionId || "", member.name)}
-                        disabled={actionInProgress === member.connectionId}
-                        className="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-black text-xs font-bold transition-all flex items-center gap-1 cursor-pointer "
+                        type="button"
+                        onClick={() => setSelectedUserDetail(member)}
+                        aria-label={`View ${member.name}'s profile`}
+                        className="min-h-11 flex-1 rounded-full border border-blue-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
                       >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Accept</span>
+                        Profile
                       </button>
-                    ) : (
-                      <button
-                        onClick={() => handleConnect(member.userId)}
-                        disabled={isConnected || isPendingSent || actionInProgress === member.userId}
-                        className={`py-2 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border shadow-sm cursor-pointer ${
-                          isConnected
-                            ? "bg-blue-50 text-slate-600 border-blue-100 cursor-default"
-                            : isPendingSent
-                            ? "bg-blue-50 text-slate-600 border-blue-100 cursor-default"
-                            : "bg-blue-50 hover:bg-blue-100 text-black border-blue-100 cursor-pointer"
-                        }`}
-                      >
-                        {isConnected ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                            <span>Connected</span>
-                          </>
-                        ) : isPendingSent ? (
-                          <>
-                            <Clock className="w-3.5 h-3.5 text-slate-600" />
-                            <span>Pending</span>
-                          </>
-                        ) : (
-                          <>
-                            <UserPlus className="w-3.5 h-3.5 text-black" />
-                            <span>Connect</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                    </>}
+                      {isOwnProfile ? (
+                        <Link href="/profile" className="grid min-h-11 flex-1 place-items-center rounded-full bg-blue-50 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-100">
+                          Edit profile
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isConnected || isPendingSent || actionInProgress === (isPendingReceived ? member.connectionId : member.userId)}
+                          onClick={() => isPendingReceived && member.connectionId
+                            ? void handleAcceptConnection(member.connectionId, member.name)
+                            : void handleConnect(member.userId)}
+                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:bg-blue-50 disabled:text-slate-700"
+                        >
+                          {isConnected ? <Check aria-hidden="true" size={16} /> : isPendingSent ? <Clock aria-hidden="true" size={16} /> : <UserPlus aria-hidden="true" size={16} />}
+                          {isConnected ? "Connected" : isPendingSent ? "Pending" : isPendingReceived ? "Accept" : "Connect"}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -579,11 +462,12 @@ export default function NetworkPage() {
 
       {/* Profile Detail Modal */}
       <UserProfileDetailModal
+        key={selectedUserDetail?.userId}
         user={selectedUserDetail}
         isOpen={Boolean(selectedUserDetail)}
         onClose={() => setSelectedUserDetail(null)}
-        onConnect={(uid) => handleConnect(uid)}
-        onOpenMessage={(u) => setSelectedDmPeer(u)}
+        onConnect={selectedUserDetail?.userId === user?.uid ? undefined : handleConnect}
+        onOpenMessage={selectedUserDetail?.userId === user?.uid ? undefined : setSelectedDmPeer}
         isConnecting={Boolean(actionInProgress)}
       />
 
