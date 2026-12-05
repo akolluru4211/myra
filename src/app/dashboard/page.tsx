@@ -221,7 +221,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/onboarding"
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-[#292825] hover:bg-[#45433f] text-white shrink-0 flex items-center gap-1.5 transition-all shadow-sm"
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-sky-300 hover:bg-sky-400 text-slate-950 shrink-0 flex items-center gap-1.5 transition-all shadow-sm"
             >
               <span>Complete Setup</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
                 <Link
                   href={nextTask.actionHref}
-                  className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-[#292825] hover:bg-[#45433f] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs shrink-0"
+                  className="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-sky-300 hover:bg-sky-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs shrink-0"
                 >
                   <span>{nextTask.actionLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -368,7 +368,7 @@ export default function DashboardPage() {
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
             <Link
               href="/focus"
-              className="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-2xl bg-[#292825] hover:bg-[#45433f] text-white flex items-center gap-2 cursor-pointer shadow-sm transition-all active:scale-95"
+              className="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-2xl bg-sky-300 hover:bg-sky-400 text-slate-950 flex items-center gap-2 cursor-pointer shadow-sm transition-all active:scale-95"
             >
               <Lock className="w-4 h-4 text-white" />
               <span>Launch Focus Studio</span>
