@@ -24,6 +24,17 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1777639",
+    title: "Rack It Up 2026",
+    organization: "Rack’Em",
+    location: "Online",
+    url: "https://unstop.com/hackathons/rack-it-up-2026-48-hour-online-hackathon-by-rackem-karma-enterprises-1777639",
+    deadline: "2026-12-08T19:00:00+05:30",
+    source: "Unstop",
+    summary: "A 48-hour hackathon for students and developers in India. Build and deploy a project from December 11 to 13.",
+    teamSize: "1–4 participants",
+  },
+  {
     id: "unstop-1773120",
     title: "HACKDAY 2.0",
     organization: "DECODEP",
@@ -200,6 +211,17 @@ const hackathons: (Opportunity & { deadline: string })[] = [
 
 const listedRoles: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1809347",
+    title: "Data Analytics Internship",
+    organization: "Vortizo AI",
+    location: "Remote",
+    url: "https://unstop.com/internships/data-analytics-internship-vortizo-ai-1809347",
+    deadline: "2026-12-12T21:29:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    summary: "Six-month internship focused on data validation, analysis, dashboards, and reporting.",
+  },
+  {
     id: "unstop-1823814",
     title: "Associate Software Engineer",
     organization: "Heizen",
@@ -231,17 +253,6 @@ const listedRoles: (Opportunity & { deadline: string })[] = [
     source: "Unstop",
     employmentType: "internship",
     summary: "Help develop, test, and document software features in a remote team.",
-  },
-  {
-    id: "unstop-1822585",
-    title: "Full Stack Developer Intern",
-    organization: "Vortizo AI",
-    location: "Remote",
-    url: "https://unstop.com/internships/full-stack-developer-internship-vortizo-ai-1822585",
-    deadline: "2026-12-05T00:00:00+05:30",
-    source: "Unstop",
-    summary: "Full-time web development internship open to students and freshers with relevant skills.",
-    employmentType: "internship",
   },
   {
     id: "unstop-1825287",
