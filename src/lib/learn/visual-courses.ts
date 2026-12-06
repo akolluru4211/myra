@@ -28,7 +28,32 @@ export const visualCourses = {
     ["Identify the task", "Pick one contribution, such as building a search feature."],
     ["Describe your work", "Explain what you built and how you tested it in a short résumé bullet."],
     ["Show evidence", "Link to a demo or explain the test results. Include metrics only when you measured them."]
-  ], question: "What should you include if you have no performance metrics?", answer: "Describe the feature and the tests you ran, using details you can explain in an interview." }
+  ], question: "What should you include if you have no performance metrics?", answer: "Describe the feature and the tests you ran, using details you can explain in an interview." },
+  ml: { title: "Machine Learning Foundations", summary: "Track a model from training to a fair evaluation.", steps: [
+    ["Split the data", "Set aside a test set before tuning. Train on the training set and choose settings using validation data."],
+    ["Set a baseline", "If 95 of 100 cases are negative, predicting negative every time gives 95% accuracy and zero recall for positives."],
+    ["Measure the trade-off", "For 50 true positives, 10 false positives, and 25 false negatives, precision is 50/60 and recall is 50/75."]
+  ], question: "Which metric shows the share of actual positives the model caught?", answer: "Recall. Divide true positives by all actual positives, including false negatives." },
+  vlsi: { title: "Digital Logic & VLSI", summary: "Follow data through a clocked register and spot timing limits.", steps: [
+    ["Launch", "A rising clock edge launches a new value from the first register."],
+    ["Propagate", "The value travels through combinational logic. For a simple setup estimate, add clock-to-Q delay, logic delay, and setup time."],
+    ["Capture", "The next register samples on the next edge. A 1 ns launch delay, 6 ns logic path, and 1 ns setup time require a period of at least 8 ns before clock margins."]
+  ], question: "Which delay typically limits the fastest safe clock?", answer: "The longest register-to-register path, with setup time and clock margins included." },
+  networking: { title: "Computer Networks", summary: "Trace a browser request through DNS, a connection, and HTTP.", steps: [
+    ["Find the server", "DNS maps the hostname to an IP address. A cached answer may skip the external lookup."],
+    ["Set up transport", "For HTTPS over TCP, the client opens a connection and establishes TLS before sending the request."],
+    ["Read the response", "The server returns an HTTP status and response body. An HTTP 404 means a server responded but did not find the resource."]
+  ], question: "Does an HTTP 404 prove that DNS failed?", answer: "No. A server sent the HTTP response, so the request reached a server." },
+  git: { title: "Git & GitHub Workflow", summary: "Follow a code change from your laptop through review.", steps: [
+    ["Make a branch", "Create a branch from the current main branch so you can work independently."],
+    ["Review and commit", "Inspect the diff, stage the intended files, and commit a coherent change."],
+    ["Open a pull request", "Push your branch, explain what changed, and use review and test results before merging."]
+  ], question: "Does committing locally make the change visible on GitHub?", answer: "No. Push the branch to the remote first." },
+  statistics: { title: "Statistics for Data Analysis", summary: "See how an outlier affects two measures of the center.", steps: [
+    ["Order the values", "Take five commute times in minutes: 12, 14, 16, 18, and 90."],
+    ["Compare the summaries", "The mean is 150 ÷ 5 = 30 minutes. The median is the middle value, 16 minutes."],
+    ["Explain the gap", "The 90-minute commute pulls the mean up. Report the median when you want a typical trip and explain any unusual values."]
+  ], question: "What happens to the median if 90 becomes 120?", answer: "It stays at 16 because the middle observation does not change." }
 } as const;
 
 export const lessonVisuals: Record<string, readonly [string, string, string]> = {

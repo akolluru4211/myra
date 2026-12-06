@@ -8,7 +8,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 const columns = [
   [
     { title: "Features", links: [["Career Workspace", "/career"], ["Résumé Builder", "/resumes"], ["Mock Interviews", "/interviews"], ["EdMail", "/edmail"]] },
-    { title: "Community", links: [["Study Squads", "/squads"], ["Member Network", "/network"], ["Project Studio", "/projects"]] },
+    { title: "Community", links: [["Study Squads", "/squads"], ["Member Network", "/network"], ["Project Studio", "/projects"], ["Campus Ambassador", "/ambassador"]] },
   ],
   [
     { title: "Explore", links: [["Jobs", "/jobs"], ["Internships", "/internships"], ["Hackathons", "/hackathons"], ["Application Tracker", "/profile/applied"]] },
@@ -49,14 +49,14 @@ export default function ModernEdworldFooter() {
   }
 
   return (
-    <footer className="w-full border-t border-blue-200 bg-blue-50 text-black">
+    <footer className="w-full border-t-2 border-blue-300 bg-gradient-to-br from-blue-100 via-blue-50 to-white text-black">
       <div className="border-b border-blue-200 px-4 py-5 sm:px-6 xl:px-8">
-        <Link href="/" className="inline-flex items-center gap-3 rounded-lg font-display text-lg font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-3 rounded-lg text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700">
           <Image src="/images/edworld-mark.png" alt="" width={40} height={40} className="rounded-xl bg-black" />
-          EdWorld Co.
+          <span className="text-lg font-semibold tracking-tight">EdWorld Co.</span>
         </Link>
       </div>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-10 px-4 py-10 sm:grid-cols-2 sm:px-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(15rem,1.35fr)] xl:px-8">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 px-4 py-8 md:grid-cols-3 sm:px-6 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(15rem,1.35fr)] xl:px-8">
         {columns.map((groups) => (
           <div key={groups[0].title} className="grid content-start gap-6">
             {groups.map(({ title, links }) => (
@@ -71,7 +71,7 @@ export default function ModernEdworldFooter() {
             ))}
           </div>
         ))}
-        <div className="min-w-0 space-y-5 border-t border-blue-200 pt-5 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+        <div className="col-span-full min-w-0 space-y-5 xl:col-span-1 border-t border-blue-200 pt-5 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
           <Link href="/contact" className="inline-flex items-center gap-2 font-semibold text-slate-950 hover:text-blue-800">
             Contact us <ArrowUpRight aria-hidden="true" size={16} />
           </Link>

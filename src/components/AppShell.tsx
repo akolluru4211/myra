@@ -27,6 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/auth/login" ||
+    pathname === "/auth/admin-login" ||
     pathname === "/auth/signup" ||
     pathname?.startsWith("/auth/");
 
@@ -110,7 +111,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
+        "student-workspace min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
         sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-24",
         "bg-background text-foreground"
       )}
@@ -126,7 +127,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <CurvySideDock expanded={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
 
       {/* Modern Sticky Glassmorphic Navbar */}
-      <div className="relative z-40">
+      <div className="student-header-wrap relative z-40">
         <ModernEdworldNavbar sidebarVisible={sidebarOpen} />
       </div>
 
@@ -138,8 +139,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           "flex-1 outline-none relative z-10 has-[[data-page-loading]]:z-auto",
           isLandingPage
             ? "w-full"
-            : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9",
-          Boolean(user && !isLandingPage) && "pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-6"
+            : "student-main w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8",
+          Boolean(user && !isLandingPage) && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
         )}
       >
         {children}

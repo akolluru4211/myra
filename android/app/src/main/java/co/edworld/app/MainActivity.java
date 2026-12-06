@@ -84,7 +84,8 @@ public final class MainActivity extends Activity {
 
         addDestination(content, "Dashboard", "Your study plan and progress", "/dashboard", 14);
         addDestination(content, "Learning & Myra", "Courses, practice, and AI study help", "/learn", 8);
-        addDestination(content, "Jobs & internships", "Find open roles and apply", "/jobs", 8);
+        addDestination(content, "Jobs", "Find open roles and apply", "/jobs", 8);
+        addDestination(content, "Internships", "Explore internships and work placements", "/internships", 8);
         addDestination(content, "Hackathons", "Discover events and competitions", "/hackathons", 8);
         addDestination(content, "Profile & applications", "Manage your profile and track applications", "/profile/applied", 8);
         setContentView(scroll);

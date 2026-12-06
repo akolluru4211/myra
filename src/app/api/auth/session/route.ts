@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { createClient } from "@/lib/supabase/server";
 import { queryDb } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 
@@ -29,12 +30,18 @@ export async function GET(req: NextRequest) {
     }
     const { userId, role } = session;
 
-    // Resolve profile data only after the session has been verified.
-    const { rows } = await queryDb(
-      role ? "SELECT * FROM public.profiles WHERE id::text = $1" : "SELECT * FROM public.profiles WHERE id = $1",
-      [userId]
-    );
-    const profile = rows[0];
+    let profile;
+    if (role) {
+      const { rows } = await queryDb(
+        "SELECT * FROM public.profiles WHERE id::text = $1", [userId]
+      );
+      profile = rows[0];
+    } else {
+      const { data, error } = await createClient().from("profiles")
+        .select("*").eq("id", userId).maybeSingle();
+      if (error) throw error;
+      profile = data;
+    }
 
     if (profile?.is_suspended) {
       return NextResponse.json({ authenticated: false, error: "ACCOUNT_SUSPENDED" }, { status: 403 });

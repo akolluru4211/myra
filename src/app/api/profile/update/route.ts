@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
     if (profileErr && profileErr.message && profileErr.message.includes("in the schema cache")) {
       console.warn("[Profile Update API - Schema Cache Drift Detected]:", profileErr.message);
       const match = profileErr.message.match(/Could not find the '([^']+)' column/i);
-      if (match && match[1]) {
+      if (match && match[1] && match[1] !== "onboarding_completed") {
         const missingCol = match[1];
         delete upsertPayload[missingCol];
         const retryRes = await supabase

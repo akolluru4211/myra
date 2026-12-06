@@ -38,6 +38,8 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   const [sortByMatch, setSortByMatch] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [feedNotice, setFeedNotice] = useState("");
+  const [databaseUnavailable, setDatabaseUnavailable] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // 1. Load active resume content for match calibration
@@ -57,19 +59,22 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
 
   // Load live employer openings alongside approved EdWorld listings.
   useEffect(() => {
+    let cancelled = false;
     const loadJobs = async () => {
       setIsLoading(true);
-      const employerJobs = fetch("/api/jobs/employer-feeds")
+      setFeedNotice("");
+      setDatabaseUnavailable(false);
+      const employerJobs = fetch("/api/jobs/employer-feeds", { signal: AbortSignal.timeout(12000) })
         .then(async (response): Promise<JobListing[]> => {
           if (!response.ok) throw new Error("Employer feeds unavailable");
           const { jobs, unavailableEmployers } = await response.json();
-          if (Array.isArray(unavailableEmployers) && unavailableEmployers.length > 0) {
+          if (!cancelled && Array.isArray(unavailableEmployers) && unavailableEmployers.length > 0) {
             setFeedNotice(`Couldn’t load openings from ${unavailableEmployers.join(", ")}. Other listings are shown below.`);
           }
           return Array.isArray(jobs) ? jobs : [];
         })
         .catch(() => {
-          setFeedNotice("Employer feeds are temporarily unavailable. Refresh the page to try again.");
+          if (!cancelled) setFeedNotice("Live employer openings are temporarily unavailable.");
           return [];
         });
       try {
@@ -77,7 +82,9 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
           .from("jobs")
           .select("*")
           .eq("is_active", true)
-          .eq("moderation_status", "approved");
+          .eq("moderation_status", "approved")
+          .abortSignal(AbortSignal.timeout(10000));
+        if (error) throw error;
 
         if (data && data.length > 0) {
           const mapped: JobListing[] = data.map((j) => ({
@@ -106,6 +113,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
             expiresAt: j.expires_at,
           }));
           const live = await employerJobs;
+          if (cancelled) return;
           const urls = new Set(live.map((job) => job.externalUrl));
           setJobs([...live, ...mapped.filter((job) => !urls.has(job.externalUrl))]);
           setIsLoading(false);
@@ -113,14 +121,18 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
         }
       } catch (err) {
         console.warn("Failed to load jobs from Supabase:", err);
+        if (!cancelled) setDatabaseUnavailable(true);
       }
 
-      setJobs(await employerJobs);
+      const live = await employerJobs;
+      if (cancelled) return;
+      setJobs(live);
       setIsLoading(false);
     };
 
     loadJobs();
-  }, []);
+    return () => { cancelled = true; };
+  }, [loadAttempt]);
 
   const isAdult = user ? user.ageBand === "18+" : true;
 
@@ -229,10 +241,10 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                 {user.ageBand === "13-15" ? "Junior Track" : "Explorer Track"}
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 font-display">
-                Job placement board is for verified adults (18+)
+                This job board is for adults 18+
               </h1>
               <p className="text-xs text-slate-500 leading-relaxed font-normal">
-                In compliance with labor safety regulations and child protection laws, minors are not permitted to view or apply for full-time jobs.
+                You can still use EdWorld’s learning and practice tools.
               </p>
             </div>
             <Link
@@ -250,28 +262,19 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
 
   return (
     <AuthGuard>
-      <div className="w-full text-slate-900 font-sans space-y-8 animate-in fade-in duration-300">
+      <div className="w-full min-w-0 text-slate-900 font-sans space-y-6 sm:space-y-8 animate-in fade-in duration-300">
         {/* Header Bar */}
-        <div className="p-6 sm:p-8 border-blue-100/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-slate-900 border-b">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] border border-blue-200 px-2.5 py-0.5 rounded-full font-display">
-                  Career track (18+)
-                </span>
-                <span className="text-xs text-slate-500">Verified employer &amp; career opportunities</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-slate-900">
+        <div className="border-b border-blue-100 pb-5 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+            <div className="min-w-0 space-y-2">
+              <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
                 {internshipsOnly ? "Internships" : "Jobs"}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed font-normal">
-                {internshipsOnly ? "Find internships and apply on the employer’s site." : "Find open roles and apply on the employer’s site."}
-              </p>
             </div>
 
             <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
               <Link
-                href="/student-record?tab=applications"
-                className="px-4 py-2.5 rounded-xl bg-[#EFF6FF] hover:bg-[#E0E3FA] border border-blue-200 text-[#4338CA] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                href="/profile/applied"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-100"
               >
                 <FileCheck className="w-4 h-4 text-[#2563EB]" />
                 <span>My Applications</span>
@@ -290,26 +293,27 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="p-5 border-blue-100/80 space-y-4 text-slate-900 border-b">
+          <div className="space-y-4 border-b border-blue-100 pb-4">
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
               {/* Search Input */}
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <Input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search by role title, company, category, or skill..."
+                  aria-label="Search by title, company, category, or skill"
+                  placeholder="Search roles, companies, or skills"
                   icon={<Search className="w-4 h-4 text-slate-400" />}
                   className="py-2.5 text-xs sm:text-sm bg-slate-50 border-blue-200/80 text-slate-900 placeholder-slate-400 rounded-xl focus:ring-[#5C59E8]/20 focus:border-[#2563EB]"
                 />
               </div>
 
               {/* Sort Toggle & Filter Toggle Button */}
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSortByMatch(!sortByMatch)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  className={`min-h-11 px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                     sortByMatch
                       ? "bg-[#2563EB] text-white border-transparent shadow-md shadow-indigo-500/20"
                       : "bg-slate-100 text-slate-600 border-blue-200/80 hover:text-slate-900 hover:border-slate-300"
@@ -321,8 +325,10 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
 
                 <button
                   type="button"
+                  aria-expanded={filtersOpen}
+                  aria-controls={filtersOpen ? "job-filters" : undefined}
                   onClick={() => setFiltersOpen(!filtersOpen)}
-                  className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-blue-200/80 text-slate-700 flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="min-h-11 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 border border-blue-200/80 text-slate-700 flex items-center gap-1.5 cursor-pointer transition-all"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
                   <span>Filters {filtersOpen ? "▲" : "▼"}</span>
@@ -330,13 +336,13 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
               </div>
             </div>
 
-            {/* Quick Filter Pills (Sector & Source) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-blue-100">
+            {filtersOpen && (
+              <div id="job-filters" className="grid grid-cols-1 gap-4 rounded-xl border border-blue-200 bg-slate-50 p-4 sm:grid-cols-2">
               {/* Source Filters */}
-              <div className="flex items-center gap-1.5 overflow-x-auto touch-scroll-x pb-1 sm:pb-0">
-                <span className="text-xs font-medium text-slate-500 mr-1 hidden sm:inline">Source:</span>
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-slate-500 mr-1">Source:</span>
                 {[
-                  { id: "all", label: "All Sourced" },
+                  { id: "all", label: "All sources" },
                   { id: "admin_curated", label: "Curated" },
                   { id: "employer_posted", label: "Verified Employers" },
                   { id: "aggregated_api", label: "Partner Feeds" },
@@ -344,6 +350,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                   <button
                     key={s.id}
                     type="button"
+                    aria-pressed={selectedSource === s.id}
                     onClick={() => setSelectedSource(s.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer border ${
                       selectedSource === s.id
@@ -357,12 +364,13 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
               </div>
 
               {/* Match Threshold Filter */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-slate-500 hidden sm:inline">Min match:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-slate-500">Minimum match:</span>
                 {[0, 60, 75, 85].map((threshold) => (
                   <button
                     key={threshold}
                     type="button"
+                    aria-pressed={minMatchThreshold === threshold}
                     onClick={() => setMinMatchThreshold(threshold)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                       minMatchThreshold === threshold
@@ -374,11 +382,6 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                   </button>
                 ))}
               </div>
-            </div>
-
-            {/* Collapsible Advanced Filters */}
-            {filtersOpen && (
-              <div className="p-4 rounded-xl bg-slate-50 border border-blue-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in slide-in-from-top-2 duration-200">
                 <div>
                   <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
                     Job / Work Type
@@ -439,11 +442,16 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
           </div>
 
           {/* Job Listings Grid */}
-          {feedNotice && <p role="status" className="border-b border-blue-100 py-3 text-sm text-slate-700">{feedNotice}</p>}
+          {(feedNotice || databaseUnavailable) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 py-3 text-sm">
+              <p role="status">{[feedNotice, databaseUnavailable && "EdWorld listings could not load."].filter(Boolean).join(" ")}</p>
+              <button type="button" disabled={isLoading} onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="font-semibold text-blue-800 hover:underline disabled:opacity-50">Retry listings</button>
+            </div>
+          )}
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div role="status" aria-label="Loading listings" className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="p-7 border-blue-100/80 space-y-4 animate-pulse border-b">
+                <div key={i} aria-hidden="true" className="min-h-56 space-y-4 rounded-2xl border border-blue-100 bg-white p-4 motion-safe:animate-pulse sm:p-5">
                   <div className="flex items-start justify-between">
                     <div className="w-12 h-12 rounded-xl bg-slate-100" />
                     <div className="w-20 h-6 rounded-md bg-slate-100" />
@@ -455,7 +463,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
               ))}
             </div>
           ) : filteredJobs.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               {filteredJobs.map((job) => {
                 const score = job.matchScore || 70;
                 const matchAnalysis = job.matchAnalysis;
@@ -463,17 +471,17 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                 return (
                   <div
                     key={job.id}
-                    className="p-6 sm:p-7 rounded-3xl bg-white border border-blue-100/80 hover:border-slate-300 shadow-[0_10px_30px_rgba(80,90,130,0.06)] transition-all flex flex-col justify-between space-y-4 group text-slate-900"
+                    className="min-w-0 p-4 sm:p-5 rounded-2xl bg-white border border-blue-100/80 hover:border-slate-300 shadow-[0_10px_30px_rgba(80,90,130,0.06)] transition-all flex flex-col justify-between space-y-4 group text-slate-900"
                   >
                     <div className="space-y-3.5">
                       {/* Top Row: Avatar + Title + Match Badge */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
                           <div className="w-11 h-11 rounded-xl bg-[#EFF6FF] text-[#2563EB] font-bold text-lg flex items-center justify-center shrink-0 font-display">
                             {job.company.charAt(0)}
                           </div>
                           <div>
-                            <h3 className="font-bold text-base text-slate-900 line-clamp-1 group-hover:text-[#2563EB] transition-colors leading-snug font-display">
+                            <h3 className="font-semibold text-base text-slate-900 break-words group-hover:text-[#2563EB] transition-colors leading-snug font-display">
                               {job.title}
                             </h3>
                             <p className="text-xs text-slate-500 font-medium">{job.company}</p>
@@ -509,16 +517,17 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                         )}
                       </div>
 
-                      {/* Description */}
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {job.description}
-                      </p>
+                      {job.description && job.description !== "See the employer’s listing for responsibilities and application requirements." && (
+                        <p className="text-sm leading-relaxed text-slate-600 line-clamp-2">
+                          {job.description}
+                        </p>
+                      )}
 
                       {/* Match Analysis Breakdown Pill */}
                       {matchAnalysis && matchAnalysis.matchedSkills.length > 0 && (
                         <div className="p-2.5 rounded-xl bg-slate-50 border border-blue-200/80 text-xs space-y-1">
                           <div className="flex items-center justify-between text-slate-800 font-medium">
-                            <span>Matched skills:</span>
+                            <span>Matched skills</span>
                             <span className="text-[#2563EB] font-bold text-xs tabular-nums font-mono">{matchAnalysis.matchedSkills.length} of {job.skillsRequired.length}</span>
                           </div>
                           <p className="text-xs text-slate-500 truncate">
@@ -547,11 +556,11 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                     </div>
 
                     {/* Bottom Metadata & Actions */}
-                    <div className="pt-4 border-t border-blue-100 flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-blue-100 pt-3 text-sm">
                       <div className="flex flex-col text-slate-500 gap-0.5">
                         <span className="flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="truncate max-w-[110px] font-medium text-slate-800">{job.location}</span>
+                          <span className="line-clamp-2 max-w-[15rem] break-words font-medium text-slate-800">{job.location}</span>
                         </span>
                         {job.salaryRange && (
                           <span className="text-xs text-slate-500 truncate max-w-[140px] tabular-nums font-mono">
@@ -567,7 +576,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Apply on Official Portal"
-                            className="p-2 rounded-xl border border-blue-200/80 hover:border-slate-400 text-slate-500 hover:text-slate-900 transition-colors bg-white shadow-2xs"
+                            className="inline-flex min-h-11 items-center rounded-lg px-2 text-blue-800 hover:bg-blue-50"
                           >
                             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-800">
                               Apply on employer site <ExternalLink aria-hidden="true" className="w-4 h-4" />
@@ -590,9 +599,11 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
           ) : (
             <div className="p-12 border-blue-100/80 text-center space-y-3 border-b">
               <Briefcase className="w-10 h-10 text-slate-400 mx-auto" />
-              <h3 className="text-base font-bold text-slate-900 font-display">No matching opportunities found</h3>
+              <h3 className="text-base font-bold text-slate-900 font-display">
+                {jobs.length === 0 && (feedNotice || databaseUnavailable) ? "Listings couldn’t load" : internshipsOnly ? "No matching internships" : "No matching jobs"}
+              </h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto font-normal">
-                Try lowering your match threshold, adjusting your source filters, or clearing search keywords.
+                Try another search or clear your filters.
               </p>
               <button
                 type="button"
@@ -605,7 +616,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                 }}
                 className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs mt-2 transition-all cursor-pointer shadow-md shadow-indigo-500/20 inline-flex items-center"
               >
-                Reset All Filters
+                Clear filters
               </button>
             </div>
           )}

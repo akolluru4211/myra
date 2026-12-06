@@ -1,3 +1,5 @@
+import { SECTOR_RESEARCH_PAPERS } from "./research-sector-papers";
+
 export interface ResearchPaper {
   id: string;
   title: string;
@@ -10,6 +12,7 @@ export interface ResearchPaper {
   pdfUrl?: string;
   courseSlugs: string[];
   topics: string[];
+  sectors?: string[];
   whatYouCanLearn: string;
   abstract: string;
   keySections: Array<{
@@ -20,6 +23,112 @@ export interface ResearchPaper {
 }
 
 export const EDLEARN_RESEARCH_PAPERS: ResearchPaper[] = [
+  ...SECTOR_RESEARCH_PAPERS,
+  {
+    "id": "hyperband",
+    "sectors": ["Machine Learning"],
+    "title": "Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization",
+    "authors": [
+      "Lisha Li",
+      "Kevin Jamieson",
+      "Giulia DeSalvo",
+      "Afshin Rostamizadeh",
+      "Ameet Talwalkar"
+    ],
+    "year": 2018,
+    "venue": "Journal of Machine Learning Research 18(185)",
+    "url": "https://jmlr.org/papers/v18/16-558.html",
+    "license": "CC BY 4.0",
+    "canStorePdf": true,
+    "pdfUrl": "/research/hyperband.pdf",
+    "courseSlugs": [
+      "dsa"
+    ],
+    "topics": [
+      "Optimization",
+      "Machine Learning"
+    ],
+    "whatYouCanLearn": "Compare early stopping with a fixed-budget baseline. What changes when evaluating a configuration is expensive?",
+    "abstract": "Hyperband allocates more resources to promising configurations and stops weaker trials early.",
+    "keySections": [
+      {
+        "page": 1,
+        "sectionTitle": "Opening overview",
+        "summary": "The paper frames hyperparameter search around choosing how much resource to spend on each configuration."
+      }
+    ]
+  },
+  {
+    "id": "statistical-practice",
+    "sectors": ["Data Science & Statistics"],
+    "title": "Ten Simple Rules for Effective Statistical Practice",
+    "authors": [
+      "Robert E. Kass",
+      "Brian S. Caffo",
+      "Marie Davidian",
+      "Xiao-Li Meng",
+      "Bin Yu",
+      "Nancy Reid"
+    ],
+    "year": 2016,
+    "venue": "PLOS Computational Biology 12(6), e1004961",
+    "url": "https://doi.org/10.1371/journal.pcbi.1004961",
+    "license": "CC BY",
+    "canStorePdf": true,
+    "pdfUrl": "/research/statistical-practice.pdf",
+    "courseSlugs": [
+      "aptitude"
+    ],
+    "topics": [
+      "Statistics",
+      "Experimental Design"
+    ],
+    "whatYouCanLearn": "Choose a question from a class project. Write down the evidence that would support or weaken your hypothesis.",
+    "abstract": "A practical guide to designing studies, analyzing data, and communicating statistical conclusions.",
+    "keySections": [
+      {
+        "page": 1,
+        "sectionTitle": "Opening overview",
+        "summary": "The authors present statistical analysis as part of a larger scientific process."
+      }
+    ]
+  },
+  {
+    "id": "responsible-data-science",
+    "sectors": ["Data Science & Statistics"],
+    "title": "Ten Simple Rules for Building and Maintaining a Responsible Data Science Workflow",
+    "authors": [
+      "Sara Stoudt",
+      "Yacine Jernite",
+      "Brandeis Marshall",
+      "Ben Marwick",
+      "Malvika Sharan",
+      "Kirstie Whitaker",
+      "Valentin Danchev"
+    ],
+    "year": 2024,
+    "venue": "PLOS Computational Biology 20(7), e1012232",
+    "url": "https://doi.org/10.1371/journal.pcbi.1012232",
+    "license": "CC BY",
+    "canStorePdf": true,
+    "pdfUrl": "/research/responsible-data-science.pdf",
+    "courseSlugs": [
+      "aptitude"
+    ],
+    "topics": [
+      "Data Science",
+      "Research Ethics"
+    ],
+    "whatYouCanLearn": "Pick a dataset you use. List its stakeholders and one decision you would document before sharing any results.",
+    "abstract": "A guide to building responsible practices into the stages of a data science workflow.",
+    "keySections": [
+      {
+        "page": 1,
+        "sectionTitle": "Opening overview",
+        "summary": "The authors connect responsible data science to the choices made throughout a project."
+      }
+    ]
+  },
   {
     id: "paper-chandy-lamport-1985",
     title: "Distributed Snapshots: Determining Global States of Distributed Systems",
@@ -126,3 +235,7 @@ export const EDLEARN_RESEARCH_PAPERS: ResearchPaper[] = [
     ]
   }
 ];
+
+export const HOSTED_RESEARCH_PAPERS = EDLEARN_RESEARCH_PAPERS.filter(
+  (paper): paper is ResearchPaper & { pdfUrl: string } => paper.canStorePdf && Boolean(paper.pdfUrl?.startsWith("/research/")),
+);

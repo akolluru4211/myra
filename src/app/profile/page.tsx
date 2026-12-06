@@ -249,7 +249,7 @@ export default function ProfilePage() {
     loadSyncedAccounts();
   }, [user?.uid]);
 
-  // Deterministic Profile Strength Calculation
+  // Deterministic Profile strength Calculation
   const profileStrength = useMemo(() => {
     let score = 20; // base for authenticated account
     if (name && name.trim().length > 2) score += 20;
@@ -423,7 +423,7 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="flex max-w-full flex-wrap items-center gap-x-5 gap-y-3 self-start">
+          <div className="flex w-full max-w-full flex-wrap items-center gap-x-4 gap-y-2 self-start sm:w-auto">
             {/* Circular Profile Strength Gauge */}
             <div className="flex items-center gap-2">
               <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
@@ -455,11 +455,8 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="block text-xs font-semibold text-slate-700">
                   Profile Strength
-                </span>
-                <span className="text-xs font-bold text-slate-800">
-                  {profileStrength >= 80 ? "All-Star Profile" : profileStrength >= 50 ? "Solid Progress" : "Getting Started"}
                 </span>
               </div>
             </div>

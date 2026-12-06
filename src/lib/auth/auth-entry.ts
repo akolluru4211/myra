@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePostSignInDestination } from "@/lib/auth/redirect-validator";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { createClient } from "@/lib/supabase/server";
 import { queryDb } from "@/lib/db-server";
 
 export async function redirectSignedInUser(requestedDestination?: string) {
@@ -15,18 +16,20 @@ export async function redirectSignedInUser(requestedDestination?: string) {
   const session = await resolveVerifiedSession(legacyToken);
   if (!session) return;
 
-  const profile = await queryDb<{ role?: string; career_stage?: string; is_suspended?: boolean }>(
-    `SELECT to_jsonb(p)->>'role' AS role,
-            to_jsonb(p)->>'career_stage' AS career_stage,
-            to_jsonb(p)->'is_suspended' AS is_suspended
-       FROM public.profiles p WHERE p.id::text = $1`,
-    [session.userId]
-  ).then(({ rows }) => rows[0]).catch((error: { code?: string }) => {
-    console.warn("Auth entry profile lookup failed", error.code ?? "unknown");
-    return null;
-  });
-  if (!profile) return;
-
+  const profile = await (async () => {
+    if (!session.role) {
+      const { data, error } = await createClient().from("profiles")
+        .select("role, career_stage, is_suspended")
+        .eq("id", session.userId).maybeSingle();
+      if (error) throw new Error("Unable to verify your profile. Please try again.");
+      return data;
+    }
+    const { rows } = await queryDb(
+      "SELECT role, career_stage, is_suspended FROM public.profiles WHERE id::text = $1",
+      [session.userId]
+    );
+    return rows[0];
+  })();
   if (profile?.is_suspended) return;
 
   redirect(resolvePostSignInDestination({

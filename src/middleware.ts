@@ -38,6 +38,7 @@ const MAILS_SUBDOMAINS = [
 
 // Exact public pages (only match exact path)
 const EXACT_PUBLIC_PAGES = new Set([
+  "/auth/admin-login",
   "/",
   "/login",
   "/signup",
@@ -53,6 +54,7 @@ const EXACT_PUBLIC_PAGES = new Set([
   "/opportunities",
   "/hackathons",
   "/learn",
+  "/learn/papers",
   "/colleges",
   "/network",
   "/newsletter",
@@ -91,6 +93,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/profile/check-username",
   "/api/profile/public",
   "/api/health",
+  "/api/health/liveness",
   "/api/landing",
   "/api/billing/webhook",
   "/api/jobs/maintenance",
@@ -106,9 +109,11 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/ai/ocr",
   "/api/learn",
   "/api/edlearn/catalog",
-  "/api/edlearn/courses/dsa",
   "/api/edlearn/courses/aptitude",
+  "/api/edlearn/courses/dsa",
   "/api/edlearn/courses/sql",
+  "/api/edlearn/papers",
+  "/api/edlearn/papers/ask",
   "/api/certificates",
   "/api/feature-flags",
   "/api/edmail/check-username",
@@ -256,6 +261,7 @@ export async function middleware(req: NextRequest) {
     originalPathname.startsWith("/_next") ||
     originalPathname.startsWith("/images") ||
     originalPathname.startsWith("/extensions") ||
+    /^\/research\/[a-z0-9-]+\.pdf$/.test(originalPathname) ||
     originalPathname.startsWith("/favicon.ico") ||
     originalPathname.startsWith("/sitemap.xml") ||
     originalPathname.startsWith("/robots.txt")
@@ -422,7 +428,8 @@ export async function middleware(req: NextRequest) {
     effectivePathname.startsWith("/auth/") ||
     effectivePathname.startsWith("/api/auth/") ||
     effectivePathname === "/api/feature-flags" ||
-    effectivePathname === "/api/health";
+    effectivePathname === "/api/health" ||
+    effectivePathname === "/api/health/liveness";
 
   if (isComingSoonActive && !isAuthorizedPreview && !isGateExemptRoute) {
     if (originalPathname === "/" && !subdomainRewriteTarget) {
@@ -516,6 +523,10 @@ export async function middleware(req: NextRequest) {
     return applySecurityHeaders(res, requestId);
   }
 
+  if (effectivePathname === "/admin/login") {
+    return NextResponse.redirect(new URL("/auth/admin-login", req.url));
+  }
+
   // 10. Protected Page Routes (/dashboard, /employee, /hr, /founder, /admin, /profile, etc.)
   const clientAuthSession =
     req.cookies.get("edworld_session")?.value ||
@@ -524,7 +535,8 @@ export async function middleware(req: NextRequest) {
 
   if (!clientAuthSession) {
     // Unauthenticated user attempting protected route: Redirect immediately to /login preserving query
-    const loginUrl = new URL("/login", req.url);
+    const adminPath = effectivePathname === "/admin" || effectivePathname.startsWith("/admin/");
+    const loginUrl = new URL(adminPath ? "/auth/admin-login" : "/login", req.url);
     const fullOriginalDestination = `${originalPathname}${req.nextUrl.search}`;
     loginUrl.searchParams.set("redirectUrl", fullOriginalDestination);
     return NextResponse.redirect(loginUrl);

@@ -266,7 +266,7 @@ export default function LessonWorkspacePage() {
       </header>
 
       {/* Mobile Tab Switcher */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-2 py-1.5 flex items-center justify-around text-xs font-bold select-none">
+      <div className="grid grid-cols-2 gap-1 border-b border-slate-200 bg-white p-2 text-sm font-semibold sm:grid-cols-4 lg:hidden">
         {[
           { id: "lesson", label: "Explanation" },
           { id: "editor", label: "Editor" },
@@ -277,7 +277,7 @@ export default function LessonWorkspacePage() {
             key={tab.id}
             type="button"
             onClick={() => setMobileTab(tab.id as any)}
-            className={`px-3 py-1 rounded-lg transition-colors ${
+            aria-pressed={mobileTab === tab.id} className={`min-h-11 rounded-lg px-2 py-2 transition-colors ${
               mobileTab === tab.id
                 ? "bg-[#5C59E8] text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100"

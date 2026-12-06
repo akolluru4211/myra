@@ -303,7 +303,7 @@ export default function DsaTopicDetailPage() {
                     <h3 className="text-lg font-bold text-black">
                       {topic.worked_example.title}
                     </h3>
-                    <p className="text-xs text-neutral-600 font-mono bg-white p-3 rounded-xl border border-neutral-200">
+                    <p className="text-sm leading-relaxed text-neutral-700 bg-white p-3 rounded-xl border border-neutral-200">
                       <strong>Problem:</strong> {topic.worked_example.problem}
                     </p>
                   </div>

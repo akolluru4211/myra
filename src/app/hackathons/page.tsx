@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Hackathons",
-  description: "Browse open online and in-person hackathons and register with the organizer.",
+  description: "Browse upcoming online and in-person hackathons.",
 };
 
 export default function HackathonsPage() {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasAdminRole } from "@/lib/auth/admin-role";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createSupabaseClient, type Session } from "@supabase/supabase-js";
 import { getDbPool } from "@/lib/db-server";
@@ -136,6 +137,10 @@ export async function POST(req: NextRequest) {
       } catch {}
     }
 
+    if (body.portal === "admin" && (!verifiedSession || !hasAdminRole(dbProfile?.role) || dbProfile?.is_suspended)) {
+      return NextResponse.json({ error: "ADMIN_REQUIRED", message: "This account cannot access the admin portal." }, { status: 403 });
+    }
+
     if (!dbProfile) {
       try {
         const profRes = await pool.query(
@@ -159,7 +164,7 @@ export async function POST(req: NextRequest) {
     }
 
     // If authenticated founder credentials, guarantee presence in auth.users and public tables
-    if (isFounderCredential) {
+    if (isFounderCredential && body.portal !== "admin") {
       try {
         const founderCheck = await pool.query(
           "SELECT id FROM auth.users WHERE LOWER(email) = $1 LIMIT 1",

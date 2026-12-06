@@ -195,4 +195,25 @@ describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
     assert.ok(rewriteHeader.includes("/learn/dsa-mastery"));
     assert.ok(rewriteHeader.includes("tab=syllabus"), "Original query parameters must be preserved");
   });
+
+  it("allows hydration on recovery and learning routes without relaxing script policy", async () => {
+    const mw = createMiddlewareInstance({ env: { NODE_ENV: "production", COMING_SOON_MODE: "false" } });
+    for (const url of [
+      "https://www.edworld.co.in/auth/forgot-password",
+      "https://www.edworld.co.in/auth/reset-password",
+      "https://www.edworld.co.in/learn",
+      "https://learn.edworld.co.in/",
+    ]) {
+      const response = await mw.middleware(new NextRequest(url, { headers: { host: new URL(url).host } }));
+      assert.equal(response.status, 200);
+      const policy = response.headers.get("content-security-policy");
+      assert.match(policy, /script-src 'self' 'nonce-[^']+'/);
+      assert.equal(response.headers.get("x-middleware-request-content-security-policy"), policy);
+      assert.doesNotMatch(policy, /script-src[^;]*unsafe-inline/);
+    }
+    const catalog = await mw.middleware(new NextRequest("https://www.edworld.co.in/api/edlearn/catalog"));
+    assert.equal(catalog.status, 200);
+    const privateApi = await mw.middleware(new NextRequest("https://www.edworld.co.in/api/edlearn/progress"));
+    assert.equal(privateApi.status, 401);
+  });
 });

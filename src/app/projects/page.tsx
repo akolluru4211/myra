@@ -139,17 +139,11 @@ export default function ProjectStudioPage() {
           {/* 1. HEADER */}
           <section className="edworld-blue-card tactile-chassis  border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl rounded-2xl">
             <div className="space-y-1.5 max-w-3xl">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                  Project Studio &bull; Capstone Track
-                </span>
-                <span className="text-xs text-slate-300 font-medium">Real-World Engineering Challenges</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display tracking-tight">
-                Industry Problem Statements
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Project studio
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                Filter and inspect real-world production engineering briefs. Build verifiable proof-of-work capstones tailored to high-tier software engineering, AI, and distributed systems roles.
+              <p className="text-sm leading-relaxed text-slate-700">
+                Find an engineering brief and build a capstone for your portfolio.
               </p>
             </div>
 
@@ -160,7 +154,7 @@ export default function ProjectStudioPage() {
                 className="liquid-btn-primary text-xs font-semibold py-2.5 px-4 shadow-sm inline-flex items-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Recommend with Myra</span>
+                <span>Ask Myra for a project</span>
               </button>
             </div>
           </section>
@@ -173,14 +167,14 @@ export default function ProjectStudioPage() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search problem statements by keyword, technology, or scenario (e.g. Redis, RAG, Kafka, Rate Limiter)..."
+                aria-label="Search project briefs" placeholder="Search by topic or technology"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-[#0F1422] border border-white/15 text-white placeholder-slate-500 rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
               />
               {searchQuery && (
                 <button
-                  onClick={() => setSearchQuery("")}
+                  type="button" aria-label="Clear project search" onClick={() => setSearchQuery("")}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
                 >
                   <X className="w-4 h-4" />

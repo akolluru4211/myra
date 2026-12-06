@@ -110,13 +110,6 @@ export default function OnboardingPage() {
     return validated || "/dashboard";
   };
 
-  // Skip action: skips optional steps or returns to dashboard WITHOUT marking required onboarding completed
-  const handleSkipToDashboard = () => {
-    // If on an optional step (e.g. step 4) or user wishes to leave onboarding:
-    // Do NOT set onboarding_completed to true.
-    // The student remains in incomplete state until all required fields are validated and saved.
-    router.push("/dashboard");
-  };
 
   // Sync draft or profile values once user is loaded
   useEffect(() => {
@@ -629,15 +622,6 @@ export default function OnboardingPage() {
       <div className={`${currentStep === 3 ? "max-w-4xl" : "max-w-2xl"} mx-auto w-full space-y-5`}>
         
         <header className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleSkipToDashboard}
-              className="rounded-md py-2 text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
-            >
-              Skip to dashboard
-            </button>
-          </div>
           <div className="space-y-2">
             <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Set up your student profile</h1>
             <p className="max-w-prose text-sm leading-relaxed text-slate-600">
@@ -1279,26 +1263,9 @@ export default function OnboardingPage() {
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back</span>
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleSkipToDashboard}
-                  className="text-xs text-slate-600 hover:text-black underline cursor-pointer font-medium"
-                >
-                  Skip setup for now
-                </button>
-              )}
+              ) : null}
 
               <div className="flex items-center gap-3 ml-auto">
-                {currentStep > 1 && (
-                  <button
-                    type="button"
-                    onClick={handleSkipToDashboard}
-                    className="text-xs text-slate-600 hover:text-black underline cursor-pointer hidden sm:inline-block font-medium"
-                  >
-                    Skip to dashboard
-                  </button>
-                )}
 
                 <button
                   type="button"

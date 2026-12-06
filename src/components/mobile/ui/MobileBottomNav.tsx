@@ -2,9 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpen, Users, Menu } from "lucide-react";
+import { LayoutDashboard, BookOpen, Users, Menu, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type MobileTab =
@@ -140,7 +139,6 @@ export function MobileBottomNav({
     }
   };
 
-  // 4 labeled tabs: Home -> /dashboard, Learn -> /learn, Network -> /network, Menu -> drawer
   const tabs = [
     {
       id: "home",
@@ -164,6 +162,15 @@ export function MobileBottomNav({
       isActive: (p: string) => p === "/network" || p.startsWith("/network/") || p === "/squads" || p.startsWith("/squads/"),
     },
     {
+      id: "myra",
+      href: "#myra",
+      label: "Myra",
+      icon: Sparkles,
+      isAction: true,
+      onClick: handleOpenMyra,
+      isActive: () => false,
+    },
+    {
       id: "menu",
       href: "#menu",
       label: "Menu",
@@ -181,42 +188,15 @@ export function MobileBottomNav({
   return (
     <div
       className={cn(
-        "lg:hidden fixed bottom-0 left-0 right-0 z-40 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 select-none pointer-events-none flex justify-center",
+        "student-tab-bar fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-blue-100 bg-white lg:hidden",
         className
       )}
     >
 
-      <div className="relative w-full max-w-md pointer-events-auto">
-
-
-        <div className="absolute -top-14 right-3 z-50 flex flex-col items-center group">
-          <button
-            type="button"
-            onClick={handleOpenMyra}
-            aria-label="Ask Myra AI Copilot"
-            className="relative inline-flex min-h-[48px] items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-sm font-semibold text-slate-800 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700"
-          >
-            {/* Mascot Avatar Container */}
-            <div className="relative size-9 rounded-full bg-slate-100">
-              <div className="relative w-full h-full rounded-full overflow-hidden bg-white">
-                <Image
-                  src="/images/myra-avatar.png"
-                  alt="Myra Mascot"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            </div>
-
-            <span>Myra</span>
-          </button>
-        </div>
-
-
+      <div className="relative w-full max-w-xl">
         <nav
-          aria-label="Edworld Mobile Bottom Dock"
-          className="grid grid-cols-4 gap-1 rounded-3xl border border-blue-100 bg-[#f8fbff] p-1.5 text-slate-700 shadow-[0_8px_24px_#0f172a14]"
+          aria-label="Student navigation"
+          className="grid grid-cols-5 gap-0.5 px-1 py-1 text-slate-700"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -226,16 +206,14 @@ export function MobileBottomNav({
               return (
                 <button
                   key={tab.id}
-                  ref={triggerRef}
+                  ref={tab.id === "menu" ? triggerRef : undefined}
                   type="button"
                   onClick={tab.onClick}
                   aria-label={tab.label}
-                  aria-haspopup="dialog"
-                  aria-controls="workspace-navigation-menu"
-                  className="flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
+                  className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
                 >
                   <Icon className="w-5 h-5 stroke-[2] transition-transform" />
-                  <span className="text-xs font-medium">
+                  <span className="text-[11px] font-medium">
                     {tab.label}
                   </span>
                 </button>
@@ -249,16 +227,16 @@ export function MobileBottomNav({
                 aria-label={tab.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[48px] min-w-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
+                  "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
                   active
-                    ? "bg-blue-700 text-white"
+                    ? "bg-blue-100 text-blue-900"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
                 <Icon className={cn("w-5 h-5 transition-transform", active ? "stroke-[2.4]" : "stroke-[2]")} />
                 <span
                   className={cn(
-                    "text-xs",
+                    "text-[11px]",
                     active ? "font-semibold" : "font-medium"
                   )}
                 >

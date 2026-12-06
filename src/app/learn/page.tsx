@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { visualCourses } from "@/lib/learn/visual-courses";
 import { 
   BookOpen, 
@@ -148,11 +149,11 @@ export default function EdLearnHubPage() {
         <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 px-5 py-8 text-slate-950 sm:px-8 sm:py-10">
           <div className="relative z-10 max-w-3xl space-y-3">
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl text-slate-950">
-              Build skills by doing
+            <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
+              Learn, practice, and build
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">
-              Learn a concept, practice with instant feedback, and get hints from Myra when you’re stuck. Put what you’ve learned to work in a capstone project.
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
+              Learn with examples, exercises, and hints from Myra.
             </p>
 
             {/* Prominent "Continue Learning" Action for Returning Students */}
@@ -164,18 +165,29 @@ export default function EdLearnHubPage() {
                 >
                   <Sparkles className="w-4 h-4 text-white" />
                   <span>
-                    Continue {activeCourse.title} ({activeCourse.progress.percentage}% completed)
+                    Continue {activeCourse.title}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <div className="text-[11px] text-slate-600">
-                  Next Step: {activeCourse.progress.completedLessons}/{activeCourse.progress.totalLessons} lessons done
+                  {activeCourse.progress.completedLessons} of {activeCourse.progress.totalLessons} lessons complete
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        <nav aria-label="Practice options" className="grid gap-3 sm:grid-cols-2">
+          <Link href="/daily" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
+            <Image src="/images/edworld-coding-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+            <span className="font-semibold text-slate-950">Daily practice</span>
+          </Link>
+          <Link href="/interviews" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
+            <Image src="/images/edworld-interview-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+            <span className="font-semibold text-slate-950">Mock interviews</span>
+          </Link>
+        </nav>
 
         {/* Filter & Search Bar */}
         <div className="pb-3 border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-3 border-b">
@@ -190,7 +202,7 @@ export default function EdLearnHubPage() {
               <button
                 key={track.id}
                 type="button"
-                onClick={() => setSelectedTrack(track.id)}
+                aria-pressed={selectedTrack === track.id} onClick={() => setSelectedTrack(track.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   selectedTrack === track.id
                     ? "bg-[#2563EB] text-white shadow-xs"
@@ -217,6 +229,7 @@ export default function EdLearnHubPage() {
 
         <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
           <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
+          <p className="text-sm text-slate-600">Play a lesson, explore it in 3D or VR, and take a quiz.</p>
           <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
             {Object.entries(visualCourses).map(([slug, course]) => (
               <li key={slug} className="border-b border-blue-100">
@@ -232,15 +245,8 @@ export default function EdLearnHubPage() {
         {/* Course Catalog Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {loading ? (
-            <div className="col-span-full py-16 text-center text-sm text-slate-600">
-              Loading courses…
-            </div>
-          ) : catalogError ? (
-            <div className="col-span-full py-12 text-center text-sm text-slate-700">
-              <p role="alert">Courses couldn’t load. Try again in a moment.</p>
-              <button type="button" onClick={() => setCatalogAttempt((attempt) => attempt + 1)} className="mt-3 min-h-11 rounded-full border border-blue-200 px-5 font-semibold text-blue-800 hover:bg-blue-50">
-                Retry
-              </button>
+            <div className="col-span-full py-16 text-center text-slate-400 text-xs">
+              Loading EdLearn practical tracks...
             </div>
           ) : filteredCourses.length === 0 ? (
             <div className="col-span-full py-16 text-center text-slate-400 text-sm">

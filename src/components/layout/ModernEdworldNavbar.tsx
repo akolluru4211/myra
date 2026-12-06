@@ -102,12 +102,9 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     if (isRightDrawerOpen) {
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = "hidden";
-      focusTimer = setTimeout(() => {
-        const target = window.matchMedia("(min-width: 640px) and (pointer: fine)").matches
-          ? searchInputRef.current ?? closeButtonRef.current
-          : closeButtonRef.current;
-        target?.focus();
-      }, 50);
+      const isPhoneLayout = window.matchMedia("(max-width: 1023px)").matches;
+      const target = isPhoneLayout ? closeButtonRef.current : searchInputRef.current ?? closeButtonRef.current;
+      target?.focus();
     } else {
       document.body.style.overflow = "";
       if (previousActiveElementRef.current) {
@@ -163,6 +160,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   ];
 
   const careerItems = [
+    { href: "/profile/applied", label: "My applications", icon: FileCheck, desc: "Track applications and registrations" },
     { href: "/career", label: "Career workspace", icon: Compass, desc: "Career planning and preparation" },
     { href: "/career/roadmap", label: "Smart Career Roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
     { href: "/interviews", label: "Interactive Mock Interviews", icon: Video, desc: "46-sector simulated rounds" },
@@ -188,8 +186,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     <>
       <header
         className={cn(
-          "w-full select-none",
-          "px-4 sm:px-8 py-1 flex items-center"
+          "student-app-header w-full select-none border-b border-blue-100/80 bg-white/95",
+          "min-h-14 px-4 sm:px-8 flex items-center"
         )}
       >
         <div className="flex w-full items-center justify-between gap-2 lg:justify-end">
@@ -205,24 +203,14 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   <button
                 type="button"
                 onClick={handleOpenMyra}
-                className="hidden lg:inline-flex px-3 py-1.5 min-h-11 text-sm font-medium text-black hover:text-blue-700 items-center gap-1.5 transition-colors"
+                className={cn("min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-black hover:bg-blue-50 hover:text-blue-700 lg:px-3", user ? "hidden lg:inline-flex" : "inline-flex")}
                 aria-label="Ask Myra AI Companion"
               >
                 <Sparkles className="w-3.5 h-3.5 text-blue-700" />
-                <span>Ask Myra</span>
+                <span className="hidden lg:inline">Ask Myra</span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setIsRightDrawerOpen(true)}
-              aria-label="Browse tools"
-              title="Browse tools"
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 px-2.5 text-sm font-medium text-black hover:text-blue-700"
-            >
-              <Search aria-hidden="true" className="size-4 text-blue-600" />
-              <span className="hidden lg:inline">Browse tools</span>
-            </button>
             {/* Real-time Role-Scoped Notifications Bell */}
             {user && <RoleScopedNotifications />}
 
@@ -332,19 +320,18 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
       <aside
         ref={drawerRef}
-        id="workspace-navigation-menu"
         role="dialog"
         aria-modal={isRightDrawerOpen || undefined}
-        aria-labelledby="workspace-menu-title"
+        aria-labelledby="student-menu-title"
         aria-hidden={!isRightDrawerOpen}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-blue-100 bg-[#f8fbff] shadow-2xl motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-96 sm:rounded-none",
-          isRightDrawerOpen ? "translate-x-0" : "invisible translate-y-full pointer-events-none sm:translate-y-0 sm:translate-x-full"
+          "student-menu-sheet fixed z-50 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:inset-y-0 lg:right-0 lg:w-96 lg:border-l lg:border-neutral-200 select-none",
+          isRightDrawerOpen ? "translate-y-0 lg:translate-x-0" : "invisible translate-y-full pointer-events-none lg:translate-x-full lg:translate-y-0"
         )}
       >
         {/* Drawer Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-white px-5 py-3">
-          <h2 id="workspace-menu-title" className="text-xl font-semibold text-slate-950">Workspace menu</h2>
+          <h2 id="student-menu-title" className="text-base font-semibold text-black">Browse tools</h2>
 
           <button
             ref={closeButtonRef}
@@ -403,7 +390,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
         )}
 
         {/* Scrollable Navigation Body */}
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
+        <div className="student-menu-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4">
           {/* Quick Myra Trigger Card */}
           {!user && (
             <div className="lg:hidden">

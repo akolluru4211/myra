@@ -12,7 +12,6 @@ import {
   Video, 
   Sparkles, 
   ArrowRight, 
-  TrendingUp, 
   Clock, 
   BarChart3,
   Zap,
@@ -212,38 +211,23 @@ export default function InterviewsHubPage() {
             />
           </div>
 
-          <div className="p-3.5 px-4 border-blue-200 flex items-center gap-3 text-xs text-[#3730A3] border-b">
-            <TrendingUp className="w-4 h-4 text-[#2563EB] shrink-0" />
-            <p className="font-bold text-sm text-[#1E1B4B]">STAR Evaluation &amp; Speech Calibration</p>
-          </div>
         </div>
 
         {/* Primary Hero Action: Start Text Practice (No resume, no mic, no camera needed) */}
         <div className="p-6 sm:p-8 border-neutral-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border-b">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-800 bg-[#EFF6FF] border border-blue-200 uppercase tracking-wider font-display">
-                Zero Setup &bull; Text Practice
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-neutral-600 bg-neutral-100 border border-neutral-200">
-                No Resume Needed
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-neutral-600 bg-neutral-100 border border-neutral-200 hidden sm:inline">
-                No Mic / Camera Required
-              </span>
-            </div>
             <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight font-display">
-              Practice interview questions at your own pace
+              Text practice
             </h2>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Answer 5 targeted technical or behavioral questions from 46 sectors. Get evaluated immediately on relevance, clarity, and role-specific depth with structured STAR feedback.
+              Answer five questions and get immediate feedback. No résumé, mic, or camera needed.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full md:w-auto">
             <Link
               href={`/interviews/swe?mode=text&sector=${encodeURIComponent(selectedSector)}`}
-              className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-[#EFF6FF]0 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <BookOpen className="w-4 h-4 text-white" />
               <span>Start text practice</span>
@@ -360,7 +344,7 @@ export default function InterviewsHubPage() {
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Practice Formats
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">Interview Modes</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">Interview modes</h2>
             </div>
           </div>
 
@@ -537,7 +521,7 @@ export default function InterviewsHubPage() {
               <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] border border-blue-200 flex items-center justify-center text-[#2563EB]">
                 <BarChart3 className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-black text-slate-900 font-display">Recorded Interview Sessions</h2>
+              <h2 className="text-xl font-black text-slate-900 font-display">Recorded interviews</h2>
             </div>
             <span className="text-xs font-medium text-slate-500">{sessions.length} Recorded Sessions</span>
           </div>

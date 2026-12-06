@@ -1,5 +1,12 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import AdminSignInForm from "./AdminSignInForm";
 
-export default function AdminLoginPage() {
-  redirect("/login?redirectUrl=%2Fadmin");
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Admin sign-in",
+  robots: { index: false, follow: false },
+};
+
+export default function AdminSignInPage() {
+  return <AdminSignInForm />;
 }

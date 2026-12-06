@@ -273,126 +273,13 @@ export default function ResumesDirectEditorPage() {
   return (
     <AuthGuard>
       <div className="w-full flex flex-col text-slate-900 font-sans space-y-6">
-        {/* Top Action Bar */}
-        <header className="bg-white/95 backdrop-blur-md border border-blue-200/80 sticky top-0 z-20 rounded-3xl px-4 sm:px-6 py-3.5 shadow-[0_10px_30px_rgba(80,90,130,0.06)]">
-          <div className="max-w-[1536px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Link
-                href="/dashboard"
-                title="Back to Dashboard"
-                className="p-2.5 rounded-2xl bg-white hover:bg-[#EFF6FF] border border-blue-200/80 text-slate-700 transition-colors shadow-2xs cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-slate-700" />
-              </Link>
-              <div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={resume.title}
-                    onChange={(e) => handleTitleChange(e.target.value)}
-                    className="font-bold text-slate-900 text-base sm:text-lg border-b border-transparent hover:border-slate-300 focus:border-[#2563EB] focus:outline-none bg-transparent px-1 py-0.5 transition-colors font-display"
-                    aria-label="Resume Title"
-                  />
-                </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500 pl-1">
-                  <span className="flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-[#2563EB]" />
-                    {savedStatus}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
-              {/* Template Selector */}
-              <div className="flex items-center bg-slate-100 border border-blue-200/80 p-1 rounded-2xl text-xs font-semibold shadow-2xs">
-                {(["classic", "modern", "tech"] as ResumeTemplateId[]).map((tmpl) => (
-                  <button
-                    key={tmpl}
-                    type="button"
-                    onClick={() => handleTemplateChange(tmpl)}
-                    className={`px-3 py-1.5 rounded-xl text-xs capitalize transition-all cursor-pointer ${
-                      activeTemplate === tmpl
-                        ? "bg-[#2563EB] text-white shadow-sm font-bold"
-                        : "bg-transparent text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    {tmpl}
-                  </button>
-                ))}
-              </div>
-
-              {/* Myra Smart Job Matcher Button */}
-              <button
-                type="button"
-                onClick={() => setIsMyraJobModalOpen(true)}
-                className="px-3.5 py-2 rounded-2xl bg-[#EFF6FF] hover:bg-[#E0E3FA] text-[#4338CA] border border-blue-200 font-bold text-xs shadow-2xs flex items-center gap-1.5 cursor-pointer transition-all"
-              >
-                <Briefcase className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>Match Jobs</span>
-              </button>
-
-              {/* AI JD-Match Button */}
-              <button
-                type="button"
-                onClick={() => setIsJDModalOpen(true)}
-                className="px-3.5 py-2 rounded-2xl bg-white hover:bg-slate-50 border border-blue-200/80 text-slate-700 font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
-                <span>JD Match</span>
-              </button>
-
-              {/* PDF Export Button */}
-              <PdfExportButton
-                resumeContent={resume.content}
-                templateId={activeTemplate}
-                fileName={`${(resume.content.contact.fullName || "Resume").replace(/\s+/g, "_")}_ATS_Resume`}
-              />
-            </div>
-          </div>
-        </header>
-
-        {/* User Identity Greeting Context Sub-Bar */}
-        <div className="border-blue-100/80 px-4 sm:px-6 lg:px-8 py-3.5 border-b">
-          <div className="max-w-[1536px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold text-[#1E40AF] bg-[#EFF6FF] border border-blue-200/60 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                Single-Column ATS Template
-              </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold text-slate-600 bg-slate-50 border border-blue-200/80">
-                Synced with Profile
-              </span>
-              <UserGreeting
-                context="resume"
-                subtitle="Your contact details and projects sync with your profile."
-                className="text-xs"
-              />
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-[#EFF6FF]0" />
-              <span>Resume Builder</span>
-            </div>
-          </div>
+        <div className="flex justify-end border-b border-blue-100 pb-3">
+          <PdfExportButton
+            resumeContent={resume.content}
+            templateId={activeTemplate}
+            fileName={`${(resume.content.contact.fullName || "Resume").replace(/\s+/g, "_")}_ATS_Resume`}
+          />
         </div>
-
-        {/* Pre-fill Alert Banner for New Resumes */}
-        {showPreFillBanner && (
-          <div className="border-blue-200 text-slate-800 px-4 sm:px-6 lg:px-8 py-3.5 text-xs sm:text-sm flex items-center justify-between border-b">
-            <div className="flex items-center gap-2.5 max-w-5xl mx-auto flex-1">
-              <Info className="w-4 h-4 sm:w-5 sm:h-5 text-[#2563EB] shrink-0" />
-              <span className="text-slate-700">
-                We&apos;ve pre-filled your contact info and starting skills from your profile — feel free to edit or add more.
-              </span>
-            </div>
-            <button
-              onClick={() => setShowPreFillBanner(false)}
-              className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-            >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-          </div>
-        )}
 
         {/* Mobile & Portrait Tablet Tab Toggle (< 1024px) */}
         <div className="lg:hidden sticky top-[61px] z-10 flex border-b border-blue-200/80 bg-white rounded-2xl overflow-hidden shadow-xs">

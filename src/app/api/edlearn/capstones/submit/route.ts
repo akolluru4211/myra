@@ -80,19 +80,6 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ success: false, error: "Add your name to your profile before requesting a certificate." }, { status: 409 });
         }
         const existing = await client.query("SELECT id, certificate_code, recipient_name, course_title, course_slug, course_category, score_percentage, passed, verification_hash, issued_at FROM public.course_certificates WHERE user_id = $1 AND course_slug = $2 AND passed = true ORDER BY issued_at DESC LIMIT 1", [userId, course.slug]);
-        let courseId: string | undefined;
-        if (!existing.rows.length) {
-          const courseRecord = await client.query<{ id: string }>(
-            `INSERT INTO public.courses (slug, title, tagline, category)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (slug) DO UPDATE SET slug = EXCLUDED.slug
-             RETURNING id`,
-            [course.slug, course.title, course.tagline, course.track]
-          );
-          courseId = courseRecord.rows[0]?.id;
-          if (!courseId) throw new Error("Course record is unavailable.");
-        }
-
         const certRes = existing.rows.length ? existing : await client.query(
           `INSERT INTO public.course_certificates (
             certificate_code, user_id, recipient_name, course_id, course_title, course_slug,

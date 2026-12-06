@@ -29,7 +29,7 @@ export const Button: React.FC<ButtonProps> = ({
     lg: "px-7 py-3.5 text-sm sm:text-base gap-2.5 rounded-xl font-bold",
   }[size];
 
-  // Figma Master Monochrome Button Design System
+  // Shared button variants
   const variantStyles = {
     primary:
       "bg-sky-300 hover:bg-sky-400 text-slate-950 border border-sky-400 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-black",

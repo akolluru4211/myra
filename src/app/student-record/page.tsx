@@ -33,17 +33,19 @@ import {
   Mail,
 } from "lucide-react";
 
-type RecordTab = "marks" | "events" | "study_notes" | "certificates" | "projects" | "applications";
+type RecordTab = "events" | "study_notes" | "certificates" | "projects" | "applications";
 
 export default function StudentRecordPage() {
   const { user, profile } = useAuth();
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get("tab") as RecordTab) || "marks";
+  const requestedTab = searchParams.get("tab");
+  const initialTab = requestedTab && ["events", "study_notes", "certificates", "projects", "applications"].includes(requestedTab)
+    ? requestedTab as RecordTab
+    : "events";
   const [activeTab, setActiveTab] = useState<RecordTab>(initialTab);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Data states
-  const [marks, setMarks] = useState<any[]>([]);
   const [events, setEvents] = useState<any[]>([]);
   const [notes, setNotes] = useState<any[]>([]);
   const [certificates, setCertificates] = useState<any[]>([]);
@@ -52,13 +54,6 @@ export default function StudentRecordPage() {
   const [loading, setLoading] = useState(false);
 
   // Modals
-  const [addMarkOpen, setAddMarkOpen] = useState(false);
-  const [markSubject, setMarkSubject] = useState("");
-  const [markAssessment, setMarkAssessment] = useState("");
-  const [markScore, setMarkScore] = useState<number | string>("");
-  const [markMax, setMarkMax] = useState<number | string>(100);
-  const [markSemester, setMarkSemester] = useState("");
-  const [markSaving, setMarkSaving] = useState(false);
 
   const [addEventOpen, setAddEventOpen] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
@@ -81,11 +76,7 @@ export default function StudentRecordPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      if (activeTab === "marks") {
-        const res = await fetch("/api/edmail/records/marks");
-        const data = await res.json();
-        if (data.marks) setMarks(data.marks);
-      } else if (activeTab === "events") {
+      if (activeTab === "events") {
         const res = await fetch("/api/edmail/records/events");
         const data = await res.json();
         if (data.events) setEvents(data.events);
@@ -116,38 +107,6 @@ export default function StudentRecordPage() {
   }, [activeTab]);
 
   // Handlers
-  const handleCreateMark = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!markSubject || markScore === "") return;
-    setMarkSaving(true);
-    try {
-      const res = await fetch("/api/edmail/records/marks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: markSubject,
-          assessmentName: markAssessment || "Term Exam",
-          score: Number(markScore),
-          maxMarks: Number(markMax) || 100,
-          termOrSemester: markSemester,
-          source: "student_entered",
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setMarks((prev) => [data.mark, ...prev]);
-        setAddMarkOpen(false);
-        setMarkSubject("");
-        setMarkAssessment("");
-        setMarkScore("");
-      }
-    } catch {
-      alert("Failed to save mark");
-    } finally {
-      setMarkSaving(false);
-    }
-  };
-
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventTitle || !eventStart) return;
@@ -254,19 +213,10 @@ export default function StudentRecordPage() {
             <div className="space-y-1">
               <h1 className="text-2xl font-black text-slate-900 font-display">My Academic Organizer</h1>
               <p className="text-xs sm:text-sm text-slate-600">
-                Your private student vault for marks, schedules, notes, and credentials. Save items with 1-click directly from EdMail.
+                Your private student vault for schedules, notes, and credentials. Save items with 1-click directly from EdMail.
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              {activeTab === "marks" && (
-                <button
-                  onClick={() => setAddMarkOpen(true)}
-                  className="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Marks</span>
-                </button>
-              )}
               {activeTab === "events" && (
                 <button
                   onClick={() => setAddEventOpen(true)}
@@ -291,7 +241,6 @@ export default function StudentRecordPage() {
           {/* 6 Labeled Tabs */}
           <div className="flex items-center gap-1 bg-slate-100 p-1.5 rounded-2xl border border-blue-200 overflow-x-auto">
             {[
-              { id: "marks", label: "Marks & Grades", icon: GraduationCap },
               { id: "events", label: "Events & Calendar", icon: Calendar },
               { id: "study_notes", label: "Study Files", icon: BookOpen },
               { id: "certificates", label: "Certificates", icon: Award },
@@ -326,52 +275,6 @@ export default function StudentRecordPage() {
               </div>
             ) : (
               <>
-                {/* 1. MARKS TAB */}
-                {activeTab === "marks" && (
-                  <div className="space-y-4">
-                    {marks.length === 0 ? (
-                      <div className="py-12 text-center space-y-2">
-                        <GraduationCap className="w-10 h-10 text-slate-300 mx-auto" />
-                        <h3 className="text-sm font-bold text-slate-800">No marks recorded yet</h3>
-                        <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                          Add exam results manually or save mark sheets directly from EdMail attachments.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="divide-y divide-slate-100">
-                        {marks.map((m) => (
-                          <div key={m.id} className="py-3.5 flex items-center justify-between gap-4">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold text-slate-900">{m.subject}</span>
-                                <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                    m.is_verified
-                                      ? "bg-[#EFF6FF] text-[#1E40AF] border-blue-200"
-                                      : "bg-slate-100 text-slate-600 border-blue-200"
-                                  }`}
-                                >
-                                  {m.is_verified ? "Institution-verified" : "Student-entered"}
-                                </span>
-                              </div>
-                              <div className="text-xs text-slate-500">
-                                {m.assessment_name} {m.term_or_semester ? `• ${m.term_or_semester}` : ""}
-                              </div>
-                            </div>
-
-                            <div className="text-right">
-                              <div className="text-base font-black text-slate-900 font-display">
-                                {m.score} / {m.max_marks}
-                              </div>
-                              <div className="text-xs font-bold text-indigo-600">Grade: {m.grade || "A"}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {/* 2. EVENTS TAB */}
                 {activeTab === "events" && (
                   <div className="space-y-4">
@@ -652,93 +555,6 @@ export default function StudentRecordPage() {
             )}
           </div>
         </div>
-
-        {/* MODAL: ADD MARK */}
-        {addMarkOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-            <div className="border-blue-200 p-6 max-w-md w-full space-y-4 border-b">
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-slate-900 font-display">Add Assessment Result</h3>
-                <button onClick={() => setAddMarkOpen(false)} className="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <form onSubmit={handleCreateMark} className="space-y-3">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Subject</label>
-                  <input
-                    type="text"
-                    required
-                    value={markSubject}
-                    onChange={(e) => setMarkSubject(e.target.value)}
-                    placeholder="e.g. Data Structures"
-                    className="w-full mt-1 px-3 py-2 text-xs border border-blue-200 rounded-xl"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Assessment Name</label>
-                  <input
-                    type="text"
-                    value={markAssessment}
-                    onChange={(e) => setMarkAssessment(e.target.value)}
-                    placeholder="e.g. Midterm Examination"
-                    className="w-full mt-1 px-3 py-2 text-xs border border-blue-200 rounded-xl"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase">Score</label>
-                    <input
-                      type="number"
-                      required
-                      value={markScore}
-                      onChange={(e) => setMarkScore(e.target.value)}
-                      placeholder="85"
-                      className="w-full mt-1 px-3 py-2 text-xs border border-blue-200 rounded-xl"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase">Maximum Marks</label>
-                    <input
-                      type="number"
-                      value={markMax}
-                      onChange={(e) => setMarkMax(e.target.value)}
-                      placeholder="100"
-                      className="w-full mt-1 px-3 py-2 text-xs border border-blue-200 rounded-xl"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Semester / Term</label>
-                  <input
-                    type="text"
-                    value={markSemester}
-                    onChange={(e) => setMarkSemester(e.target.value)}
-                    placeholder="Semester 4"
-                    className="w-full mt-1 px-3 py-2 text-xs border border-blue-200 rounded-xl"
-                  />
-                </div>
-                <div className="pt-2 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAddMarkOpen(false)}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 rounded-xl hover:bg-slate-100"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={markSaving}
-                    className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs"
-                  >
-                    {markSaving ? "Saving..." : "Save Marks"}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
 
         {/* MODAL: ADD EVENT */}
         {addEventOpen && (

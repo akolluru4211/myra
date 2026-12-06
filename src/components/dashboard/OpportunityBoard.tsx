@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Search } from "lucide-react";
-import { getOpenHackathons, hackathonDirectories, type Opportunity, type OpportunityCategory } from "@/lib/data/opportunities";
+import { getOpenHackathons, type Opportunity, type OpportunityCategory } from "@/lib/data/opportunities";
 
 const pageSize = 12;
 
@@ -99,9 +99,9 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
   });
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+    <section aria-labelledby={headingId} className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading id={headingId} className="text-xl font-bold text-slate-900 sm:text-2xl">
+        <Heading id={headingId} className={hackathonsOnly ? "text-3xl font-semibold text-slate-950 sm:text-4xl" : "text-xl font-semibold text-slate-950 sm:text-2xl"}>
           {hackathonsOnly ? "Hackathons" : "Global opportunities"}
         </Heading>
         {!hackathonsOnly && (
@@ -110,15 +110,10 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
           </Link>
         )}
       </div>
-      <p className="mt-1 max-w-prose text-sm text-slate-600">
-        {hackathonsOnly
-          ? "Find open online and in-person hackathons. Register directly with the organizer."
-          : "Find hackathons, internships, and jobs. Apply directly on the original listing."}
-      </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {hackathonsOnly ? (
-          <nav aria-label="Other opportunities" className="flex gap-4 text-sm font-semibold text-blue-800">
+          <nav aria-label="Other opportunities" className="flex flex-wrap items-center gap-x-4 text-sm font-semibold text-blue-800">
             <Link href="/internships" className="hover:underline">Internships</Link>
             <Link href="/jobs" className="hover:underline">Jobs</Link>
           </nav>
@@ -144,7 +139,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
             type="search"
             value={query}
             onChange={event => { setQuery(event.target.value); setLimit(pageSize); }}
-            placeholder={isCareerListing ? "Try Unstop, software, or remote" : "Try Unstop, online, or Bengaluru"}
+            placeholder={isCareerListing ? "Search opportunities" : "Search hackathons"}
             className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900"
           />
         </label>
@@ -162,7 +157,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
       ) : (
         <>
           <p className="mt-4 text-sm text-slate-600" role="status">
-            {matches.length} {category} found
+            {matches.length === 0 ? "No matches" : matches.length.toLocaleString() + " results"}
             {isCareerListing && jobFeed && ` · ${jobFeed.sourcesAvailable} of ${jobFeed.sourcesTotal} employer boards available`}
           </p>
           {matches.length === 0 && (
@@ -174,7 +169,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
             {(hackathonsOnly ? matches : matches.slice(0, limit)).map(item => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0 flex-auto basis-52">
-                  <h3 className="break-words text-sm font-bold text-slate-900">{item.title}</h3>
+                  <h3 className="break-words text-base font-semibold text-slate-950">{item.title}</h3>
                   <p className="mt-0.5 text-sm text-slate-600">
                     {item.organization} · {item.location}{item.source && ` · via ${item.source}`}
                     {item.deadline && <> · Closes {item.source === "Unstop"
@@ -182,12 +177,13 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                       : dateFormat.format(new Date(item.deadline)) + (item.deadline.includes("T") ? " UTC" : "")}</>}
                   </p>
                   {item.summary && <p className="mt-1 text-sm text-slate-700">{item.summary}</p>}
-                  {item.eligibility && <p className="mt-1 text-sm text-slate-600">Eligibility: {item.eligibility}</p>}
-                  {(item.teamSize || item.prize) && (
-                    <p className="mt-1 text-sm text-slate-600">{[item.teamSize, item.prize].filter(Boolean).join(" · ")}</p>
+                  {(item.eligibility || item.teamSize || item.prize) && (
+                    <p className="mt-1 text-sm text-slate-600">
+                      {[item.eligibility && `Eligibility: ${item.eligibility}`, item.teamSize, item.prize].filter(Boolean).join(" · ")}
+                    </p>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {isCareerListing && <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <a
                   href={item.url}
                   target="_blank"
@@ -198,7 +194,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                   {isCareerListing ? "Apply" : "Register"} <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
                 {tracking[item.id] === "saved" ? (
-                  <Link href="/profile/applied" className="text-sm font-semibold text-emerald-800 hover:underline">View in Applied</Link>
+                  <Link href="/profile/applied" className="text-sm font-semibold text-emerald-800 hover:underline">View in tracker</Link>
                 ) : tracking[item.id] === "signin" ? (
                   <Link href={hackathonsOnly ? "/login?redirectUrl=%2Fhackathons" : `/login?redirectUrl=${encodeURIComponent(`/opportunities?type=${category}`)}`} className="text-sm font-semibold text-blue-800 hover:underline">
                     Sign in to track
@@ -215,7 +211,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                   </button>
                 )}
                 {tracking[item.id] === "error" && <span role="status" className="text-xs text-rose-700">Could not save. Try again.</span>}
-                </div>
+                </div>}
               </li>
             ))}
           </ul>
@@ -227,23 +223,6 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
         </>
       )}
 
-      {isCareerListing ? (
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-200 pt-4 text-sm">
-          <span className="text-slate-600">More {category}</span>
-          <a href={`https://unstop.com/${category}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-800 hover:underline">
-            Unstop <ArrowUpRight size={14} aria-hidden="true" className="inline" />
-          </a>
-        </div>
-      ) : (
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-200 pt-4 text-sm">
-          <span className="text-slate-600">More hackathons</span>
-          {hackathonDirectories.map(source => (
-            <a key={source.name} href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-800 hover:underline">
-              {source.name} <ArrowUpRight size={14} aria-hidden="true" className="inline" />
-            </a>
-          ))}
-        </div>
-      )}
     </section>
   );
 }

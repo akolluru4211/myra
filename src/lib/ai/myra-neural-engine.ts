@@ -69,8 +69,16 @@ export class MyraNeuralEngine {
     const q = (query || "").trim();
     const lower = q.toLowerCase();
 
+    if (/\b(?:rewrite|revise|improve|optimi[sz]e)\b/.test(lower) && /\b(?:resume|cv|bullet points?|bullets)\b/.test(lower)) {
+      return {
+        topicDetected: "Resume writing",
+        confidence: 0.95,
+        text: "Paste your current resume bullets and, if you have it, the job description. I’ll help rewrite each bullet using a strong verb, what you did, and a verified result.\n\nExample: Built a Python script that automated weekly reporting, cutting preparation time from 2 hours to 30 minutes.\n\nUse only metrics you can verify. If you don’t have a number, describe the scope or outcome.",
+      };
+    }
+
     // 0A. Help & Support Inquiries
-    if (/\b(help|support|contact|email|phone|grievance|complaint|reach out|customer service)\b/i.test(lower)) {
+    if (/\b(?:customer service|help desk|grievance|file a complaint|(?:contact|reach|email|call)\s+(?:the\s+)?(?:edworld|support|help desk)|(?:edworld|technical|account)\s+support|support\s+(?:team|portal|email|hours|phone)|(?:contact|support)\s+(?:details|information))\b/i.test(lower)) {
       const email = scopedContext?.supportSnapshot?.supportEmail || "office@edworld.co.in";
       const portal = scopedContext?.supportSnapshot?.contactPath || "/contact";
       return {

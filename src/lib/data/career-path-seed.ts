@@ -45,4 +45,3 @@ export const CAREER_PATH_SEED = [
   {"id":"startup_founder","name":"Startup Founder & Venture Builder","category":"Entrepreneurship","description":"Launches high-growth ventures, develops MVPs, raises venture funding, and scales teams.","typical_skills":["Product-Market Fit","Venture Fundraising","Go-To-Market Strategy","Team Leadership"],"active":true,"display_order":110},
   {"id":"other_exploring","name":"Other / Not Sure Yet","category":"Exploratory & Open Focus","description":"Open to exploring career disciplines across technology, business, and creative fields.","typical_skills":["General Aptitude","Communication","Career Exploration","Critical Thinking"],"active":true,"display_order":999},
 ];
-

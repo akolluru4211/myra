@@ -91,8 +91,6 @@ interface AuthContextType {
   updateUserProfile: (data: Partial<UserProfile>) => Promise<void>;
   updateInterestLevel: (interestId: string, newEffectiveLevel: SkillLevel) => Promise<void>;
   setUserRole: (newRole: UserRole) => Promise<void>;
-  upgradeToPro: () => Promise<void>;
-  downgradeToFree: () => Promise<void>;
   canCreateResume: (currentCount: number) => boolean;
   canRunMockInterview: (usedThisMonth: number) => boolean;
   canApplyToJob: () => boolean;
@@ -486,11 +484,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const requestPasswordReset = async (email: string) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${origin}/auth/reset-password`,
+    const response = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
     });
-    if (error) throw error;
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.success) throw new Error(result?.error || "Unable to request password recovery.");
   };
 
   const resetPassword = async (email: string) => {
@@ -674,7 +674,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }),
       });
 
-      if (!res.ok) {
+      if (data.onboarding_completed === true) {
+        const result = await res.json().catch(() => null);
+        if (!res.ok || result?.profile?.onboarding_completed !== true) {
+          throw new Error(result?.error || "Onboarding was not saved. Please try again.");
+        }
+      } else if (!res.ok) {
         // Direct Supabase fallback
         let payloadToSync: Record<string, any> = { ...updatePayload };
         let { error: directErr } = await supabase
@@ -699,6 +704,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
     } catch (apiErr: any) {
+      if (data.onboarding_completed === true) throw apiErr;
       // Fallback direct update to supabase
       let payloadToSync: Record<string, any> = { ...updatePayload };
       let { error: directErr } = await supabase
@@ -781,45 +787,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await updateUserProfile({ interests: updatedInterests });
   };
 
-  const upgradeToPro = async () => {
-    if (!user) return;
-    const periodEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    await supabase.from("subscriptions").upsert({
-      user_id: user.uid,
-      plan: "pro",
-      status: "active",
-      current_period_end: periodEnd,
-      updated_at: new Date().toISOString(),
-    });
-
-    setSubscription({
-      userId: user.uid,
-      plan: "pro",
-      status: "active",
-      interviewsUsedThisMonth: 0,
-      resumesCreated: 0,
-      currentPeriodEnd: periodEnd,
-    });
-  };
-
-  const downgradeToFree = async () => {
-    if (!user) return;
-    await supabase.from("subscriptions").upsert({
-      user_id: user.uid,
-      plan: "free",
-      status: "canceled",
-      updated_at: new Date().toISOString(),
-    });
-
-    setSubscription({
-      userId: user.uid,
-      plan: "free",
-      status: "canceled",
-      interviewsUsedThisMonth: 0,
-      resumesCreated: 0,
-    });
-  };
-
   const setUserRole = async (newRole: UserRole) => {
     setActiveRole(newRole);
     if (user && typeof window !== "undefined") {
@@ -842,7 +809,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isCollegeAdmin = Boolean(activeRole === "COLLEGE_ADMIN" || isAdmin);
   const isPlacementOfficer = Boolean(activeRole === "PLACEMENT_OFFICER" || isCollegeAdmin || isAdmin);
   const isEmployee = Boolean(activeRole === "EMPLOYEE" || isHR || isFounder || isAdmin);
-  const isPro = subscription?.plan === "pro" && subscription?.status === "active";
+  const isPro = (subscription?.plan === "pro" || subscription?.plan === "premium") &&
+    subscription.status === "active" && Date.parse(subscription.currentPeriodEnd ?? "") > Date.now();
 
   const canCreateResume = (currentCount: number) => {
     if (isPro) return true;
@@ -893,8 +861,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateUserProfile,
         updateInterestLevel,
         setUserRole,
-        upgradeToPro,
-        downgradeToFree,
         canCreateResume,
         canRunMockInterview,
         canApplyToJob,

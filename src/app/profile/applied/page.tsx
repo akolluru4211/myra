@@ -31,7 +31,8 @@ export default async function AppliedPage() {
 
   const items = [
     ...(tracked.data ?? []).map(item => ({
-      id: item.id,
+      id: `tracked-${item.id}`,
+      group: item.source === "external_hackathon" ? "registrations" : "applications",
       title: item.job_title,
       organization: item.company_name,
       status: Object.hasOwn(externalLabels, item.source) ? externalLabels[item.source] : item.status,
@@ -41,7 +42,8 @@ export default async function AppliedPage() {
     ...(submitted.data ?? []).map(item => {
       const job = Array.isArray(item.jobs) ? item.jobs[0] : item.jobs;
       return {
-        id: item.id,
+        id: `submitted-${item.id}`,
+        group: "applications",
         title: job?.title ?? "Job application",
         organization: job?.company,
         status: item.status,
@@ -52,39 +54,41 @@ export default async function AppliedPage() {
   ].sort((a, b) => (Date.parse(b.appliedAt ?? "") || 0) - (Date.parse(a.appliedAt ?? "") || 0));
 
   return (
-    <section className="mx-auto max-w-3xl space-y-5 border-slate-200 p-5 sm:p-8 border-b">
+    <section className="mx-auto w-full min-w-0 max-w-4xl space-y-6 pb-8 sm:pt-3">
       <div>
         <Link href="/profile" className="text-sm font-semibold text-blue-800 hover:underline">Back to profile</Link>
-        <h1 className="mt-3 text-3xl font-bold text-slate-900">Applied</h1>
+        <h1 className="mt-3 text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">Applications & registrations</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Your EdWorld applications and registrations you marked as completed on external sites.
+          Applications submitted here and activity you logged elsewhere.
         </p>
       </div>
       {(tracked.error || submitted.error) && (
         <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Some application records could not be loaded. Refresh to try again.
+          Some records couldn’t load. Refresh to try again.
         </p>
       )}
-      {items.length ? (
-        <ul className="divide-y divide-slate-200">
-          {items.map(item => (
-            <li key={item.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+      {[{ id: "applications", title: "Applications", empty: "No applications yet." }, { id: "registrations", title: "Registrations", empty: "No registrations yet." }].map(group => {
+        const entries = items.filter(item => item.group === group.id);
+        return <section key={group.id} className="border-t border-slate-200 pt-4">
+          <h2 className="text-lg font-semibold text-slate-950">{group.title}</h2>
+          {entries.length ? <ul className="divide-y divide-slate-200">
+          {entries.map(item => (
+            <li key={item.id} className="grid min-w-0 gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
               <div>
-                <h2 className="font-semibold text-slate-900">{item.title}</h2>
+                <h3 className="font-semibold text-slate-900">{item.title}</h3>
                 <p className="text-sm text-slate-600">{item.organization}</p>
                 <p className="mt-1 text-sm text-slate-600">
                   {item.status?.replace(/_/g, " ")}
                   {item.appliedAt && ` · ${new Date(item.appliedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}`}
                 </p>
               </div>
-              {item.href && <a href={item.href} className="text-sm font-semibold text-blue-800 hover:underline">View listing</a>}
+              {item.href && <a href={item.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-800 hover:underline">View listing</a>}
             </li>
           ))}
-        </ul>
-      ) : !tracked.error && !submitted.error && (
-        <p className="text-sm text-slate-600">No applications or registrations recorded yet.</p>
-      )}
-      <Link href="/opportunities" className="inline-flex rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
+          </ul> : !tracked.error && !submitted.error && <p className="mt-2 text-sm text-slate-600">{group.empty}</p>}
+        </section>;
+      })}
+      <Link href="/career" className="inline-flex rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">
         Browse opportunities
       </Link>
     </section>

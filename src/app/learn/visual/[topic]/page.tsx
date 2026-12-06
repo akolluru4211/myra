@@ -13,7 +13,7 @@ export default function VisualCoursePage({ params }: { params: { topic: string }
     <article className="mx-auto max-w-4xl space-y-6 pb-12">
       <Link href="/learn#visual-courses-title" className="inline-flex min-h-11 items-center text-sm font-semibold text-blue-800">← All courses</Link>
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{course.title}</h1>
+        <h1 className="student-page-title text-slate-950">{course.title}</h1>
         <p className="text-base text-slate-700">{course.summary}</p>
       </header>
       <a href={`/api/edlearn/notes/${topic}`} download className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50">Download PDF notes</a>
