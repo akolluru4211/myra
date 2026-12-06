@@ -42,9 +42,9 @@ export function GET(_request: Request, { params }: { params: { slug: string } })
       write(level + " - " + topics, 12, true);
       write(recap);
     }
-    for (const module of course.modules) {
-      write(module.title, 15, true);
-      for (const lesson of module.lessons) {
+    for (const unit of course.modules) {
+      write(unit.title, 15, true);
+      for (const lesson of unit.lessons) {
         write(lesson.title, 12, true);
         write(lesson.explanation);
         write("Example: " + lesson.workedExample.title + ". " + lesson.workedExample.explanation);
