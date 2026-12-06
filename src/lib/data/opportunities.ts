@@ -24,6 +24,16 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "unstop-1806122",
+    title: "DeFy’27",
+    organization: "VIT Chennai",
+    location: "Online qualifier and Chennai final",
+    url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
+    deadline: "2026-12-15T23:59:00+05:30",
+    source: "Unstop",
+    summary: "Pitch a Web3 project online. Shortlisted teams build their prototypes during a 24-hour campus final.",
+  },
+  {
     id: "unstop-1836910",
     title: "Protocol-03 National Level Hackathon",
     organization: "Code Variant",
@@ -92,7 +102,7 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "Dr. D. Y. Patil Institute of Technology",
     location: "Hybrid · India",
     url: "https://unstop.com/hackathons/incursion-2027-24-hour-national-level-hackathon-dr-dy-patil-institute-of-technology-1806016",
-    deadline: "2026-12-05T23:59:59+05:30",
+    deadline: "2026-12-12T22:00:00+05:30",
     source: "Unstop",
     summary: "Online selection rounds lead to a 24-hour finale. Registration is free. Finalists should check the event page for the confirmation fee.",
     eligibility: "Undergraduate and postgraduate students",
@@ -212,15 +222,16 @@ const listedRoles: (Opportunity & { deadline: string })[] = [
     summary: "Work on frontend and backend features, APIs, and testing. The listing specifies 0–2 years of experience.",
   },
   {
-    id: "unstop-1822585",
-    title: "Full Stack Developer Intern",
-    organization: "Vortizo AI",
+    id: "unstop-1829961",
+    title: "Career Success Associate Intern",
+    organization: "Solvrex Private Limited",
     location: "Remote",
-    url: "https://unstop.com/internships/full-stack-developer-internship-vortizo-ai-1822585",
-    deadline: "2026-12-05T00:00:00+05:30",
+    url: "https://unstop.com/internships/career-success-associate-internship-solvrex-private-limited-1829961",
+    deadline: "2026-12-10T00:00:00+05:30",
     source: "Unstop",
-    summary: "Full-time web development internship open to students and freshers with relevant skills.",
     employmentType: "internship",
+    summary: "Paid, part-time internship supporting candidates and researching career opportunities.",
+    eligibility: "Freshers",
   },
   {
     id: "unstop-1825287",
