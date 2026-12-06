@@ -71,7 +71,10 @@ export default function EdLearnHubPage() {
         if (!response.ok) throw new Error("Catalog request failed");
         const data = await response.json();
         if (!data.success || !Array.isArray(data.courses)) throw new Error("Catalog response was invalid");
-        if (mounted) setCourses(data.courses);
+        if (mounted) {
+          setCourses(data.courses);
+          setProgressAvailable(data.progressAvailable === true);
+        }
       } catch {
         if (mounted) setCatalogError(true);
       } finally {
