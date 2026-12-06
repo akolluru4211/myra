@@ -8,7 +8,8 @@ const ImmersiveScene = dynamic(() => import("./ImmersiveScene"), {
   loading: () => <p role="status">Loading 3D scene…</p>,
 });
 
-export default function VisualLab({ steps, question, answer, choices }: {
+export default function VisualLab({ topic, steps, question, answer, choices }: {
+  topic: string;
   steps: readonly (readonly [string, string])[];
   question: string;
   answer: string;
@@ -18,9 +19,31 @@ export default function VisualLab({ steps, question, answer, choices }: {
   const [feedback, setFeedback] = useState("");
   const [choice, setChoice] = useState<number | null>(null);
   const [showScene, setShowScene] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [saveError, setSaveError] = useState("");
   const complete = sequence.length === steps.length;
   const order = [2, 0, 1];
   const answerOrder = [1, 2, 0];
+
+  async function saveCompletion() {
+    setSaveState("saving");
+    setSaveError("");
+    try {
+      const response = await fetch("/api/edlearn/visual-progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, sequence, choice }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(typeof data.error === "string" ? data.error : "Completion could not be saved. Try again.");
+      }
+      setSaveState("saved");
+    } catch (error) {
+      setSaveState("idle");
+      setSaveError(error instanceof Error ? error.message : "Completion could not be saved.");
+    }
+  }
 
   return (
     <>
@@ -68,6 +91,13 @@ export default function VisualLab({ steps, question, answer, choices }: {
         <p role="status" className="min-h-6 text-sm text-slate-700">
           {choice === null ? "" : choice === 0 ? `Correct. ${answer}` : "Try another answer."}
         </p>
+        {complete && choice === 0 && saveState !== "saved" && (
+          <button type="button" disabled={saveState === "saving"} onClick={saveCompletion} className="mr-3 min-h-11 rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white">
+            {saveState === "saving" ? "Saving…" : "Save completion"}
+          </button>
+        )}
+        {saveState === "saved" && <p role="status" className="text-sm font-semibold text-emerald-800">Completion saved to your dashboard.</p>}
+        {saveError && <p role="alert" className="text-sm text-rose-800">{saveError}</p>}
         {choice === 0 && <button type="button" className="min-h-11 text-sm font-semibold text-blue-800" onClick={() => setChoice(null)}>Reset quiz</button>}
       </section>
     </>

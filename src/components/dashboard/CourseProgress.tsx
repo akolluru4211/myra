@@ -15,7 +15,7 @@ type Course = {
 };
 
 export default function CourseProgress({ userId }: { userId: string }) {
-  const [catalog, setCatalog] = useState<{ courses: Course[]; progressAvailable: boolean } | null>(null);
+  const [catalog, setCatalog] = useState<{ courses: Course[]; progressAvailable: boolean; completedVisualLabs: Array<{ slug: string; title: string }>; totalVisualLabs: number } | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -55,6 +55,21 @@ export default function CourseProgress({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+      {catalog?.progressAvailable && (
+        <div className="space-y-2 border-t border-blue-100 pt-3">
+          <Link href="/learn#visual-courses-title" className="flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm font-semibold text-blue-900 hover:underline">
+            <span>Visual Labs</span>
+            <span>{catalog.completedVisualLabs.length}/{catalog.totalVisualLabs} complete</span>
+          </Link>
+          {catalog.completedVisualLabs.length > 0 && (
+            <ul className="space-y-1 text-sm text-slate-700">
+              {catalog.completedVisualLabs.map((lab) => (
+                <li key={lab.slug}><Link href={"/learn/visual/" + lab.slug} className="inline-flex min-h-11 items-center hover:underline">{lab.title}</Link></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }

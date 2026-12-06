@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
+import { visualCourses } from "@/lib/learn/visual-courses";
 import { queryDb } from "@/lib/db-server";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 
@@ -83,6 +84,10 @@ export async function GET(req: NextRequest) {
       success: true,
       courses: filtered,
       progressAvailable,
+      completedVisualLabs: Object.entries(visualCourses)
+        .filter(([slug]) => userProgressMap["visual/" + slug]?.completed_lessons?.includes("complete"))
+        .map(([slug, course]) => ({ slug, title: course.title })),
+      totalVisualLabs: Object.keys(visualCourses).length,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err: any) {
     console.error("[EdLearn Catalog Error]:", err);

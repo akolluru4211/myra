@@ -28,7 +28,7 @@ export default function VisualCoursePage({ params }: { params: { topic: string }
           ))}
         </ol>
       </details>
-      <VisualLab key={topic} steps={course.steps} question={course.question} answer={course.answer} choices={visualQuizChoices[topic]} />
+      <VisualLab key={topic} topic={topic} steps={course.steps} question={course.question} answer={course.answer} choices={visualQuizChoices[topic]} />
     </article>
   );
 }
