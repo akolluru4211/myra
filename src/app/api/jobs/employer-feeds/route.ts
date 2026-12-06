@@ -7,6 +7,9 @@ const employers = [
   { board: "cloudflare", company: "Cloudflare" },
   { board: "vercel", company: "Vercel" },
   { board: "scaleai", company: "Scale AI" },
+  { board: "figma", company: "Figma" },
+  { board: "duolingo", company: "Duolingo" },
+  { board: "datadog", company: "Datadog" },
 ];
 
 interface BoardJob {

@@ -20,14 +20,13 @@ import {
   CheckCircle2,
   RotateCw
 } from "lucide-react";
-import { supabase } from "@/lib/supabase";
 import FigmaAuthLayout from "@/components/auth/figma/FigmaAuthLayout";
 import { CareerStage } from "@/lib/types";
 
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signupWithEmail, sendOtp, verifyOtp } = useAuth();
+  const { signupWithEmail, sendOtp } = useAuth();
 
   const [careerStage] = useState<CareerStage>("STUDENT");
   const [name, setName] = useState("");
@@ -238,27 +237,20 @@ function SignupForm() {
       setError(null);
       setLoadingStep("Verifying code...");
 
-      // 1. Verify OTP with backend
-      await verifyOtp(email.trim().toLowerCase(), fullOtp, "signup", {
-        name: name.trim(),
-        careerStage,
-        phone: phone.trim() || undefined,
-      });
-
-      // 2. Finalize account creation & GoTrue session
       setLoadingStep("Creating your student workspace...");
-      try {
-        await signupWithEmail(
-          name.trim(),
-          email.trim().toLowerCase(),
-          password,
-          birthDate || undefined,
-          undefined,
-          phone.trim() || undefined,
-          careerStage
-        );
-      } catch (signupErr: any) {
-        console.warn("[Signup sync notice]:", signupErr?.message);
+      const { needsEmailVerification, userId } = await signupWithEmail(
+        name.trim(),
+        email.trim().toLowerCase(),
+        password,
+        fullOtp,
+        birthDate || undefined,
+        undefined,
+        phone.trim() || undefined,
+        careerStage
+      );
+
+      if (needsEmailVerification) {
+        throw new Error("Verify your email before opening your workspace.");
       }
 
       // Optional: Provision EdMail if selected by student
@@ -279,30 +271,24 @@ function SignupForm() {
       }
 
       // 3. Record referral if present
-      if (referralCode.trim()) {
+      if (referralCode.trim() && userId) {
         setLoadingStep("Applying ambassador referral...");
         try {
-          const { data: authData } = await supabase.auth.getUser();
-          const userId = authData?.user?.id;
-          if (userId) {
-            await fetch("/api/ambassador/record-referral", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                referralCode: referralCode.trim(),
-                newUserId: userId,
-              }),
-            });
-          }
+          await fetch("/api/ambassador/record-referral", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              referralCode: referralCode.trim(),
+              newUserId: userId,
+            }),
+          });
         } catch (refErr) {
           console.error("Failed to record referral:", refErr);
         }
       }
 
       setAccountCreated(true);
-      setTimeout(() => {
-        router.push("/onboarding");
-      }, 1500);
+      router.replace("/onboarding");
     } catch (err: any) {
       const friendlyMsg = translateAuthError(err);
       setError(friendlyMsg);

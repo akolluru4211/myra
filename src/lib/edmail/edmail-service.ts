@@ -4,7 +4,7 @@
  * sanitization, and quota enforcement for @edworld.co.in.
  */
 
-import { supabase } from "../supabase.ts";
+import { edMailDb } from "./edmail-db.ts";
 import { Resend } from "resend";
 
 export const EDMAIL_DOMAIN = "edworld.co.in";
@@ -170,7 +170,7 @@ export async function checkEdMailAvailability(username: string, currentUserId?: 
   }
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, user_id")
       .eq("username", val.normalized)

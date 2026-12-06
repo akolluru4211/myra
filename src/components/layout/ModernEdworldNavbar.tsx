@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -20,7 +21,6 @@ import {
   Sparkles,
   Users,
   Layers,
-  Lock,
   ArrowRight,
   Search,
   Plus,
@@ -34,12 +34,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import RoleScopedNotifications from "@/components/notifications/RoleScopedNotifications";
-import { useFocusLock } from "@/hooks/useFocusLock";
 
 export default function ModernEdworldNavbar({ sidebarVisible = false }: { sidebarVisible?: boolean }) {
   const pathname = usePathname();
   const { user, profile, logout } = useAuth();
-  const { isSessionActive, formattedTimeLeft } = useFocusLock();
   const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(false);
   const [toolQuery, setToolQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -103,9 +101,9 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     if (isRightDrawerOpen) {
       previousActiveElementRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = "hidden";
-      setTimeout(() => {
-        (searchInputRef.current ?? closeButtonRef.current)?.focus();
-      }, 50);
+      const isPhoneLayout = window.matchMedia("(max-width: 1023px)").matches;
+      const target = isPhoneLayout ? closeButtonRef.current : searchInputRef.current ?? closeButtonRef.current;
+      target?.focus();
     } else {
       document.body.style.overflow = "";
       if (previousActiveElementRef.current) {
@@ -156,11 +154,11 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     { href: "/learn", label: "Interactive Courses", icon: BookOpen, desc: "CS tracks & verified certs" },
     { href: "/dsa", label: "Practice & DSA Arena", icon: Code2, desc: "1,000+ algorithmic challenges" },
     { href: "/daily", label: "Daily Challenge", icon: Zap, desc: "Practice with a new challenge" },
-    { href: "/focus", label: "Focus Lock Studio", icon: Lock, desc: "Distraction blocker & timer" },
     { href: "/projects", label: "Project Studio", icon: Layers, desc: "Engineering problem briefs" },
   ];
 
   const careerItems = [
+    { href: "/profile/applied", label: "My applications", icon: FileCheck, desc: "Track applications and registrations" },
     { href: "/career", label: "Career workspace", icon: Compass, desc: "Career planning and preparation" },
     { href: "/career/roadmap", label: "Smart Career Roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
     { href: "/interviews", label: "Interactive Mock Interviews", icon: Video, desc: "46-sector simulated rounds" },
@@ -186,58 +184,31 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     <>
       <header
         className={cn(
-          "w-full select-none",
-          "px-4 sm:px-8 py-1 flex items-center"
+          "student-app-header w-full select-none border-b border-blue-100/80 bg-white/95",
+          "min-h-14 px-4 sm:px-8 flex items-center"
         )}
       >
-        <div className="flex w-full items-center justify-end">
+        <div className="flex w-full items-center justify-between gap-2 lg:justify-end">
+          <Link href={user ? "/dashboard" : "/"} aria-label="EdWorld Co. home" className="relative isolate inline-flex min-h-11 shrink-0 items-center px-1 lg:hidden">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-blue-400/70 blur-md" />
+            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black" />
+          </Link>
 
 
           {/* Right: Floating Action Buttons, Myra, Notifications & Auth/Menu */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Focus Lock Session Pill */}
-            {isSessionActive && (
-              <Link
-                href="/focus"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-mono font-bold transition-all shadow-xs animate-pulse"
-                title="Focus Lock Active - Return to Study Room"
-              >
-                <Lock className="w-3.5 h-3.5 text-amber-600" />
-                <span>{formattedTimeLeft}</span>
-              </Link>
-            )}
-
-            {/* Focus Studio */}
-            <Link
-              href="/focus"
-              className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 text-sm font-medium text-black hover:text-blue-700 transition-colors"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#1d4ed8]" />
-              <span>Focus Studio</span>
-            </Link>
-
             {pathname !== "/dashboard" && (
   <button
                 type="button"
                 onClick={handleOpenMyra}
-                className="hidden lg:inline-flex px-3 py-1.5 min-h-11 text-sm font-medium text-black hover:text-blue-700 items-center gap-1.5 transition-colors"
+                className={cn("min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-black hover:bg-blue-50 hover:text-blue-700 lg:px-3", user ? "hidden lg:inline-flex" : "inline-flex")}
                 aria-label="Ask Myra AI Companion"
               >
                 <Sparkles className="w-3.5 h-3.5 text-blue-700" />
-                <span>Ask Myra</span>
+                <span className="hidden lg:inline">Ask Myra</span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setIsRightDrawerOpen(true)}
-              aria-label="Browse tools"
-              title="Browse tools"
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 px-2.5 text-sm font-medium text-black hover:text-blue-700"
-            >
-              <Search aria-hidden="true" className="size-4 text-blue-600" />
-              <span className="hidden lg:inline">Browse tools</span>
-            </button>
             {/* Real-time Role-Scoped Notifications Bell */}
             {user && <RoleScopedNotifications />}
 
@@ -347,16 +318,18 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
       <aside
         ref={drawerRef}
-        aria-label="Right Side Navigation Menu"
+        role="dialog"
+        aria-modal={isRightDrawerOpen || undefined}
+        aria-labelledby="student-menu-title"
         aria-hidden={!isRightDrawerOpen}
         className={cn(
-          "fixed inset-y-0 right-0 z-50 w-full max-w-[calc(100vw-2rem)] sm:w-96 sm:max-w-md bg-white border-l border-neutral-200 shadow-2xl flex flex-col transition-transform duration-300 ease-out select-none",
-          isRightDrawerOpen ? "translate-x-0" : "invisible translate-x-full pointer-events-none"
+          "student-menu-sheet fixed z-50 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:inset-y-0 lg:right-0 lg:w-96 lg:border-l lg:border-neutral-200 select-none",
+          isRightDrawerOpen ? "translate-y-0 lg:translate-x-0" : "invisible translate-y-full pointer-events-none lg:translate-x-full lg:translate-y-0"
         )}
       >
         {/* Drawer Header */}
-        <div className="p-4 sm:p-5 border-b border-neutral-200/80 flex items-center justify-between shrink-0 bg-[#f7f6f4]">
-          <h2 className="text-sm font-semibold text-black">Browse tools</h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-white px-5 py-3">
+          <h2 id="student-menu-title" className="text-base font-semibold text-black">Browse tools</h2>
 
           <button
             ref={closeButtonRef}
@@ -415,7 +388,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
         )}
 
         {/* Scrollable Navigation Body */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+        <div className="student-menu-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4">
           {/* Quick Myra Trigger Card */}
           {!user && (
             <div className="lg:hidden">

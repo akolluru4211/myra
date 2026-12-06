@@ -63,7 +63,7 @@ export default function SyncedAccountsCard({
       const res = await fetch("/api/integrations/github/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: targetUser, userId })
+        body: JSON.stringify({ username: targetUser })
       });
 
       const json = await res.json();
@@ -114,7 +114,7 @@ export default function SyncedAccountsCard({
       const res = await fetch("/api/integrations/leetcode/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: targetUser, userId })
+        body: JSON.stringify({ username: targetUser })
       });
 
       const json = await res.json();
@@ -166,7 +166,7 @@ export default function SyncedAccountsCard({
       const res = await fetch("/api/integrations/linkedin/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileUrl: targetUrl, userId })
+        body: JSON.stringify({ profileUrl: targetUrl })
       });
 
       const json = await res.json();
@@ -180,7 +180,7 @@ export default function SyncedAccountsCard({
         linkedin: {
           connected: true,
           profileUrl: liData.profileUrl,
-          verified: true
+          verified: false
         }
       };
 
@@ -196,8 +196,18 @@ export default function SyncedAccountsCard({
     }
   };
 
+  const [disconnectError, setDisconnectError] = useState("");
+
   // Disconnect Handler
   const handleDisconnect = async (type: "github" | "linkedin" | "leetcode") => {
+    setDisconnectError("");
+    try {
+      const response = await fetch(`/api/integrations/connected-accounts?provider=${type}`, { method: "DELETE" });
+      if (!response.ok) throw new Error();
+    } catch {
+      setDisconnectError("Couldn’t disconnect the profile. Try again.");
+      return;
+    }
     const updated = { ...syncedAccounts };
     if (type === "github" && updated.github) {
       updated.github.connected = false;
@@ -212,19 +222,12 @@ export default function SyncedAccountsCard({
     }
     if (onUpdateAccounts) await onUpdateAccounts(updated);
 
-    if (userId) {
-      try {
-        await fetch(`/api/integrations/connected-accounts?userId=${encodeURIComponent(userId)}&provider=${type}`, {
-          method: "DELETE"
-        });
-      } catch (err) {
-        console.warn("Delete account note:", err);
-      }
-    }
+
   };
 
   return (
     <div className={`bg-white rounded-3xl border border-slate-100/80 shadow-[0_10px_30px_rgba(80,90,130,0.06)] p-6 sm:p-8 space-y-6 ${className}`}>
+      {disconnectError && <p role="alert" className="text-sm text-red-700">{disconnectError}</p>}
       {/* Header */}
       <div className="border-b border-slate-100 pb-4">
         <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -234,7 +237,7 @@ export default function SyncedAccountsCard({
           <span>Connected Accounts</span>
         </h2>
         <p className="text-xs text-slate-500 mt-1">
-          Connect your GitHub, LeetCode, and LinkedIn accounts to automatically sync projects, problem solving, and verified achievements.
+          Import public GitHub and LeetCode activity or add your LinkedIn profile link.
         </p>
       </div>
 
@@ -424,7 +427,7 @@ export default function SyncedAccountsCard({
                   <span>{syncedAccounts.linkedin.profileUrl.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, "")}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
-                <p className="text-[11px] text-slate-400">Public profile URL verified</p>
+                <p className="text-[11px] text-slate-400">Public profile link saved</p>
               </div>
             ) : (
               <p className="text-xs text-slate-500 leading-relaxed">
@@ -620,7 +623,7 @@ export default function SyncedAccountsCard({
                 Public URL Verification
               </p>
               <p className="text-slate-600 text-[11px] leading-relaxed">
-                EdWorld validates your public vanity URL format to associate your professional profile with your verified credentials. We never ask for LinkedIn passwords.
+                Add your public LinkedIn profile URL. EdWorld saves the link so people can open it.
               </p>
             </div>
 

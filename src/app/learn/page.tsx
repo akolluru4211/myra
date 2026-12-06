@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { visualCourses } from "@/lib/learn/visual-courses";
 import { 
   BookOpen, 
   Binary, 
@@ -49,6 +51,7 @@ interface EdLearnCatalogCourse {
 }
 
 export default function EdLearnHubPage() {
+  const [progressAvailable, setProgressAvailable] = useState(false);
   const [courses, setCourses] = useState<EdLearnCatalogCourse[]>([]);
   const [selectedTrack, setSelectedTrack] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -62,6 +65,7 @@ export default function EdLearnHubPage() {
         const data = await res.json();
         if (data.success && Array.isArray(data.courses)) {
           setCourses(data.courses);
+          setProgressAvailable(data.progressAvailable === true);
         }
       } catch (err) {
         console.warn("Failed to load EdLearn catalog:", err);
@@ -129,11 +133,11 @@ export default function EdLearnHubPage() {
         <div className="border-b border-blue-100 pb-6 text-black">
           <div className="relative z-10 max-w-3xl space-y-3">
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display tracking-tight text-black leading-tight">
-              Master High-Yield Industry Skills Through Active Practice
+            <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
+              Learn, practice, and build
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
-              Zero fluff, hands-on engineering tracks. Learn each core concept in minutes, practice in isolated sandboxes with instant test feedback, get staged Myra hints, and prove your ability with an accredited capstone.
+              Learn with examples, exercises, and hints from Myra.
             </p>
 
             {/* Prominent "Continue Learning" Action for Returning Students */}
@@ -145,18 +149,29 @@ export default function EdLearnHubPage() {
                 >
                   <Sparkles className="w-4 h-4 text-white" />
                   <span>
-                    Continue {activeCourse.title} ({activeCourse.progress.percentage}% completed)
+                    Continue {activeCourse.title}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                <div className="text-[11px] text-slate-600 font-mono">
-                  Next Step: {activeCourse.progress.completedLessons}/{activeCourse.progress.totalLessons} lessons done
+                <div className="text-[11px] text-slate-600">
+                  {activeCourse.progress.completedLessons} of {activeCourse.progress.totalLessons} lessons complete
                 </div>
               </div>
             )}
           </div>
         </div>
+
+        <nav aria-label="Practice options" className="grid gap-3 sm:grid-cols-2">
+          <Link href="/daily" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
+            <Image src="/images/edworld-coding-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+            <span className="font-semibold text-slate-950">Daily practice</span>
+          </Link>
+          <Link href="/interviews" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
+            <Image src="/images/edworld-interview-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+            <span className="font-semibold text-slate-950">Mock interviews</span>
+          </Link>
+        </nav>
 
         {/* Filter & Search Bar */}
         <div className="pb-3 border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-3 border-b">
@@ -171,7 +186,7 @@ export default function EdLearnHubPage() {
               <button
                 key={track.id}
                 type="button"
-                onClick={() => setSelectedTrack(track.id)}
+                aria-pressed={selectedTrack === track.id} onClick={() => setSelectedTrack(track.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   selectedTrack === track.id
                     ? "bg-[#2563EB] text-white shadow-xs"
@@ -196,10 +211,25 @@ export default function EdLearnHubPage() {
           </div>
         </div>
 
+        <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
+          <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
+          <p className="text-sm text-slate-600">Play a lesson, explore it in 3D or VR, and take a quiz.</p>
+          <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
+            {Object.entries(visualCourses).map(([slug, course]) => (
+              <li key={slug} className="border-b border-blue-100">
+                <Link href={`/learn/visual/${slug}`} className="block rounded-md py-4 hover:text-blue-800">
+                  <h3 className="flex items-center justify-between gap-2 text-base font-semibold">{course.title}<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-blue-700" /></h3>
+                  <p className="mt-1 text-sm text-slate-600">{course.summary}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Course Catalog Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {loading ? (
-            <div className="col-span-full py-16 text-center text-slate-400 font-mono text-xs">
+            <div className="col-span-full py-16 text-center text-slate-400 text-xs">
               Loading EdLearn practical tracks...
             </div>
           ) : filteredCourses.length === 0 ? (
@@ -215,10 +245,10 @@ export default function EdLearnHubPage() {
                 <div className="space-y-4">
                   {/* Top Track & Level Badge */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-blue-200">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-blue-200">
                       {course.track} Track
                     </span>
-                    <span className="flex items-center gap-1 text-[11px] font-mono text-slate-500">
+                    <span className="flex items-center gap-1 text-[11px] text-slate-500">
                       <Clock className="w-3 h-3 text-[#2563EB]" />
                       <span>{course.estimatedHours} hrs</span>
                     </span>
@@ -242,40 +272,13 @@ export default function EdLearnHubPage() {
                     </div>
                   </div>
 
-                  {/* Skills Tags */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {course.skills.slice(0, 4).map((skill, idx) => (
-                      <span
-                        key={idx}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-blue-200/60 font-medium"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                    {course.skills.length > 4 && (
-                      <span className="text-[10px] px-1.5 py-0.5 text-slate-400">
-                        +{course.skills.length - 4} more
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Capstone Preview */}
-                  <div className="space-y-1 border-l-2 border-blue-200 pl-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#2563EB] uppercase tracking-wider font-mono">
-                      <Award className="w-3.5 h-3.5" />
-                      <span>Capstone Credential</span>
-                    </div>
-                    <div className="text-xs font-bold text-slate-800 line-clamp-1">
-                      {course.capstoneTitle}
-                    </div>
-                  </div>
                 </div>
 
                 {/* Bottom Progress & CTA */}
                 <div className="pt-5 border-t border-blue-100 mt-5 space-y-3">
-                  {/* Progress Bar */}
+                  {progressAvailable ? (
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="text-slate-500">
                         {course.progress.completedLessons}/{course.progress.totalLessons} Lessons
                       </span>
@@ -293,6 +296,7 @@ export default function EdLearnHubPage() {
                       />
                     </div>
                   </div>
+                  ) : <p className="text-sm text-slate-600">Saved progress unavailable</p>}
 
                   {/* Action Link */}
                   <Link

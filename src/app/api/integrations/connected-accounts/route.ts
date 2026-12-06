@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
-import { ConnectedAccount } from "@/lib/types";
+import { accountFields, getIntegrationSession, type AccountProvider } from "@/lib/services/connected-accounts";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const userId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId");
+    const { db: supabase, userId } = await getIntegrationSession();
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized: User ID required" }, { status: 401 });
     }
@@ -16,9 +15,7 @@ export async function GET(req: NextRequest) {
       .select("*")
       .eq("user_id", userId);
 
-    if (error && error.code !== "PGRST116" && error.code !== "42P01") {
-      console.warn("[Connected Accounts Fetch Warning]:", error.message);
-    }
+    if (error) throw error;
 
     const normalizedAccounts = (data || []).map((a: any) => ({
       id: a.id,
@@ -39,96 +36,22 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[Connected Accounts GET Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to load connected accounts" }, { status: 500 });
-  }
-}
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const { userId, provider, username, profileUrl, data } = body;
-
-    if (!userId || !provider || !username) {
-      return NextResponse.json({ error: "User ID, provider, and username are required" }, { status: 400 });
-    }
-
-    const upperProvider = provider.toUpperCase();
-    const cleanUrl = profileUrl || (upperProvider === "GITHUB" ? `https://github.com/${username}` : upperProvider === "LEETCODE" ? `https://leetcode.com/u/${username}` : `https://linkedin.com/in/${username}`);
-
-    const { data: existing } = await supabase
-      .from("connected_accounts")
-      .select("id")
-      .eq("user_id", userId)
-      .ilike("provider", upperProvider)
-      .maybeSingle();
-
-    const payload = {
-      user_id: userId,
-      provider: upperProvider,
-      provider_username: username,
-      profile_url: cleanUrl,
-      sync_status: "active",
-      synced_data: data || {},
-      last_synced_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-
-    let saved = null;
-    if (existing?.id) {
-      const { data: res } = await supabase.from("connected_accounts").update(payload).eq("id", existing.id).select().maybeSingle();
-      saved = res;
-    } else {
-      const { data: res } = await supabase.from("connected_accounts").insert(payload).select().maybeSingle();
-      saved = res;
-    }
-
-    // Sync to profiles table
-    const profileField = upperProvider === "GITHUB" ? "github_url" : upperProvider === "LINKEDIN" ? "linkedin_url" : "leetcode_url";
-    await supabase.from("profiles").update({
-      [profileField]: cleanUrl,
-      updated_at: new Date().toISOString()
-    }).or(`id.eq.${userId},user_id.eq.${userId}`);
-
-    return NextResponse.json({
-      success: true,
-      account: saved || payload
-    });
-  } catch (err: any) {
-    console.error("[Connected Accounts POST Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to connect account" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to load connected accounts" }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const userId = req.headers.get("x-user-id") || searchParams.get("userId");
-    const provider = searchParams.get("provider");
-
-    if (!userId || !provider) {
-      return NextResponse.json({ error: "User ID and provider are required" }, { status: 400 });
-    }
-
-    const upperProvider = provider.toUpperCase();
-    await supabase
-      .from("connected_accounts")
-      .delete()
-      .eq("user_id", userId)
-      .ilike("provider", upperProvider);
-
-    // Clear URL in profiles table
-    const profileField = upperProvider === "GITHUB" ? "github_url" : upperProvider === "LINKEDIN" ? "linkedin_url" : "leetcode_url";
-    await supabase.from("profiles").update({
-      [profileField]: null,
-      updated_at: new Date().toISOString()
-    }).or(`id.eq.${userId},user_id.eq.${userId}`);
-
-    return NextResponse.json({
-      success: true,
-      message: `${provider} account disconnected successfully.`
-    });
-  } catch (err: any) {
-    console.error("[Connected Accounts DELETE Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to disconnect account" }, { status: 500 });
+  const { db, userId } = await getIntegrationSession();
+  if (!userId) return NextResponse.json({ error: "Sign in to disconnect a profile." }, { status: 401 });
+  const provider = req.nextUrl.searchParams.get("provider")?.toUpperCase();
+  if (!provider || !Object.prototype.hasOwnProperty.call(accountFields, provider)) {
+    return NextResponse.json({ error: "Choose a supported provider." }, { status: 400 });
   }
+
+  const field = accountFields[provider as AccountProvider];
+  const removed = await db.from("connected_accounts").delete().eq("user_id", userId).ilike("provider", provider);
+  if (removed.error) return NextResponse.json({ error: "Couldn’t disconnect this profile." }, { status: 503 });
+  const updated = await db.from("profiles").update({ [field]: null }).eq("id", userId);
+  if (updated.error) return NextResponse.json({ error: "Couldn’t clear your profile link. Try again." }, { status: 503 });
+  return NextResponse.json({ success: true });
 }

@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { 
@@ -25,6 +25,7 @@ import {
 
 interface DirectoryUser {
   id: string;
+  has_profile: boolean;
   name: string;
   email: string;
   college: string;
@@ -41,7 +42,10 @@ export default function AdminUsersDirectoryPage() {
   const [users, setUsers] = useState<DirectoryUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [collegeFilter, setCollegeFilter] = useState("all");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
@@ -56,25 +60,44 @@ export default function AdminUsersDirectoryPage() {
   const [saving, setSaving] = useState(false);
   const [correctionMsg, setCorrectionMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setDirectoryError(null);
     try {
-      setLoading(true);
-      const url = `/api/admin/directory?college=${collegeFilter}&role=${roleFilter}&status=${statusFilter}&search=${searchQuery}`;
-      const res = await fetch(url);
+      const params = new URLSearchParams({ role: roleFilter, status: statusFilter, search: appliedSearch, page: String(page) });
+      const res = await fetch("/api/admin/directory?" + params, { signal, cache: "no-store" });
       const data = await res.json();
-      if (data.success && Array.isArray(data.users)) {
-        setUsers(data.users);
+      if (!res.ok || !data.success || !Array.isArray(data.users)) {
+        throw new Error(data.error || "Unable to load the registration directory.");
       }
-    } catch (err) {
-      console.warn("Could not load users directory:", err);
+      if (signal?.aborted) return;
+      setUsers(data.users);
+      setHasMore(data.hasMore);
+    } catch (error) {
+      if (!signal?.aborted) {
+        setUsers([]);
+        setHasMore(false);
+        setDirectoryError(error instanceof Error ? error.message : "Unable to load the registration directory.");
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, [appliedSearch, roleFilter, statusFilter, page]);
 
   useEffect(() => {
-    fetchUsers();
-  }, [collegeFilter, roleFilter, statusFilter]);
+    const controller = new AbortController();
+    void fetchUsers(controller.signal);
+    return () => controller.abort();
+  }, [fetchUsers]);
+
+  function applySearch() {
+    if (page === 1 && searchQuery === appliedSearch) {
+      void fetchUsers();
+      return;
+    }
+    setPage(1);
+    setAppliedSearch(searchQuery);
+  }
 
   const handleOpenEdit = (target: DirectoryUser) => {
     setEditingUser(target);
@@ -169,7 +192,7 @@ export default function AdminUsersDirectoryPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && fetchUsers()}
+              onKeyDown={(e) => e.key === "Enter" && applySearch()}
               placeholder="Search student or email..."
               className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-blue-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
@@ -177,7 +200,7 @@ export default function AdminUsersDirectoryPage() {
 
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(e) => { setPage(1); setRoleFilter(e.target.value); }}
             className="px-3 py-2 rounded-xl bg-slate-50 border border-blue-200 text-xs text-slate-700 font-medium"
           >
             <option value="all">All Roles</option>
@@ -188,7 +211,7 @@ export default function AdminUsersDirectoryPage() {
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => { setPage(1); setStatusFilter(e.target.value); }}
             className="px-3 py-2 rounded-xl bg-slate-50 border border-blue-200 text-xs text-slate-700 font-medium"
           >
             <option value="all">All Statuses</option>
@@ -198,7 +221,7 @@ export default function AdminUsersDirectoryPage() {
 
           <button
             type="button"
-            onClick={fetchUsers}
+            onClick={applySearch}
             className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-[#2563EB] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Apply Filters
@@ -210,14 +233,20 @@ export default function AdminUsersDirectoryPage() {
       <div className="border-blue-200/80 overflow-hidden border-b">
         <div className="p-4 sm:p-5 border-b border-blue-100 flex items-center justify-between">
           <div className="text-sm font-black font-display text-slate-900">
-            Student Records ({users.length})
+            Registered accounts · Page {page}
           </div>
         </div>
 
+        <nav aria-label="Registration pages" className="flex gap-2 px-5 py-2 text-sm">
+          <button type="button" disabled={loading || page <= 1} onClick={() => setPage(value => value - 1)} className="min-h-11 px-2 text-blue-700 disabled:text-slate-400">Previous</button>
+          <button type="button" disabled={loading || !hasMore} onClick={() => setPage(value => value + 1)} className="min-h-11 px-2 text-blue-700 disabled:text-slate-400">Next</button>
+        </nav>
         {loading ? (
           <div className="py-16 text-center text-slate-400 font-mono text-xs">
             Loading student directory...
           </div>
+        ) : directoryError ? (
+          <p role="alert" className="p-5 text-sm text-red-700">{directoryError}</p>
         ) : users.length === 0 ? (
           <div className="py-16 text-center text-slate-400 text-xs">
             No student records matching filters.
@@ -252,11 +281,12 @@ export default function AdminUsersDirectoryPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
+                    disabled={!u.has_profile}
                     onClick={() => handleOpenEdit(u)}
                     className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#EFF6FF] hover:text-[#2563EB] text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    <span>Correct Details</span>
+                    <span>{u.has_profile ? "Correct Details" : "Profile pending"}</span>
                   </button>
                 </div>
               </div>

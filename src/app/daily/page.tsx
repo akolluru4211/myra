@@ -181,10 +181,10 @@ export default function DailyChallengePage() {
             <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
               <Link href="/dashboard" className="hover:text-[#2563EB]">Dashboard</Link>
               <span>/</span>
-              <span className="text-slate-800 font-semibold">Daily Habit Loop</span>
+              <span className="text-slate-800 font-semibold">Daily challenge</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black font-display text-slate-900 tracking-tight mt-1">
-              Daily Challenge Sprint
+              Daily Challenge
             </h1>
           </div>
 
@@ -204,15 +204,15 @@ export default function DailyChallengePage() {
 
             <h2 className="text-xl sm:text-2xl font-black font-display text-slate-900">
               {progressPercent === 100
-                ? "🎉 Daily Challenge Complete! You're Placement Ready."
-                : `${completedCount} of 5 Daily Tasks Completed`}
+                ? "Daily challenge complete"
+                : `${completedCount} of 5 tasks complete`}
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Complete each of the 5 targeted practice drills today to earn +200 XP, protect your streak, and advance your role readiness metrics.
+              Finish all five tasks to earn 200 XP and keep your streak.
             </p>
 
-            <div className="flex items-center gap-4 text-xs font-bold text-slate-700 pt-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-semibold text-slate-700">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
                 1 DSA Problem (+50 XP)

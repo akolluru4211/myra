@@ -44,7 +44,7 @@ import AuthGuard from "@/components/auth/AuthGuard";
 import { EDMAIL_DOMAIN } from "@/lib/edmail/edmail-constants";
 
 type MailFolder = "inbox" | "sent" | "drafts" | "starred" | "archive" | "trash" | "spam";
-type RecordTab = "marks" | "events" | "study_files" | "certificates";
+type RecordTab = "events" | "study_files" | "certificates";
 
 export default function EdMailWebmailPage() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export default function EdMailWebmailPage() {
 
   // Top Section Navigation: 'webmail' | 'student_records' | 'discounts'
   const [activeSection, setActiveSection] = useState<"webmail" | "student_records" | "discounts">("webmail");
-  const [activeRecordTab, setActiveRecordTab] = useState<RecordTab>("marks");
+  const [activeRecordTab, setActiveRecordTab] = useState<RecordTab>("events");
 
   // Mailbox State
   const [mailboxStatus, setMailboxStatus] = useState<"loading" | "unregistered" | "ready" | "failed">("loading");
@@ -68,21 +68,12 @@ export default function EdMailWebmailPage() {
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
 
   // Student Records State
-  const [marks, setMarks] = useState<any[]>([]);
-  const [loadingMarks, setLoadingMarks] = useState(false);
   const [events, setEvents] = useState<any[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [documents, setDocuments] = useState<any[]>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(false);
 
   // Quick Action Dialogs for Saving from Message
-  const [saveToMarksModalOpen, setSaveToMarksModalOpen] = useState(false);
-  const [markSubject, setMarkSubject] = useState("");
-  const [markAssessment, setMarkAssessment] = useState("");
-  const [markScore, setMarkScore] = useState<number | string>("");
-  const [markMax, setMarkMax] = useState<number | string>(100);
-  const [markGrade, setMarkGrade] = useState("");
-  const [savingMark, setSavingMark] = useState(false);
 
   const [saveToEventModalOpen, setSaveToEventModalOpen] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
@@ -183,19 +174,6 @@ export default function EdMailWebmailPage() {
   }, [mailboxStatus, currentFolder, selectedLabel]);
 
   // 3. Fetch Records: Marks, Events, Documents
-  const fetchMarks = async () => {
-    setLoadingMarks(true);
-    try {
-      const res = await fetch("/api/edmail/records/marks");
-      const data = await res.json();
-      if (data.success) setMarks(data.marks || []);
-    } catch (e) {
-      console.warn("Failed to load marks", e);
-    } finally {
-      setLoadingMarks(false);
-    }
-  };
-
   const fetchEvents = async () => {
     setLoadingEvents(true);
     try {
@@ -224,7 +202,6 @@ export default function EdMailWebmailPage() {
 
   useEffect(() => {
     if (activeSection === "student_records") {
-      if (activeRecordTab === "marks") fetchMarks();
       if (activeRecordTab === "events") fetchEvents();
       if (activeRecordTab === "study_files" || activeRecordTab === "certificates") fetchDocuments();
     }
@@ -383,7 +360,7 @@ export default function EdMailWebmailPage() {
 
       const data = await res.json();
       if (data.success) {
-        setComposeSuccess(`Message dispatched via provider! Status: ${data.deliveryStatus}`);
+        setComposeSuccess(data.warning || "Message accepted for delivery.");
         setTimeout(() => {
           setIsComposeOpen(false);
           setComposeTo("");
@@ -400,45 +377,6 @@ export default function EdMailWebmailPage() {
       setComposeError(err.message || "Network error while sending.");
     } finally {
       setSendingEmail(false);
-    }
-  };
-
-  // Save to Marks Action
-  const handleSaveToMarks = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!markSubject || markScore === "") return;
-    setSavingMark(true);
-    try {
-      const res = await fetch("/api/edmail/records/marks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: markSubject,
-          assessmentName: markAssessment || "Term Exam",
-          score: Number(markScore),
-          maxMarks: Number(markMax) || 100,
-          grade: markGrade || undefined,
-          source: selectedMessage ? "email_attachment" : "student_entered",
-          sourceMessageId: selectedMessage?.id || null,
-        }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSaveToMarksModalOpen(false);
-        setMarkSubject("");
-        setMarkAssessment("");
-        setMarkScore("");
-        alert("Saved to Marks in Student Record!");
-        if (activeSection === "student_records" && activeRecordTab === "marks") {
-          fetchMarks();
-        }
-      } else {
-        alert(data.error || "Failed to save marks");
-      }
-    } catch (err: any) {
-      alert(err.message || "Failed to save marks");
-    } finally {
-      setSavingMark(false);
     }
   };
 
@@ -556,10 +494,10 @@ export default function EdMailWebmailPage() {
     <AuthGuard>
       <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
         {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-blue-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-blue-200 bg-white px-3 py-2 sticky top-0 z-30 sm:flex sm:justify-between sm:gap-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle mail folders" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100"
             >
               <Menu className="w-5 h-5" />
@@ -578,10 +516,10 @@ export default function EdMailWebmailPage() {
           </div>
 
           {/* Primary View Switcher: Webmail vs Student Records */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-blue-200">
+          <div className="col-span-2 row-start-2 grid grid-cols-3 items-center gap-1 rounded-xl border border-blue-200 bg-slate-100 p-1 sm:flex">
             <button
               onClick={() => setActiveSection("webmail")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-11 justify-center px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer sm:px-3 ${
                 activeSection === "webmail"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
@@ -593,7 +531,7 @@ export default function EdMailWebmailPage() {
 
             <button
               onClick={() => setActiveSection("student_records")}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-11 justify-center px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer sm:px-3 ${
                 activeSection === "student_records"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
@@ -605,7 +543,7 @@ export default function EdMailWebmailPage() {
 
             <button
               onClick={() => setActiveSection("discounts")}
-              className={`hidden md:flex px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all items-center gap-1.5 cursor-pointer ${
+              className={`flex min-h-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer sm:px-3 ${
                 activeSection === "discounts"
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
@@ -654,7 +592,7 @@ export default function EdMailWebmailPage() {
               <div className="space-y-2">
                 <h2 className="text-2xl font-black text-slate-900 font-display">Activate your EdMail address</h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Get your official <strong>@edworld.co.in</strong> email address and activate your private Student Record (Marks, Events, Study Files, and Certificates).
+                  Get your official <strong>@edworld.co.in</strong> email address and activate your private Student Record (Events, Study Files, and Certificates).
                 </p>
               </div>
 
@@ -841,7 +779,6 @@ export default function EdMailWebmailPage() {
                       Record Sections
                     </div>
                     {[
-                      { id: "marks", label: "Marks & Grades", icon: GraduationCap },
                       { id: "events", label: "Events & Calendar", icon: Calendar },
                       { id: "study_files", label: "Study Files", icon: BookOpen },
                       { id: "certificates", label: "Certificates", icon: Award },
@@ -1021,14 +958,14 @@ export default function EdMailWebmailPage() {
                                   <span className="truncate text-slate-900">
                                     {msg.from_name || msg.from_address}
                                   </span>
-                                  <span className="text-[10px] text-slate-400 font-normal shrink-0">
+                                  <span className="text-xs text-slate-600 font-normal shrink-0">
                                     {new Date(msg.created_at).toLocaleDateString([], {
                                       month: "short",
                                       day: "numeric",
                                     })}
                                   </span>
                                 </div>
-                                <div className="text-xs text-slate-800 truncate">{msg.subject || "(No Subject)"}</div>
+                                <div className="text-sm text-slate-800 truncate">{msg.subject || "(No Subject)"}</div>
                                 <div className="text-[11px] text-slate-500 truncate font-normal">
                                   {msg.snippet || "No preview"}
                                 </div>
@@ -1058,17 +995,6 @@ export default function EdMailWebmailPage() {
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
                               Save To Record:
                             </span>
-                            <button
-                              onClick={() => {
-                                setMarkSubject(selectedMessage.subject?.replace(/^(re|fwd):\s*/i, "").slice(0, 30) || "CS Assessment");
-                                setSaveToMarksModalOpen(true);
-                              }}
-                              className="px-2.5 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-indigo-100 text-[#2563EB] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
-                              title="Save assessment results or mark sheet from this email"
-                            >
-                              <GraduationCap className="w-3.5 h-3.5" />
-                              <span>Save to Marks</span>
-                            </button>
 
                             <button
                               onClick={() => {
@@ -1160,7 +1086,13 @@ export default function EdMailWebmailPage() {
                         {/* Email Body */}
                         <div className="p-6 flex-1 text-slate-800 text-sm leading-relaxed prose max-w-none">
                           {selectedMessage.body_html ? (
-                            <div dangerouslySetInnerHTML={{ __html: selectedMessage.body_html }} />
+                            <iframe
+                              title="Email message"
+                              sandbox=""
+                              referrerPolicy="no-referrer"
+                              className="min-h-56 w-full border-0 bg-white"
+                              srcDoc={`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">${selectedMessage.body_html}`}
+                            />
                           ) : (
                             <pre className="whitespace-pre-wrap font-sans">{selectedMessage.body_text}</pre>
                           )}
@@ -1197,16 +1129,6 @@ export default function EdMailWebmailPage() {
                                     <div className="text-[10px] text-slate-400">{(att.byte_size / 1024).toFixed(1)} KB</div>
                                   </div>
                                   <div className="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                      onClick={() => {
-                                        setMarkSubject(att.filename.replace(/\.[^/.]+$/, ""));
-                                        setSaveToMarksModalOpen(true);
-                                      }}
-                                      className="px-2 py-1 rounded-lg bg-[#EFF6FF] text-[#2563EB] text-[10px] font-bold"
-                                      title="Extract marks from attachment"
-                                    >
-                                      Mark Sheet
-                                    </button>
                                     <button
                                       onClick={async () => {
                                         await fetch("/api/edmail/documents", {
@@ -1258,9 +1180,8 @@ export default function EdMailWebmailPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl border border-blue-200 self-start sm:self-auto overflow-x-auto">
+                    <div className="col-span-2 row-start-2 grid grid-cols-3 items-center gap-1 rounded-xl border border-blue-200 bg-slate-100 p-1 sm:flex self-start sm:self-auto overflow-x-auto">
                       {[
-                        { id: "marks", label: "Marks", icon: GraduationCap },
                         { id: "events", label: "Events & Agenda", icon: Calendar },
                         { id: "study_files", label: "Study Files", icon: BookOpen },
                         { id: "certificates", label: "Certificates", icon: Award },
@@ -1286,91 +1207,6 @@ export default function EdMailWebmailPage() {
                   </div>
 
                   {/* TAB 1: MARKS */}
-                  {activeRecordTab === "marks" && (
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                          Academic Assessments ({marks.length})
-                        </span>
-                        <button
-                          onClick={() => {
-                            setMarkSubject("");
-                            setSaveToMarksModalOpen(true);
-                          }}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add Marks</span>
-                        </button>
-                      </div>
-
-                      {loadingMarks ? (
-                        <div className="p-8 text-center text-slate-400">
-                          <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#2563EB]" />
-                        </div>
-                      ) : marks.length === 0 ? (
-                        <div className="p-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-300 space-y-2">
-                          <GraduationCap className="w-8 h-8 text-slate-300 mx-auto" />
-                          <div className="text-xs font-bold text-slate-700">No marks recorded yet</div>
-                          <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
-                            Add assessment scores manually or tap &quot;Save to Marks&quot; from an exam result or mark sheet email.
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                          {marks.map((m) => (
-                            <div
-                              key={m.id}
-                              className="p-4 rounded-2xl bg-white border border-blue-200 shadow-2xs space-y-3"
-                            >
-                              <div className="flex items-start justify-between">
-                                <span className="font-bold text-sm text-slate-900 truncate mr-2">{m.subject}</span>
-                                <span
-                                  className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
-                                    m.is_verified
-                                      ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
-                                      : "bg-slate-100 text-slate-600"
-                                  }`}
-                                >
-                                  {m.is_verified ? "Institution Verified" : "Student Entered"}
-                                </span>
-                              </div>
-
-                              <div className="flex items-baseline justify-between">
-                                <div>
-                                  <span className="text-2xl font-black text-slate-900 font-display">{m.score}</span>
-                                  <span className="text-xs text-slate-400 font-semibold"> / {m.max_marks}</span>
-                                </div>
-                                {m.grade && (
-                                  <span className="text-xs font-bold px-2.5 py-1 rounded-xl bg-[#EFF6FF] text-[#2563EB]">
-                                    Grade {m.grade}
-                                  </span>
-                                )}
-                              </div>
-
-                              <div className="text-[11px] text-slate-500 truncate">
-                                Assessment: <strong>{m.assessment_name}</strong>
-                              </div>
-
-                              <div className="pt-2 border-t border-blue-100 flex items-center justify-between text-[10px] text-slate-400">
-                                <span>{new Date(m.created_at).toLocaleDateString()}</span>
-                                <button
-                                  onClick={async () => {
-                                    await fetch(`/api/edmail/records/marks?id=${m.id}`, { method: "DELETE" });
-                                    setMarks((prev) => prev.filter((item) => item.id !== m.id));
-                                  }}
-                                  className="text-rose-600 hover:text-rose-800 font-semibold cursor-pointer"
-                                >
-                                  Delete
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
                   {/* TAB 2: EVENTS & AGENDA */}
                   {activeRecordTab === "events" && (
                     <div className="space-y-4">
@@ -1620,95 +1456,6 @@ export default function EdMailWebmailPage() {
                 </div>
               )}
             </main>
-          </div>
-        )}
-
-        {/* MODAL: Save to Marks */}
-        {saveToMarksModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-2xs animate-in fade-in">
-            <div className="w-full max-w-md border-blue-200 p-6 space-y-4 border-b">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-bold text-base text-slate-900">
-                  <GraduationCap className="w-5 h-5 text-[#2563EB]" />
-                  <span>Save to Student Marks</span>
-                </div>
-                <button onClick={() => setSaveToMarksModalOpen(false)} className="text-slate-400 hover:text-slate-600">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form onSubmit={handleSaveToMarks} className="space-y-3.5">
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Subject / Course Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={markSubject}
-                    onChange={(e) => setMarkSubject(e.target.value)}
-                    placeholder="e.g. Data Structures & Algorithms"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Assessment Title</label>
-                  <input
-                    type="text"
-                    value={markAssessment}
-                    onChange={(e) => setMarkAssessment(e.target.value)}
-                    placeholder="e.g. Midterm Examination or Final Grade"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Score Obtained</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      required
-                      value={markScore}
-                      onChange={(e) => setMarkScore(e.target.value)}
-                      placeholder="e.g. 92"
-                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Maximum Marks</label>
-                    <input
-                      type="number"
-                      value={markMax}
-                      onChange={(e) => setMarkMax(e.target.value)}
-                      placeholder="e.g. 100"
-                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
-                    />
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-blue-200 text-[11px] text-slate-500">
-                  Record will be stored privately under your Student Record as <strong>Student Entered</strong> unless verified through an official institution integration.
-                </div>
-
-                <div className="pt-2 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSaveToMarksModalOpen(false)}
-                    className="px-4 py-2 text-xs font-bold text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={savingMark}
-                    className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs shadow-xs"
-                  >
-                    {savingMark ? "Saving..." : "Save to Marks"}
-                  </button>
-                </div>
-              </form>
-            </div>
           </div>
         )}
 

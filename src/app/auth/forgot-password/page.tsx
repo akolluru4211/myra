@@ -12,8 +12,6 @@ function ForgotPasswordContent() {
 
   const [email, setEmail] = useState(initialEmail);
   const [submittedEmail, setSubmittedEmail] = useState("");
-  const [accountExists, setAccountExists] = useState<boolean | null>(null);
-  const [devResetUrl, setDevResetUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,10 +48,6 @@ function ForgotPasswordContent() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Unable to send reset instructions.");
       }
-      setAccountExists(data.accountExists !== false);
-      if (data.devResetUrl) {
-        setDevResetUrl(data.devResetUrl);
-      }
       setSent(true);
       setCountdown(45);
       setCanResend(false);
@@ -72,39 +66,13 @@ function ForgotPasswordContent() {
     >
       <div className="space-y-5">
         
+        {error && (
+          <div role="alert" className="flex gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
         {sent ? (
-          accountExists === false ? (
-            <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-4 animate-in zoom-in-95">
-              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto border border-amber-200">
-                <AlertCircle className="w-6 h-6 text-amber-700" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900 font-display">No Account Found</h3>
-                <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-                  We could not find an account registered under <strong className="text-slate-900">{submittedEmail || email}</strong>. Please check for typos or create a new student account.
-                </p>
-              </div>
-              <div className="space-y-2 pt-2">
-                <Link
-                  href={`/auth/signup?email=${encodeURIComponent(submittedEmail || email)}`}
-                  className="w-full py-2.5 rounded-xl font-bold text-xs text-white bg-[#57534e] hover:bg-[#44403c] transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-                >
-                  <span>Create Free Account</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSent(false);
-                    setAccountExists(null);
-                  }}
-                  className="w-full py-2.5 rounded-xl font-semibold text-xs text-slate-600 hover:text-slate-900 transition-colors"
-                >
-                  Try another email
-                </button>
-              </div>
-            </div>
-          ) : (
             <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4 animate-in zoom-in-95">
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto border border-emerald-200">
                 <CheckCircle2 className="w-6 h-6 text-emerald-700" />
@@ -112,23 +80,10 @@ function ForgotPasswordContent() {
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900 font-display">Check Your Email</h3>
                 <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
-                  We have dispatched password recovery instructions to <strong className="text-slate-900">{submittedEmail || email}</strong>.
+                  If an account exists, we’ll send password recovery instructions to <strong className="text-slate-900">{submittedEmail || email}</strong>.
                 </p>
               </div>
 
-              {devResetUrl && (
-                <div className="p-3 bg-white rounded-xl border border-slate-200 text-left space-y-1">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Local Development Direct Link
-                  </div>
-                  <Link
-                    href={devResetUrl}
-                    className="text-xs font-mono text-[#57534e] hover:underline break-all block"
-                  >
-                    {devResetUrl}
-                  </Link>
-                </div>
-              )}
 
               <div className="pt-2 flex items-center justify-center gap-4 text-xs">
                 {countdown > 0 ? (
@@ -148,15 +103,8 @@ function ForgotPasswordContent() {
                 )}
               </div>
             </div>
-          )
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <div className="flex-1">{error}</div>
-              </div>
-            )}
 
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">

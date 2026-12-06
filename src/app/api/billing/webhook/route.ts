@@ -1,102 +1,38 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import * as crypto from "crypto";
-import { createClient } from "@/lib/supabase/server";
+import { orderIdPattern, paymentIdPattern, recordCapturedPayment } from "@/lib/billing/settlement";
+import { queryDb } from "@/lib/db-server";
 
 export async function POST(req: NextRequest) {
   try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    if (!secret) return NextResponse.json({ error: "Webhook unavailable." }, { status: 503 });
+    const raw = await req.text();
     const signature = req.headers.get("x-razorpay-signature");
-    const rawBody = await req.text();
-    if (!signature) {
-      return NextResponse.json({ error: "Missing x-razorpay-signature header." }, { status: 400 });
-    }
-
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    if (!webhookSecret) {
-      console.error("[billing/webhook] RAZORPAY_WEBHOOK_SECRET is not configured.");
-      return NextResponse.json({ error: "Webhook verification unavailable." }, { status: 500 });
-    }
-
-    // Strict constant-time Webhook HMAC-SHA256 signature verification
-    const expectedSignature = crypto
-      .createHmac("sha256", webhookSecret)
-      .update(rawBody)
-      .digest("hex");
-
-    const expBuf = Buffer.from(expectedSignature, "utf8");
-    const sigBuf = Buffer.from(signature, "utf8");
-    if (expBuf.length !== sigBuf.length || !crypto.timingSafeEqual(expBuf, sigBuf)) {
+    if (!signature || !/^[0-9a-f]{64}$/i.test(signature) ||
+      !timingSafeEqual(createHmac("sha256", secret).update(raw).digest(), Buffer.from(signature, "hex"))) {
       return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });
     }
-
-    const payload = JSON.parse(rawBody || "{}");
-    const event = payload.event;
-    const supabase = createClient();
-
-    if (event === "payment.captured" || event === "subscription.charged") {
+    const payload = JSON.parse(raw);
+    if (payload.event === "payment.captured") {
       const payment = payload.payload?.payment?.entity;
-      const userId = payment?.notes?.userId;
-      if (userId) {
-        await supabase
-          .from("subscriptions")
-          .upsert({
-            user_id: userId,
-            plan: "pro",
-            status: "active",
-            razorpay_payment_id: payment.id,
-            cancel_at_period_end: false,
-            updated_at: new Date().toISOString(),
-          });
-      }
-    } else if (event === "payment.failed") {
-      const payment = payload.payload?.payment?.entity;
-      const userId = payment?.notes?.userId;
-      if (userId) {
-        // Set 3-day grace period
-        const gracePeriodEnd = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
-        await supabase
-          .from("subscriptions")
-          .update({
-            status: "past_due",
-            grace_period_until: gracePeriodEnd,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId);
-      }
-    } else if (event === "subscription.cancelled" || event === "subscription.halted") {
-      const subEntity = payload.payload?.subscription?.entity;
-      const userId = subEntity?.notes?.userId;
-      if (userId) {
-        await supabase
-          .from("subscriptions")
-          .update({
-            plan: "free",
-            status: "cancelled",
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId);
+      if (typeof payment?.id === "string" && paymentIdPattern.test(payment.id) &&
+        typeof payment.order_id === "string" && orderIdPattern.test(payment.order_id)) {
+        await recordCapturedPayment(payment.id, payment.order_id);
       }
     }
-
-    // Write audit log entry for every webhook lifecycle event
-    try {
-      await supabase.from("audit_logs").insert({
-        actor_id: payload.payload?.payment?.entity?.notes?.userId || null,
-        actor_role: "system_webhook",
-        action: `webhook.${event}`,
-        target_type: "subscription",
-        target_id: payload.payload?.payment?.entity?.id || event,
-        metadata: {
-          event,
-          received_at: new Date().toISOString()
-        }
-      });
-    } catch (e) {
-      console.warn("Webhook audit log insert note:", e);
+    if (payload.event === "refund.processed") {
+      const payment = payload.payload?.refund?.entity?.payment_id;
+      if (typeof payment === "string" && paymentIdPattern.test(payment)) {
+        await queryDb(`WITH refunded AS (
+          UPDATE public.billing_settlement_queue SET refunded_at = now() WHERE payment_id = $1 RETURNING payment_id
+        )
+        UPDATE public.subscriptions SET status = 'canceled', updated_at = now()
+          WHERE razorpay_payment_id = $1`, [payment]);
+      }
     }
-
     return NextResponse.json({ received: true });
-  } catch (error: any) {
-    console.error("[Razorpay Webhook Error]:", error);
-    return NextResponse.json({ error: error.message || "Webhook processing failed" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Webhook processing failed." }, { status: 503 });
   }
 }

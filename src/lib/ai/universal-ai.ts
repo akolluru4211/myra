@@ -11,6 +11,8 @@ export interface AICompletionOptions {
   temperature?: number;
   maxTokens?: number;
   responseFormat?: "json" | "text";
+  allowLocalFallback?: boolean;
+  providerTimeoutMs?: number;
 }
 
 export interface InterviewQuestionItem {
@@ -53,6 +55,10 @@ export class UniversalAI {
   public static async complete(options: AICompletionOptions): Promise<{ text: string; model: string }> {
     const { systemPrompt = "", prompt, temperature = 0.7, maxTokens = 2000, responseFormat = "text" } = options;
 
+    const providerSignal = () => options.providerTimeoutMs
+      ? AbortSignal.timeout(options.providerTimeoutMs)
+      : undefined;
+
     // 1. Try Anthropic Claude AI
     const anthropicKey = process.env.ANTHROPIC_API_KEY;
     if (anthropicKey && anthropicKey.trim().length > 0) {
@@ -60,6 +66,7 @@ export class UniversalAI {
         const model = process.env.ANTHROPIC_MODEL || "claude-3-5-sonnet-20241022";
         const res = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
+          signal: providerSignal(),
           headers: {
             "Content-Type": "application/json",
             "x-api-key": anthropicKey.trim(),
@@ -96,6 +103,7 @@ export class UniversalAI {
           model: geminiModel,
           contents: prompt,
           config: {
+            abortSignal: providerSignal(),
             systemInstruction: systemPrompt || undefined,
             temperature,
             maxOutputTokens: maxTokens,
@@ -122,6 +130,7 @@ export class UniversalAI {
 
         const res = await fetch("https://api.openai.com/v1/chat/completions", {
           method: "POST",
+          signal: providerSignal(),
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${openaiKey.trim()}`,
@@ -147,11 +156,13 @@ export class UniversalAI {
       }
     }
 
+    if (options.allowLocalFallback === false) {
+      throw new Error("No configured AI provider completed the request.");
+    }
+
     // 3.5. Try local Myra AI Microservice (Chroma Syllabus RAG + Fine-Tuned Model)
     const myraServiceUrl = process.env.MYRA_SERVICE_URL || "http://127.0.0.1:8000";
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
       const res = await fetch(`${myraServiceUrl}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -159,9 +170,8 @@ export class UniversalAI {
           student_id: "edworld_web_student",
           message: prompt,
         }),
-        signal: controller.signal,
+        signal: AbortSignal.timeout(3000),
       });
-      clearTimeout(timeoutId);
 
       if (res.ok) {
         const data = await res.json();

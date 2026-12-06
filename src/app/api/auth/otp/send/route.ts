@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateAndSendOtp } from "@/lib/otp-service";
+import { generateAndSendOtp, OtpDeliveryError } from "@/lib/otp-service";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 
 export async function POST(req: NextRequest) {
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const identifier = (typeof rawIdentifier === "string" ? rawIdentifier : "").trim();
     const purpose = body.purpose || "login";
 
-    if (!identifier) {
+    if (!identifier || (purpose !== "login" && purpose !== "signup")) {
       return NextResponse.json(
         { error: "INVALID_IDENTIFIER", message: "Please provide a valid email address or mobile number." },
         { status: 400 }
@@ -31,6 +31,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (err: any) {
+    if (err instanceof OtpDeliveryError) {
+      return NextResponse.json({ error: "OTP_DELIVERY_UNAVAILABLE", message: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "OTP_SEND_FAILED", message: err?.message || "Failed to dispatch verification code." },
       { status: 400 }

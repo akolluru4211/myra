@@ -64,6 +64,8 @@ interface AuthContextType {
   profile: UserProfile | null;
   subscription: UserSubscription | null;
   loading: boolean;
+  sessionCheckFailed: boolean;
+  retrySessionCheck: () => void;
   role: UserRole;
   isMinor: boolean;
   isStudent: boolean;
@@ -80,7 +82,7 @@ interface AuthContextType {
   sendOtp: (identifier: string, purpose?: "login" | "signup") => Promise<{ success: boolean; maskedIdentifier: string; cooldownSeconds: number; devOtp?: string }>;
   verifyOtp: (identifier: string, otp: string, purpose?: "login" | "signup", metaData?: any) => Promise<{ role: UserRole; redirectUrl: string }>;
   loginWithEmail: (emailOrPhone: string, pass: string) => Promise<{ role: UserRole; redirectUrl: string; careerStage?: CareerStage; onboardingCompleted?: boolean }>;
-  signupWithEmail: (name: string, email: string, pass: string, dob?: string, gradeLevel?: string, phone?: string, careerStage?: CareerStage) => Promise<{ needsEmailVerification?: boolean }>;
+  signupWithEmail: (name: string, email: string, pass: string, otp: string, dob?: string, gradeLevel?: string, phone?: string, careerStage?: CareerStage) => Promise<{ needsEmailVerification?: boolean; userId?: string }>;
   resetPassword: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   updateUserPassword: (newPassword: string) => Promise<void>;
@@ -89,8 +91,6 @@ interface AuthContextType {
   updateUserProfile: (data: Partial<UserProfile>) => Promise<void>;
   updateInterestLevel: (interestId: string, newEffectiveLevel: SkillLevel) => Promise<void>;
   setUserRole: (newRole: UserRole) => Promise<void>;
-  upgradeToPro: () => Promise<void>;
-  downgradeToFree: () => Promise<void>;
   canCreateResume: (currentCount: number) => boolean;
   canRunMockInterview: (usedThisMonth: number) => boolean;
   canApplyToJob: () => boolean;
@@ -103,17 +103,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
+
+  function retrySessionCheck() {
+    setSessionCheckFailed(false);
+    setLoading(true);
+    setSessionAttempt(attempt => attempt + 1);
+  }
 
   const [activeRole, setActiveRole] = useState<UserRole>("CLIENT");
 
-  // Initial session hydration from HTTP-only cookie, Supabase, or local storage
+  // Initialize from the server-verified session.
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 7000);
 
     const checkSession = async () => {
       try {
         // 1. Check server-side HTTP-only session cookie
-        const res = await fetch("/api/auth/session", { method: "GET" });
+        const res = await fetch("/api/auth/session", { signal: controller.signal, cache: "no-store" });
+        if (!res.ok && res.status !== 401 && res.status !== 403) {
+          throw new Error("Session verification unavailable.");
+        }
         if (res.ok) {
           const sessionData = await res.json();
           if (sessionData.authenticated && sessionData.user && isMounted) {
@@ -140,63 +153,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        // 2. Check Supabase auth session
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user && isMounted) {
-          await syncUserData(session.user);
-          setLoading(false);
-          return;
-        }
-
-        // 3. Check cached local session fallback
-        if (typeof window !== "undefined") {
-          const cachedSession = localStorage.getItem("edworld_auth_session");
-          if (cachedSession && isMounted) {
-            try {
-              const parsedUser: AppUser = JSON.parse(cachedSession);
-              setUser(parsedUser);
-              const storedRole = localStorage.getItem(`edworld_active_role_${parsedUser.uid}`) as UserRole | null;
-              if (storedRole) setActiveRole(storedRole);
-              const cachedProfile = localStorage.getItem("edworld_user_profile");
-              if (cachedProfile) {
-                setProfile(JSON.parse(cachedProfile));
-              }
-              setLoading(false);
-              return;
-            } catch {}
-          }
-        }
-
         if (isMounted) {
           setUser(null);
           setProfile(null);
           setLoading(false);
         }
-      } catch (err) {
-        console.warn("[Auth Initialization Warning]:", err);
+      } catch {
         if (isMounted) {
+          setSessionCheckFailed(true);
           setLoading(false);
         }
+      } finally {
+        window.clearTimeout(timeout);
       }
     };
 
     checkSession();
 
     // Listen for Supabase auth state changes
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user && isMounted) {
-        await syncUserData(session.user);
-      } else if (!session && isMounted) {
-        // If logged out externally
-        // Keep current state unless explicitly logged out
-      }
+    let pendingSync: ReturnType<typeof setTimeout> | undefined;
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      clearTimeout(pendingSync);
+      if (!session?.user) return;
+      const nextUser = session.user;
+      // Supabase holds its auth lock while notifying subscribers. Query after the callback returns.
+      pendingSync = setTimeout(() => {
+        if (isMounted) void syncUserData(nextUser);
+      }, 0);
     });
 
     return () => {
       isMounted = false;
+      controller.abort();
+      window.clearTimeout(timeout);
+      clearTimeout(pendingSync);
       authListener?.subscription?.unsubscribe();
     };
-  }, []);
+  }, [sessionAttempt]);
 
   // Sync profile & subscription from Supabase PostgreSQL in parallel
   const syncUserData = async (supabaseUser: SupabaseUser) => {
@@ -403,156 +397,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     try {
       const cleanEmail = emailOrPhone.trim().toLowerCase();
-      const isCorporate = cleanEmail.endsWith("@edworld.co.in");
-      const isFounderEmail = cleanEmail === "edworld.eden@gmail.com" || cleanEmail === "founder@edworld.co.in" || cleanEmail === "ceo@edworld.co.in";
-
-      let targetRole: UserRole = "CLIENT";
-      if (isFounderEmail) {
-        targetRole = "FOUNDER";
-      } else if (isCorporate) {
-        if (cleanEmail.startsWith("hr@") || cleanEmail.includes("hr.")) targetRole = "HR";
-        else if (cleanEmail.startsWith("founder@") || cleanEmail.startsWith("ceo@")) targetRole = "FOUNDER";
-        else if (cleanEmail.startsWith("college@") || cleanEmail.startsWith("tpo@")) targetRole = "COLLEGE_ADMIN";
-        else if (cleanEmail.startsWith("admin@")) targetRole = "ADMIN";
-        else targetRole = "EMPLOYEE";
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, password: pass }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success || !result.user) {
+        throw new Error(result?.message || "Unable to sign in. Please try again.");
       }
 
-      // 1. Attempt server-side verified login endpoint
-      try {
-        const apiRes = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: cleanEmail, password: pass }),
-        });
+      const role = result.role || "CLIENT";
+      setSessionCheckFailed(false);
+      setUser(result.user);
+      setProfile(result.profile);
+      setActiveRole(role);
 
-        const apiData = await apiRes.json().catch(() => null);
-
-        if (apiRes.ok && apiData?.success && apiData?.user) {
-          setUser(apiData.user);
-          setProfile(apiData.profile);
-          setActiveRole(apiData.role || targetRole);
-
-          if (typeof window !== "undefined") {
-            localStorage.setItem("edworld_auth_session", JSON.stringify(apiData.user));
-            localStorage.setItem("edworld_user_profile", JSON.stringify(apiData.profile));
-            localStorage.setItem(`edworld_active_role_${apiData.user.uid}`, apiData.role || targetRole);
-          }
-
-          return {
-            role: apiData.role || targetRole,
-            redirectUrl: apiData.redirectUrl || getRedirectForRole(apiData.role || targetRole, apiData.user.careerStage, apiData.onboardingCompleted),
-            careerStage: apiData.user.careerStage,
-            onboardingCompleted: apiData.onboardingCompleted,
-          };
-        }
-
-        // If server rejected with explicit message (e.g. 404 or 401)
-        if (apiData?.message) {
-          // If user previously had a local account in registry, transparently sync it to Supabase!
-          if (apiData.error === "USER_NOT_FOUND" && typeof window !== "undefined") {
-            try {
-              const registry = JSON.parse(localStorage.getItem("edworld_user_registry") || "{}");
-              const localAcc = registry[cleanEmail];
-              if (localAcc?.appUser) {
-                const signupSync = await fetch("/api/auth/signup", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    email: cleanEmail,
-                    password: pass,
-                    name: localAcc.appUser.name || cleanEmail.split("@")[0],
-                    phone: localAcc.appUser.phone,
-                    careerStage: localAcc.appUser.careerStage,
-                    dob: localAcc.appUser.dob,
-                    gradeLevel: localAcc.appUser.gradeLevel,
-                  }),
-                });
-                const syncData = await signupSync.json().catch(() => null);
-                if (syncData?.success) {
-                  return await loginWithEmail(cleanEmail, pass);
-                }
-              }
-            } catch {}
-          }
-
-          throw new Error(apiData.message);
-        }
-      } catch (err: any) {
-        if (err.message && (err.message.includes("No account found") || err.message.includes("Incorrect password") || err.message.includes("Too many"))) {
-          throw err;
-        }
-        console.warn("[Login API attempt notice]:", err);
-      }
-
-      // 2. Attempt Supabase Auth signInWithPassword
-      let authenticatedUser: any = null;
-      let authError: any = null;
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: pass,
-        });
-        if (error) {
-          authError = error;
-        } else if (data?.user) {
-          authenticatedUser = data.user;
-        }
-      } catch (err: any) {
-        authError = err;
-      }
-
-      if (authenticatedUser) {
-        const syncedUser = await syncUserData(authenticatedUser);
-        setActiveRole(targetRole);
-        if (typeof window !== "undefined") {
-          localStorage.setItem(`edworld_active_role_${authenticatedUser.id}`, targetRole);
-        }
-        
-        const { data: prof } = await supabase.from("profiles").select("onboarding_completed, role, career_stage").eq("id", authenticatedUser.id).maybeSingle();
-        const isOnboarded = Boolean(prof?.onboarding_completed);
-        const userStage: CareerStage = syncedUser?.careerStage || (prof?.career_stage as CareerStage) || "STUDENT";
-        return { 
-          role: targetRole, 
-          redirectUrl: getRedirectForRole(targetRole, userStage, isOnboarded), 
-          careerStage: userStage,
-          onboardingCompleted: isOnboarded
-        };
-      }
-
-      // 3. Local device registered account fallback
-      if (typeof window !== "undefined") {
-        try {
-          const registry = JSON.parse(localStorage.getItem("edworld_user_registry") || "{}");
-          const localAcc = registry[cleanEmail];
-          if (localAcc && localAcc.appUser && localAcc.userProfile) {
-            setUser(localAcc.appUser);
-            setProfile(localAcc.userProfile);
-            setActiveRole(localAcc.role || targetRole);
-
-            localStorage.setItem("edworld_auth_session", JSON.stringify(localAcc.appUser));
-            localStorage.setItem("edworld_user_profile", JSON.stringify(localAcc.userProfile));
-            localStorage.setItem(`edworld_active_role_${localAcc.appUser.uid}`, localAcc.role || targetRole);
-
-            const maxAge = 60 * 60 * 24 * 30;
-            document.cookie = `edworld_session=${localAcc.appUser.uid}; path=/; max-age=${maxAge}; SameSite=Lax`;
-            document.cookie = `sb-access-token=${localAcc.appUser.uid}; path=/; max-age=${maxAge}; SameSite=Lax`;
-            document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
-
-            const isOnboarded = Boolean(localAcc.userProfile.onboarding_completed);
-            return {
-              role: localAcc.role || targetRole,
-              redirectUrl: getRedirectForRole(localAcc.role || targetRole, localAcc.appUser.careerStage, isOnboarded),
-              careerStage: localAcc.appUser.careerStage,
-              onboardingCompleted: isOnboarded,
-            };
-          }
-        } catch {}
-      }
-
-      if (authError) {
-        throw authError;
-      }
-      throw new Error("Invalid login credentials. Please check your email and password.");
+      return {
+        role,
+        redirectUrl: result.redirectUrl || getRedirectForRole(role, result.user.careerStage),
+        careerStage: result.user.careerStage,
+        onboardingCompleted: result.onboardingCompleted,
+      };
     } finally {
       setLoading(false);
     }
@@ -562,11 +428,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     name: string,
     email: string,
     pass: string,
+    otp: string,
     dob?: string,
     gradeLevel?: string,
     phone?: string,
     careerStage?: CareerStage
-  ): Promise<{ needsEmailVerification?: boolean }> => {
+  ): Promise<{ needsEmailVerification?: boolean; userId?: string }> => {
     if (!pass || pass.length < 8) {
       throw new Error("Password must be at least 8 characters long.");
     }
@@ -589,6 +456,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify({
           email: cleanEmail,
           password: pass,
+          otp,
           name: name.trim(),
           dob,
           gradeLevel: gradeLevel || "College",
@@ -603,92 +471,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error(data.message || data.error || "Failed to create account. Please try again.");
       }
 
-      const userId = data.user.id;
-      const { displayName: cleanName } = normalizeDisplayName(undefined, undefined, name);
-
-      // 2. Establish active GoTrue session with Supabase Client
+      if (data.needsEmailVerification) return { needsEmailVerification: true };
       try {
-        await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password: pass,
-        });
-      } catch (signInErr: any) {
-        console.warn("[Post-signup GoTrue session notice]:", signInErr?.message);
+        await loginWithEmail(cleanEmail, pass);
+      } catch {
+        throw new Error("Your account was saved. Sign in to continue.");
       }
-
-      // 3. Construct unified AppUser & UserProfile
-      const appUser: AppUser = {
-        uid: userId,
-        name: cleanName,
-        email: cleanEmail,
-        phone: cleanPhone || undefined,
-        dob: defaultDob,
-        ageBand,
-        gradeLevel: gradeLevel || "College",
-        careerStage: resolvedStage,
-        isEmployer: false,
-        isAdmin: data.user.role === "ADMIN" || data.user.role === "FOUNDER",
-        createdAt: new Date().toISOString(),
-        visualMode: ageBand === "18+" ? "career" : "maximalist",
-      };
-
-      const userProfile: UserProfile = {
-        name: cleanName,
-        phone: cleanPhone || undefined,
-        careerStage: resolvedStage,
-        onboarding_completed: false,
-        primaryGoal: "Build skills and prepare for career opportunities on EdWorld.",
-        interests: [
-          { id: "swe", name: "Software Engineering", category: "Tech", selfLevel: 0, effectiveLevel: 0 },
-          { id: "fullstack", name: "Full Stack Development", category: "Tech", selfLevel: 0, effectiveLevel: 0 }
-        ],
-        isPublic: false,
-        isMentor: false,
-        mentorTags: [],
-      };
-
-      setUser(appUser);
-      setProfile(userProfile);
-      setActiveRole(data.user.role || "CLIENT");
-
-      // 4. Set persistent session tokens and cookies
-      if (typeof window !== "undefined") {
-        localStorage.setItem("edworld_auth_session", JSON.stringify(appUser));
-        localStorage.setItem("edworld_user_profile", JSON.stringify(userProfile));
-        localStorage.setItem(`edworld_active_role_${userId}`, data.user.role || "CLIENT");
-
-        try {
-          const registry = JSON.parse(localStorage.getItem("edworld_user_registry") || "{}");
-          registry[cleanEmail] = {
-            email: cleanEmail,
-            name: cleanName,
-            userId,
-            appUser,
-            userProfile,
-            role: data.user.role || "CLIENT",
-            registeredAt: Date.now(),
-          };
-          localStorage.setItem("edworld_user_registry", JSON.stringify(registry));
-        } catch {}
-
-        const maxAge = 60 * 60 * 24 * 30; // 30 days
-        document.cookie = `edworld_session=${userId}; path=/; max-age=${maxAge}; SameSite=Lax`;
-        document.cookie = `sb-access-token=${userId}; path=/; max-age=${maxAge}; SameSite=Lax`;
-        document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
-      }
-
-      return { needsEmailVerification: false };
+      return { needsEmailVerification: false, userId: data.user?.id };
     } finally {
       setLoading(false);
     }
   };
 
   const requestPasswordReset = async (email: string) => {
-    const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${origin}/auth/reset-password`,
+    const response = await fetch("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
     });
-    if (error) throw error;
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.success) throw new Error(result?.error || "Unable to request password recovery.");
   };
 
   const resetPassword = async (email: string) => {
@@ -758,6 +560,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (data.user) {
+      setSessionCheckFailed(false);
       setUser(data.user);
       const userRole = data.role || "CLIENT";
       setActiveRole(userRole);
@@ -871,7 +674,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }),
       });
 
-      if (!res.ok) {
+      if (data.onboarding_completed === true) {
+        const result = await res.json().catch(() => null);
+        if (!res.ok || result?.profile?.onboarding_completed !== true) {
+          throw new Error(result?.error || "Onboarding was not saved. Please try again.");
+        }
+      } else if (!res.ok) {
         // Direct Supabase fallback
         let payloadToSync: Record<string, any> = { ...updatePayload };
         let { error: directErr } = await supabase
@@ -896,6 +704,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
     } catch (apiErr: any) {
+      if (data.onboarding_completed === true) throw apiErr;
       // Fallback direct update to supabase
       let payloadToSync: Record<string, any> = { ...updatePayload };
       let { error: directErr } = await supabase
@@ -978,45 +787,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await updateUserProfile({ interests: updatedInterests });
   };
 
-  const upgradeToPro = async () => {
-    if (!user) return;
-    const periodEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    await supabase.from("subscriptions").upsert({
-      user_id: user.uid,
-      plan: "pro",
-      status: "active",
-      current_period_end: periodEnd,
-      updated_at: new Date().toISOString(),
-    });
-
-    setSubscription({
-      userId: user.uid,
-      plan: "pro",
-      status: "active",
-      interviewsUsedThisMonth: 0,
-      resumesCreated: 0,
-      currentPeriodEnd: periodEnd,
-    });
-  };
-
-  const downgradeToFree = async () => {
-    if (!user) return;
-    await supabase.from("subscriptions").upsert({
-      user_id: user.uid,
-      plan: "free",
-      status: "canceled",
-      updated_at: new Date().toISOString(),
-    });
-
-    setSubscription({
-      userId: user.uid,
-      plan: "free",
-      status: "canceled",
-      interviewsUsedThisMonth: 0,
-      resumesCreated: 0,
-    });
-  };
-
   const setUserRole = async (newRole: UserRole) => {
     setActiveRole(newRole);
     if (user && typeof window !== "undefined") {
@@ -1039,7 +809,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isCollegeAdmin = Boolean(activeRole === "COLLEGE_ADMIN" || isAdmin);
   const isPlacementOfficer = Boolean(activeRole === "PLACEMENT_OFFICER" || isCollegeAdmin || isAdmin);
   const isEmployee = Boolean(activeRole === "EMPLOYEE" || isHR || isFounder || isAdmin);
-  const isPro = subscription?.plan === "pro" && subscription?.status === "active";
+  const isPro = (subscription?.plan === "pro" || subscription?.plan === "premium") &&
+    subscription.status === "active" && Date.parse(subscription.currentPeriodEnd ?? "") > Date.now();
 
   const canCreateResume = (currentCount: number) => {
     if (isPro) return true;
@@ -1063,6 +834,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile,
         subscription,
         loading,
+        sessionCheckFailed,
+        retrySessionCheck,
         role: activeRole,
         isMinor,
         isStudent,
@@ -1088,8 +861,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateUserProfile,
         updateInterestLevel,
         setUserRole,
-        upgradeToPro,
-        downgradeToFree,
         canCreateResume,
         canRunMockInterview,
         canApplyToJob,

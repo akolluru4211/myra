@@ -1,4 +1,7 @@
+import { findReviewedMyraAnswer } from "@/lib/ai/myra-reviewed-answers";
 import { NextRequest, NextResponse } from "next/server";
+import { getEdLearnContext } from "@/lib/ai/edlearn-context";
+import { getConnectedSkillContext } from "@/lib/ai/connected-skill-context";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 import { 
@@ -202,7 +205,7 @@ export async function POST(req: NextRequest) {
           {
             error: "SERVICE_UNAVAILABLE",
             message: reservation.reason || "Entitlement service is temporarily unavailable. Please try again shortly.",
-            retryable: true,
+            retryable: reservation.retryable !== false,
           },
           { status: 503 }
         );
@@ -326,6 +329,14 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const skillContext = userId && (mode === "interview" || /\b(skill|career|interview|portfolio|github|leetcode|linkedin|r[eé]sum[eé]|preparation)s?\b/i.test(finalStudentQuery))
+        ? await getConnectedSkillContext(userId)
+        : "";
+      const courseContext = getEdLearnContext(finalStudentQuery);
+      const reviewedAnswer = !skillContext && !courseContext && !isSearchOptedIn && !mode
+        ? await findReviewedMyraAnswer(finalStudentQuery)
+        : null;
+
       // 3. Build adaptive prompt with learned memory, web data and strict tool registry
       const { systemPrompt, prompt } = buildMyraContextPrompt(
         finalStudentQuery,
@@ -335,7 +346,7 @@ export async function POST(req: NextRequest) {
       );
 
       const toolPrompt = formatToolRegistrySystemPrompt();
-      const combinedSystemPrompt = [systemPrompt, toolPrompt, studentRecordsContext].filter(Boolean).join("\n\n");
+      const combinedSystemPrompt = [systemPrompt, toolPrompt, studentRecordsContext, skillContext, courseContext].filter(Boolean).join("\n\n");
 
       // 4. Generate AI response through centralized Myra Orchestration Service
       const orchestrationResult = await MyraOrchestrator.execute({
@@ -343,6 +354,7 @@ export async function POST(req: NextRequest) {
         featureContext: "ask_myra",
         prompt,
         rawQuery: finalStudentQuery,
+        reviewedAnswer: reviewedAnswer ?? undefined,
         systemPromptOverride: combinedSystemPrompt,
         clientProfile: enrichedProfile,
         temperature: 0.6,
@@ -435,6 +447,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         reply: replyText,
         model: modelName,
+        reviewed: modelName === "Reviewed knowledge",
         actionProposal,
         webReach: validatedWebReach,
         webSearchStatus: isSearchOptedIn

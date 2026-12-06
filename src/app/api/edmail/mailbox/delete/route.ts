@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized: Authentication required." }, { status: 401 });
     }
 
-    const { data: mailbox, error: boxErr } = await supabase
+    const { data: mailbox, error: boxErr } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, address, status")
       .eq("user_id", userId)
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     const retentionUntil = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000); // 30-day grace period
 
     // Update mailbox to closed state
-    const { error: updateErr } = await supabase
+    const { error: updateErr } = await edMailDb()
       .from("edmail_mailboxes")
       .update({
         status: "closed",

@@ -128,13 +128,13 @@ export default function DsaCurriculumHubPage() {
     <AuthGuard>
       <div className="w-full text-black font-sans space-y-6 animate-in fade-in duration-200">
         {/* Header Banner */}
-        <div className="p-6 sm:p-8 border-[#BFDBFE] text-black flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-blue-100 py-5 md:flex-row md:items-center">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight font-display">
-              Data Structures &amp; Algorithms Studio
+              Data Structures &amp; Algorithms
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 font-normal">
-              Essential DSA topics with interactive step-through visualizers and prediction drills.
+              Explore algorithms step by step, then test what you learned.
             </p>
           </div>
 
@@ -156,7 +156,7 @@ export default function DsaCurriculumHubPage() {
               <span className="text-lg sm:text-2xl font-bold text-blue-700 tabular-nums">
                 {inProgressCount}
               </span>
-              <span className="text-xs text-slate-600 block font-medium">In flight</span>
+              <span className="text-xs text-slate-600 block font-medium">In progress</span>
             </div>
           </div>
         </div>
@@ -170,14 +170,14 @@ export default function DsaCurriculumHubPage() {
               <button
                 key={tier}
                 type="button"
-                onClick={() => setSelectedTier(tier)}
+                aria-pressed={selectedTier === tier} onClick={() => setSelectedTier(tier)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer whitespace-nowrap ${
                   selectedTier === tier
                     ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
                     : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200"
                 }`}
               >
-                {tier === "All" ? "All Tiers (20)" : `${tier}`}
+                {tier}
               </button>
             ))}
           </div>

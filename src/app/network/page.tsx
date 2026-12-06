@@ -27,12 +27,13 @@ import {
 } from "lucide-react";
 
 export default function NetworkPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"all" | "students" | "professionals" | "connections" | "pending">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSkillFilter, setSelectedSkillFilter] = useState<string>("All");
   const [loading, setLoading] = useState(true);
+  const [memberError, setMemberError] = useState(false);
 
   const [students, setStudents] = useState<PublicUserProfile[]>([]);
   const [professionals, setProfessionals] = useState<PublicUserProfile[]>([]);
@@ -49,21 +50,22 @@ export default function NetworkPage() {
   // Fetch real network members from database
   const loadNetworkData = useCallback(async (query = "") => {
     setLoading(true);
+    setMemberError(false);
     try {
       const url = `/api/network/members?query=${encodeURIComponent(query)}`;
       const headers: Record<string, string> = {};
       if (user?.uid) {
         headers["x-user-id"] = user.uid;
       }
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) throw new Error("Member directory unavailable");
       const data = await res.json();
 
-      if (data.success) {
-        setStudents(data.students || []);
-        setProfessionals(data.professionals || []);
-      }
+      if (!data.success) throw new Error("Member directory unavailable");
+      setStudents(data.students || []);
+      setProfessionals(data.professionals || []);
     } catch (err) {
-      console.warn("Failed to load network members:", err);
+      setMemberError(true);
     } finally {
       setLoading(false);
     }
@@ -88,19 +90,14 @@ export default function NetworkPage() {
   }, [user]);
 
   useEffect(() => {
-    loadNetworkData();
-    if (user) {
-      loadConnections();
-    }
-  }, [user, loadNetworkData, loadConnections]);
+    if (user) void loadConnections();
+  }, [user, loadConnections]);
 
-  // Handle Search Debounce
   useEffect(() => {
-    const handler = setTimeout(() => {
-      loadNetworkData(searchQuery);
-    }, 250);
+    if (!user) return;
+    const handler = setTimeout(() => void loadNetworkData(searchQuery), 250);
     return () => clearTimeout(handler);
-  }, [searchQuery, loadNetworkData]);
+  }, [user, searchQuery, loadNetworkData]);
 
   // Trigger Toast Notification
   const showToast = (message: string, type: "success" | "info" = "success") => {
@@ -226,16 +223,8 @@ export default function NetworkPage() {
       {/* Header Station */}
       <div className=" border-b border-blue-100 pb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6  text-black">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-display">
-                Verified Student Network
-              </span>
-              <span className="text-xs text-slate-600 font-medium">
-                Institutional Directory
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-black font-display tracking-tight">
-              Community &amp; Member Directory
+            <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
+              Member directory
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
               Connect with university students, researchers, and engineering peers.
@@ -243,20 +232,20 @@ export default function NetworkPage() {
           </div>
 
           {/* Quick Metrics */}
-          <div className="flex items-center gap-3 self-stretch sm:self-auto  py-1">
-            <div className="px-4 py-1.5 text-center border-r border-blue-100">
+          <div className="grid grid-cols-3 self-stretch rounded-xl border border-blue-100 bg-white py-2 sm:self-auto">
+            <div className="px-2 py-1 text-center sm:px-4 border-r border-blue-100">
               <div className="text-base sm:text-lg font-bold text-black tabular-nums font-mono">
                 {allMembers.length}
               </div>
               <div className="text-[11px] font-medium text-slate-600">Members</div>
             </div>
-            <div className="px-4 py-1.5 text-center border-r border-blue-100">
+            <div className="px-2 py-1 text-center sm:px-4 border-r border-blue-100">
               <div className="text-base sm:text-lg font-bold text-black tabular-nums font-mono">
                 {activeConnections.length}
               </div>
               <div className="text-[11px] font-medium text-slate-600">Connected</div>
             </div>
-            <div className="px-4 py-1.5 text-center">
+            <div className="px-2 py-1 text-center sm:px-4">
               <div className="text-base sm:text-lg font-bold text-black tabular-nums font-mono">
                 {pendingReceived.length}
               </div>
@@ -275,7 +264,7 @@ export default function NetworkPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name, skills..."
+                aria-label="Search members by name or skill" placeholder="Search by name or skill"
                 className="w-full pl-9 pr-3.5 py-2 text-xs bg-blue-50 border border-blue-200 rounded-xl text-black placeholder:text-slate-500 focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-200"
               />
             </div>
@@ -349,7 +338,12 @@ export default function NetworkPage() {
         </div>
 
         {/* Member Cards Grid */}
-        {loading ? (
+        {!authLoading && !user ? (
+          <div className="py-10 text-center">
+            <p className="mb-3 text-slate-700">Sign in to browse the member directory.</p>
+            <Link href="/login?redirectUrl=%2Fnetwork" className="font-semibold text-blue-700 underline">Sign in</Link>
+          </div>
+        ) : loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div key={i} className=" rounded-3xl p-6 border border-blue-100 animate-pulse space-y-4 ">
@@ -363,6 +357,11 @@ export default function NetworkPage() {
                 <div className="h-8 bg-blue-50 rounded-xl"></div>
               </div>
             ))}
+          </div>
+        ) : memberError ? (
+          <div className="py-10 text-center">
+            <p role="alert" className="mb-3 text-slate-700">The member directory couldn’t load.</p>
+            <button type="button" onClick={() => void loadNetworkData(searchQuery)} className="font-semibold text-blue-700 underline">Retry</button>
           </div>
         ) : displayedList.length === 0 ? (
           <div className="py-10 text-center max-w-md mx-auto space-y-4  text-black">

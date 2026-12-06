@@ -17,11 +17,8 @@ async function handleProactiveCron(req: NextRequest) {
     const authHeader = req.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      const url = new URL(req.url);
-      if (url.searchParams.get("key") !== cronSecret && process.env.NODE_ENV === "production") {
-        return NextResponse.json({ error: "Unauthorized cron execution" }, { status: 401 });
-      }
+    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+      return NextResponse.json({ error: "Unauthorized cron execution" }, { status: 401 });
     }
 
     const todayDateStr = new Date().toISOString().split("T")[0];

@@ -34,8 +34,8 @@ jobs:
         run: |
           echo "Scanning codebase for uncommitted plaintext secrets..."
           # Reject committed live secret keys
-          ! grep -rn "rzp_live_" src/ services/ test/ || (echo "ERROR: Live Razorpay key detected!" && exit 1)
-          ! grep -rn "re_live_" src/ services/ test/ || (echo "ERROR: Live Resend key detected!" && exit 1)
+          ! grep -rqE "rzp_live_[A-Za-z0-9]{10,}" src/ services/ test/ || (echo "ERROR: Live Razorpay key detected!" && exit 1)
+          ! grep -rqE "re_live_[A-Za-z0-9_-]{10,}" src/ services/ test/ || (echo "ERROR: Live Resend key detected!" && exit 1)
           echo "Secret hygiene scan passed."
 
       - name: TypeScript Strict Mode Typecheck

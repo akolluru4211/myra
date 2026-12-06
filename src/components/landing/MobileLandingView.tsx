@@ -14,7 +14,6 @@ import {
   X
 } from "lucide-react";
 import MobileLandingHeader from "@/components/landing/MobileLandingHeader";
-import Footer from "@/components/layout/Footer";
 
 type MobileStageKey = "junior" | "student" | "pro";
 
@@ -208,7 +207,6 @@ export default function MobileLandingView() {
       )}
 
       {/* 7. Mobile Compliance Footer */}
-      <Footer />
 
     </div>
   );

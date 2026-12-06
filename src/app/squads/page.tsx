@@ -108,19 +108,15 @@ export default function StudySquadsDirectoryPage() {
       <div className="min-h-screen bg-white text-slate-900 pb-20">
         
         {/* Top Header & Breadcrumb */}
-        <div className="bg-white border-b border-blue-200/80 sticky top-0 z-30 shadow-xs">
+        <div className="border-b border-blue-200/80 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 mb-1 tracking-wide uppercase">
-                  <Users className="w-4 h-4" />
-                  <span>EdWorld Study Squads Directory</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Collaborative Study Squads
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  Study squads
                 </h1>
                 <p className="text-sm text-slate-500 mt-1 max-w-2xl">
-                  Browse focused peer cohorts, commit to weekly interview & placement goals, and stay consistent together.
+                  Find a group to prepare for interviews and placements.
                 </p>
               </div>
 
@@ -143,7 +139,7 @@ export default function StudySquadsDirectoryPage() {
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
+                  className={`min-h-11 px-3.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
                     selectedCategory === cat
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
@@ -163,7 +159,7 @@ export default function StudySquadsDirectoryPage() {
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search squads by goal or keyword..."
+                aria-label="Search study squads" placeholder="Search by goal or keyword"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-blue-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-2xs"

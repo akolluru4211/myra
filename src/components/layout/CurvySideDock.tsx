@@ -11,6 +11,7 @@ import {
   Video,
   FileText,
   Briefcase,
+  ClipboardList,
   User,
   BookOpen,
   Code2,
@@ -51,25 +52,28 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
       items: [
         { href: "/learn", label: "EdLearn", icon: BookOpen },
         { href: "/dsa", label: "DSA Arena", icon: Code2 },
-        { href: "/daily", label: "Daily", icon: Zap },
-        { href: "/leaderboard", label: "Ranks", icon: Trophy },
+        { href: "/daily", label: "Daily challenge", icon: Zap },
+        { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
       ],
     },
     {
       name: "Build",
       items: [
-        { href: "/squads", label: "Squads", icon: Users },
-        { href: "/projects", label: "Studio", icon: Layers },
+        { href: "/squads", label: "Study squads", icon: Users },
+        { href: "/projects", label: "Projects", icon: Layers },
+        { href: "/ambassador", label: "Ambassador", icon: Trophy },
       ],
     },
     {
       name: "Career",
       items: [
         { href: "/career", label: "Career", icon: Compass },
-        { href: "/interviews", label: "Interviews", icon: Video },
+        { href: "/profile/applied", label: "My applications", icon: ClipboardList },
+        { href: "/interviews", label: "Mock interviews", icon: Video },
         { href: "/resumes", label: "Resume", icon: FileText },
         { href: "/jobs", label: "Jobs", icon: Briefcase },
         { href: "/internships", label: "Internships", icon: GraduationCap },
+        { href: "/ed-thon", label: "EdThon", icon: Trophy },
       ],
     },
     {
@@ -83,10 +87,10 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
   return (
     <aside
       id="desktop-side-menu"
-      aria-label="Curvy Floating Side Navigation"
+      aria-label="Student navigation"
       className={cn(
         "hidden lg:flex fixed left-4 top-4 bottom-4 z-40",
-        "rounded-2xl border border-blue-200 bg-white text-black shadow-[0_10px_30px_-14px_#2563eb66]",
+        "rounded-xl border border-blue-100 bg-[#f7faff] text-slate-950 shadow-sm",
         "flex-col py-4 gap-3 overflow-hidden",
         expanded ? "w-52 px-3 xl:w-60" : "w-16 px-1"
       )}

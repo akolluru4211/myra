@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { queryDb } from "@/lib/db-server";
 import { UniversalAI } from "@/lib/ai/universal-ai";
 import { MYRA_SYSTEM_PROMPT } from "@/lib/ai/myra-agent";
 import { MyraNeuralEngine } from "@/lib/ai/myra-neural-engine";
@@ -16,6 +16,7 @@ export interface MyraExecutionRequest {
   featureContext: MyraFeatureContext;
   prompt: string;
   rawQuery?: string;
+  reviewedAnswer?: string;
   systemPromptOverride?: string;
   temperature?: number;
   maxTokens?: number;
@@ -67,7 +68,7 @@ export class MyraOrchestrator {
     const startTime = Date.now();
     const userId = request.userId || "anonymous";
     const modelVersion = this.getModelVersion();
-    const inputSummary = request.prompt.slice(0, 300);
+    const inputSummary = (request.rawQuery || MyraNeuralEngine.extractRawQuery(request.prompt)).slice(0, 300);
 
     // 1. Entitlement & Rate-Limiting Check for interactive copilot
     if (request.featureContext === "ask_myra" && userId && userId !== "anonymous" && !request.bypassEntitlementCheck) {
@@ -175,23 +176,26 @@ export class MyraOrchestrator {
     }
 
     // 5. Execute AI Generation via Universal AI pipeline (Claude -> Gemini -> Local Neural Engine)
-    let replyText = "";
+    let replyText = request.reviewedAnswer || "";
     let parsedData: any = undefined;
-    let actualModel = modelVersion;
+    let actualModel = request.reviewedAnswer ? "Reviewed knowledge" : modelVersion;
     let status: "success" | "fallback" | "error" = "success";
 
     try {
-      const aiResponse = await UniversalAI.complete({
-        systemPrompt: finalSystemPrompt,
-        prompt: request.prompt,
-        temperature: request.temperature ?? 0.4,
-        maxTokens: request.maxTokens ?? 900,
-        responseFormat: request.responseFormat ?? "text",
-      });
+      if (!replyText) {
+        const aiResponse = await UniversalAI.complete({
+          systemPrompt: finalSystemPrompt,
+          prompt: request.prompt,
+          temperature: request.temperature ?? 0.4,
+          maxTokens: request.maxTokens ?? 900,
+          providerTimeoutMs: request.featureContext === "ask_myra" ? 9000 : undefined,
+          responseFormat: request.responseFormat ?? "text",
+        });
 
-      if (aiResponse.text && !aiResponse.model.toLowerCase().includes("deterministic")) {
-        replyText = aiResponse.text;
-        actualModel = aiResponse.model;
+        if (aiResponse.text && !aiResponse.model.toLowerCase().includes("deterministic")) {
+          replyText = aiResponse.text;
+          actualModel = aiResponse.model;
+        }
       }
     } catch (llmErr) {
       console.warn("[Myra Orchestrator LLM Warning - Falling back to Neural Engine]:", llmErr);
@@ -276,28 +280,23 @@ export class MyraOrchestrator {
       if (params.userId && params.userId !== "anonymous" && params.userId !== "guest" && params.userId !== "learner-user") {
         if (params.reservationId) {
           // Update the already-reserved quota slot
-          const { error: updateErr } = await supabase
-            .from("myra_interactions")
-            .update({
-              input_summary: params.inputSummary,
-              output_summary: params.outputSummary,
-              model_version: params.modelVersion,
-              status: params.status,
-              metadata: params.metadata || {},
-            })
-            .eq("id", params.reservationId);
-          if (!updateErr) return;
+          const { rowCount } = await queryDb(
+            `UPDATE public.myra_interactions
+              SET input_summary = $1, output_summary = $2, model_version = $3, status = $4, metadata = $5
+              WHERE id = $6 AND user_id = $7 AND status = 'reserved'`,
+            [params.inputSummary, params.outputSummary, params.modelVersion, params.status,
+              JSON.stringify(params.metadata || {}), params.reservationId, params.userId]
+          );
+          if (rowCount) return;
         }
 
-        await supabase.from("myra_interactions").insert({
-          user_id: params.userId,
-          feature_context: params.featureContext,
-          input_summary: params.inputSummary,
-          output_summary: params.outputSummary,
-          model_version: params.modelVersion,
-          status: params.status,
-          metadata: params.metadata || {},
-        });
+        await queryDb(
+          `INSERT INTO public.myra_interactions
+            (user_id, feature_context, input_summary, output_summary, model_version, status, metadata)
+           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+          [params.userId, params.featureContext, params.inputSummary, params.outputSummary,
+            params.modelVersion, params.status, JSON.stringify(params.metadata || {})]
+        );
       }
     } catch (logErr) {
       console.warn("[Myra Interaction Log Warning]:", logErr);

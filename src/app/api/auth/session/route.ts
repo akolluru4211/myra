@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { validateSession } from "@/lib/otp-service";
-import { supabase } from "@/lib/supabase";
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { createClient } from "@/lib/supabase/server";
+import { queryDb } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
-
-// Fast in-memory profile cache to avoid redundant database calls and eliminate lag
-const profileCache = new Map<string, { profile: any; expiresAt: number }>();
-const CACHE_TTL_MS = 30 * 1000; // 30 seconds
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,69 +17,37 @@ export async function GET(req: NextRequest) {
       req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
       req.headers.get("x-session-token");
 
-    if (!token) {
+    const hasSupabaseSession = req.cookies.getAll().some(({ name }) =>
+      /^sb-.+-auth-token(?:\.\d+)?$/.test(name)
+    );
+    if (!token && !hasSupabaseSession) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
-    const { valid, userId, role } = validateSession(token);
-    if (!valid || !userId) {
+    const session = await resolveVerifiedSession(token);
+    if (!session) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
+    const { userId, role } = session;
 
-    // Check fast cache first
-    const now = Date.now();
-    const cached = profileCache.get(userId);
-    let profile = cached && cached.expiresAt > now ? cached.profile : null;
-
-    if (!profile) {
-      // Fetch fresh profile with a 1.2s timeout so slow networks never freeze navigation
-      try {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
-        
-        let queryPromise: Promise<{ data: any }>;
-        if (isUuid) {
-          queryPromise = Promise.resolve(
-            supabase
-              .from("profiles")
-              .select("id, email, name, role, age_band, career_stage, grade_level, phone, is_suspended, onboarding_completed")
-              .eq("id", userId)
-              .maybeSingle()
-          );
-        } else {
-          // If non-UUID ID (e.g. usr_...), lookup by active session email if mapped or fallback
-          queryPromise = Promise.resolve({
-            data: {
-              id: userId,
-              name: "Edworld Student",
-              role: role || "CLIENT",
-              onboarding_completed: true,
-              career_stage: "STUDENT",
-              age_band: "18+",
-            }
-          });
-        }
-
-        const timeoutPromise = new Promise<{ data: any }>((resolve) =>
-          setTimeout(() => resolve({ data: null }), 1200)
-        );
-
-        const result = await Promise.race([queryPromise, timeoutPromise]);
-        profile = result?.data || null;
-
-        if (profile) {
-          profileCache.set(userId, { profile, expiresAt: now + CACHE_TTL_MS });
-        }
-      } catch (e) {
-        // Fallback gracefully on query error
-        profile = null;
-      }
+    let profile;
+    if (role) {
+      const { rows } = await queryDb(
+        "SELECT * FROM public.profiles WHERE id::text = $1", [userId]
+      );
+      profile = rows[0];
+    } else {
+      const { data, error } = await createClient().from("profiles")
+        .select("*").eq("id", userId).maybeSingle();
+      if (error) throw error;
+      profile = data;
     }
 
     if (profile?.is_suspended) {
       return NextResponse.json({ authenticated: false, error: "ACCOUNT_SUSPENDED" }, { status: 403 });
     }
 
-    const isOnboardingDone = Boolean(profile?.onboarding_completed);
+    const isOnboardingDone = profile?.onboarding_completed === true;
 
     return NextResponse.json({
       authenticated: true,
@@ -95,7 +60,7 @@ export async function GET(req: NextRequest) {
       user: {
         uid: userId,
         email: profile?.email || "",
-        name: profile?.name || "Learner",
+        name: profile?.display_name || profile?.name || "Learner",
         phone: profile?.phone,
         ageBand: profile?.age_band || "18+",
         careerStage: profile?.career_stage || (profile?.age_band === "13-15" ? "JUNIOR" : profile?.age_band === "16-18" ? "STUDENT" : "PROFESSIONAL"),

@@ -610,7 +610,7 @@ export interface JobApplication {
   viewedAt?: string;
 }
 
-export type SubscriptionPlanId = "free" | "pro";
+export type SubscriptionPlanId = "free" | "pro" | "premium";
 
 export interface UserSubscription {
   userId: string;

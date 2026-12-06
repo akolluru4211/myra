@@ -65,7 +65,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/dsa`, lastModified, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/projects`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/edbuild`, lastModified, changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/focus`, lastModified, changeFrequency: "daily", priority: 0.8 },
 
     // 9. Jobs & Directory
     { url: `${baseUrl}/jobs`, lastModified, changeFrequency: "daily", priority: 0.9 },

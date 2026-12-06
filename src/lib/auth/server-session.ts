@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { validateSession } from "@/lib/otp-service";
+import { validateSession } from "@/lib/auth/session-validator";
 
 /**
  * Centrally and securely resolves the authenticated student user ID.
  * Supports:
  *  1. Supabase SSR session (`createClient().auth.getUser()`)
- *  2. HttpOnly `edworld_session` cookie (both `edw_sess_*` active session tokens and `usr_*` / UUIDs)
+ *  2. HttpOnly `edworld_session` cookie (registered `edw_sess_*` session tokens)
  *  3. `Authorization: Bearer <token>` header
  *  4. `sb-access-token` cookie
  */

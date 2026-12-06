@@ -1,65 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { queryDb } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (req.headers.get("sec-fetch-site") === "cross-site" || !req.headers.get("content-type")?.startsWith("application/json")) {
+      return NextResponse.json({ error: "Send a same-site JSON request." }, { status: 415 });
     }
+    const session = await resolveVerifiedSession(req.cookies.get("edworld_session")?.value);
+    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const userId = user.id;
-
-    const { data: subData, error: subErr } = await supabase
-      .from("subscriptions")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (subErr || !subData) {
-      return NextResponse.json({ error: "No active subscription found to cancel." }, { status: 404 });
-    }
-
-    const currentPeriodEnd = subData.current_period_end || new Date(Date.now() + 30 * 86400000).toISOString();
-
-    // Set end-of-period cancellation
-    await supabase
-      .from("subscriptions")
-      .update({
-        cancel_at_period_end: true,
-        updated_at: new Date().toISOString()
-      })
-      .eq("user_id", userId);
-
-    // Audit Log
-    try {
-      await supabase.from("audit_logs").insert({
-        actor_id: userId,
-        actor_role: "user",
-        action: "subscription.cancel_scheduled",
-        target_type: "subscription",
-        target_id: userId,
-        metadata: {
-          effective_date: currentPeriodEnd,
-          behavior: "end_of_period_cancellation"
-        }
-      });
-    } catch (e) {
-      console.warn("Audit log insert note:", e);
-    }
-
-    return NextResponse.json({
-      success: true,
-      data: {
-        message: "Your subscription has been scheduled for cancellation at the end of your current billing period. You will retain full Pro access until then.",
-        effectiveDate: currentPeriodEnd
-      }
-    });
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message || "Cancellation error" }, { status: 500 });
+    const { rows } = await queryDb<{ current_period_end: string }>(`UPDATE public.subscriptions
+      SET cancel_at_period_end = true, updated_at = now()
+      WHERE user_id = $1 AND status = 'active' AND plan IN ('pro', 'premium') AND current_period_end > now()
+      RETURNING current_period_end`, [session.userId]);
+    if (!rows[0]) return NextResponse.json({ error: "No active subscription found." }, { status: 404 });
+    return NextResponse.json({ success: true, data: {
+      effectiveDate: rows[0].current_period_end,
+      message: "Paid access continues through your current period. Your plan will expire at the end of that period.",
+    } });
+  } catch {
+    return NextResponse.json({ error: "Unable to update the subscription." }, { status: 503 });
   }
 }

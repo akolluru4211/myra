@@ -91,7 +91,7 @@ export async function buildMyraUserContext(
     userId,
     featureContext,
     supportSnapshot: {
-      supportEmail: "edworld.eden@gmail.com",
+      supportEmail: "office@edworld.co.in",
       contactPath: "/contact",
       hours: "Monday - Saturday, 9:00 AM - 6:00 PM IST",
     },

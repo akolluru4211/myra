@@ -58,7 +58,7 @@ export default function ContactPage() {
         setErrorMsg(data.error || "Failed to send message. Please try again.");
       }
     } catch (err) {
-      setErrorMsg("Network error occurred. Please try again or email edworld.eden@gmail.com directly.");
+      setErrorMsg("Network error occurred. Please try again or email office@edworld.co.in directly.");
     } finally {
       setIsSubmitting(false);
     }
@@ -111,8 +111,8 @@ export default function ContactPage() {
                 <Mail className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>
                   <strong className="text-white">Support Email:</strong><br />
-                  <a href="mailto:edworld.eden@gmail.com" className="font-semibold underline hover:text-blue-600">
-                    edworld.eden@gmail.com
+                  <a href="mailto:office@edworld.co.in" className="font-semibold underline hover:text-blue-600">
+                    office@edworld.co.in
                   </a>
                 </span>
               </div>
@@ -145,7 +145,7 @@ export default function ContactPage() {
             </p>
             <div className="edworld-blue-card p-3 rounded-xl tactile-chassis  border border-white/10 text-white bg-white/60 border-white/80 text-[11px] space-y-1 text-slate-700">
               <div><strong className="text-white">Designation:</strong> Head of Compliance &amp; Data Privacy</div>
-              <div><strong className="text-white">Email:</strong> edworld.eden@gmail.com</div>
+              <div><strong className="text-white">Email:</strong> office@edworld.co.in</div>
               <div><strong className="text-white">Response SLA:</strong> Within 24–48 working hours</div>
             </div>
           </div>

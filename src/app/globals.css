@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Legacy interface labels use the body typeface. Code keeps fixed-width text. */
+.font-mono:not(:where(pre, code, kbd, samp, .figma-code-snippet)) {
+  font-family: var(--font-inter), "Segoe UI", sans-serif;
+}
+
 @layer base {
   :root {
     --background: #f7f9fc;
@@ -787,7 +792,6 @@ textarea {
   gap: 0.3rem;
   padding: 0.2rem 0.55rem;
   border-radius: 0.5rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1128,4 +1132,100 @@ textarea {
   [class*="text-gray-300"], [class*="text-gray-400"]
 ):not([class*="bg-"], button *, a *) {
   color: #000;
+}
+
+/* Shared student workspace */
+.student-workspace {
+  background: linear-gradient(180deg, #f0f6ff 0, #fff 24rem);
+}
+
+.student-main { max-width: 88rem; min-width: 0; }
+
+.student-page-title {
+  font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.student-main img {
+  max-inline-size: 100%;
+}
+
+.student-main label { text-wrap: pretty; }
+
+.student-main :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.student-main :is(button, [role="button"], input, select, textarea) {
+  max-inline-size: 100%;
+}
+
+@media (max-width: 639px) {
+  .student-main :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: max(1rem, 16px);
+  }
+}
+
+.student-workspace :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #2454d8;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (max-width: 1023px) {
+  .student-workspace { background: #fff; }
+  .student-header-wrap {
+    position: sticky;
+    top: 0;
+  }
+  .student-app-header { min-height: 3.5rem; }
+  .student-tab-bar {
+    padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-right));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .student-menu-sheet {
+    inset: auto 0 0;
+    max-height: min(90dvh, 46rem);
+    border-radius: 1.25rem 1.25rem 0 0;
+    overflow: hidden;
+  }
+  .student-menu-scroll { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .myra-app-position:has(.myra-app-dialog) {
+    top: var(--myra-app-top, 0px);
+    bottom: auto;
+  }
+  .myra-app-dialog {
+    height: var(--myra-app-height, 100dvh);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Share the sky-blue fill across pages that still use dark button utilities. */
+:is(button, [role="button"], input[type="submit"], input[type="button"], a.text-white):is(
+  .bg-black, .bg-neutral-900, .bg-neutral-950, .bg-slate-900, .bg-slate-950,
+  .bg-zinc-900, .bg-zinc-950, [class~="bg-[#292825]"], [class~="bg-[#14151C]"],
+  [class~="bg-[#111827]"], [class~="bg-[#0F172A]"], [class~="bg-[#0C101A]"],
+  [class~="bg-[#0F1422]"], [class~="bg-[#18181B]"]
+) {
+  --edworld-button-hover: #38bdf8;
+  background-color: #7dd3fc;
+  border-color: #38bdf8;
+  color: #020617;
+}
+
+:is(button, [role="button"], input[type="submit"], input[type="button"], a.text-white):is(
+  .bg-black, .bg-neutral-900, .bg-neutral-950, .bg-slate-900, .bg-slate-950,
+  .bg-zinc-900, .bg-zinc-950, [class~="bg-[#292825]"], [class~="bg-[#14151C]"],
+  [class~="bg-[#111827]"], [class~="bg-[#0F172A]"], [class~="bg-[#0C101A]"],
+  [class~="bg-[#0F1422]"], [class~="bg-[#18181B]"]
+):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--edworld-button-hover);
+  color: #020617;
 }

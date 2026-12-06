@@ -38,6 +38,7 @@ const MAILS_SUBDOMAINS = [
 
 // Exact public pages (only match exact path)
 const EXACT_PUBLIC_PAGES = new Set([
+  "/auth/admin-login",
   "/",
   "/login",
   "/signup",
@@ -47,11 +48,13 @@ const EXACT_PUBLIC_PAGES = new Set([
   "/refund",
   "/feedback",
   "/about",
+  "/updates",
   "/contact",
   "/pricing",
   "/opportunities",
   "/hackathons",
   "/learn",
+  "/learn/papers",
   "/colleges",
   "/network",
   "/newsletter",
@@ -74,6 +77,7 @@ const SEGMENT_PUBLIC_PREFIXES = [
   "/certificate/",
   "/u/",
   "/portfolio/",
+  "/learn/visual/",
 ];
 
 // Exact public API endpoints
@@ -89,9 +93,11 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/profile/check-username",
   "/api/profile/public",
   "/api/health",
+  "/api/health/liveness",
   "/api/landing",
   "/api/billing/webhook",
   "/api/jobs/maintenance",
+  "/api/jobs/employer-feeds",
   "/api/security/sentinel",
   "/api/career/paths",
   "/api/events",
@@ -102,6 +108,12 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/ai/myra",
   "/api/ai/ocr",
   "/api/learn",
+  "/api/edlearn/catalog",
+  "/api/edlearn/courses/aptitude",
+  "/api/edlearn/courses/dsa",
+  "/api/edlearn/courses/sql",
+  "/api/edlearn/papers",
+  "/api/edlearn/papers/ask",
   "/api/certificates",
   "/api/feature-flags",
   "/api/edmail/check-username",
@@ -153,7 +165,7 @@ function isPublicApiPath(path: string): boolean {
 }
 
 // Apply hardened security, anti-AI-scraping & data protection headers to responses
-function applySecurityHeaders(res: NextResponse, requestId: string, nonce?: string): NextResponse {
+function applySecurityHeaders(res: NextResponse, requestId: string, nonce?: string, billingCheckout = false): NextResponse {
   res.headers.set("x-request-id", requestId);
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("X-Content-Type-Options", "nosniff");
@@ -170,41 +182,55 @@ function applySecurityHeaders(res: NextResponse, requestId: string, nonce?: stri
     "font-src 'self' data:",
     "img-src 'self' data: https:",
   ];
+  const checkoutOrigin = billingCheckout ? " https://checkout.razorpay.com" : "";
+  const connectOrigins = ["'self'"];
+  if (billingCheckout) {
+    contentSecurityPolicy.push("frame-src https://api.razorpay.com https://checkout.razorpay.com");
+    connectOrigins.push("https://api.razorpay.com", "https://checkout.razorpay.com");
+  }
   if (process.env.NODE_ENV === "development" && process.env.LOCAL_NEXT_PREVIEW === "true") {
     // Next.js development uses inline hydration scripts and webpack eval-based source maps.
-    contentSecurityPolicy.push("script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+    contentSecurityPolicy.push("script-src 'self' 'unsafe-inline' 'unsafe-eval'" + checkoutOrigin);
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     if (supabaseUrl && URL.canParse(supabaseUrl)) {
       const { origin, protocol } = new URL(supabaseUrl);
       if (protocol === "https:" || protocol === "http:") {
-        contentSecurityPolicy.push(`connect-src 'self' ${origin}`);
+        connectOrigins.push(origin);
       }
     }
   }
   if (nonce) {
-    contentSecurityPolicy.push(`script-src 'self' 'nonce-${nonce}'`);
+    contentSecurityPolicy.push(`script-src 'self' 'nonce-${nonce}'${checkoutOrigin}`);
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     if (supabaseUrl && URL.canParse(supabaseUrl)) {
       const { origin, protocol } = new URL(supabaseUrl);
-      if (protocol === "https:") contentSecurityPolicy.push(`connect-src 'self' ${origin}`);
+      if (protocol === "https:") connectOrigins.push(origin);
     }
   }
+  if (!nonce && billingCheckout && !contentSecurityPolicy.some(rule => rule.startsWith("script-src "))) {
+    contentSecurityPolicy.push("script-src 'self'" + checkoutOrigin);
+  }
+  if (connectOrigins.length > 1) contentSecurityPolicy.push("connect-src " + connectOrigins.join(" "));
   res.headers.set("Content-Security-Policy", contentSecurityPolicy.join("; ") + ";");
   return res;
 }
 
-function renderPage(req: NextRequest, requestId: string, headers?: Headers): NextResponse {
-  const path = req.nextUrl.pathname;
-  const needsNonce = process.env.NODE_ENV === "production" &&
-    ["/", "/login", "/auth/login", "/signup", "/auth/signup", "/onboarding", "/dashboard", "/opportunities", "/hackathons", "/profile/applied"].includes(path);
-  if (!needsNonce) return applySecurityHeaders(NextResponse.next(headers ? { request: { headers } } : undefined), requestId);
+function renderPage(req: NextRequest, requestId: string, headers?: Headers, rewriteUrl?: URL): NextResponse {
+  const path = rewriteUrl?.pathname ?? req.nextUrl.pathname;
+  const forward = (requestHeaders?: Headers) => {
+    const init = requestHeaders ? { request: { headers: requestHeaders } } : undefined;
+    return rewriteUrl ? NextResponse.rewrite(rewriteUrl, init) : NextResponse.next(init);
+  };
+  const billingCheckout = path === "/settings/billing";
+  const needsNonce = process.env.NODE_ENV === "production";
+  if (!needsNonce) return applySecurityHeaders(forward(headers), requestId, undefined, billingCheckout);
 
   headers ??= new Headers(req.headers);
   const nonce = btoa(crypto.randomUUID());
-  const response = applySecurityHeaders(NextResponse.next(), requestId, nonce);
+  const response = applySecurityHeaders(NextResponse.next(), requestId, nonce, billingCheckout);
   const policy = response.headers.get("Content-Security-Policy")!;
   headers.set("Content-Security-Policy", policy);
-  return applySecurityHeaders(NextResponse.next({ request: { headers } }), requestId, nonce);
+  return applySecurityHeaders(forward(headers), requestId, nonce, billingCheckout);
 }
 
 function escapeHtml(str: string): string {
@@ -235,6 +261,7 @@ export async function middleware(req: NextRequest) {
     originalPathname.startsWith("/_next") ||
     originalPathname.startsWith("/images") ||
     originalPathname.startsWith("/extensions") ||
+    /^\/research\/[a-z0-9-]+\.pdf$/.test(originalPathname) ||
     originalPathname.startsWith("/favicon.ico") ||
     originalPathname.startsWith("/sitemap.xml") ||
     originalPathname.startsWith("/robots.txt")
@@ -401,7 +428,8 @@ export async function middleware(req: NextRequest) {
     effectivePathname.startsWith("/auth/") ||
     effectivePathname.startsWith("/api/auth/") ||
     effectivePathname === "/api/feature-flags" ||
-    effectivePathname === "/api/health";
+    effectivePathname === "/api/health" ||
+    effectivePathname === "/api/health/liveness";
 
   if (isComingSoonActive && !isAuthorizedPreview && !isGateExemptRoute) {
     if (originalPathname === "/" && !subdomainRewriteTarget) {
@@ -422,8 +450,7 @@ export async function middleware(req: NextRequest) {
     // Preserve query parameters on rewrites
     const rewriteUrl = new URL(subdomainRewriteTarget, req.url);
     rewriteUrl.search = req.nextUrl.search;
-    const res = NextResponse.rewrite(rewriteUrl);
-    return applySecurityHeaders(res, requestId);
+    return renderPage(req, requestId, undefined, rewriteUrl);
   }
 
   // ---------------------------------------------------------------------------
@@ -496,6 +523,10 @@ export async function middleware(req: NextRequest) {
     return applySecurityHeaders(res, requestId);
   }
 
+  if (effectivePathname === "/admin/login") {
+    return NextResponse.redirect(new URL("/auth/admin-login", req.url));
+  }
+
   // 10. Protected Page Routes (/dashboard, /employee, /hr, /founder, /admin, /profile, etc.)
   const clientAuthSession =
     req.cookies.get("edworld_session")?.value ||
@@ -504,7 +535,8 @@ export async function middleware(req: NextRequest) {
 
   if (!clientAuthSession) {
     // Unauthenticated user attempting protected route: Redirect immediately to /login preserving query
-    const loginUrl = new URL("/login", req.url);
+    const adminPath = effectivePathname === "/admin" || effectivePathname.startsWith("/admin/");
+    const loginUrl = new URL(adminPath ? "/auth/admin-login" : "/login", req.url);
     const fullOriginalDestination = `${originalPathname}${req.nextUrl.search}`;
     loginUrl.searchParams.set("redirectUrl", fullOriginalDestination);
     return NextResponse.redirect(loginUrl);

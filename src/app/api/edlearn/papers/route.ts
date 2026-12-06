@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { EDLEARN_RESEARCH_PAPERS } from "@/lib/learn/research-papers";
+import { HOSTED_RESEARCH_PAPERS } from "@/lib/learn/research-papers";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +8,14 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const course = searchParams.get("course");
     const topic = searchParams.get("topic");
+    const sector = searchParams.get("sector")?.trim().toLowerCase();
     const query = searchParams.get("search");
 
-    let papers = EDLEARN_RESEARCH_PAPERS;
+    let papers = HOSTED_RESEARCH_PAPERS;
+
+    if (sector && sector !== "all") {
+      papers = papers.filter(paper => paper.sectors?.some(value => value.toLowerCase() === sector));
+    }
 
     if (course && course !== "all" && course !== "All") {
       papers = papers.filter((p) => p.courseSlugs.includes(course.toLowerCase()));
@@ -28,6 +33,8 @@ export async function GET(req: NextRequest) {
         (p) =>
           p.title.toLowerCase().includes(q) ||
           p.authors.some((a) => a.toLowerCase().includes(q)) ||
+          p.topics.some(topic => topic.toLowerCase().includes(q)) ||
+          p.sectors?.some(value => value.toLowerCase().includes(q)) ||
           p.abstract.toLowerCase().includes(q) ||
           p.whatYouCanLearn.toLowerCase().includes(q)
       );
@@ -36,7 +43,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       total: papers.length,
-      papers,
+      papers: papers.map(({ url, ...paper }) => paper),
     });
   } catch (err: any) {
     console.error("[EdLearn Papers Error]:", err);
