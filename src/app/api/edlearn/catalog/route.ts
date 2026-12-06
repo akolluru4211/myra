@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
 
     // Fetch user progress for all EdLearn courses if signed in
-    let userProgressMap: Record<string, any> = {};
+    const userProgressMap: Record<string, any> = {};
+    let progressAvailable = Boolean(userId);
     if (userId) {
       try {
         const { rows } = await queryDb(
@@ -26,14 +27,17 @@ export async function GET(req: NextRequest) {
           userProgressMap[row.course_slug] = row;
         }
       } catch (e) {
+        progressAvailable = false;
         console.warn("Could not query edlearn_progress:", e);
       }
     }
 
     const coursesList = Object.values(EDLEARN_COURSES).map((course) => {
       const prog = userProgressMap[course.slug] || {};
-      const completedCount = Array.isArray(prog.completed_lessons) ? prog.completed_lessons.length : 0;
-      const totalLessons = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
+      const lessons = course.modules.flatMap((module) => module.lessons);
+      const completed = new Set(Array.isArray(prog.completed_lessons) ? prog.completed_lessons : []);
+      const completedCount = lessons.filter((lesson) => completed.has(lesson.id)).length;
+      const totalLessons = lessons.length;
       const percent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
       return {
@@ -54,7 +58,7 @@ export async function GET(req: NextRequest) {
           completedLessons: completedCount,
           totalLessons,
           percentage: percent,
-          currentLessonId: prog.current_lesson_id || course.modules[0]?.lessons[0]?.id,
+          currentLessonId: lessons.find((lesson) => !completed.has(lesson.id))?.id ?? lessons[0]?.id,
           capstoneStatus: prog.capstone_status || "not_started",
           passed: prog.capstone_status === "passed",
         },
@@ -78,6 +82,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       courses: filtered,
+      progressAvailable,
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err: any) {
     console.error("[EdLearn Catalog Error]:", err);

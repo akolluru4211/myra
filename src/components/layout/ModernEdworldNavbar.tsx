@@ -21,7 +21,6 @@ import {
   Sparkles,
   Users,
   Layers,
-  Lock,
   ArrowRight,
   Search,
   Plus,
@@ -35,12 +34,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import RoleScopedNotifications from "@/components/notifications/RoleScopedNotifications";
-import { useFocusLock } from "@/hooks/useFocusLock";
 
 export default function ModernEdworldNavbar({ sidebarVisible = false }: { sidebarVisible?: boolean }) {
   const pathname = usePathname();
   const { user, profile, logout } = useAuth();
-  const { isSessionActive, formattedTimeLeft } = useFocusLock();
   const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(false);
   const [toolQuery, setToolQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -162,7 +159,6 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     { href: "/learn", label: "Interactive Courses", icon: BookOpen, desc: "CS tracks & verified certs" },
     { href: "/dsa", label: "Practice & DSA Arena", icon: Code2, desc: "1,000+ algorithmic challenges" },
     { href: "/daily", label: "Daily Challenge", icon: Zap, desc: "Practice with a new challenge" },
-    { href: "/focus", label: "Focus Lock Studio", icon: Lock, desc: "Distraction blocker & timer" },
     { href: "/projects", label: "Project Studio", icon: Layers, desc: "Engineering problem briefs" },
   ];
 
@@ -205,27 +201,6 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
           {/* Right: Floating Action Buttons, Myra, Notifications & Auth/Menu */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Live Focus Lock Session Pill */}
-            {isSessionActive && (
-              <Link
-                href="/focus"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-mono font-bold transition-all shadow-xs animate-pulse"
-                title="Focus Lock Active - Return to Study Room"
-              >
-                <Lock className="w-3.5 h-3.5 text-amber-600" />
-                <span>{formattedTimeLeft}</span>
-              </Link>
-            )}
-
-            {/* Focus Studio */}
-            <Link
-              href="/focus"
-              className="hidden 2xl:inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 text-sm font-medium text-black hover:text-blue-700 transition-colors"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#1d4ed8]" />
-              <span>Focus Studio</span>
-            </Link>
-
             {pathname !== "/dashboard" && (
   <button
                 type="button"

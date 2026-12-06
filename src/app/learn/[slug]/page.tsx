@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { courseRoadmaps } from "@/lib/learn/course-roadmaps";
 import { useParams, useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -129,6 +130,7 @@ export default function CourseOutlinePage() {
             <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
             All courses
           </Link>
+          <a href={`/api/edlearn/notes/${course.slug}`} download className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50">Download PDF notes</a>
           {allLessons[0] && (
             <Link
               href={`/learn/${course.slug}/${allLessons.find((lesson) => lesson.id === course.userProgress?.current_lesson_id)?.id ?? allLessons[0].id}`}
@@ -143,6 +145,20 @@ export default function CourseOutlinePage() {
 
       {/* Main Container */}
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
+        {Object.hasOwn(courseRoadmaps, course.slug) && (
+          <details className="rounded-xl border border-blue-100 bg-white p-4">
+            <summary className="cursor-pointer font-semibold">Study roadmap</summary>
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {courseRoadmaps[course.slug as keyof typeof courseRoadmaps].map(([level, topics, recap]) => (
+                <li key={level} className="min-w-0 space-y-1">
+                  <h2 className="font-semibold">{level}</h2>
+                  <p className="text-sm font-medium text-blue-800">{topics}</p>
+                  <p className="text-sm leading-relaxed text-slate-700">{recap}</p>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
         {/* Course Banner */}
         <div className="border-b border-blue-100 px-1 pb-6 sm:px-3 sm:pb-8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">

@@ -63,7 +63,6 @@ export default function PricingPage() {
         "Unlimited AI Voice & Video Mock Interviews",
         "Real-Time Waveform & Speech Cadence",
         "Application tracking and EdMail in one workspace",
-        "Focus Lock Distraction Blocker",
         "Priority Recruiter Visibility Badge",
       ],
       ctaLabel: "Choose EdPro",
@@ -97,7 +96,6 @@ export default function PricingPage() {
     { feature: "AI Mock Interviews (Voice + Video)", free: "2 / month", pro: "Unlimited", campus: "Unlimited" },
     { feature: "Speech Cadence & Filler-Word Counter", free: "✗", pro: "✓ (130-160 WPM Target)", campus: "✓ (130-160 WPM Target)" },
     { feature: "Direct employer Apply links", free: "Included", pro: "Included", campus: "Included" },
-    { feature: "Focus Lock Distraction Blocker", free: "Standard", pro: "✓ Full Access", campus: "✓ Institutional Control" },
     { feature: "TPO Placement Analytics Portal", free: "✗", pro: "✗", campus: "✓ Real-Time Telemetry" },
     { feature: "Support SLA", free: "Community", pro: "Priority Email", campus: "Dedicated Account Manager" },
   ];

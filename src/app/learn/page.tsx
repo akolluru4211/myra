@@ -50,6 +50,7 @@ interface EdLearnCatalogCourse {
 }
 
 export default function EdLearnHubPage() {
+  const [progressAvailable, setProgressAvailable] = useState(false);
   const [courses, setCourses] = useState<EdLearnCatalogCourse[]>([]);
   const [selectedTrack, setSelectedTrack] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -212,7 +213,7 @@ export default function EdLearnHubPage() {
         </div>
 
         <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
-          <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual learning</h2>
+          <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
           <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
             {Object.entries(visualCourses).map(([slug, course]) => (
               <li key={slug} className="border-b border-blue-100">
@@ -278,38 +279,11 @@ export default function EdLearnHubPage() {
                     </div>
                   </div>
 
-                  {/* Skills Tags */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {course.skills.slice(0, 4).map((skill, idx) => (
-                      <span
-                        key={idx}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-blue-200/60 font-medium"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                    {course.skills.length > 4 && (
-                      <span className="text-[10px] px-1.5 py-0.5 text-slate-400">
-                        +{course.skills.length - 4} more
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Capstone Preview */}
-                  <div className="space-y-1 border-l-2 border-blue-200 pl-3">
-                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#2563EB] uppercase tracking-wider">
-                      <Award className="w-3.5 h-3.5" />
-                      <span>Capstone Credential</span>
-                    </div>
-                    <div className="text-xs font-bold text-slate-800 line-clamp-1">
-                      {course.capstoneTitle}
-                    </div>
-                  </div>
                 </div>
 
                 {/* Bottom Progress & CTA */}
                 <div className="pt-5 border-t border-blue-100 mt-5 space-y-3">
-                  {/* Progress Bar */}
+                  {progressAvailable ? (
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
                       <span className="text-slate-500">
@@ -329,6 +303,7 @@ export default function EdLearnHubPage() {
                       />
                     </div>
                   </div>
+                  ) : <p className="text-sm text-slate-600">Saved progress unavailable</p>}
 
                   {/* Action Link */}
                   <Link

@@ -256,7 +256,6 @@ export function renderBrandedEmailHtml(props: EmailLayoutProps): string {
               <a href="${appUrl}/dashboard" style="color: #64748B; text-decoration: none; margin: 0 6px; font-weight: 600;">Dashboard</a> &bull;
               <a href="${appUrl}/interviews" style="color: #64748B; text-decoration: none; margin: 0 6px; font-weight: 600;">Mock Interviews</a> &bull;
               <a href="${appUrl}/resumes" style="color: #64748B; text-decoration: none; margin: 0 6px; font-weight: 600;">ATS Resumes</a> &bull;
-              <a href="${appUrl}/focus" style="color: #64748B; text-decoration: none; margin: 0 6px; font-weight: 600;">Focus Lock</a> &bull;
               <a href="${appUrl}/edbuild" style="color: #64748B; text-decoration: none; margin: 0 6px; font-weight: 600;">EdBuild Squads</a>
             </div>
 

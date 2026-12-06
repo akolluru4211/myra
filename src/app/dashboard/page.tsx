@@ -4,6 +4,8 @@ export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import CourseProgress from "@/components/dashboard/CourseProgress";
 import styles from "./dashboard.module.css";
 import {
   Sparkles,
@@ -192,6 +194,8 @@ export default function DashboardPage() {
     }
   };
 
+  const interests = (profile?.interests ?? []).map((interest) => interest.name).slice(0, 4);
+  const avatarUrl = profile?.avatar_url || profile?.photoURL;
   const studentName = localData.name || profile?.name || user?.name || "Student";
   const targetRole = localData.targetRole || profile?.targetRole || "Software Engineer";
   const academicStage = localData.degree || profile?.degree || profile?.careerStage || "Undergraduate";
@@ -233,13 +237,9 @@ export default function DashboardPage() {
           <div className={styles.welcome}>
             <div>
               <h1 className={styles.welcomeTitle}>Hi, {studentName}!</h1>
-              <p>Continue studying or plan your next session with Myra.</p>
+              {interests.length > 0 && <p>{interests.join(" · ")}</p>}
             </div>
-            <div className={styles.heroArt} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
+            <Image src={avatarUrl && /^https:\/\//i.test(avatarUrl) ? avatarUrl : "/images/myra-avatar.png"} alt="" width={88} height={88} unoptimized={Boolean(avatarUrl)} className="size-[88px] rounded-full object-cover sm:size-28" />
 
             {/* Primary Action Button: Ask Myra */}
             <div className={`hidden lg:block ${styles.welcomeAction}`}>
@@ -254,6 +254,10 @@ export default function DashboardPage() {
                 <span>Ask Myra</span>
               </button>
             </div>
+          </div>
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            {user?.uid && <CourseProgress key={user.uid} userId={user.uid} />}
+            <PersonalizedTimetableWidget />
           </div>
 
           {/* NEXT TASK / UP NEXT HIGHLIGHT CARD */}
@@ -355,27 +359,7 @@ export default function DashboardPage() {
         </section>
 
         {/* 1.5 DEEP WORK FOCUS LOCK STRIP */}
-        <section className="border-t border-blue-100 py-6 flex flex-col md:flex-row md:items-center justify-between gap-5 text-slate-900">
-          <div className="space-y-1.5 max-w-xl">
-            <h3 className="text-lg font-bold text-slate-900 font-display">
-              Focus Studio
-            </h3>
-            <p className="text-xs text-slate-500 font-normal leading-relaxed">
-              Set a timer for your next focused study session.
-            </p>
-          </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-            <Link
-              href="/focus"
-              className="px-5 py-2.5 text-xs sm:text-sm font-bold rounded-2xl bg-sky-300 hover:bg-sky-400 text-slate-950 flex items-center gap-2 cursor-pointer shadow-sm transition-all active:scale-95"
-            >
-              <Lock className="w-4 h-4 text-white" />
-              <span>Launch Focus Studio</span>
-              <ArrowRight className="w-3.5 h-3.5 text-white" />
-            </Link>
-          </div>
-        </section>
 
         <div className="flex flex-wrap items-start gap-6 sm:gap-8">
           
@@ -387,10 +371,6 @@ export default function DashboardPage() {
               <StudentProgressWidget onOpenMyra={handleOpenMyra} />
             </section>
 
-            {/* 4. SECTION 2: TIMETABLE & HORIZONTAL DATE SCROLLER */}
-            <section aria-label="Personalized Daily and Weekly Timetable">
-              <PersonalizedTimetableWidget />
-            </section>
           </div>
 
           {/* RIGHT 1-COLUMN: Continue DSA, Promotional Motivation Card, Career Path Selector */}

@@ -16,7 +16,7 @@ const columns = [
   ],
   [
     { title: "Learn", links: [["EdLearn Courses", "/learn"], ["Practice Papers", "/learn/papers"], ["Career Roadmap", "/career/roadmap"]] },
-    { title: "Practice", links: [["DSA Arena", "/dsa"], ["Daily Challenge", "/daily"], ["Aptitude Practice", "/aptitude"], ["Focus Studio", "/focus"]] },
+    { title: "Practice", links: [["DSA Arena", "/dsa"], ["Daily Challenge", "/daily"], ["Aptitude Practice", "/aptitude"]] },
   ],
 ];
 
