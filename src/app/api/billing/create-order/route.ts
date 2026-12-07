@@ -53,8 +53,8 @@ export async function POST(req: NextRequest) {
         ? body.receipt.trim().slice(0, 40)
         : `rcpt_${user.id.substring(0, 8)}_${Date.now()}`;
 
-    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
     if (!keyId || !keySecret || keyId === "rzp_test_mock_key_id") {
       console.error("[billing/create-order] Razorpay credentials are not configured.");
@@ -83,8 +83,13 @@ export async function POST(req: NextRequest) {
       });
     } catch (rzpErr: any) {
       console.error("[Razorpay SDK create order error]:", rzpErr);
+      const isAuthFailure = rzpErr?.statusCode === 401 || rzpErr?.error?.description === "Authentication failed";
       return NextResponse.json(
-        { error: rzpErr?.error?.description || rzpErr?.message || "Failed to create Razorpay order" },
+        {
+          error: isAuthFailure
+            ? "Razorpay API authentication failed. Please verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET."
+            : rzpErr?.error?.description || rzpErr?.message || "Failed to create Razorpay order",
+        },
         { status: 500 }
       );
     }

@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ToastProvider } from "@/lib/toast-context";
 import AppShell from "@/components/AppShell";
 import OfflineNotice from "@/components/ui/OfflineNotice";
 
-const jetbrainsMono = localFont({
-  src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
-  weight: "100 800",
+  weight: ["400", "500", "600"],
 });
 
 // The page CSP uses a per-request nonce, so HTML must render per request.

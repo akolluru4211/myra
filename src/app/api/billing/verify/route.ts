@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     const plan = requestedPlan === "premium" ? "premium" : "pro";
 
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
     if (!keySecret) {
       // Payment verification is impossible without the real secret key.
       // Never fall back to a mock value — that would allow any signature to pass.
