@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as crypto from "crypto";
-import { createClient } from "@/lib/supabase/server";
+import { getDbPool } from "@/lib/db-server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,68 +30,98 @@ export async function POST(req: NextRequest) {
 
     const payload = JSON.parse(rawBody || "{}");
     const event = payload.event;
-    const supabase = createClient();
+    const pool = getDbPool();
+    const client = await pool.connect();
 
-    if (event === "payment.captured" || event === "subscription.charged") {
-      const payment = payload.payload?.payment?.entity;
-      const userId = payment?.notes?.userId;
-      if (userId) {
-        await supabase
-          .from("subscriptions")
-          .upsert({
-            user_id: userId,
-            plan: "pro",
-            status: "active",
-            razorpay_payment_id: payment.id,
-            cancel_at_period_end: false,
-            updated_at: new Date().toISOString(),
-          });
-      }
-    } else if (event === "payment.failed") {
-      const payment = payload.payload?.payment?.entity;
-      const userId = payment?.notes?.userId;
-      if (userId) {
-        // Set 3-day grace period
-        const gracePeriodEnd = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
-        await supabase
-          .from("subscriptions")
-          .update({
-            status: "past_due",
-            grace_period_until: gracePeriodEnd,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId);
-      }
-    } else if (event === "subscription.cancelled" || event === "subscription.halted") {
-      const subEntity = payload.payload?.subscription?.entity;
-      const userId = subEntity?.notes?.userId;
-      if (userId) {
-        await supabase
-          .from("subscriptions")
-          .update({
-            plan: "free",
-            status: "cancelled",
-            updated_at: new Date().toISOString(),
-          })
-          .eq("user_id", userId);
-      }
-    }
-
-    // Write audit log entry for every webhook lifecycle event
     try {
-      await supabase.from("audit_logs").insert({
-        actor_id: payload.payload?.payment?.entity?.notes?.userId || null,
-        actor_role: "system_webhook",
-        action: `webhook.${event}`,
-        target_type: "subscription",
-        target_id: payload.payload?.payment?.entity?.id || event,
-        metadata: {
-          event,
-          received_at: new Date().toISOString()
+      if (event === "payment.captured" || event === "order.paid" || event === "subscription.charged") {
+        const payment = payload.payload?.payment?.entity;
+        const userId = payment?.notes?.userId;
+        const plan = payment?.notes?.plan === "premium" ? "premium" : "pro";
+        const cycle = payment?.notes?.cycle === "yearly" ? "yearly" : "monthly";
+        const periodDays = cycle === "yearly" ? 365 : 30;
+        const currentPeriodEnd = new Date(Date.now() + periodDays * 24 * 3600 * 1000).toISOString();
+
+        if (userId) {
+          await client.query(
+            `INSERT INTO public.subscriptions (
+               user_id, plan, status, razorpay_order_id, razorpay_payment_id,
+               current_period_end, cancel_at_period_end, created_at, updated_at
+             )
+             VALUES ($1::uuid, $2, 'active', $3, $4, $5::timestamptz, false, NOW(), NOW())
+             ON CONFLICT (user_id) DO UPDATE SET
+               plan = EXCLUDED.plan,
+               status = 'active',
+               razorpay_order_id = COALESCE(EXCLUDED.razorpay_order_id, public.subscriptions.razorpay_order_id),
+               razorpay_payment_id = EXCLUDED.razorpay_payment_id,
+               current_period_end = EXCLUDED.current_period_end,
+               cancel_at_period_end = false,
+               updated_at = NOW()`,
+            [userId, plan, payment?.order_id || null, payment?.id || null, currentPeriodEnd]
+          );
+
+          if (payment?.id) {
+            const existingPay = await client.query(
+              `SELECT id FROM public.payment_history WHERE payment_id = $1 LIMIT 1`,
+              [payment.id]
+            );
+            if (existingPay.rowCount === 0) {
+              const amountInr = payment.amount ? Math.round(Number(payment.amount) / 100) : plan === "premium" ? 99 : 49;
+              await client.query(
+                `INSERT INTO public.payment_history (
+                   user_id, order_id, payment_id, amount_inr, plan, status, created_at
+                 )
+                 VALUES ($1::uuid, $2, $3, $4, $5, 'success', NOW())`,
+                [userId, payment.order_id || null, payment.id, amountInr, plan]
+              );
+            }
+          }
         }
-      });
-    } catch (e) {
-      console.warn("Webhook audit log insert note:", e);
+      } else if (event === "payment.failed") {
+        const payment = payload.payload?.payment?.entity;
+        const userId = payment?.notes?.userId;
+        if (userId) {
+          const gracePeriodEnd = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
+          await client.query(
+            `UPDATE public.subscriptions
+             SET status = 'past_due', updated_at = NOW()
+             WHERE user_id = $1::uuid`,
+            [userId]
+          );
+          void gracePeriodEnd;
+        }
+      } else if (event === "subscription.cancelled" || event === "subscription.halted") {
+        const subEntity = payload.payload?.subscription?.entity;
+        const userId = subEntity?.notes?.userId;
+        if (userId) {
+          await client.query(
+            `UPDATE public.subscriptions
+             SET plan = 'free', status = 'canceled', updated_at = NOW()
+             WHERE user_id = $1::uuid`,
+            [userId]
+          );
+        }
+      }
+
+      // Write audit log entry for every webhook lifecycle event
+      try {
+        await client.query(
+          `INSERT INTO public.audit_logs (
+             id, actor_id, actor_role, action, target_type, target_id, metadata, created_at
+           )
+           VALUES (gen_random_uuid(), $1::text, 'system_webhook', $2, 'subscription', $3, $4::jsonb, NOW())`,
+          [
+            payload.payload?.payment?.entity?.notes?.userId || "system",
+            `webhook.${event}`,
+            payload.payload?.payment?.entity?.id || event || "unknown",
+            JSON.stringify({ event, received_at: new Date().toISOString() }),
+          ]
+        );
+      } catch (e) {
+        console.warn("Webhook audit log insert note:", e);
+      }
+    } finally {
+      client.release();
     }
 
     return NextResponse.json({ received: true });

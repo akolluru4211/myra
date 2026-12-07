@@ -21,7 +21,8 @@ import {
   FileText,
   Download
 } from "lucide-react";
-import { downloadEdbuildGroupsAsCsv } from "@/lib/excel-export";
+import { downloadEdbuildGroupsAsCsv, downloadCohortSummaryAsCsv } from "@/lib/excel-export";
+import { PROBLEM_STATEMENTS_DATA } from "@/lib/projects/problem-statements-data";
 
 interface Member {
   user_id: string;
@@ -54,17 +55,35 @@ export default function AdminEdbuildPage() {
   const [pendingGroups, setPendingGroups] = useState<EdbuildGroup[]>([]);
   const [allGroups, setAllGroups] = useState<EdbuildGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterTab, setFilterTab] = useState<"pending" | "all" | "approved">("pending");
+  const [filterTab, setFilterTab] = useState<"pending" | "all" | "approved" | "cohorts">("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<{ groupId: string; message: string; type: "success" | "error" } | null>(null);
   const [rejectModalGroupId, setRejectModalGroupId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
+  // Cohort management & structured review state
+  const [cohorts, setCohorts] = useState<any[]>([]);
+  const [cohortTeams, setCohortTeams] = useState<any[]>([]);
+  const [newCohortTitle, setNewCohortTitle] = useState("");
+  const [newCohortBriefId, setNewCohortBriefId] = useState(PROBLEM_STATEMENTS_DATA[0]?.id || "");
+  const [newCohortDeadline, setNewCohortDeadline] = useState("");
+  const [creatingCohort, setCreatingCohort] = useState(false);
+  const [copiedCohortCode, setCopiedCohortCode] = useState<string | null>(null);
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, {
+    demo_works: boolean;
+    addresses_brief: boolean;
+    student_can_explain: boolean;
+    feedback: string;
+  }>>({});
+
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/edbuild");
+      const [res, cohortRes] = await Promise.all([
+        fetch("/api/admin/edbuild"),
+        fetch("/api/edbuild/cohorts"),
+      ]);
       if (res.ok) {
         const json = await res.json();
         if (json.success) {
@@ -72,10 +91,81 @@ export default function AdminEdbuildPage() {
           setAllGroups(json.allGroups || []);
         }
       }
+      if (cohortRes.ok) {
+        const cJson = await cohortRes.json();
+        if (cJson.success) {
+          setCohorts(cJson.cohorts || []);
+          setCohortTeams(cJson.teams || []);
+        }
+      }
     } catch (e) {
       console.error("Failed to fetch edbuild admin submissions:", e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCreateCohort = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCohortTitle.trim() || !newCohortBriefId) return;
+    setCreatingCohort(true);
+    try {
+      const res = await fetch("/api/edbuild/cohorts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: newCohortTitle.trim(),
+          brief_id: newCohortBriefId,
+          deadline: newCohortDeadline || null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setNewCohortTitle("");
+        setNewCohortDeadline("");
+        await fetchData();
+      } else {
+        alert(data.error || "Failed to create cohort");
+      }
+    } finally {
+      setCreatingCohort(false);
+    }
+  };
+
+  const handleSaveStructuredReview = async (groupId: string, decision: "review" | "accept" = "review") => {
+    const draft = reviewDrafts[groupId] || {
+      demo_works: false,
+      addresses_brief: false,
+      student_can_explain: false,
+      feedback: "",
+    };
+    setActionLoadingId(groupId);
+    try {
+      const res = await fetch("/api/admin/edbuild/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          groupId,
+          decision,
+          reviewChecks: {
+            demo_works: draft.demo_works,
+            addresses_brief: draft.addresses_brief,
+            student_can_explain: draft.student_can_explain,
+          },
+          reviewerFeedback: draft.feedback,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setActionFeedback({
+          groupId,
+          message: decision === "accept" ? "Approved & review synced to student evidence!" : "Structured review saved & surfaced to student evidence.",
+          type: "success",
+        });
+        await fetchData();
+      }
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -284,6 +374,19 @@ export default function AdminEdbuildPage() {
           >
             All Groups
           </button>
+          <button
+            onClick={() => setFilterTab("cohorts")}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+              filterTab === "cohorts"
+                ? "bg-white text-[#111827] shadow-xs border border-[#E5E7EB]"
+                : "text-[#6B7280] hover:text-[#111827]"
+            }`}
+          >
+            <span>Cohorts &amp; Batches</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-800 text-[10px]">
+              {cohorts.length}
+            </span>
+          </button>
         </div>
 
         {/* Search */}
@@ -299,8 +402,227 @@ export default function AdminEdbuildPage() {
         </div>
       </div>
 
-      {/* Submissions List */}
-      {loading ? (
+      {/* Cohorts & Batch Review Tab */}
+      {filterTab === "cohorts" ? (
+        <div className="space-y-6">
+          {/* Create Cohort Form */}
+          <form
+            onSubmit={handleCreateCohort}
+            className="p-5 rounded-xl bg-white border border-[#E5E7EB] shadow-xs space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-[#111827]">Create Faculty Mentor Cohort</h2>
+                <p className="text-xs text-[#6B7280]">Assign one project brief and deadline to a batch and share the join link.</p>
+              </div>
+              {cohorts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => downloadCohortSummaryAsCsv(cohorts[0]?.title || "Cohort", cohortTeams)}
+                  className="btn-secondary text-xs flex items-center gap-1.5 cursor-pointer self-start"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Export Cohort Summary CSV</span>
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                placeholder="Cohort Title (e.g. CS301 Fall Batch)"
+                value={newCohortTitle}
+                onChange={(e) => setNewCohortTitle(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827]"
+              />
+              <select
+                value={newCohortBriefId}
+                onChange={(e) => setNewCohortBriefId(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827] bg-white"
+              >
+                {PROBLEM_STATEMENTS_DATA.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.title} ({b.domain})
+                  </option>
+                ))}
+              </select>
+              <input
+                type="date"
+                value={newCohortDeadline}
+                onChange={(e) => setNewCohortDeadline(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={creatingCohort || !newCohortTitle.trim()}
+              className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-black text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+            >
+              {creatingCohort ? "Creating Cohort..." : "Create Cohort & Generate Join Link"}
+            </button>
+          </form>
+
+          {/* Active Cohorts List */}
+          {cohorts.map((cohort) => {
+            const teamsInCohort = cohortTeams.filter((t) => t.cohort_id === cohort.id);
+            const sharePath = `/edbuild?cohort=${cohort.join_code}`;
+            return (
+              <div key={cohort.id} className="p-5 rounded-xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-[#111827]">{cohort.title}</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[10px] font-mono font-bold">
+                        {cohort.join_code}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#6B7280] mt-0.5">
+                      Brief: {cohort.brief_id} {cohort.deadline ? `• Deadline: ${new Date(cohort.deadline).toLocaleDateString()}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const fullUrl = typeof window !== "undefined" ? `${window.location.origin}${sharePath}` : sharePath;
+                        navigator.clipboard?.writeText(fullUrl);
+                        setCopiedCohortCode(cohort.join_code);
+                        setTimeout(() => setCopiedCohortCode(null), 2000);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#111827] hover:bg-slate-50 cursor-pointer"
+                    >
+                      {copiedCohortCode === cohort.join_code ? "Copied Join Link!" : `Copy Join Link (${sharePath})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadCohortSummaryAsCsv(cohort.title, teamsInCohort)}
+                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#2563EB] hover:bg-blue-50 cursor-pointer"
+                    >
+                      Export Batch CSV
+                    </button>
+                  </div>
+                </div>
+
+                {teamsInCohort.length === 0 ? (
+                  <p className="text-xs text-[#6B7280]">No teams have joined this cohort yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {teamsInCohort.map((team) => {
+                      const ms = Array.isArray(team.milestones) ? team.milestones : [];
+                      const doneMs = ms.filter((m: any) => m.completed).length;
+                      const draft = reviewDrafts[team.id] || {
+                        demo_works: Boolean(team.review_checks?.demo_works),
+                        addresses_brief: Boolean(team.review_checks?.addresses_brief),
+                        student_can_explain: Boolean(team.review_checks?.student_can_explain),
+                        feedback: team.reviewer_feedback || "",
+                      };
+
+                      return (
+                        <div key={team.id} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="text-sm font-bold text-[#111827]">{team.name}</span>
+                              <span className="ml-2 text-xs text-[#6B7280]">
+                                Leader: {team.leader_name} ({team.current_members_count} members)
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                              <span className={`px-2 py-0.5 rounded-full font-semibold ${team.first_milestone_at ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}>
+                                Milestones: {doneMs}/{ms.length} {team.first_milestone_at ? "(1st Reached)" : ""}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-full font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
+                                {team.status}
+                              </span>
+                              {team.submission_live_url && (
+                                <a
+                                  href={team.submission_live_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-2.5 py-0.5 rounded-full bg-black text-white font-semibold inline-flex items-center gap-1"
+                                >
+                                  <span>Open Demo</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Reviewer Rubric Checks */}
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 pt-2 border-t border-[#E5E7EB] items-center">
+                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={draft.demo_works}
+                                onChange={(e) =>
+                                  setReviewDrafts((prev) => ({
+                                    ...prev,
+                                    [team.id]: { ...draft, demo_works: e.target.checked },
+                                  }))
+                                }
+                              />
+                              <span>Demo works</span>
+                            </label>
+                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={draft.addresses_brief}
+                                onChange={(e) =>
+                                  setReviewDrafts((prev) => ({
+                                    ...prev,
+                                    [team.id]: { ...draft, addresses_brief: e.target.checked },
+                                  }))
+                                }
+                              />
+                              <span>Addresses brief</span>
+                            </label>
+                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={draft.student_can_explain}
+                                onChange={(e) =>
+                                  setReviewDrafts((prev) => ({
+                                    ...prev,
+                                    [team.id]: { ...draft, student_can_explain: e.target.checked },
+                                  }))
+                                }
+                              />
+                              <span>Student can explain</span>
+                            </label>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={actionLoadingId === team.id}
+                                onClick={() => handleSaveStructuredReview(team.id, "review")}
+                                className="px-3 py-1.5 rounded-lg bg-[#111827] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                Save Review
+                              </button>
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Reviewer feedback (surfaced in student Career Evidence)..."
+                            value={draft.feedback}
+                            onChange={(e) =>
+                              setReviewDrafts((prev) => ({
+                                ...prev,
+                                [team.id]: { ...draft, feedback: e.target.value },
+                              }))
+                            }
+                            className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs text-[#111827]"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : loading ? (
         <div className="p-12 text-center text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl">
           <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#2563EB] mb-2" />
           Loading project submissions...

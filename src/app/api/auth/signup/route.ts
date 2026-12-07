@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 import { sendSignupWelcomeEmail } from "@/lib/email-service";
+import { createSession } from "@/lib/otp-service";
 
 export const dynamic = "force-dynamic";
 
@@ -333,7 +334,8 @@ export async function POST(req: NextRequest) {
       console.warn("[Signup Welcome Email Warning]:", emailErr);
     }
 
-    return NextResponse.json({
+    const sessionToken = createSession(userId, assignedRole);
+    const response = NextResponse.json({
       success: true,
       user: {
         id: userId,
@@ -344,6 +346,24 @@ export async function POST(req: NextRequest) {
       },
       message: "Account created and synchronized with Supabase database.",
     });
+
+    const isProd = process.env.NODE_ENV === "production";
+    response.cookies.set("edworld_session", sessionToken, {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+    response.cookies.set("edworld_auth", "true", {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+
+    return response;
   } catch (err: any) {
     await client.query("ROLLBACK");
     console.error("[Signup API Database Transaction Error]:", err);

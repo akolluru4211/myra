@@ -181,6 +181,36 @@ export async function GET(
           });
           projects = [...projects, ...formattedSr];
         }
+
+        // Also fetch Career Evidence explicitly published to 'portfolio' (respecting profile visibility & 18+ rules)
+        const allowPortfolioEvidence =
+          (profile.is_public !== false && (profile.age_band || "18+") === "18+") || isOwner;
+        if (allowPortfolioEvidence) {
+          const { data: evProjects } = await supabase
+            .from("career_evidence")
+            .select("id, title, description, evidence_url, demo_url, skills, individual_contribution, is_self_reported, reviewer_feedback, review_checks, created_at")
+            .eq("user_id", targetUserId)
+            .eq("visibility", "portfolio")
+            .order("created_at", { ascending: false });
+
+          if (evProjects && evProjects.length > 0) {
+            const formattedEv = evProjects.map((e: any) => ({
+              id: e.id,
+              title: e.title,
+              description: e.description,
+              githubUrl: e.evidence_url || null,
+              liveUrl: e.demo_url || null,
+              tags: e.skills || [],
+              individualContribution: e.individual_contribution || null,
+              isSelfReported: e.is_self_reported !== false,
+              reviewerFeedback: e.reviewer_feedback || null,
+              reviewChecks: e.review_checks || null,
+              isPortfolioEvidence: true,
+              created_at: e.created_at,
+            }));
+            projects = [...projects, ...formattedEv];
+          }
+        }
       } catch (_) {}
     }
 

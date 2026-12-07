@@ -1,27 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const startTime = Date.now();
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const authUser = await resolveAuthenticatedUser(req);
 
-    if (authError || !user) {
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Check admin permissions
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
+    const supabase = createClient();
     const allowedRoles = ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE"];
-    if (!profile || !allowedRoles.includes(profile.role)) {
+    if (!authUser.isAdmin && !allowedRoles.includes(String(authUser.role).toUpperCase())) {
       return NextResponse.json({ error: "Forbidden: Platform admin privileges required" }, { status: 403 });
     }
 

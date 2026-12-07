@@ -217,6 +217,22 @@ export default function StudentPortfolioViewPage() {
                       {proj.description}
                     </p>
                   )}
+                  {proj.individualContribution && (
+                    <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                        Self-reported contribution
+                      </span>
+                      <p className="text-xs text-slate-200 leading-relaxed">{proj.individualContribution}</p>
+                    </div>
+                  )}
+                  {proj.reviewerFeedback && (
+                    <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
+                        Verified Reviewer Feedback
+                      </span>
+                      <p className="text-xs text-emerald-100 leading-relaxed">{proj.reviewerFeedback}</p>
+                    </div>
+                  )}
                   {proj.tags && proj.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 pt-1">
                       {proj.tags.map((t: string, i: number) => (

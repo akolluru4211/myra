@@ -89,6 +89,7 @@ interface AuthContextType {
   updateUserProfile: (data: Partial<UserProfile>) => Promise<void>;
   updateInterestLevel: (interestId: string, newEffectiveLevel: SkillLevel) => Promise<void>;
   setUserRole: (newRole: UserRole) => Promise<void>;
+  refreshSubscription: () => Promise<UserSubscription | null>;
   upgradeToPro: () => Promise<void>;
   downgradeToFree: () => Promise<void>;
   canCreateResume: (currentCount: number) => boolean;
@@ -274,10 +275,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       setUser(appUser);
-
-      if (typeof document !== "undefined") {
-        document.cookie = `edworld_session=${supabaseUser.id}; path=/; max-age=2592000; SameSite=Lax`;
-      }
 
       if (profileData) {
         const fullProfile: UserProfile = {
@@ -534,7 +531,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem(`edworld_active_role_${localAcc.appUser.uid}`, localAcc.role || targetRole);
 
             const maxAge = 60 * 60 * 24 * 30;
-            document.cookie = `edworld_session=${localAcc.appUser.uid}; path=/; max-age=${maxAge}; SameSite=Lax`;
             document.cookie = `sb-access-token=${localAcc.appUser.uid}; path=/; max-age=${maxAge}; SameSite=Lax`;
             document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
 
@@ -672,7 +668,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {}
 
         const maxAge = 60 * 60 * 24 * 30; // 30 days
-        document.cookie = `edworld_session=${userId}; path=/; max-age=${maxAge}; SameSite=Lax`;
         document.cookie = `sb-access-token=${userId}; path=/; max-age=${maxAge}; SameSite=Lax`;
         document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
       }
@@ -978,25 +973,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await updateUserProfile({ interests: updatedInterests });
   };
 
-  const upgradeToPro = async () => {
-    if (!user) return;
-    const periodEnd = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-    await supabase.from("subscriptions").upsert({
-      user_id: user.uid,
-      plan: "pro",
-      status: "active",
-      current_period_end: periodEnd,
-      updated_at: new Date().toISOString(),
-    });
+  const refreshSubscription = async (): Promise<UserSubscription | null> => {
+    if (!user) return null;
+    try {
+      const res = await fetch("/api/billing/status", { credentials: "include" });
+      if (!res.ok) return null;
+      const data = await res.json().catch(() => null);
+      if (data?.success && data.subscription) {
+        setSubscription(data.subscription);
+        return data.subscription;
+      }
+    } catch (err) {
+      console.warn("[AuthContext] refreshSubscription note:", err);
+    }
+    return null;
+  };
 
-    setSubscription({
-      userId: user.uid,
-      plan: "pro",
-      status: "active",
-      interviewsUsedThisMonth: 0,
-      resumesCreated: 0,
-      currentPeriodEnd: periodEnd,
-    });
+  // Plan activation happens strictly server-side after verified payment (/api/billing/verify or /api/billing/webhook).
+  // Calling upgradeToPro() simply refreshes authoritative subscription state from the server.
+  const upgradeToPro = async () => {
+    await refreshSubscription();
   };
 
   const downgradeToFree = async () => {
@@ -1039,7 +1035,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isCollegeAdmin = Boolean(activeRole === "COLLEGE_ADMIN" || isAdmin);
   const isPlacementOfficer = Boolean(activeRole === "PLACEMENT_OFFICER" || isCollegeAdmin || isAdmin);
   const isEmployee = Boolean(activeRole === "EMPLOYEE" || isHR || isFounder || isAdmin);
-  const isPro = subscription?.plan === "pro" && subscription?.status === "active";
+  const isPro = Boolean(
+    subscription?.status === "active" &&
+      (subscription?.plan === "pro" || subscription?.plan === "premium")
+  );
 
   const canCreateResume = (currentCount: number) => {
     if (isPro) return true;
@@ -1088,6 +1087,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateUserProfile,
         updateInterestLevel,
         setUserRole,
+        refreshSubscription,
         upgradeToPro,
         downgradeToFree,
         canCreateResume,

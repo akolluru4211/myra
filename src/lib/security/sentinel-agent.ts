@@ -50,6 +50,7 @@ export interface InspectionContext {
   bodyText?: string;
   headers?: Record<string, string>;
   requestId?: string;
+  skipVelocity?: boolean;
   clientTelemetry?: {
     isWebDriver?: boolean;
     hasAutomationHooks?: boolean;
@@ -409,14 +410,16 @@ export function evaluateThreat(context: InspectionContext): SentinelAssessment {
     }
   }
 
-  // Check 6: Velocity / Burst Rate Limiting
-  const velocityLimit = posture === "LOCKDOWN" ? 25 : posture === "ELEVATED" ? 40 : 80;
-  const velocityCheck = sentinelLedger.checkVelocity(context.ip, velocityLimit, 60000);
-  if (!velocityCheck.allowed) {
-    threatVectors.push("VELOCITY_DDOS");
-    matchedSignatures.push(`Velocity Limit Exceeded (${velocityCheck.currentCount} req/min)`);
-    riskScore = Math.max(riskScore, 75);
-    if (!primaryReason) primaryReason = `High-frequency request velocity flood (${velocityCheck.currentCount} requests/min).`;
+  // Check 6: Velocity / Burst Rate Limiting (skip Next.js RSC prefetch requests)
+  if (!context.skipVelocity) {
+    const velocityLimit = posture === "LOCKDOWN" ? 60 : posture === "ELEVATED" ? 140 : 300;
+    const velocityCheck = sentinelLedger.checkVelocity(context.ip, velocityLimit, 60000);
+    if (!velocityCheck.allowed) {
+      threatVectors.push("VELOCITY_DDOS");
+      matchedSignatures.push(`Velocity Limit Exceeded (${velocityCheck.currentCount} req/min)`);
+      riskScore = Math.max(riskScore, 75);
+      if (!primaryReason) primaryReason = `High-frequency request velocity flood (${velocityCheck.currentCount} requests/min).`;
+    }
   }
 
   // Posture Adjustments

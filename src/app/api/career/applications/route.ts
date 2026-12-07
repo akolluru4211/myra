@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export async function GET(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const supabase = createClient();
 
     const { data: applications, error: dbError } = await supabase
       .from("job_applications_pipeline")
       .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      .eq("user_id", authUser.userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (dbError) throw dbError;
 
@@ -30,12 +31,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const supabase = createClient();
+    const user = { id: authUser.userId };
 
     const body = await req.json();
     const {
@@ -104,12 +105,12 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const supabase = createClient();
+    const user = { id: authUser.userId };
 
     const body = await req.json();
     const { id, status, notes, interviewPrepNotes, nextActionDate, nextActionLabel } = body;
@@ -155,12 +156,12 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const supabase = createClient();
+    const user = { id: authUser.userId };
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");

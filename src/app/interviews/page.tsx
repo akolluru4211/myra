@@ -50,6 +50,21 @@ export default function InterviewsHubPage() {
   const [sampleQuestions, setSampleQuestions] = useState<InterviewQuestion[]>([]);
   const sectorsList = getAvailableSectors();
 
+  // Contextual Project Defense Prep from EdBuild / Career Evidence
+  const [projectContext, setProjectContext] = useState<{ title: string; contribution: string } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("context") === "project" && params.get("title")) {
+        setProjectContext({
+          title: params.get("title") || "",
+          contribution: params.get("contribution") || "",
+        });
+      }
+    }
+  }, []);
+
   useEffect(() => {
     setSampleQuestions(pickInterviewQuestions({ sector: selectedSector, limit: 3 }));
   }, [selectedSector]);
@@ -214,6 +229,48 @@ export default function InterviewsHubPage() {
             <p className="font-bold text-sm text-[#1E1B4B]">STAR Evaluation &amp; Speech Calibration</p>
           </div>
         </div>
+
+        {/* Contextual Project Defense Prep Banner */}
+        {projectContext && (
+          <div className="p-6 rounded-3xl bg-[#F8FAFC] border border-blue-200 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#2563EB] text-[10px] font-bold uppercase tracking-wider">
+                  Project Defense Prep
+                </span>
+                <h2 className="text-lg font-bold text-slate-900 mt-1">
+                  Practice Explaining: {projectContext.title}
+                </h2>
+                {projectContext.contribution && (
+                  <p className="text-xs text-slate-600 mt-1">
+                    <strong>Your contribution:</strong> {projectContext.contribution}
+                  </p>
+                )}
+              </div>
+              <Link
+                href="/interviews/technical"
+                className="px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <span>Start Technical Mock Interview</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <strong className="text-slate-900 block mb-1">1. What you built</strong>
+                <span className="text-slate-600">Walk through the problem, architecture, and live demo flow in 60 seconds.</span>
+              </div>
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <strong className="text-slate-900 block mb-1">2. What was difficult</strong>
+                <span className="text-slate-600">Explain one technical bottleneck, trade-off, or bug you resolved.</span>
+              </div>
+              <div className="p-3 rounded-xl bg-white border border-slate-200">
+                <strong className="text-slate-900 block mb-1">3. Your personal contribution</strong>
+                <span className="text-slate-600">Be specific about the code, APIs, or UI you personally owned.</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Primary Hero Action: Start Text Practice (No resume, no mic, no camera needed) */}
         <div className="p-6 sm:p-8 bg-white border border-neutral-200 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_10px_30px_rgba(80,90,130,0.06)] relative overflow-hidden">

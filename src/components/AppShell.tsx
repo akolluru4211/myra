@@ -11,6 +11,7 @@ import CurvySideDock from "@/components/layout/CurvySideDock";
 import MyraChatbot from "@/components/ai/MyraChatbot";
 import FloatingMyraSignupBuddy from "@/components/auth/FloatingMyraSignupBuddy";
 import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
+import SubscriptionExpiryBanner from "@/components/ui/SubscriptionExpiryBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
 import { cn } from "@/lib/utils";
@@ -147,6 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           Boolean(user && !isLandingPage) && "pb-24 lg:pb-6"
         )}
       >
+        {user && !isLandingPage && <SubscriptionExpiryBanner />}
         {children}
       </main>
 

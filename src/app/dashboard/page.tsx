@@ -21,6 +21,10 @@ import {
   GitBranch,
   Trophy,
   CheckCircle2,
+  Hammer,
+  BookOpen,
+  Briefcase,
+  FolderGit2,
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useAuth } from "@/lib/auth-context";
@@ -58,12 +62,70 @@ export default function DashboardPage() {
 
   const [loadingTask, setLoadingTask] = useState<boolean>(true);
   const [taskError, setTaskError] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState<{
+    id: string;
+    name: string;
+    status: string;
+    nextMilestone: string | null;
+    completedMilestones: number;
+    totalMilestones: number;
+  } | null>(null);
+  const [learnNextStep, setLearnNextStep] = useState<{ label: string; href: string; detail: string }>({
+    label: "Start DSA & Courses",
+    href: "/dsa",
+    detail: "Practice core algorithms or take a structured masterclass.",
+  });
+  const [applyNextStep, setApplyNextStep] = useState<{ label: string; href: string; detail: string }>({
+    label: "Build Proof of Skill",
+    href: "/career/evidence",
+    detail: "Turn projects into portfolio evidence, tailored résumés, and interview prep.",
+  });
 
   const resolveNextActivity = async () => {
     setLoadingTask(true);
     setTaskError(null);
     try {
       const todayKey = new Date().toISOString().split("T")[0];
+
+      // Fetch active EdBuild project + career evidence in parallel when user is signed in
+      if (user?.uid) {
+        Promise.all([
+          fetch(`/api/edbuild/groups?userId=${user.uid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch(`/api/career/evidence?userId=${user.uid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([edbuildData, evidenceData]) => {
+          if (edbuildData?.success && Array.isArray(edbuildData.myGroups) && edbuildData.myGroups.length > 0) {
+            const g = edbuildData.myGroups[0];
+            const milestones = Array.isArray(g.milestones) ? g.milestones : [];
+            const doneCount = milestones.filter((m: any) => m.completed).length;
+            const nextMs = milestones.find((m: any) => !m.completed);
+            setActiveProject({
+              id: g.id,
+              name: g.name,
+              status: g.status,
+              nextMilestone: nextMs ? nextMs.title : g.status === "PENDING_REVIEW" ? "Awaiting Mentor Review" : g.status === "APPROVED" ? "Completed & Approved" : "Submit Repository & Demo",
+              completedMilestones: doneCount,
+              totalMilestones: milestones.length,
+            });
+          } else {
+            setActiveProject(null);
+          }
+
+          const evCount = Array.isArray(evidenceData?.evidence) ? evidenceData.evidence.length : 0;
+          if (evCount === 0) {
+            setApplyNextStep({
+              label: "Add Project Evidence",
+              href: "/career/evidence",
+              detail: "Document your work privately first, then preview for your portfolio or résumé.",
+            });
+          } else {
+            setApplyNextStep({
+              label: "Practice Project Interview",
+              href: "/interviews",
+              detail: `${evCount} evidence item${evCount > 1 ? "s" : ""} saved — tailor a résumé or practice explaining your work.`,
+            });
+          }
+        });
+      }
       
       // 1. Check daily habit checklist for uncompleted tasks first
       if (typeof window !== "undefined") {
@@ -106,6 +168,11 @@ export default function DashboardPage() {
               const firstUnstarted = data.topics.find((t: any) => t.status === "not_started");
               const target = inProgress || firstUnstarted;
               if (target) {
+                setLearnNextStep({
+                  label: `Resume ${target.name}`,
+                  href: target.slug ? `/dsa/${target.slug}` : "/dsa",
+                  detail: target.explainer_concept || "Continue your active algorithmic skill track.",
+                });
                 setNextTask({
                   title: target.name,
                   description: target.explainer_concept || "Master algorithmic data structures & solve curated interview challenges.",
@@ -254,6 +321,128 @@ export default function DashboardPage() {
                 <span>Ask Myra</span>
                 <span className="sr-only">Ask Myra Copilot</span>
               </button>
+            </div>
+          </div>
+
+          {/* THREE CLEAR STARTING POINTS + ACTIVE PROJECT CARD */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* 1. Build a project */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-blue-300 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center shrink-0">
+                    <Hammer className="w-5 h-5" />
+                  </div>
+                  {activeProject ? (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200">
+                      {activeProject.status.replace("_", " ")}
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600">
+                      Proof of Skill
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">
+                    {activeProject ? activeProject.name : "Build a project"}
+                  </h3>
+                  {activeProject ? (
+                    <div className="mt-1.5 space-y-1">
+                      <p className="text-xs text-slate-600">
+                        <span className="font-semibold text-slate-800">Next milestone:</span>{" "}
+                        {activeProject.nextMilestone || "Set milestones & submit demo"}
+                      </p>
+                      {activeProject.totalMilestones > 0 && (
+                        <p className="text-[11px] font-mono text-slate-500">
+                          {activeProject.completedMilestones}/{activeProject.totalMilestones} milestones completed
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Pick a guided brief, join or form a squad in EdBuild, complete milestones, and submit a live demo.
+                    </p>
+                  )}
+                </div>
+              </div>
+              <Link
+                href={activeProject ? `/edbuild/${activeProject.id}` : "/edbuild"}
+                className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold transition-colors"
+              >
+                <span>{activeProject ? "Open Active Project" : "Choose a Brief & Team"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* 2. Learn a skill */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-emerald-300 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                    <BookOpen className="w-5 h-5" />
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Skill Track
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">Learn a skill</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    {learnNextStep.detail}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={learnNextStep.href}
+                  className="flex-1 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                >
+                  <span className="truncate">{learnNextStep.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+                <Link
+                  href="/learn"
+                  className="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shrink-0"
+                >
+                  Courses
+                </Link>
+              </div>
+            </div>
+
+            {/* 3. Prepare to apply */}
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-indigo-300 transition-colors">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center shrink-0">
+                    <Briefcase className="w-5 h-5" />
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Career &amp; Jobs
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 font-display">Prepare to apply</h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    {applyNextStep.detail}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={applyNextStep.href}
+                  className="flex-1 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors"
+                >
+                  <span className="truncate">{applyNextStep.label}</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+                <Link
+                  href="/resumes"
+                  className="px-3 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shrink-0"
+                >
+                  Résumé
+                </Link>
+              </div>
             </div>
           </div>
 

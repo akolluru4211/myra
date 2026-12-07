@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +19,8 @@ export async function POST(req: NextRequest) {
     // Resolve userId
     let userId = bodyUserId || null;
     if (!userId) {
-      try {
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.id) userId = user.id;
-      } catch (e) {}
+      const authUser = await resolveAuthenticatedUser(req);
+      if (authUser?.userId) userId = authUser.userId;
     }
 
     if (!userId) {

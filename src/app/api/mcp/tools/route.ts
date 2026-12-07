@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAvailableTools } from "@/lib/mcp/engine";
 import { verifyUserRole } from "@/lib/server-role-guard";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId");
-    let verifiedRole = "CLIENT";
+    const authUser = await resolveAuthenticatedUser(req);
+    const userId = authUser?.userId || null;
+    let verifiedRole = authUser?.role ? String(authUser.role) : "CLIENT";
 
     if (userId) {
       const roleCheck = await verifyUserRole(userId, [

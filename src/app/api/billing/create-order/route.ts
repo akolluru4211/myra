@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-
-    if (authError || !user) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const supabase = createClient();
+    const user = { id: authUser.userId };
 
     // Server-Side Age-Band Enforcement: Career Track (18+) Only
     const { data: userProfile } = await supabase
@@ -29,52 +30,71 @@ export async function POST(req: NextRequest) {
     const cycle = body.cycle || "monthly";
     const plan = (body.plan || "pro").toLowerCase();
 
-    // Pro Monthly: ₹49 (4900 paise) | Pro Annual: ₹490 (49000 paise)
-    // Premium Monthly: ₹99 (9900 paise) | Premium Annual: ₹990 (99000 paise)
+    // Server-derived plan pricing (paise) unless an explicit valid amount (>= 100 paise) is provided
     let amount = 4900;
-    if (plan === "premium") {
+    if (body.amount !== undefined) {
+      const parsedAmount = Number(body.amount);
+      if (!Number.isInteger(parsedAmount) || parsedAmount < 100) {
+        return NextResponse.json(
+          { error: "Invalid amount. Minimum order amount is 100 paise (₹1)." },
+          { status: 400 }
+        );
+      }
+      amount = parsedAmount;
+    } else if (plan === "premium") {
       amount = cycle === "yearly" ? 99000 : 9900;
     } else {
       amount = cycle === "yearly" ? 49000 : 4900;
     }
 
-    const currency = "INR";
-    const receipt = `rcpt_${user.id.substring(0, 8)}_${Date.now()}`;
+    const currency = typeof body.currency === "string" && body.currency.trim() ? body.currency.trim().toUpperCase() : "INR";
+    const receipt =
+      typeof body.receipt === "string" && body.receipt.trim()
+        ? body.receipt.trim().slice(0, 40)
+        : `rcpt_${user.id.substring(0, 8)}_${Date.now()}`;
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY_ID || "rzp_test_mock_key_id";
-    const keySecret = process.env.RAZORPAY_KEY_SECRET || "mock_secret_key_secret_12345";
+    const keyId = process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
-    let orderId = `order_${Math.random().toString(36).substring(2, 12)}`;
+    if (!keyId || !keySecret || keyId === "rzp_test_mock_key_id") {
+      console.error("[billing/create-order] Razorpay credentials are not configured.");
+      return NextResponse.json(
+        { error: "Payment gateway is not configured. Please contact support." },
+        { status: 500 }
+      );
+    }
 
-    // If real Razorpay credentials are configured, create order via SDK
-    if (keyId !== "rzp_test_mock_key_id" && process.env.RAZORPAY_KEY_SECRET) {
-      try {
-        const razorpay = new Razorpay({
-          key_id: keyId,
-          key_secret: keySecret,
-        });
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret,
+    });
 
-        const order = await razorpay.orders.create({
-          amount,
-          currency,
-          receipt,
-          notes: {
-            userId: user.id,
-            plan,
-            cycle,
-          },
-        });
-        orderId = order.id;
-      } catch (err: any) {
-        console.warn("[Razorpay SDK create order fallback]:", err?.message);
-      }
+    let order;
+    try {
+      order = await razorpay.orders.create({
+        amount,
+        currency,
+        receipt,
+        notes: {
+          userId: user.id,
+          plan,
+          cycle,
+        },
+      });
+    } catch (rzpErr: any) {
+      console.error("[Razorpay SDK create order error]:", rzpErr);
+      return NextResponse.json(
+        { error: rzpErr?.error?.description || rzpErr?.message || "Failed to create Razorpay order" },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
       success: true,
-      orderId,
-      amount,
-      currency,
+      order_id: order.id,
+      orderId: order.id,
+      amount: Number(order.amount),
+      currency: order.currency,
       keyId,
     });
   } catch (error: any) {

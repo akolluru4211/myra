@@ -560,3 +560,77 @@ export function downloadJobApplicantsAsCsv(
   URL.revokeObjectURL(url);
 }
 
+
+
+/**
+ * Downloads Cohort Summary CSV with team progress, milestone status, submission status, and review status
+ */
+export function downloadCohortSummaryAsCsv(
+  cohortTitle: string,
+  teams: Array<{
+    name: string;
+    leader_name: string;
+    current_members_count: number;
+    status: string;
+    first_milestone_at?: string | null;
+    milestones?: Array<{ completed?: boolean }>;
+    submission_repo_url?: string | null;
+    submission_live_url?: string | null;
+    submitted_at?: string | null;
+    review_checks?: {
+      demo_works?: boolean;
+      addresses_brief?: boolean;
+      student_can_explain?: boolean;
+    } | null;
+    reviewed_at?: string | null;
+  }>
+): void {
+  const headers = [
+    "Cohort",
+    "Team Name",
+    "Team Leader",
+    "Members",
+    "Milestones Completed",
+    "First Milestone Reached",
+    "Submission Status",
+    "Repo URL",
+    "Demo URL",
+    "Demo Works",
+    "Addresses Brief",
+    "Student Can Explain",
+    "Review Status",
+  ];
+
+  const rows = teams.map((t) => {
+    const ms = Array.isArray(t.milestones) ? t.milestones : [];
+    const doneMs = ms.filter((m) => m.completed).length;
+    const checks = t.review_checks || {};
+    return [
+      `"${cohortTitle.replace(/"/g, '""')}"`,
+      `"${(t.name || "").replace(/"/g, '""')}"`,
+      `"${(t.leader_name || "").replace(/"/g, '""')}"`,
+      t.current_members_count || 0,
+      `"${doneMs}/${ms.length}"`,
+      `"${t.first_milestone_at ? "Yes" : "No"}"`,
+      `"${(t.status || "OPEN").replace(/"/g, '""')}"`,
+      `"${(t.submission_repo_url || "").replace(/"/g, '""')}"`,
+      `"${(t.submission_live_url || "").replace(/"/g, '""')}"`,
+      `"${t.reviewed_at ? (checks.demo_works ? "Yes" : "No") : "Pending"}"`,
+      `"${t.reviewed_at ? (checks.addresses_brief ? "Yes" : "No") : "Pending"}"`,
+      `"${t.reviewed_at ? (checks.student_can_explain ? "Yes" : "No") : "Pending"}"`,
+      `"${t.reviewed_at ? "Reviewed" : "Not Reviewed"}"`,
+    ];
+  });
+
+  const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `edbuild_cohort_summary_${dateStr}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}

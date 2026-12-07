@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { supabase } from "./supabase.ts";
+import { getDbPool } from "./db-server";
 import type { UserRole, AppUser, CareerStage } from "./types.ts";
 import { sendOtpVerificationEmail } from "./email-service.ts";
 
@@ -150,6 +151,116 @@ export function getRedirectForRole(role: UserRole | string, careerStage?: string
   }
 }
 
+function getSessionSigningSecret(): string {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.INTERNAL_SERVICE_SECRET ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    "edworld-hmac-session-key-2026"
+  );
+}
+
+function signStatelessSessionToken(userId: string, role: UserRole, expiresAt: number): string {
+  const payload = Buffer.from(JSON.stringify({ uid: userId, role, exp: expiresAt }), "utf8").toString("base64url");
+  const sig = crypto.createHmac("sha256", getSessionSigningSecret()).update(payload).digest("base64url");
+  return `edw_tok_${payload}.${sig}`;
+}
+
+function verifyStatelessSessionToken(token: string): { valid: boolean; userId?: string; role?: UserRole } {
+  if (!token.startsWith("edw_tok_")) return { valid: false };
+  const raw = token.slice("edw_tok_".length);
+  const parts = raw.split(".");
+  if (parts.length !== 2) return { valid: false };
+  const [payload, sig] = parts;
+  if (!payload || !sig) return { valid: false };
+
+  try {
+    const expectedSig = crypto.createHmac("sha256", getSessionSigningSecret()).update(payload).digest("base64url");
+    const bufA = Buffer.from(sig, "utf8");
+    const bufB = Buffer.from(expectedSig, "utf8");
+    if (bufA.length !== bufB.length || !crypto.timingSafeEqual(bufA, bufB)) {
+      return { valid: false };
+    }
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!decoded?.uid || !decoded?.exp || Date.now() > Number(decoded.exp)) {
+      return { valid: false };
+    }
+    return { valid: true, userId: String(decoded.uid), role: (decoded.role as UserRole) || "CLIENT" };
+  } catch {
+    return { valid: false };
+  }
+}
+
+async function getOtpRecord(identifier: string): Promise<OtpRecord | undefined> {
+  const mem = otpStore.get(identifier);
+  try {
+    const pool = getDbPool();
+    const res = await pool.query(`SELECT * FROM public.auth_otp_codes WHERE identifier = $1 LIMIT 1;`, [identifier]);
+    if (res.rows.length > 0) {
+      const r = res.rows[0];
+      return {
+        identifier: r.identifier,
+        hashedOtp: r.hashed_otp,
+        expiresAt: Number(r.expires_at),
+        resendAvailableAt: Number(r.resend_available_at),
+        attempts: Number(r.attempts),
+        maxAttempts: Number(r.max_attempts),
+        used: Boolean(r.used),
+        lockedUntil: r.locked_until ? Number(r.locked_until) : undefined,
+        purpose: r.purpose === "signup" ? "signup" : "login",
+        createdAt: Number(r.created_at),
+      };
+    }
+  } catch (err) {
+    console.warn("[OTP Store DB Read Fallback]:", (err as any)?.message);
+  }
+  return mem;
+}
+
+async function saveOtpRecord(record: OtpRecord): Promise<void> {
+  otpStore.set(record.identifier, record);
+  try {
+    const pool = getDbPool();
+    await pool.query(
+      `INSERT INTO public.auth_otp_codes (
+         identifier, hashed_otp, expires_at, resend_available_at, attempts, max_attempts, used, locked_until, purpose, created_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       ON CONFLICT (identifier) DO UPDATE SET
+         hashed_otp = EXCLUDED.hashed_otp,
+         expires_at = EXCLUDED.expires_at,
+         resend_available_at = EXCLUDED.resend_available_at,
+         attempts = EXCLUDED.attempts,
+         max_attempts = EXCLUDED.max_attempts,
+         used = EXCLUDED.used,
+         locked_until = EXCLUDED.locked_until,
+         purpose = EXCLUDED.purpose,
+         created_at = EXCLUDED.created_at;`,
+      [
+        record.identifier,
+        record.hashedOtp,
+        record.expiresAt,
+        record.resendAvailableAt,
+        record.attempts,
+        record.maxAttempts,
+        record.used,
+        record.lockedUntil ?? null,
+        record.purpose,
+        record.createdAt,
+      ]
+    );
+  } catch (err) {
+    console.warn("[OTP Store DB Write Fallback]:", (err as any)?.message);
+  }
+}
+
+async function deleteOtpRecord(identifier: string): Promise<void> {
+  otpStore.delete(identifier);
+  try {
+    const pool = getDbPool();
+    await pool.query(`DELETE FROM public.auth_otp_codes WHERE identifier = $1;`, [identifier]);
+  } catch {}
+}
+
 /**
  * Generates and sends a 6-digit OTP with rate limiting & cooldown
  */
@@ -185,8 +296,8 @@ export async function generateAndSendOtp(
     throw new Error("Too many OTP requests. Please wait 10 minutes before requesting a new code.");
   }
 
-  // 2. Check Cooldown (60 seconds)
-  const existingRecord = otpStore.get(identifier);
+  // 2. Check Cooldown (40s server buffer)
+  const existingRecord = await getOtpRecord(identifier);
   if (existingRecord) {
     if (existingRecord.lockedUntil && existingRecord.lockedUntil > now) {
       const waitMins = Math.ceil((existingRecord.lockedUntil - now) / 60000);
@@ -215,7 +326,7 @@ export async function generateAndSendOtp(
     createdAt: now,
   };
 
-  otpStore.set(identifier, otpRecord);
+  await saveOtpRecord(otpRecord);
   recentRequests.push(now);
   requestHistory.set(identifier, recentRequests);
 
@@ -238,7 +349,7 @@ export async function generateAndSendOtp(
     });
     if (!emailResult.success) {
       // Roll back stored OTP so the user can retry immediately without hitting cooldown
-      otpStore.delete(identifier);
+      await deleteOtpRecord(identifier);
       console.error("[generateAndSendOtp] Failed to dispatch Resend email:", emailResult.error);
       throw new Error(emailResult.error || "Unable to send verification email via Resend. Please try again.");
     }
@@ -288,7 +399,7 @@ export async function verifyOtp(
   const identifier = normalizeIdentifier(rawIdentifier);
   const now = Date.now();
 
-  const record = otpStore.get(identifier);
+  const record = await getOtpRecord(identifier);
 
   if (!record) {
     logSecurityEvent({
@@ -355,6 +466,7 @@ export async function verifyOtp(
     record.attempts += 1;
     if (record.attempts >= record.maxAttempts) {
       record.lockedUntil = now + 15 * 60 * 1000; // 15-minute temporary lockout
+      await saveOtpRecord(record);
       logSecurityEvent({
         type: "OTP_LOCKED",
         identifier,
@@ -364,6 +476,7 @@ export async function verifyOtp(
       throw new Error("Too many failed attempts. Account verification is locked for 15 minutes.");
     }
 
+    await saveOtpRecord(record);
     logSecurityEvent({
       type: "OTP_VERIFY_FAILED",
       identifier,
@@ -375,7 +488,7 @@ export async function verifyOtp(
 
   // Mark as USED immediately (prevent replay attacks)
   record.used = true;
-  otpStore.set(identifier, record);
+  await saveOtpRecord(record);
 
   // 5. Query Secure Server-Side User & Role
   const { user, role, status } = await resolveUserAndRole(identifier, purpose, metaData);
@@ -396,11 +509,12 @@ export async function verifyOtp(
   }
 
   // 6. Create Session Token
-  const token = `edw_sess_${crypto.randomBytes(32).toString("hex")}`;
+  const expiresAt = now + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const token = signStatelessSessionToken(user.uid, role, expiresAt);
   activeSessions.set(token, {
     userId: user.uid,
     role,
-    expiresAt: now + 30 * 24 * 60 * 60 * 1000, // 30 days
+    expiresAt,
   });
 
   const redirectUrl = getRedirectForRole(role, user.careerStage);
@@ -556,12 +670,12 @@ export function logSecurityEvent(event: SecurityEvent) {
  * Creates a valid session token and registers it in the active sessions store
  */
 export function createSession(userId: string, role: UserRole = "CLIENT"): string {
-  const token = `edw_sess_${crypto.randomBytes(32).toString("hex")}`;
-  const now = Date.now();
+  const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const token = signStatelessSessionToken(userId, role, expiresAt);
   activeSessions.set(token, {
     userId,
     role,
-    expiresAt: now + 30 * 24 * 60 * 60 * 1000, // 30 days
+    expiresAt,
   });
   return token;
 }
@@ -571,6 +685,11 @@ export function createSession(userId: string, role: UserRole = "CLIENT"): string
  */
 export function validateSession(token: string): { valid: boolean; userId?: string; role?: UserRole } {
   if (!token) return { valid: false };
+
+  // 0. Check stateless HMAC-signed session tokens (edw_tok_...) — works across serverless instances
+  if (token.startsWith("edw_tok_")) {
+    return verifyStatelessSessionToken(token);
+  }
   
   // 1. Check in-memory active session tokens (edw_sess_...)
   const session = activeSessions.get(token);

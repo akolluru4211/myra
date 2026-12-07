@@ -610,13 +610,15 @@ export interface JobApplication {
   viewedAt?: string;
 }
 
-export type SubscriptionPlanId = "free" | "pro";
+export type SubscriptionPlanId = "free" | "pro" | "premium";
 
 export interface UserSubscription {
   userId: string;
   plan: SubscriptionPlanId;
   status: "active" | "canceled" | "past_due" | "trialing";
+  activatedAt?: string;
   currentPeriodEnd?: string;
+  cancelAtPeriodEnd?: boolean;
   razorpayCustomerId?: string;
   razorpaySubscriptionId?: string;
   razorpayOrderId?: string;
@@ -1498,6 +1500,16 @@ export interface CareerEvidenceItem {
   description?: string;
   date?: string;
   evidence_url?: string;
+  demo_url?: string;
+  edbuild_group_id?: string | null;
+  is_self_reported?: boolean;
+  individual_contribution?: string | null;
+  reviewer_feedback?: string | null;
+  review_checks?: {
+    demo_works?: boolean;
+    addresses_brief?: boolean;
+    student_can_explain?: boolean;
+  } | null;
   skills: string[];
   visibility: 'private' | 'portfolio' | 'resume';
   created_at?: string;

@@ -36,6 +36,14 @@ import {
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useAuth } from "@/lib/auth-context";
 
+interface MilestoneItem {
+  id: string;
+  title: string;
+  description?: string;
+  completed: boolean;
+  completed_at?: string | null;
+}
+
 interface GroupMember {
   user_id: string;
   name: string;
@@ -44,6 +52,8 @@ interface GroupMember {
   email: string;
   username?: string;
   isOnline?: boolean;
+  individual_contribution?: string | null;
+  contribution_skills?: string[];
 }
 
 interface GroupMessage {
@@ -68,6 +78,20 @@ interface GroupData {
   leader_name: string;
   leader_email: string;
   problem_statement: string;
+  brief_id?: string | null;
+  cohort_id?: string | null;
+  cohort_title?: string | null;
+  cohort_deadline?: string | null;
+  cohort_join_code?: string | null;
+  milestones?: MilestoneItem[];
+  definition_of_done?: string[];
+  review_checks?: {
+    demo_works?: boolean;
+    addresses_brief?: boolean;
+    student_can_explain?: boolean;
+  } | null;
+  reviewer_feedback?: string | null;
+  reviewed_at?: string | null;
   status: "OPEN" | "FULL" | "IN_PROGRESS" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
   submission_repo_url?: string;
   submission_live_url?: string;
@@ -144,6 +168,18 @@ export default function EdBuildWorkspacePage() {
   const [notes, setNotes] = useState("");
   const [isSubmittingProject, setIsSubmittingProject] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [groupLoadError, setGroupLoadError] = useState<string | null>(null);
+
+  // Individual contribution & evidence state
+  const [myContribution, setMyContribution] = useState("");
+  const [mySkillsText, setMySkillsText] = useState("");
+  const [savingContribution, setSavingContribution] = useState(false);
+  const [contributionSavedMsg, setContributionSavedMsg] = useState<string | null>(null);
+  const [togglingMilestoneId, setTogglingMilestoneId] = useState<string | null>(null);
+  const [myEvidence, setMyEvidence] = useState<any | null>(null);
+  const [addingEvidence, setAddingEvidence] = useState(false);
+  const [evidenceMsg, setEvidenceMsg] = useState<string | null>(null);
 
   const [copiedKey, setCopiedKey] = useState(false);
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -261,18 +297,60 @@ export default function EdBuildWorkspacePage() {
 
   const isLeader = user?.uid === group?.leader_id || members.some((m) => m.user_id === user?.uid && m.role === "LEADER");
 
+  const isMember = Boolean(user?.uid && (user.uid === group?.leader_id || members.some((m) => m.user_id === user.uid)));
+
+  // Restore preserved submission & contribution draft on mount
+  useEffect(() => {
+    if (!groupId || typeof window === "undefined") return;
+    try {
+      const rawDraft = localStorage.getItem(`edbuild_draft_${groupId}`);
+      if (rawDraft) {
+        const draft = JSON.parse(rawDraft);
+        if (draft.repoUrl && !repoUrl) setRepoUrl(draft.repoUrl);
+        if (draft.liveUrl && !liveUrl) setLiveUrl(draft.liveUrl);
+        if (draft.notes && !notes) setNotes(draft.notes);
+        if (draft.myContribution && !myContribution) setMyContribution(draft.myContribution);
+        if (draft.mySkillsText && !mySkillsText) setMySkillsText(draft.mySkillsText);
+      }
+    } catch {}
+  }, [groupId]);
+
+  // Persist draft automatically so failed submissions never lose student work
+  useEffect(() => {
+    if (!groupId || typeof window === "undefined") return;
+    try {
+      localStorage.setItem(
+        `edbuild_draft_${groupId}`,
+        JSON.stringify({ repoUrl, liveUrl, notes, myContribution, mySkillsText })
+      );
+    } catch {}
+  }, [groupId, repoUrl, liveUrl, notes, myContribution, mySkillsText]);
+
   const loadGroupDetails = async () => {
     try {
       const res = await fetch(`/api/edbuild/groups/${groupId}`);
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        setGroupLoadError(null);
         setGroup(data.group);
         setMembers(data.members || []);
         setMessages(data.messages || []);
         setCertificates(data.certificates || []);
-        if (data.group.submission_repo_url) setRepoUrl(data.group.submission_repo_url);
-        if (data.group.submission_live_url) setLiveUrl(data.group.submission_live_url);
-        if (data.group.submission_notes) setNotes(data.group.submission_notes);
+        setMyEvidence(data.myEvidence || null);
+        if (data.group.submission_repo_url) setRepoUrl((prev) => prev || data.group.submission_repo_url);
+        if (data.group.submission_live_url) setLiveUrl((prev) => prev || data.group.submission_live_url);
+        if (data.group.submission_notes) setNotes((prev) => prev || data.group.submission_notes);
+        if (user?.uid && Array.isArray(data.members)) {
+          const me = data.members.find((m: GroupMember) => m.user_id === user.uid);
+          if (me?.individual_contribution && !myContribution) {
+            setMyContribution(me.individual_contribution);
+          }
+          if (Array.isArray(me?.contribution_skills) && me.contribution_skills.length > 0 && !mySkillsText) {
+            setMySkillsText(me.contribution_skills.join(", "));
+          }
+        }
+      } else if (res.status === 404 || res.status === 403) {
+        setGroupLoadError(data.error || "This team workspace could not be found or is private.");
       }
     } catch (err) {
       console.warn("Failed to load group details:", err);
@@ -327,10 +405,103 @@ export default function EdBuildWorkspacePage() {
     }
   };
 
-  // Submit project handler
+  // Toggle milestone completion
+  const handleToggleMilestone = async (milestoneId: string) => {
+    setTogglingMilestoneId(milestoneId);
+    try {
+      const res = await fetch(`/api/edbuild/groups/${groupId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "toggle_milestone", milestoneId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.group) {
+        setGroup((prev) => (prev ? { ...prev, ...data.group } : data.group));
+      }
+    } finally {
+      setTogglingMilestoneId(null);
+    }
+  };
+
+  // Save individual student contribution (self-reported)
+  const handleSaveContribution = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSavingContribution(true);
+    setContributionSavedMsg(null);
+    try {
+      const skills = mySkillsText.split(",").map((s) => s.trim()).filter(Boolean);
+      const res = await fetch(`/api/edbuild/groups/${groupId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_contribution",
+          individual_contribution: myContribution,
+          contribution_skills: skills,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setContributionSavedMsg("Saved! Your contribution is ready to add to Career Evidence.");
+        loadGroupDetails();
+      } else {
+        setContributionSavedMsg(data.error || "Unable to save contribution.");
+      }
+    } catch {
+      setContributionSavedMsg("Network error saving contribution. Draft preserved.");
+    } finally {
+      setSavingContribution(false);
+    }
+  };
+
+  // Add team project + personal contribution to Career Evidence (idempotent & private by default)
+  const handleAddToEvidence = async () => {
+    if (!user?.uid || !group || addingEvidence) return;
+    setAddingEvidence(true);
+    setEvidenceMsg(null);
+    try {
+      const skills = mySkillsText.split(",").map((s) => s.trim()).filter(Boolean);
+      const res = await fetch("/api/career/evidence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: user.uid,
+          type: "project",
+          title: group.name,
+          description: group.problem_statement,
+          evidence_url: repoUrl.trim() || group.submission_repo_url || "",
+          demo_url: liveUrl.trim() || group.submission_live_url || "",
+          edbuild_group_id: group.id,
+          individual_contribution: myContribution.trim() || notes.trim() || "",
+          skills: skills.length > 0 ? skills : ["Team Engineering", "EdBuild"],
+          visibility: "private",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setMyEvidence(data.item);
+        setEvidenceMsg(
+          data.updatedExisting
+            ? "Updated your existing private Career Evidence record (no duplicate created)."
+            : "Saved privately to your Career Evidence! Preview before publishing to your portfolio."
+        );
+      } else {
+        setEvidenceMsg(data.error || "Could not save to Career Evidence.");
+      }
+    } catch {
+      setEvidenceMsg("Network error while saving Career Evidence.");
+    } finally {
+      setAddingEvidence(false);
+    }
+  };
+
+  // Submit project handler (preserves draft on error)
   const handleSubmitProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repoUrl.trim()) return;
+    setSubmitError(null);
+    if (!repoUrl.trim()) {
+      setSubmitError("Please provide your repository or artifact URL.");
+      return;
+    }
 
     setIsSubmittingProject(true);
     try {
@@ -350,10 +521,10 @@ export default function EdBuildWorkspacePage() {
         setSubmissionSuccess(true);
         loadGroupDetails();
       } else {
-        alert(data.error || "Failed to submit project");
+        setSubmitError(data.error || "Failed to submit project. Your draft has been preserved.");
       }
     } catch (err: any) {
-      alert(err.message || "Network error");
+      setSubmitError(err.message || "Network error. Your draft has been preserved so you can retry.");
     } finally {
       setIsSubmittingProject(false);
     }
@@ -411,6 +582,29 @@ export default function EdBuildWorkspacePage() {
         </header>
 
         {/* Main Workspace Grid */}
+        {!loading && (groupLoadError || !group) ? (
+          <div className="bg-[#0C101A] border border-white/10 rounded-3xl p-8 text-center max-w-xl mx-auto space-y-4">
+            <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
+            <h2 className="text-xl font-bold text-white">Team Workspace Unavailable</h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {groupLoadError || "We couldn't find this team. You can join an existing open squad or start a new team from a project brief."}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link
+                href="/edbuild"
+                className="px-4 py-2.5 rounded-xl bg-white text-slate-950 text-xs font-bold hover:bg-slate-200 transition-colors"
+              >
+                Browse Open Teams
+              </Link>
+              <Link
+                href="/projects"
+                className="px-4 py-2.5 rounded-xl bg-[#0F1422] border border-white/15 text-white text-xs font-bold hover:bg-white/10 transition-colors"
+              >
+                Choose a Project Brief
+              </Link>
+            </div>
+          </div>
+        ) : (
         <div className="w-full space-y-6">
           
           {/* APPROVED CERTIFICATE HERO BANNER */}
@@ -1073,16 +1267,42 @@ export default function EdBuildWorkspacePage() {
                         Repo: {group.submission_repo_url}
                       </a>
                     )}
+                    {group.submission_live_url && (
+                      <a
+                        href={group.submission_live_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] font-mono text-emerald-300 hover:underline block truncate"
+                      >
+                        Demo: {group.submission_live_url}
+                      </a>
+                    )}
+                    {isMember && (
+                      <button
+                        type="button"
+                        onClick={() => setGroup((prev) => (prev ? { ...prev, status: "IN_PROGRESS" } : prev))}
+                        className="mt-2 text-[11px] font-bold text-amber-200 underline cursor-pointer"
+                      >
+                        Update / Fix Demo or Repo Link
+                      </button>
+                    )}
                   </div>
-                ) : isLeader ? (
-                  /* Leader Submission Form */
+                ) : isMember ? (
+                  /* Team Member / Leader Submission Form (Draft Preserved) */
                   <form onSubmit={handleSubmitProject} className="space-y-3 pt-1">
                     <p className="text-xs text-slate-400 font-normal">
-                      As Team Leader, when your squad completes the project, submit your repository and live demo for official verification.
+                      Submit your team&apos;s repository/artifact link and working demo link. Your draft is saved automatically if anything needs fixing.
                     </p>
 
+                    {submitError && (
+                      <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-200 flex items-start gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                        <span>{submitError}</span>
+                      </div>
+                    )}
+
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-white">GitHub Repository URL *</label>
+                      <label className="text-[11px] font-semibold text-white">Repository or Artifact URL *</label>
                       <input
                         type="url"
                         required
@@ -1125,16 +1345,199 @@ export default function EdBuildWorkspacePage() {
                   </form>
                 ) : (
                   <p className="text-xs text-slate-400 font-normal">
-                    Only the designated Team Leader (<strong>{group?.leader_name}</strong>) can submit the final repository link for review.
+                    Join this team to track milestones, record your contribution, and submit for review.
                   </p>
                 )}
               </div>
+
+              {/* Guided Milestones & Definition of Done */}
+              <div className="bg-[#0C101A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 font-display">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Milestones &amp; Definition of Done</span>
+                  </h3>
+                  {group?.cohort_deadline && (
+                    <span className="text-[10px] font-mono text-amber-300">
+                      Due {new Date(group.cohort_deadline).toLocaleDateString()}
+                    </span>
+                  )}
+                </div>
+
+                {/* Missed milestone recovery alert */}
+                {group?.cohort_deadline &&
+                  new Date(group.cohort_deadline).getTime() < Date.now() &&
+                  !(group.milestones || []).some((m) => m.completed) && (
+                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 space-y-1">
+                      <p className="font-bold">Milestone behind schedule</p>
+                      <p className="text-amber-300/90">
+                        Check off your first completed milestone below to update your cohort status and keep building.
+                      </p>
+                    </div>
+                  )}
+
+                <div className="space-y-2">
+                  {(group?.milestones && group.milestones.length > 0
+                    ? group.milestones
+                    : [
+                        { id: "ms-1", title: "Milestone 1: Architecture & Repo Setup", description: "Initialize repository and team roles.", completed: false },
+                        { id: "ms-2", title: "Milestone 2: Core Build & Integration", description: "Build and test main features.", completed: false },
+                        { id: "ms-3", title: "Milestone 3: Working Demo & Submission", description: "Verify live demo and submit.", completed: false },
+                      ]
+                  ).map((ms) => (
+                    <button
+                      key={ms.id}
+                      type="button"
+                      disabled={!isMember || togglingMilestoneId === ms.id}
+                      onClick={() => handleToggleMilestone(ms.id)}
+                      className={`w-full text-left p-2.5 rounded-xl border transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${
+                        ms.completed
+                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-100"
+                          : "bg-[#0F1422] border-white/10 text-slate-300 hover:border-white/25"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center shrink-0 border ${
+                          ms.completed ? "bg-emerald-500 border-emerald-500 text-slate-950" : "border-slate-500"
+                        }`}
+                      >
+                        {ms.completed && <Check className="w-3 h-3" />}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold block">{ms.title}</span>
+                        {ms.description && (
+                          <span className="text-[10px] text-slate-400 block mt-0.5">{ms.description}</span>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {Array.isArray(group?.definition_of_done) && group.definition_of_done.length > 0 && (
+                  <div className="pt-2 border-t border-white/10 space-y-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Definition of Done
+                    </span>
+                    <ul className="space-y-1">
+                      {group.definition_of_done.map((item, idx) => (
+                        <li key={idx} className="text-[11px] text-slate-300 flex items-start gap-1.5">
+                          <span className="text-cyan-400">&bull;</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Individual Contribution (Self-Reported) & Career Evidence */}
+              {isMember && (
+                <div className="bg-[#0C101A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 font-display">
+                      <User className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>My Personal Contribution</span>
+                    </h3>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
+                      Self-reported
+                    </span>
+                  </div>
+
+                  <form onSubmit={handleSaveContribution} className="space-y-2.5">
+                    <textarea
+                      rows={3}
+                      placeholder="What did you personally design, build, debug, or ship in this project?"
+                      value={myContribution}
+                      onChange={(e) => setMyContribution(e.target.value)}
+                      className="w-full px-2.5 py-2 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Skills used (comma-separated, e.g. Next.js, Postgres, API)"
+                      value={mySkillsText}
+                      onChange={(e) => setMySkillsText(e.target.value)}
+                      className="w-full px-2.5 py-1.5 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingContribution}
+                      className="w-full py-1.5 px-3 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/15 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      {savingContribution ? "Saving..." : "Save My Contribution"}
+                    </button>
+                    {contributionSavedMsg && (
+                      <p className="text-[11px] text-emerald-300">{contributionSavedMsg}</p>
+                    )}
+                  </form>
+
+                  {/* Verified Reviewer Feedback (shown ONLY when reviewer actually provided it) */}
+                  {(group?.reviewer_feedback || group?.review_checks) && (
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
+                        Reviewer Evaluation
+                      </span>
+                      {group.review_checks && (
+                        <div className="flex flex-wrap gap-1.5 text-[10px]">
+                          <span className={`px-2 py-0.5 rounded-full ${group.review_checks.demo_works ? "bg-emerald-500/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>
+                            Demo works: {group.review_checks.demo_works ? "Yes" : "No"}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full ${group.review_checks.addresses_brief ? "bg-emerald-500/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>
+                            Addresses brief: {group.review_checks.addresses_brief ? "Yes" : "No"}
+                          </span>
+                          <span className={`px-2 py-0.5 rounded-full ${group.review_checks.student_can_explain ? "bg-emerald-500/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>
+                            Can explain: {group.review_checks.student_can_explain ? "Yes" : "No"}
+                          </span>
+                        </div>
+                      )}
+                      {group.reviewer_feedback && (
+                        <p className="text-[11px] text-emerald-100 leading-relaxed">{group.reviewer_feedback}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Add to Career Evidence (Private by Default) + Contextual Interview Prep */}
+                  <div className="pt-2 border-t border-white/10 space-y-2">
+                    <button
+                      type="button"
+                      disabled={addingEvidence}
+                      onClick={handleAddToEvidence}
+                      className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      {addingEvidence
+                        ? "Saving to Career Evidence..."
+                        : myEvidence
+                        ? "Sync Update to Career Evidence"
+                        : "Add to Career Evidence (Private)"}
+                    </button>
+
+                    {evidenceMsg && (
+                      <p className="text-[11px] text-emerald-300 leading-relaxed">{evidenceMsg}</p>
+                    )}
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <Link
+                        href="/career/evidence"
+                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200"
+                      >
+                        Preview &amp; Publish Evidence
+                      </Link>
+                      <Link
+                        href={`/interviews?context=project&title=${encodeURIComponent(group?.name || "")}&contribution=${encodeURIComponent((myContribution || "").slice(0, 200))}`}
+                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-cyan-300"
+                      >
+                        Practice Explaining
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
 
             </div>
 
           </div>
 
         </div>
+        )}
 
         {/* ADD SPRINT TASK MODAL */}
         {showAddTaskModal && (

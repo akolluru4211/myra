@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
-async function getUserId(): Promise<string | null> {
-  try {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    return user?.id || null;
-  } catch (e) {
-    return null;
-  }
+async function getUserId(req: NextRequest): Promise<string | null> {
+  const authUser = await resolveAuthenticatedUser(req);
+  return authUser?.userId || null;
 }
 
 export async function POST(
@@ -23,7 +18,7 @@ export async function POST(
     const body = await req.json().catch(() => ({}));
     const { key, name, email, phone, avatar_url, userId: passedUserId } = body;
 
-    const authUserId = await getUserId();
+    const authUserId = await getUserId(req);
     const userId = passedUserId || authUserId;
 
     if (!userId) {

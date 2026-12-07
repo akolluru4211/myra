@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSession } from "@/lib/otp-service";
 import { supabase } from "@/lib/supabase";
+import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
+import { BoundedTtlCache } from "@/lib/cache/bounded-cache";
 
-// Fast in-memory profile cache to avoid redundant database calls and eliminate lag
-const profileCache = new Map<string, { profile: any; expiresAt: number }>();
+// Bounded in-memory profile cache to avoid redundant database calls and unbounded heap growth
 const CACHE_TTL_MS = 30 * 1000; // 30 seconds
+const profileCache = new BoundedTtlCache<any>(1000, CACHE_TTL_MS);
 
 export async function GET(req: NextRequest) {
   try {
@@ -20,19 +22,40 @@ export async function GET(req: NextRequest) {
       req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
       req.headers.get("x-session-token");
 
-    if (!token) {
-      return NextResponse.json({ authenticated: false }, { status: 401 });
+    let valid = false;
+    let userId: string | undefined;
+    let role: string | undefined;
+
+    if (token) {
+      const res = validateSession(token);
+      valid = res.valid;
+      userId = res.userId;
+      role = res.role;
     }
 
-    const { valid, userId, role } = validateSession(token);
+    // Fallback: Verify active Supabase SSR / OAuth JWT session if custom session token wasn't matched
+    if (!valid || !userId) {
+      try {
+        const supabaseServer = createServerSupabase();
+        const { data: { user: sbUser } } = await supabaseServer.auth.getUser(
+          token && token.includes(".") ? token : undefined
+        );
+        if (sbUser?.id) {
+          valid = true;
+          userId = sbUser.id;
+          role = (sbUser.user_metadata?.role as string) || "CLIENT";
+        }
+      } catch {
+        // Ignore SSR fallback error
+      }
+    }
+
     if (!valid || !userId) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
     // Check fast cache first
-    const now = Date.now();
-    const cached = profileCache.get(userId);
-    let profile = cached && cached.expiresAt > now ? cached.profile : null;
+    let profile = profileCache.get(userId) ?? null;
 
     if (!profile) {
       // Fetch fresh profile with a 1.2s timeout so slow networks never freeze navigation
@@ -70,7 +93,7 @@ export async function GET(req: NextRequest) {
         profile = result?.data || null;
 
         if (profile) {
-          profileCache.set(userId, { profile, expiresAt: now + CACHE_TTL_MS });
+          profileCache.set(userId, profile, CACHE_TTL_MS);
         }
       } catch (e) {
         // Fallback gracefully on query error

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ClaudeOrchestrator, ClaudeAnalysisRequest } from "@/lib/ai/claude-orchestrator";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export type ClaudeAnalysisType =
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const authUser = await resolveAuthenticatedUser(req);
+    const user = authUser ? { id: authUser.userId } : null;
 
     const body = await req.json().catch(() => ({}));
     const { 

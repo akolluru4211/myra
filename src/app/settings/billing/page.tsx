@@ -25,26 +25,43 @@ import {
 import SubscriptionCard from "@/components/ui/SubscriptionCard";
 import Button from "@/components/ui/Button";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { computeSubscriptionExpirySummary } from "@/lib/billing/subscription-expiry";
 
 export default function BillingPage() {
-  const { user, subscription, isPro, upgradeToPro, downgradeToFree } = useAuth();
+  const { user, subscription, isPro, refreshSubscription, downgradeToFree } = useAuth();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
 
-  useEffect(() => {
-    async function loadHistory() {
-      if (!user) return;
+  const loadBillingStatus = async () => {
+    if (!user) return;
+    try {
+      const res = await fetch("/api/billing/status", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.success) {
+          if (Array.isArray(data.paymentHistory)) {
+            setPaymentHistory(data.paymentHistory);
+          }
+          await refreshSubscription();
+          return;
+        }
+      }
       const { data } = await supabase
         .from("payment_history")
         .select("*")
         .eq("user_id", user.uid)
         .order("created_at", { ascending: false });
       if (data) setPaymentHistory(data);
-    }
-    loadHistory();
-  }, [user]);
+    } catch {}
+  };
+
+  useEffect(() => {
+    loadBillingStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
 
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
@@ -60,6 +77,8 @@ export default function BillingPage() {
 
   const handleUpgrade = async (targetPlan: "pro" | "premium" = "pro") => {
     setIsProcessing(true);
+    setActionError(null);
+    setActionSuccess(null);
     try {
       // 1. Create order on server
       const orderRes = await fetch("/api/billing/create-order", {
@@ -68,59 +87,83 @@ export default function BillingPage() {
         body: JSON.stringify({ cycle: billingCycle, plan: targetPlan }),
       });
 
-      const orderData = await orderRes.json();
-
-      if (orderData.success && orderData.keyId !== "rzp_test_mock_key_id") {
-        const loaded = await loadRazorpayScript();
-        if (loaded && (window as any).Razorpay) {
-          const options = {
-            key: orderData.keyId,
-            amount: orderData.amount,
-            currency: orderData.currency,
-            name: "Edworld Co",
-            description: `${targetPlan === "premium" ? "Premium" : "Pro"} Subscription (${billingCycle === "yearly" ? "Annual" : "Monthly"})`,
-            order_id: orderData.orderId,
-            handler: async function (response: any) {
-              const verifyRes = await fetch("/api/billing/verify", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  ...response,
-                  cycle: billingCycle,
-                  plan: targetPlan,
-                }),
-              });
-              const verifyData = await verifyRes.json();
-              if (verifyData.success) {
-                await upgradeToPro();
-                setActionSuccess(`Payment verified! Successfully upgraded to Edworld Co ${targetPlan === "premium" ? "Premium" : "Pro"} via Razorpay.`);
-                setTimeout(() => setActionSuccess(null), 4000);
-              }
-            },
-            prefill: {
-              name: user?.name,
-              email: user?.email,
-            },
-            theme: {
-              color: "#1b4332",
-            },
-          };
-          const rzp = new (window as any).Razorpay(options);
-          rzp.open();
-          return;
-        }
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !orderData.success || !(orderData.order_id || orderData.orderId)) {
+        setActionError(orderData.error || "Unable to initiate payment order. Please try again.");
+        setIsProcessing(false);
+        return;
       }
 
-      // Sandbox Fallback
-      await upgradeToPro();
-      setActionSuccess(`Payment verified! Successfully activated Edworld Co ${targetPlan === "premium" ? "Premium" : "Pro"} plan.`);
-      setTimeout(() => setActionSuccess(null), 4000);
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !(window as any).Razorpay) {
+        setActionError("Failed to load Razorpay Checkout. Please check your internet connection or ad blocker.");
+        setIsProcessing(false);
+        return;
+      }
+
+      const razorpayKey = orderData.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      const options = {
+        key: razorpayKey,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Edworld Co",
+        description: `${targetPlan === "premium" ? "Premium" : "Pro"} Subscription (${billingCycle === "yearly" ? "Annual" : "Monthly"})`,
+        order_id: orderData.order_id || orderData.orderId,
+        handler: async function (response: any) {
+          try {
+            const verifyRes = await fetch("/api/billing/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                cycle: billingCycle,
+                plan: targetPlan,
+              }),
+            });
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (verifyRes.ok && verifyData.success) {
+              await loadBillingStatus();
+              const expiryNote = verifyData?.expiry?.expiryDayLabel
+                ? ` Active until ${verifyData.expiry.expiryDayLabel}.`
+                : "";
+              setActionSuccess(`Payment verified! Successfully activated Edworld Co ${targetPlan === "premium" ? "Premium" : "Pro"} via Razorpay.${expiryNote}`);
+              setTimeout(() => setActionSuccess(null), 6000);
+            } else {
+              setActionError(verifyData.error || "Payment signature verification failed. Please contact support if charged.");
+            }
+          } catch (verifyErr: any) {
+            setActionError(verifyErr?.message || "Failed to verify payment. Please try again.");
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessing(false);
+            setActionError("Payment was cancelled. No charges were made.");
+          },
+        },
+        prefill: {
+          name: user?.name,
+          email: user?.email,
+        },
+        theme: {
+          color: "#1b4332",
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", function (failureResp: any) {
+        const desc = failureResp?.error?.description || failureResp?.error?.reason || "Payment failed. Please try another payment method.";
+        setActionError(desc);
+        setIsProcessing(false);
+      });
+      rzp.open();
     } catch (err: any) {
-      console.warn("Upgrade error:", err);
-      await upgradeToPro();
-      setActionSuccess(`${targetPlan === "premium" ? "Premium" : "Pro"} plan activated successfully.`);
-      setTimeout(() => setActionSuccess(null), 4000);
-    } finally {
+      console.error("Upgrade error:", err);
+      setActionError(err?.message || "Something went wrong while starting checkout.");
       setIsProcessing(false);
     }
   };
@@ -194,6 +237,80 @@ export default function BillingPage() {
               <span>{actionSuccess}</span>
             </div>
           )}
+
+          {actionError && (
+            <div className="p-4 rounded-2xl bg-rose-950/60 border border-rose-500/30 text-rose-200 text-xs font-bold flex items-center justify-between gap-3 animate-fade-in shadow-xs">
+              <div className="flex items-center gap-3">
+                <AlertCircle className="w-5 h-5 shrink-0 text-rose-400" />
+                <span>{actionError}</span>
+              </div>
+              <button
+                onClick={() => setActionError(null)}
+                className="text-rose-300 hover:text-white transition-colors"
+                aria-label="Dismiss error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Active Subscription Date & 10-Day Expiry Note */}
+          {(() => {
+            const expirySummary = computeSubscriptionExpirySummary({
+              plan: subscription?.plan,
+              status: subscription?.status,
+              activatedAt: subscription?.activatedAt,
+              currentPeriodEnd: subscription?.currentPeriodEnd,
+            });
+            if (!isPro) return null;
+            return (
+              <div
+                className={`p-5 rounded-3xl border flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-lg ${
+                  expirySummary.isExpiringSoon
+                    ? "bg-amber-950/40 border-amber-500/40 text-amber-100"
+                    : "bg-[#0C101A] border-emerald-500/30 text-slate-100"
+                }`}
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                      {subscription?.plan === "premium" ? "Executive Premium" : "Career Pro"} Active
+                    </span>
+                    {expirySummary.daysRemaining !== null && (
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                          expirySummary.isExpiringSoon
+                            ? "bg-amber-500/25 text-amber-200 border border-amber-400/40"
+                            : "bg-white/10 text-slate-200 border border-white/15"
+                        }`}
+                      >
+                        {expirySummary.daysRemaining} {expirySummary.daysRemaining === 1 ? "day" : "days"} remaining
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-slate-300 flex flex-wrap items-center gap-x-5 gap-y-1">
+                    {expirySummary.activatedDateLabel && (
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        Activated: <strong className="text-white">{expirySummary.activatedDateLabel}</strong>
+                      </span>
+                    )}
+                    {expirySummary.expiryDayLabel && (
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                        Expires on: <strong className="text-white">{expirySummary.expiryDayLabel}</strong>
+                      </span>
+                    )}
+                  </div>
+                  {expirySummary.isExpiringSoon && expirySummary.expiryReminderNote && (
+                    <p className="text-xs font-semibold text-amber-300 pt-1">
+                      {expirySummary.expiryReminderNote}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Pricing Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -277,8 +394,18 @@ export default function BillingPage() {
                 "STAR Behavior Evaluation & Scorecard"
               ]}
               buttonText={isProcessing ? "Processing..." : "Upgrade to Pro (₹49)"}
-              isActive={isPro}
+              isActive={isPro && subscription?.plan === "pro"}
               isLoading={isProcessing}
+              currentPeriodEnd={subscription?.plan === "pro" ? subscription?.currentPeriodEnd : undefined}
+              daysRemaining={
+                subscription?.plan === "pro"
+                  ? computeSubscriptionExpirySummary({
+                      plan: subscription?.plan,
+                      status: subscription?.status,
+                      currentPeriodEnd: subscription?.currentPeriodEnd,
+                    }).daysRemaining
+                  : null
+              }
               onAction={() => handleUpgrade("pro")}
               className="w-full max-w-none"
             />
@@ -299,8 +426,18 @@ export default function BillingPage() {
                 "Priority 24/7 Fast-Track Support"
               ]}
               buttonText={isProcessing ? "Processing..." : "Upgrade to Premium (₹99)"}
-              isActive={false}
+              isActive={isPro && subscription?.plan === "premium"}
               isLoading={isProcessing}
+              currentPeriodEnd={subscription?.plan === "premium" ? subscription?.currentPeriodEnd : undefined}
+              daysRemaining={
+                subscription?.plan === "premium"
+                  ? computeSubscriptionExpirySummary({
+                      plan: subscription?.plan,
+                      status: subscription?.status,
+                      currentPeriodEnd: subscription?.currentPeriodEnd,
+                    }).daysRemaining
+                  : null
+              }
               onAction={() => handleUpgrade("premium")}
               className="w-full max-w-none"
             />

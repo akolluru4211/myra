@@ -2,7 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { Calendar, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { formatSubscriptionDateLabel } from "@/lib/billing/subscription-expiry";
 
 export interface SubscriptionCardProps {
   badge?: string;
@@ -15,6 +16,8 @@ export interface SubscriptionCardProps {
   isPopular?: boolean;
   isActive?: boolean;
   isLoading?: boolean;
+  currentPeriodEnd?: string;
+  daysRemaining?: number | null;
   onAction?: () => void;
   className?: string;
 }
@@ -30,9 +33,13 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
   isPopular = true,
   isActive = false,
   isLoading = false,
+  currentPeriodEnd,
+  daysRemaining = null,
   onAction,
   className = "",
 }) => {
+  const expiryLabel = formatSubscriptionDateLabel(currentPeriodEnd);
+  const isExpiringSoon = daysRemaining !== null && daysRemaining <= 10;
   return (
     <div className={`sub-card-gradient w-full max-w-sm ${className}`}>
       {/* Top Header Card with Edworld Logo Mark */}
@@ -87,11 +94,20 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
         )}
 
         {isActive ? (
-          <div className="p-3 bg-white/10 rounded-xl border border-white/10 text-center space-y-1 text-xs mt-auto">
+          <div className="p-3 bg-white/10 rounded-xl border border-white/10 text-center space-y-1.5 text-xs mt-auto">
             <p className="font-bold text-emerald-300 flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-4 h-4" />
               <span>Razorpay Verified Active</span>
             </p>
+            {expiryLabel && (
+              <p className={`text-[11px] flex items-center justify-center gap-1.5 ${isExpiringSoon ? "text-amber-300 font-semibold" : "text-slate-300"}`}>
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Expires {expiryLabel}
+                  {daysRemaining !== null ? ` (${daysRemaining} ${daysRemaining === 1 ? "day" : "days"} left)` : ""}
+                </span>
+              </p>
+            )}
           </div>
         ) : (
           <button

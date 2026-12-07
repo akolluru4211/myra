@@ -49,8 +49,73 @@ export default function ResumeStudioPage() {
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [savedStatus, setSavedStatus] = useState<string>("Saved");
   const [showPreFillBanner, setShowPreFillBanner] = useState(isNewQuery);
+  const [isEvidenceModalOpen, setIsEvidenceModalOpen] = useState(false);
+  const [evidenceItems, setEvidenceItems] = useState<any[]>([]);
+  const [loadingEvidence, setLoadingEvidence] = useState(false);
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleOpenEvidenceModal = async () => {
+    setIsEvidenceModalOpen(true);
+    if (!user?.uid) return;
+    setLoadingEvidence(true);
+    try {
+      const res = await fetch(`/api/career/evidence?userId=${user.uid}`);
+      const data = await res.json();
+      if (data.evidence) {
+        setEvidenceItems(data.evidence);
+      }
+    } finally {
+      setLoadingEvidence(false);
+    }
+  };
+
+  const handleImportEvidenceToResume = (ev: any) => {
+    if (!resume) return;
+    const bullets: string[] = [];
+    if (ev.individual_contribution) {
+      bullets.push(ev.individual_contribution);
+    }
+    if (ev.description) {
+      bullets.push(ev.description);
+    }
+    if (ev.reviewer_feedback) {
+      bullets.push(`Reviewer note: ${ev.reviewer_feedback}`);
+    }
+
+    const newProject = {
+      id: `proj-${ev.id || Date.now()}`,
+      title: ev.title,
+      description: ev.description || "Built and verified via EdBuild project studio.",
+      technologies: Array.isArray(ev.skills) ? ev.skills : [],
+      link: ev.demo_url || ev.evidence_url || "",
+      bullets: bullets.length > 0 ? bullets : ["Built and verified via EdBuild project studio."],
+    };
+
+    const existingProjects = Array.isArray(resume.content.projects) ? resume.content.projects : [];
+    const alreadyAdded = existingProjects.some((p: any) => p.id === newProject.id || p.title === newProject.title);
+    if (alreadyAdded) {
+      setIsEvidenceModalOpen(false);
+      return;
+    }
+
+    const updatedContent = {
+      ...resume.content,
+      projects: [...existingProjects, newProject],
+    };
+    setResume({ ...resume, content: updatedContent });
+    // Trigger save via localStorage / Firestore
+    if (user?.uid) {
+      try {
+        const key = `edworld_${user.uid}_resumes`;
+        const list = JSON.parse(localStorage.getItem(key) || "[]");
+        const nextList = list.map((r: any) => (r.id === resume.id ? { ...r, content: updatedContent } : r));
+        localStorage.setItem(key, JSON.stringify(nextList));
+      } catch {}
+    }
+    setSavedStatus("Imported from Evidence");
+    setIsEvidenceModalOpen(false);
+  };
 
   useEffect(() => {
     if (!user || isJuniorTrack) return;
@@ -254,6 +319,52 @@ export default function ResumeStudioPage() {
   return (
     <div className="w-full flex flex-col space-y-6">
       {/* Top Action Bar */}
+      {isEvidenceModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsEvidenceModalOpen(false)}>
+          <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Import from Career Evidence</h3>
+                <p className="text-xs text-slate-500">Add your EdBuild projects and personal contributions directly to this résumé.</p>
+              </div>
+              <button type="button" onClick={() => setIsEvidenceModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-700">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {loadingEvidence ? (
+              <p className="text-xs text-slate-500 py-6 text-center">Loading your Career Evidence...</p>
+            ) : evidenceItems.length === 0 ? (
+              <div className="text-center py-6 space-y-2">
+                <p className="text-xs text-slate-600">No Career Evidence saved yet.</p>
+                <Link href="/career/evidence" className="text-xs font-bold text-blue-600 underline">
+                  Open Career Evidence Locker &rarr;
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-2.5 max-h-80 overflow-y-auto">
+                {evidenceItems.map((ev) => (
+                  <div key={ev.id} className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-xs font-bold text-slate-900 truncate">{ev.title}</p>
+                      {ev.individual_contribution && (
+                        <p className="text-[11px] text-slate-600 line-clamp-2">{ev.individual_contribution}</p>
+                      )}
+                      <span className="inline-block text-[10px] font-mono text-slate-500 uppercase">{ev.visibility}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleImportEvidenceToResume(ev)}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-black text-white text-xs font-bold shrink-0 cursor-pointer"
+                    >
+                      Add
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       <header className="liquid-glass-card rounded-2xl sticky top-18 sm:top-20 z-20 px-4 sm:px-6 py-3 shadow-xs">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -299,6 +410,16 @@ export default function ResumeStudioPage() {
                 </button>
               ))}
             </div>
+
+            {/* Import Career Evidence Button */}
+            <button
+              type="button"
+              onClick={handleOpenEvidenceModal}
+              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Import Evidence</span>
+            </button>
 
             {/* AI JD-Match Button */}
             <button

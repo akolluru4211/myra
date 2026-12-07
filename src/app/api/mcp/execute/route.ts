@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { executeMCPTool } from "@/lib/mcp/engine";
 import { verifyUserRole } from "@/lib/server-role-guard";
 import { MCPAuthContext } from "@/lib/mcp/types";
-import { createClient } from "@/lib/supabase/server";
-import { validateSession } from "@/lib/otp-service";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -19,31 +18,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Authenticate caller strictly from verified session
-    let authenticatedUserId: string | null = null;
-    let verifiedSessionRole: string | undefined = undefined;
-
-    try {
-      const supabaseServer = createClient();
-      const { data: { user } } = await supabaseServer.auth.getUser();
-      if (user?.id) {
-        authenticatedUserId = user.id;
-      }
-    } catch {}
-
-    if (!authenticatedUserId) {
-      const sessionCookie = 
-        req.cookies.get("edworld_session")?.value ||
-        req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-
-      if (sessionCookie && sessionCookie.startsWith("edw_sess_")) {
-        const sessRes = validateSession(sessionCookie);
-        if (sessRes.valid && sessRes.userId) {
-          authenticatedUserId = sessRes.userId;
-          verifiedSessionRole = sessRes.role;
-        }
-      }
-    }
+    // Authenticate caller strictly from verified session (Supabase SSR, edw_tok_*, edw_sess_*, Bearer, or internal secret)
+    const authUser = await resolveAuthenticatedUser(req);
+    const authenticatedUserId = authUser?.userId || null;
+    const verifiedSessionRole = authUser?.role;
 
     if (!authenticatedUserId) {
       return NextResponse.json(

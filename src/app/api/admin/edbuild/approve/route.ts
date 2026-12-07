@@ -8,51 +8,64 @@ import { supabase } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-async function verifyAdminClearance(req: NextRequest): Promise<boolean> {
+async function verifyAdminClearance(req: NextRequest): Promise<{ authorized: boolean; reviewerId?: string }> {
   try {
     const supabaseServer = createClient();
     const { data: { user } } = await supabaseServer.auth.getUser();
     if (user) {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("is_admin, role")
+        .select("is_admin, is_teacher, role")
         .eq("id", user.id)
         .maybeSingle();
 
-      if (profile?.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE"].includes(profile?.role)) {
-        return true;
+      if (
+        profile?.is_admin ||
+        profile?.is_teacher ||
+        ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE", "COLLEGE_ADMIN", "PLACEMENT_OFFICER", "TEACHER"].includes(profile?.role)
+      ) {
+        return { authorized: true, reviewerId: user.id };
       }
     }
 
     const sessionCookie = req.cookies.get("edworld_session")?.value;
     if (sessionCookie) {
-      const { valid, role } = validateSession(sessionCookie);
-      if (valid && ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE"].includes(role || "")) {
-        return true;
+      const { valid, userId, role } = validateSession(sessionCookie);
+      if (valid && ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE", "COLLEGE_ADMIN", "PLACEMENT_OFFICER", "TEACHER"].includes(role || "")) {
+        return { authorized: true, reviewerId: userId };
       }
     }
   } catch (err) {
     console.error("[EdBuild Approve Auth Error]:", err);
   }
-  return false;
+  return { authorized: false };
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const isAuthorized = await verifyAdminClearance(req);
-    if (!isAuthorized) {
+    const clearance = await verifyAdminClearance(req);
+    if (!clearance.authorized) {
       return NextResponse.json(
-        { success: false, error: "Forbidden: Administrator clearance required to review projects." },
+        { success: false, error: "Forbidden: Administrator or mentor clearance required to review projects." },
         { status: 403 }
       );
     }
 
     const body = await req.json();
-    const { groupId, decision, adminNotes } = body;
+    const { groupId, decision, adminNotes, reviewerFeedback, reviewChecks } = body;
 
     if (!groupId) {
       return NextResponse.json({ success: false, error: "Missing groupId" }, { status: 400 });
     }
+
+    const normalizedFeedback = (reviewerFeedback || adminNotes || "").trim() || null;
+    const normalizedChecks = reviewChecks && typeof reviewChecks === "object"
+      ? {
+          demo_works: Boolean(reviewChecks.demo_works),
+          addresses_brief: Boolean(reviewChecks.addresses_brief),
+          student_can_explain: Boolean(reviewChecks.student_can_explain),
+        }
+      : null;
 
     const pool = getDbPool();
     const client = await pool.connect();
@@ -74,12 +87,62 @@ export async function POST(req: NextRequest) {
 
       const group = groupRes.rows[0];
 
+      const reviewerUuid = clearance.reviewerId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clearance.reviewerId)
+        ? clearance.reviewerId
+        : null;
+
+      if (decision === "review") {
+        await client.query(
+          `UPDATE public.edbuild_groups
+           SET review_checks = COALESCE($1::jsonb, review_checks),
+               reviewer_feedback = COALESCE($2, reviewer_feedback),
+               reviewed_by = COALESCE($3::uuid, reviewed_by),
+               reviewed_at = NOW(),
+               updated_at = NOW()
+           WHERE id = $4::uuid;`,
+          [normalizedChecks ? JSON.stringify(normalizedChecks) : null, normalizedFeedback, reviewerUuid, groupId]
+        );
+
+        await client.query(
+          `UPDATE public.career_evidence
+           SET review_checks = COALESCE($1::jsonb, review_checks),
+               reviewer_feedback = COALESCE($2, reviewer_feedback),
+               updated_at = NOW()
+           WHERE edbuild_group_id = $3::uuid;`,
+          [normalizedChecks ? JSON.stringify(normalizedChecks) : null, normalizedFeedback, groupId]
+        );
+
+        await client.query("COMMIT");
+        return NextResponse.json({ success: true, status: group.status, reviewed: true });
+      }
+
       if (decision === "reject") {
         await client.query(
           `UPDATE public.edbuild_groups 
-           SET status = 'REJECTED', submission_notes = $1, updated_at = NOW() 
-           WHERE id = $2::uuid;`,
-          [adminNotes ? `Admin Feedback: ${adminNotes}` : "Submission requires revision.", groupId]
+           SET status = 'REJECTED',
+               submission_notes = $1,
+               review_checks = COALESCE($2::jsonb, review_checks),
+               reviewer_feedback = COALESCE($3, reviewer_feedback),
+               reviewed_by = COALESCE($4::uuid, reviewed_by),
+               reviewed_at = NOW(),
+               updated_at = NOW() 
+           WHERE id = $5::uuid;`,
+          [
+            adminNotes ? `Admin Feedback: ${adminNotes}` : "Submission requires revision.",
+            normalizedChecks ? JSON.stringify(normalizedChecks) : null,
+            normalizedFeedback,
+            reviewerUuid,
+            groupId,
+          ]
+        );
+
+        await client.query(
+          `UPDATE public.career_evidence
+           SET review_checks = COALESCE($1::jsonb, review_checks),
+               reviewer_feedback = COALESCE($2, reviewer_feedback),
+               updated_at = NOW()
+           WHERE edbuild_group_id = $3::uuid;`,
+          [normalizedChecks ? JSON.stringify(normalizedChecks) : null, normalizedFeedback, groupId]
         );
 
         await client.query(
@@ -89,7 +152,7 @@ export async function POST(req: NextRequest) {
           [
             groupId,
             group.leader_id,
-            `⚠️ Project submission requires revisions: ${adminNotes || "Please review code quality and re-submit."}`,
+            `Project submission requires revisions: ${normalizedFeedback || "Please review code quality and re-submit."}`,
           ]
         );
 
@@ -97,12 +160,36 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: true, status: "REJECTED" });
       }
 
-      // 2. Decision is ACCEPT: Mark status = APPROVED
+      // 2. Decision is ACCEPT: Mark status = APPROVED & save structured review checks
       await client.query(
         `UPDATE public.edbuild_groups 
-         SET status = 'APPROVED', approved_at = NOW(), updated_at = NOW() 
-         WHERE id = $1::uuid;`,
-        [groupId]
+         SET status = 'APPROVED',
+             approved_at = NOW(),
+             review_checks = COALESCE($1::jsonb, review_checks),
+             reviewer_feedback = COALESCE($2, reviewer_feedback),
+             reviewed_by = COALESCE($3::uuid, reviewed_by),
+             reviewed_at = NOW(),
+             updated_at = NOW() 
+         WHERE id = $4::uuid;`,
+        [
+          normalizedChecks ? JSON.stringify(normalizedChecks) : null,
+          normalizedFeedback || "Approved by EdWorld Reviewer",
+          reviewerUuid,
+          groupId,
+        ]
+      );
+
+      await client.query(
+        `UPDATE public.career_evidence
+         SET review_checks = COALESCE($1::jsonb, review_checks),
+             reviewer_feedback = COALESCE($2, reviewer_feedback),
+             updated_at = NOW()
+         WHERE edbuild_group_id = $3::uuid;`,
+        [
+          normalizedChecks ? JSON.stringify(normalizedChecks) : null,
+          normalizedFeedback || "Approved by EdWorld Reviewer",
+          groupId,
+        ]
       );
 
       // 3. Fetch all team members

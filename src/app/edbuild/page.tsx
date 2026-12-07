@@ -85,6 +85,18 @@ function EdBuildContent() {
   const [keyError, setKeyError] = useState<string | null>(null);
   const [isJoiningKey, setIsJoiningKey] = useState(false);
 
+  // Cohort invite link state (?cohort=BATCH-XXXXX)
+  const [cohortInfo, setCohortInfo] = useState<{
+    id: string;
+    title: string;
+    brief_id: string;
+    problem_statement: string;
+    deadline?: string;
+    join_code: string;
+    organizer_name?: string;
+  } | null>(null);
+  const [cohortError, setCohortError] = useState<string | null>(null);
+
   // Filter state for public groups
   const [searchFilter, setSearchFilter] = useState("");
 
@@ -95,10 +107,29 @@ function EdBuildContent() {
     if (profile?.phone && !leaderPhone) setLeaderPhone(profile.phone);
   }, [profile]);
 
-  // Handle auto-population from query params (e.g. redirected from Project Studio)
+  // Handle auto-population from query params (e.g. Project Studio or Cohort invite link)
   useEffect(() => {
     const problemIdParam = searchParams.get("problemId");
     const createParam = searchParams.get("create");
+    const cohortParam = searchParams.get("cohort");
+
+    if (cohortParam) {
+      fetch(`/api/edbuild/cohorts?joinCode=${encodeURIComponent(cohortParam)}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.success && data.cohort) {
+            setCohortInfo(data.cohort);
+            setSelectedProblemPreset(data.cohort.brief_id);
+            const found = PROBLEM_STATEMENTS_DATA.find((p) => p.id === data.cohort.brief_id);
+            setProjectName((prev) => prev || `${data.cohort.title} Squad`);
+            setProblemStatement(data.cohort.problem_statement || found?.problemStatement || "");
+            setCohortError(null);
+          } else {
+            setCohortError(data.error || "Cohort invite link could not be found.");
+          }
+        })
+        .catch(() => setCohortError("Unable to load cohort details right now."));
+    }
 
     if (problemIdParam) {
       const found = PROBLEM_STATEMENTS_DATA.find((p) => p.id === problemIdParam);
@@ -160,7 +191,9 @@ function EdBuildContent() {
           leader_email: leaderEmail,
           leader_phone: leaderPhone,
           problem_statement: problemStatement,
-          preset_id: selectedProblemPreset || null,
+          brief_id: selectedProblemPreset || cohortInfo?.brief_id || null,
+          cohort_id: cohortInfo?.id || null,
+          userId: user?.uid,
         }),
       });
 
@@ -262,6 +295,42 @@ function EdBuildContent() {
   return (
     <AuthGuard>
       <div className="w-full text-white font-sans space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+        {/* COHORT INVITE BANNER */}
+        {cohortInfo && (
+          <section className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-white text-slate-950 text-[10px] font-bold uppercase tracking-wider">
+                  Cohort Batch &bull; {cohortInfo.join_code}
+                </span>
+                {cohortInfo.deadline && (
+                  <span className="text-xs font-mono font-semibold text-amber-300">
+                    Deadline: {new Date(cohortInfo.deadline).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-white">{cohortInfo.title}</h2>
+              <p className="text-xs text-slate-300 line-clamp-2 max-w-2xl">
+                {cohortInfo.problem_statement}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-white text-slate-950 text-xs font-bold shrink-0 hover:bg-slate-200 transition-colors cursor-pointer"
+            >
+              Start Cohort Team &rarr;
+            </button>
+          </section>
+        )}
+
+        {cohortError && (
+          <section className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 flex items-center justify-between gap-3 text-xs text-rose-200">
+            <span>{cohortError}</span>
+            <Link href="/edbuild" className="font-bold underline shrink-0">Browse All Teams</Link>
+          </section>
+        )}
+
         {/* 1. HERO & ACTION BAR */}
           <section className="tactile-chassis bg-[#0C101A] border border-white/10 p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden shadow-xl text-white">
             <div className="space-y-2.5 max-w-2xl relative z-10">
@@ -309,6 +378,25 @@ function EdBuildContent() {
                 <Key className="w-4 h-4 text-white" />
                 <span>Join with Private Key</span>
               </button>
+            </div>
+          </section>
+
+          {/* CLEAR NEXT-STEP GUIDANCE STRIP */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-[#0C101A] border border-white/10 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-400">1. Browsing</span>
+              <h3 className="text-sm font-bold text-white">Pick a brief or join a squad</h3>
+              <p className="text-xs text-slate-400">Choose a guided problem statement or join an open team below.</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#0C101A] border border-white/10 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">2. Building</span>
+              <h3 className="text-sm font-bold text-white">Complete milestones &amp; log your part</h3>
+              <p className="text-xs text-slate-400">Check off milestones and record what you personally built.</p>
+            </div>
+            <div className="p-4 rounded-2xl bg-[#0C101A] border border-white/10 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">3. Ready to submit</span>
+              <h3 className="text-sm font-bold text-white">Submit demo &amp; save to evidence</h3>
+              <p className="text-xs text-slate-400">Share your repo + live demo, then add it privately to Career Evidence.</p>
             </div>
           </section>
 

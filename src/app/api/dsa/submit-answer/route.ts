@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { DSA_QUESTIONS } from "@/lib/dsa/dsa-bank";
 import { awardPoints } from "@/lib/gamification-service";
+import { BoundedTtlCache } from "@/lib/cache/bounded-cache";
 
 export const dynamic = "force-dynamic";
 
-// In-memory sliding window rate limiter against automated option brute-forcing
-const submissionHistory = new Map<string, { timestamps: number[]; lastQuestionAttempt: Record<string, number> }>();
+// Bounded in-memory sliding window rate limiter against automated option brute-forcing
+const submissionHistory = new BoundedTtlCache<{ timestamps: number[]; lastQuestionAttempt: Record<string, number> }>(2000, 5 * 60 * 1000);
 
 const SECURITY_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",

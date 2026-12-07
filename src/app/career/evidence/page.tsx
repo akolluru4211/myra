@@ -54,6 +54,32 @@ export default function CareerEvidencePage() {
   const [skillsInput, setSkillsInput] = useState("");
   const [visibility, setVisibility] = useState<"private" | "portfolio" | "resume">("private");
   const [submitting, setSubmitting] = useState(false);
+  const [previewItem, setPreviewItem] = useState<CareerEvidenceItem | null>(null);
+  const [visibilityError, setVisibilityError] = useState<string | null>(null);
+
+  const handleVisibilityChange = async (item: CareerEvidenceItem, nextVisibility: "private" | "portfolio" | "resume") => {
+    if (!user) return;
+    setVisibilityError(null);
+    try {
+      const res = await fetch("/api/career/evidence", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          userId: user.uid,
+          visibility: nextVisibility,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVisibilityError(data.error || "Unable to update visibility.");
+        return;
+      }
+      fetchEvidence();
+    } catch {
+      setVisibilityError("Network error updating visibility.");
+    }
+  };
 
   const fetchEvidence = async () => {
     if (!user) return;
@@ -262,6 +288,26 @@ export default function CareerEvidencePage() {
                     )}
                   </div>
 
+                  {item.individual_contribution && (
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 block">
+                        Self-reported contribution
+                      </span>
+                      <p className="text-xs text-slate-800 line-clamp-3">{item.individual_contribution}</p>
+                    </div>
+                  )}
+
+                  {(item.reviewer_feedback || item.review_checks) && (
+                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700 block">
+                        Reviewer Feedback
+                      </span>
+                      {item.reviewer_feedback && (
+                        <p className="text-xs text-emerald-900 line-clamp-2">{item.reviewer_feedback}</p>
+                      )}
+                    </div>
+                  )}
+
                   {item.skills && item.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {item.skills.map((s, idx) => (
@@ -273,29 +319,108 @@ export default function CareerEvidencePage() {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E8ECF2] flex items-center justify-between text-xs text-[#767E94]">
-                  <span className="font-mono text-[11px]">{item.date || "No date"}</span>
-                  <div className="flex items-center gap-2">
-                    {item.evidence_url && (
-                      <a 
-                        href={item.evidence_url} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        className="text-[#5C38FF] hover:underline flex items-center gap-1 font-bold"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50"
+                <div className="pt-3 border-t border-[#E8ECF2] space-y-2.5 text-xs text-[#767E94]">
+                  <div className="flex items-center justify-between gap-2">
+                    <select
+                      aria-label="Evidence visibility"
+                      value={item.visibility}
+                      onChange={(e) => handleVisibilityChange(item, e.target.value as "private" | "portfolio" | "resume")}
+                      className="text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-800"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <option value="private">Private (Default)</option>
+                      <option value="resume">Résumé Only</option>
+                      <option value="portfolio">Public Portfolio</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewItem(item)}
+                      className="text-[11px] font-bold text-slate-700 hover:text-black underline cursor-pointer"
+                    >
+                      Preview Portfolio Card
                     </button>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px]">{item.date || "No date"}</span>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/interviews?context=project&title=${encodeURIComponent(item.title)}&contribution=${encodeURIComponent((item.individual_contribution || item.description || "").slice(0, 200))}`}
+                        className="text-[11px] font-bold text-blue-600 hover:underline"
+                      >
+                        Practice Interview
+                      </Link>
+                      {item.evidence_url && (
+                        <a 
+                          href={item.evidence_url} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          className="text-[#5C38FF] hover:underline flex items-center gap-1 font-bold"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      <button
+                        onClick={() => handleDelete(item.id)}
+                        className="text-rose-500 hover:text-rose-700 p-1 rounded hover:bg-rose-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {visibilityError && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center justify-between">
+            <span>{visibilityError}</span>
+            <button type="button" onClick={() => setVisibilityError(null)} className="font-bold underline">Dismiss</button>
+          </div>
+        )}
+
+        {/* Portfolio Preview Modal */}
+        {previewItem && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPreviewItem(null)}>
+            <div className="bg-[#0C101A] text-white rounded-3xl p-6 max-w-lg w-full border border-white/15 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Portfolio Preview</span>
+                  <h3 className="text-base font-bold text-white">{previewItem.title}</h3>
+                </div>
+                <button type="button" onClick={() => setPreviewItem(null)} className="text-slate-400 hover:text-white text-sm font-bold">&times;</button>
+              </div>
+              {previewItem.description && (
+                <p className="text-xs text-slate-300 leading-relaxed">{previewItem.description}</p>
+              )}
+              {previewItem.individual_contribution && (
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Self-reported contribution</span>
+                  <p className="text-xs text-slate-200">{previewItem.individual_contribution}</p>
+                </div>
+              )}
+              {previewItem.reviewer_feedback && (
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Verified Reviewer Feedback</span>
+                  <p className="text-xs text-emerald-100">{previewItem.reviewer_feedback}</p>
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setPreviewItem(null)} className="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold">Close</button>
+                {previewItem.visibility !== "portfolio" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleVisibilityChange(previewItem, "portfolio");
+                      setPreviewItem(null);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold cursor-pointer"
+                  >
+                    Publish to Portfolio
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         )}
 

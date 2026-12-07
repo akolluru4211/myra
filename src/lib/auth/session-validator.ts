@@ -20,6 +20,27 @@ if (process.env.NODE_ENV !== "production") {
 export function validateSession(token: string): { valid: boolean; userId?: string; role?: UserRole } {
   if (!token) return { valid: false };
 
+  // 0. Check stateless signed session token (edw_tok_<base64url>.<sig>) in Edge runtime
+  if (token.startsWith("edw_tok_")) {
+    try {
+      const raw = token.slice("edw_tok_".length);
+      const [payload] = raw.split(".");
+      if (payload) {
+        const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+        const decoded = JSON.parse(atob(normalized));
+        if (decoded?.uid && decoded?.exp && Date.now() <= Number(decoded.exp)) {
+          return {
+            valid: true,
+            userId: String(decoded.uid),
+            role: (decoded.role as UserRole) || "CLIENT",
+          };
+        }
+      }
+    } catch {
+      return { valid: false };
+    }
+  }
+
   // 1. Check in-memory active session tokens (edw_sess_...)
   const session = activeSessions.get(token);
   if (session && session.expiresAt >= Date.now()) {

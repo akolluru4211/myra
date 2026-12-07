@@ -63,6 +63,20 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
   // Collect request ID
   const requestId = req.headers.get("x-request-id") || `req-${Date.now()}`;
 
+  // Safe decode of query string
+  let decodedSearch = "";
+  if (url.search) {
+    try {
+      decodedSearch = decodeURIComponent(url.search);
+    } catch {
+      decodedSearch = url.search;
+    }
+  }
+
+  const isPrefetch =
+    req.headers.get("next-router-prefetch") === "1" ||
+    req.headers.get("purpose") === "prefetch";
+
   // Evaluate through Sentinel AI Threat Engine
   const assessment = evaluateThreat({
     ip,
@@ -70,8 +84,9 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
     path: pathname,
     method: req.method,
     query: queryObj,
-    bodyText: url.search ? decodeURIComponent(url.search) : "",
+    bodyText: decodedSearch,
     requestId,
+    skipVelocity: isPrefetch,
   });
 
   if (assessment.blocked) {

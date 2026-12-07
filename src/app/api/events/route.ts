@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -51,9 +51,8 @@ export async function GET(req: NextRequest) {
     let userId = (queryUserId && isUuid(queryUserId)) ? queryUserId : null;
     if (!userId) {
       try {
-        const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user?.id && isUuid(user.id)) userId = user.id;
+        const authUser = await resolveAuthenticatedUser(req);
+        if (authUser?.userId && isUuid(authUser.userId)) userId = authUser.userId;
       } catch (e) {
         // Continue unauthenticated
       }
@@ -125,18 +124,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const authUser = await resolveAuthenticatedUser(req);
 
     // Check staff/admin authorization
     let isStaff = false;
-    if (user?.id) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role, is_admin")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (profile?.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER", "STAFF"].includes(profile?.role)) {
+    if (authUser) {
+      if (authUser.isAdmin || ["ADMIN", "SUPER_ADMIN", "FOUNDER", "STAFF"].includes(String(authUser.role).toUpperCase())) {
         isStaff = true;
       }
     }

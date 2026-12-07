@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { getDbPool } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const authUser = await resolveAuthenticatedUser(req);
 
-    if (!user) {
+    if (!authUser) {
       return NextResponse.json({ error: "Unauthorized: Active employer login required." }, { status: 401 });
     }
 
-    const employerId = user.id;
+    const employerId = authUser.userId;
     const body = await req.json();
     const { applicationId, status, feedbackNote } = body;
 

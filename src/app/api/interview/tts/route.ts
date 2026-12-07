@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { VOICE_PROFILES, VoiceChoice } from "@/lib/interview/voice-profiles";
+import { BoundedTtlCache } from "@/lib/cache/bounded-cache";
 
 export const dynamic = "force-dynamic";
 
-// In-memory cache for synthesized speech metadata & static prompts
-const TTS_AUDIO_CACHE = new Map<string, any>();
+// Bounded in-memory cache for synthesized speech metadata & static prompts
+const TTS_AUDIO_CACHE = new BoundedTtlCache<any>(500, 30 * 60 * 1000);
 
 export async function POST(req: NextRequest) {
   try {
@@ -41,11 +42,12 @@ export async function POST(req: NextRequest) {
     const cacheKey = `${questionId || finalText.slice(0, 60)}_${chosenVoiceKey}_${finalRate}`;
 
     // Check cache
-    if (TTS_AUDIO_CACHE.has(cacheKey)) {
+    const cachedTts = TTS_AUDIO_CACHE.get(cacheKey);
+    if (cachedTts) {
       return NextResponse.json({
         success: true,
         cached: true,
-        ...TTS_AUDIO_CACHE.get(cacheKey),
+        ...cachedTts,
       });
     }
 

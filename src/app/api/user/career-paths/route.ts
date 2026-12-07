@@ -1,37 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { getDbPool } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
 
 async function resolveUserId(req: NextRequest, bodyUserId?: string): Promise<string | null> {
-  // 1. Try Supabase session via cookies
-  try {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user?.id) {
-      return user.id;
-    }
-  } catch (e) {
-    // Continue to fallback
+  const authUser = await resolveAuthenticatedUser(req);
+  if (authUser?.userId) {
+    return authUser.userId;
   }
 
-  // 2. Authorization header token
-  const authHeader = req.headers.get("Authorization");
-  if (authHeader?.startsWith("Bearer ")) {
-    try {
-      const supabase = createClient();
-      const token = authHeader.substring(7);
-      const { data: { user } } = await supabase.auth.getUser(token);
-      if (user?.id) {
-        return user.id;
-      }
-    } catch (e) {
-      // Continue
-    }
-  }
-
-  // 3. Fallback for testing/onboarding with passed userId
+  // Fallback for testing/onboarding with passed userId
   if (bodyUserId) {
     return bodyUserId;
   }

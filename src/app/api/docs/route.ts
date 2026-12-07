@@ -4,7 +4,8 @@ import { ALL_MCP_TOOLS } from "@/lib/mcp/engine";
 export const dynamic = "force-dynamic";
 
 export async function GET(_req: NextRequest) {
-  const openApiDoc = {
+  try {
+    const openApiDoc = {
     openapi: "3.0.0",
     info: {
       title: "Edworld Co. Production MCP & Core API Contract",
@@ -92,5 +93,12 @@ export async function GET(_req: NextRequest) {
     }))
   };
 
-  return NextResponse.json(openApiDoc);
+    return NextResponse.json(openApiDoc);
+  } catch (err: any) {
+    console.error("[API Docs GET Error]:", err);
+    return NextResponse.json(
+      { error: err?.message || "Failed to generate API documentation" },
+      { status: 500 }
+    );
+  }
 }
