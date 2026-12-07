@@ -48,14 +48,17 @@ type RecordTab = "events" | "study_files" | "certificates";
 
 export default function EdMailWebmailPage() {
   const router = useRouter();
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
+  const userId = user?.uid;
+  const profileUsername = profile?.username;
+  const [mailboxRetry, setMailboxRetry] = useState(0);
 
   // Top Section Navigation: 'webmail' | 'student_records' | 'discounts'
   const [activeSection, setActiveSection] = useState<"webmail" | "student_records" | "discounts">("webmail");
   const [activeRecordTab, setActiveRecordTab] = useState<RecordTab>("events");
 
   // Mailbox State
-  const [mailboxStatus, setMailboxStatus] = useState<"loading" | "unregistered" | "ready" | "failed">("loading");
+  const [mailboxStatus, setMailboxStatus] = useState<"loading" | "unregistered" | "ready" | "failed" | "signin">("loading");
   const [mailbox, setMailbox] = useState<any>(null);
 
   // Mail UI State
@@ -122,28 +125,43 @@ export default function EdMailWebmailPage() {
   // Mobile sidebar
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // 1. Fetch Mailbox Status
-  const fetchMailbox = async () => {
-    try {
-      const res = await fetch("/api/edmail/mailbox");
-      const data = await res.json();
-      if (data.exists && data.mailbox) {
-        setMailbox(data.mailbox);
-        setMailboxStatus("ready");
-      } else {
-        setMailboxStatus("unregistered");
-        if (profile?.username) {
-          setActivationUsername(profile.username);
+  useEffect(() => {
+    if (authLoading || !userId) return;
+    const controller = new AbortController();
+    setMailbox(null);
+    setMailboxStatus("loading");
+
+    async function loadMailbox() {
+      try {
+        const response = await fetch("/api/edmail/mailbox", { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 401) {
+          setMailboxStatus("signin");
+          return;
         }
+        if (!response.ok) throw new Error("Mailbox request failed");
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        if (data.exists && data.mailbox) {
+          setMailbox(data.mailbox);
+          setMailboxStatus("ready");
+        } else {
+          setMailboxStatus("unregistered");
+        }
+      } catch {
+        if (!controller.signal.aborted) setMailboxStatus("failed");
       }
-    } catch {
-      setMailboxStatus("unregistered");
     }
-  };
+
+    void loadMailbox();
+    return () => controller.abort();
+  }, [authLoading, userId, mailboxRetry]);
 
   useEffect(() => {
-    fetchMailbox();
-  }, [user, profile]);
+    if (mailboxStatus === "unregistered" && profileUsername) {
+      setActivationUsername((current) => current || profileUsername);
+    }
+  }, [mailboxStatus, profileUsername]);
 
   // 2. Fetch Messages
   const fetchMessages = async () => {
@@ -583,6 +601,17 @@ export default function EdMailWebmailPage() {
         )}
 
         {/* Unregistered State */}
+        {(mailboxStatus === "signin" || mailboxStatus === "failed") && (
+          <section role="status" className="space-y-3 border-b border-border py-4">
+            <p>{mailboxStatus === "signin" ? "Sign in again to open EdMail." : "EdMail couldn’t load your mailbox."}</p>
+            {mailboxStatus === "signin" ? (
+              <a href="/login?redirectUrl=%2Fedmail" className="text-[var(--brand)] underline">Go to sign-in</a>
+            ) : (
+              <button type="button" className="text-[var(--brand)] underline" onClick={() => setMailboxRetry((retry) => retry + 1)}>Retry</button>
+            )}
+          </section>
+        )}
+
         {mailboxStatus === "unregistered" && (
           <div className="flex-1 max-w-2xl mx-auto w-full p-4 sm:p-8 flex items-center justify-center">
             <div className="border-blue-200 p-6 sm:p-8 space-y-6 w-full border-b">
