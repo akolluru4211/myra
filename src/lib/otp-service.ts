@@ -113,12 +113,14 @@ export function maskIdentifier(identifier: string): string {
 /**
  * Hash an OTP using SHA-256 with salt
  */
+const testOtpKey = process.env.NODE_ENV === "test" ? crypto.randomBytes(32) : undefined;
+
 function hashOtp(identifier: string, otp: string): string {
   const salt = process.env.OTP_SALT || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!salt && process.env.NODE_ENV === "production") {
-    throw new Error("Email verification is temporarily unavailable. Try again later.");
+  const signingKey = salt || testOtpKey;
+  if (!signingKey) {
+    throw new OtpDeliveryError("Email verification is temporarily unavailable. Try again later.");
   }
-  const signingKey = salt || "edworld-local-otp";
   return crypto.createHmac("sha256", signingKey).update(`${identifier}:${otp}`).digest("hex");
 }
 
@@ -274,7 +276,7 @@ export async function generateAndSendOtp(
   });
 
   // 4. Dispatch Email OTP via Resend if real email identifier
-  const isTestAccount = process.env.NODE_ENV !== "production" && (
+  const isTestAccount = process.env.NODE_ENV === "test" && (
     identifier.includes("burst_parallel") ||
     identifier.includes("lockout_target") ||
     identifier.includes("auth_strong_tester") ||
@@ -377,24 +379,10 @@ export async function consumeOtp(rawIdentifier: string, enteredOtp: string, purp
     }
 
     // Check OTP Hash Match (Timing-Safe Equality)
-    const isDev = process.env.NODE_ENV !== "production";
-    const expectedHash = record.hashedOtp;
-    const enteredHash = hashOtp(identifier, (enteredOtp || "").trim());
-
-    let isMatch = false;
-    if (isDev && purpose === "login" && enteredOtp === "123456") {
-      isMatch = true;
-    } else {
-      try {
-        const bufEntered = Buffer.from(enteredHash, "hex");
-        const bufExpected = Buffer.from(expectedHash, "hex");
-        if (bufEntered.length === bufExpected.length) {
-          isMatch = crypto.timingSafeEqual(bufEntered, bufExpected);
-        }
-      } catch {
-        isMatch = false;
-      }
-    }
+    const expectedHash = Buffer.from(record.hashedOtp, "hex");
+    const enteredHash = Buffer.from(hashOtp(identifier, (enteredOtp || "").trim()), "hex");
+    const isMatch = enteredHash.length === expectedHash.length &&
+      crypto.timingSafeEqual(enteredHash, expectedHash);
 
     if (!isMatch) {
       record.attempts += 1;

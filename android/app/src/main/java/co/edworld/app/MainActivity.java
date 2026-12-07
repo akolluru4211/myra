@@ -83,7 +83,8 @@ public final class MainActivity extends Activity {
         add(content, heading, 32);
 
         addDestination(content, "Dashboard", "Your study plan and progress", "/dashboard", 14);
-        addDestination(content, "Learning & Myra", "Courses, practice, and AI study help", "/learn", 8);
+        addDestination(content, "Learning", "Courses and practice", "/learn", 8);
+        addDestination(content, "Ask Myra", "Personal study and career help", "/dashboard?myra=1", 8);
         addDestination(content, "Jobs", "Find open roles and apply", "/jobs", 8);
         addDestination(content, "Internships", "Explore internships and work placements", "/internships", 8);
         addDestination(content, "Hackathons", "Discover events and competitions", "/hackathons", 8);

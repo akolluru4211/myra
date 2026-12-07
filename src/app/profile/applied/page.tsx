@@ -54,7 +54,7 @@ export default async function AppliedPage() {
   ].sort((a, b) => (Date.parse(b.appliedAt ?? "") || 0) - (Date.parse(a.appliedAt ?? "") || 0));
 
   return (
-    <section className="mx-auto w-full min-w-0 max-w-4xl space-y-6 pb-8 sm:pt-3">
+    <section className="mx-auto w-full min-w-0 max-w-4xl space-y-6 pb-8">
       <div>
         <Link href="/profile" className="text-sm font-semibold text-blue-800 hover:underline">Back to profile</Link>
         <h1 className="mt-3 text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">Applications & registrations</h1>

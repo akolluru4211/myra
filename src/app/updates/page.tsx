@@ -9,7 +9,7 @@ export default async function UpdatesPage() {
   ).then(result => result.rows).catch(() => null);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+    <main className="mx-auto max-w-3xl px-5 pb-14 sm:px-8">
       <h1 className="text-4xl font-semibold tracking-tight text-slate-950">EdWorld updates</h1>
       <div className="mt-8 divide-y divide-blue-100 border-y border-blue-100">
         {posts?.map(post => (

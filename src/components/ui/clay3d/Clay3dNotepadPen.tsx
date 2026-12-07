@@ -20,8 +20,8 @@ export default function Clay3dNotepadPen({ className = "w-12 h-12" }: Clay3dNote
           </linearGradient>
 
           <linearGradient id="padBack" x1="15" y1="15" x2="75" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#0284c7" />
+            <stop offset="0%" stopColor="#edc775" />
+            <stop offset="100%" stopColor="#c0943b" />
           </linearGradient>
 
           <linearGradient id="penBody" x1="45" y1="20" x2="85" y2="80" gradientUnits="userSpaceOnUse">

@@ -6,27 +6,6 @@ import { ToastProvider } from "@/lib/toast-context";
 import AppShell from "@/components/AppShell";
 import OfflineNotice from "@/components/ui/OfflineNotice";
 
-const chewy = localFont({
-  src: "./fonts/chewy-latin.woff2",
-  variable: "--font-page-title",
-  display: "swap",
-  weight: "400",
-});
-
-const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  variable: "--font-sans",
-  display: "swap",
-  weight: "100 900",
-});
-
-const plusJakartaSans = localFont({
-  src: "../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
-  variable: "--font-display",
-  display: "swap",
-  weight: "200 800",
-});
-
 const jetbrainsMono = localFont({
   src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-mono",
@@ -38,7 +17,7 @@ const jetbrainsMono = localFont({
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -114,8 +93,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${chewy.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth font-sans`}>
-      <body className="min-h-screen flex flex-col bg-white text-black antialiased selection:bg-[#2563EB] selection:text-white">
+    <html lang="en" className={`${jetbrainsMono.variable} scroll-smooth font-sans`}>
+      <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
         <AuthProvider>
           <ToastProvider>
             <AppShell>{children}</AppShell>

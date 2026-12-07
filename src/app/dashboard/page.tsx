@@ -6,7 +6,6 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamicImport from "next/dynamic";
-import StudyTimer from "@/components/dashboard/StudyTimer";
 import CourseProgress from "@/components/dashboard/CourseProgress";
 import WeeklyMission from "@/components/dashboard/WeeklyMission";
 import DeferredDashboardSection, { DashboardSkeleton } from "@/components/dashboard/DeferredDashboardSection";
@@ -240,7 +239,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <section className="space-y-5" aria-label="Student workspace">
+        <section className="space-y-8 sm:space-y-10" aria-label="Student workspace">
           <div className={styles.welcome}>
             <div>
               <h1 className={styles.welcomeTitle}>Hi, {studentName}!</h1>
@@ -319,30 +318,31 @@ export default function DashboardPage() {
                 </div>
               )}
             </div>
-
-            <StudyTimer />
           </div>
 
-          <section aria-label="Featured practice" className={styles.featuredPractice}>
-            {[
-              { title: "Mock interviews", action: "Start practice", href: "/interviews", image: "/images/edworld-interview-practice.webp", tone: "interview" },
-              { title: "Daily challenge", action: "See today’s tasks", href: "/daily", image: "/images/edworld-coding-practice.webp", tone: "coding" },
-            ].map(item => (
-              <Link key={item.href} href={item.href} className={styles.practiceBanner} data-tone={item.tone} prefetch={false}>
-                <div className={styles.practiceText}>
-                  <h2>{item.title}</h2>
-                  <span>{item.action} <ArrowRight size={16} aria-hidden="true" /></span>
-                </div>
-                <Image src={item.image} alt="" width={600} height={400} unoptimized
-                  sizes="(min-width: 1024px) 250px, (min-width: 480px) 35vw, 120px" className={styles.practiceImage} />
-              </Link>
-            ))}
+          <section aria-labelledby="practice-heading">
+            <h2 id="practice-heading" className={styles.sectionTitle}>Practice</h2>
+            <div className={styles.featuredPractice}>
+              {[
+                { title: "Mock interviews", action: "Start practice", href: "/interviews", image: "/images/edworld-interview-practice.webp" },
+                { title: "Daily challenge", action: "See today’s tasks", href: "/daily", image: "/images/edworld-coding-practice.webp" },
+              ].map(item => (
+                <Link key={item.href} href={item.href} className={styles.practiceBanner} prefetch={false}>
+                  <div className={styles.practiceText}>
+                    <h3>{item.title}</h3>
+                    <span>{item.action} <ArrowRight size={16} aria-hidden="true" /></span>
+                  </div>
+                  <Image src={item.image} alt="" width={600} height={400} unoptimized
+                    sizes="(min-width: 1024px) 250px, (min-width: 480px) 35vw, 120px" className={styles.practiceImage} />
+                </Link>
+              ))}
+            </div>
           </section>
 
           {userId && <WeeklyMission key={userId} userId={userId} />}
 
           <div className="space-y-3">
-            <h2 className="text-lg font-bold text-slate-900">Study tools</h2>
+            <h2 className={styles.sectionTitle}>Study tools</h2>
             <div className={styles.toolGrid}>
               {[
                 { href: "/dsa", title: "DSA Practice", icon: Target },
@@ -361,12 +361,12 @@ export default function DashboardPage() {
         </section>
 
         {showUpgrade && (
-          <section className="flex flex-col items-center gap-3 rounded-2xl text-center bg-gradient-to-r from-blue-700 to-indigo-800 px-5 py-4 text-white sm:px-7">
+          <section className="flex flex-wrap items-center justify-between gap-3 border-y border-slate-200 py-4 text-slate-950">
             <div>
               <h2 className="text-lg font-semibold">{isPro ? "Switch to EdWorld Plus" : "Upgrade to EdWorld Pro or Plus"}</h2>
-              <p className="mt-1 text-sm text-blue-100">Get more Myra questions, interview practice, and resume tools.</p>
+              <p className="mt-1 text-sm text-slate-600">Get more Myra questions, interview practice, and resume tools.</p>
             </div>
-            <Link href="/settings/billing" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-blue-800">
+            <Link href="/settings/billing" className="inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50">
               Compare plans <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>

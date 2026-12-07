@@ -2,14 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { visualCourses } from "@/lib/learn/visual-courses";
 import { 
   BookOpen, 
   Binary, 
   TrendingUp, 
   Database, 
-  Sparkles, 
   ArrowRight, 
   CheckCircle2, 
   Clock, 
@@ -17,7 +15,6 @@ import {
   Search, 
   Filter, 
   GraduationCap, 
-  FileText, 
   ExternalLink,
   Flame,
   Zap,
@@ -121,72 +118,32 @@ export default function EdLearnHubPage() {
 
   return (
     <div className="min-h-screen font-sans text-slate-800 pb-16">
-      <nav aria-label="EdLearn navigation" className="flex justify-end border-b border-blue-100 py-2">
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/learn/papers"
-              className="flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-blue-800 hover:underline"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span className="hidden sm:inline">Research Library</span>
-              <span className="sm:hidden">Papers</span>
-            </Link>
-
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-1.5 px-2 py-2 text-sm font-medium text-blue-800 hover:underline"
-            >
-              <span>Dashboard</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-      </nav>
-
       {/* Main Container */}
-      <div className="w-full pt-6 space-y-6">
-        {/* Hero Section */}
-        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white to-blue-50 px-5 py-8 text-slate-950 sm:px-8 sm:py-10">
-          <div className="relative z-10 max-w-3xl space-y-3">
+      <div className="w-full space-y-6">
+        <header className="space-y-3 border-b border-border pb-5">
+          <h1 className="student-page-title">EdLearn</h1>
+          <p className="max-w-xl text-sm leading-relaxed">
+            Follow a course from fundamentals to advanced topics, try the exercises, or ask Myra for help.
+          </p>
+          {activeCourse && (
+            <div className="flex flex-wrap items-baseline gap-x-4">
+              <Link
+                href={`/learn/${activeCourse.slug}`}
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline"
+              >
+                Continue {activeCourse.title}
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+              </Link>
+              <span className="text-sm text-[var(--text-muted)]">
+                {activeCourse.progress.completedLessons} of {activeCourse.progress.totalLessons} lessons complete
+              </span>
+            </div>
+          )}
+        </header>
 
-            <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
-              Learn, practice, and build
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-2xl">
-              Learn with examples, exercises, and hints from Myra.
-            </p>
-
-            {/* Prominent "Continue Learning" Action for Returning Students */}
-            {activeCourse && (
-              <div className="pt-2 flex items-center gap-3 flex-wrap">
-                <Link
-                  href={`/learn/${activeCourse.slug}`}
-                  className="min-h-11 px-4 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-sm active:scale-95 cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-white" />
-                  <span>
-                    Continue {activeCourse.title}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <div className="text-[11px] text-slate-600">
-                  {activeCourse.progress.completedLessons} of {activeCourse.progress.totalLessons} lessons complete
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <nav aria-label="Practice options" className="grid gap-3 sm:grid-cols-2">
-          <Link href="/daily" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
-            <Image src="/images/edworld-coding-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
-            <span className="font-semibold text-slate-950">Daily practice</span>
-          </Link>
-          <Link href="/interviews" className="flex min-h-20 items-center gap-3 rounded-xl border border-blue-100 bg-white p-3 hover:border-blue-300 hover:bg-blue-50">
-            <Image src="/images/edworld-interview-practice.webp" width={56} height={56} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
-            <span className="font-semibold text-slate-950">Mock interviews</span>
-          </Link>
+        <nav aria-label="Practice options" className="flex flex-wrap gap-x-6 text-sm font-medium">
+          <Link href="/daily" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Daily practice</Link>
+          <Link href="/interviews" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">Mock interviews</Link>
         </nav>
 
         {/* Filter & Search Bar */}

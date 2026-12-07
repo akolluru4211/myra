@@ -54,6 +54,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [user]);
 
+  useEffect(() => {
+    if (!user || pathname !== "/dashboard") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("myra") !== "1") return;
+    url.searchParams.delete("myra");
+    window.history.replaceState(window.history.state, "", url);
+    window.dispatchEvent(new CustomEvent("open-myra-copilot"));
+  }, [pathname, user]);
+
   const handleReconsentAccept = async () => {
     setShowReconsent(false);
   };
@@ -72,7 +81,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (isAuthPage) {
     return (
       <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative overflow-hidden selection:bg-[#2563EB] selection:text-white">
-        <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full min-h-screen flex flex-col justify-center">
+        <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full min-h-screen flex flex-col">
           {children}
         </div>
         <CookieConsentBanner />
@@ -112,7 +121,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div
       className={cn(
         "student-workspace min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
-        sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-24",
+        sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-20",
         "bg-background text-foreground"
       )}
     >
@@ -139,7 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           "flex-1 outline-none relative z-10 has-[[data-page-loading]]:z-auto",
           isLandingPage
             ? "w-full"
-            : "student-main w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8",
+            : "student-main page-content w-full mx-auto pb-4 sm:pb-8",
           Boolean(user && !isLandingPage) && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
         )}
       >

@@ -26,9 +26,9 @@ export async function GET(req: NextRequest) {
       error: result.reason,
       address: `${val.normalized}@edworld.co.in`,
     });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
-      { available: false, error: err.message || "Failed to check username availability" },
+      { available: false, error: "Failed to check username availability" },
       { status: 500 }
     );
   }

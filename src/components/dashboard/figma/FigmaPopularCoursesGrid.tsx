@@ -24,7 +24,7 @@ export default function FigmaPopularCoursesGrid() {
             {/* Nose Cone */}
             <path d="M50 18 C46 24 45 30 45 34 L55 34 C55 30 54 24 50 18 Z" fill="#6366f1" />
             {/* Window */}
-            <circle cx="50" cy="42" r="5" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
+            <circle cx="50" cy="42" r="5" fill="#edc775" stroke="#c0943b" strokeWidth="1.5" />
             {/* Wings */}
             <polygon points="42,54 32,66 42,66" fill="#ef4444" />
             <polygon points="58,54 68,66 58,66" fill="#ef4444" />
@@ -47,7 +47,7 @@ export default function FigmaPopularCoursesGrid() {
           <polygon points="26,68 74,68 80,73 20,73" fill="#94a3b8" />
           {/* Screen Shell */}
           <rect x="30" y="36" width="40" height="28" rx="3" fill="#1e293b" />
-          <rect x="33" y="39" width="34" height="22" rx="1.5" fill="#38bdf8" />
+          <rect x="33" y="39" width="34" height="22" rx="1.5" fill="#edc775" />
           {/* Code text on screen */}
           <line x1="36" y1="45" x2="52" y2="45" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="36" y1="50" x2="60" y2="50" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" />

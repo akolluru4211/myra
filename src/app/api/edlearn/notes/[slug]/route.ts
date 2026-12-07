@@ -1,14 +1,13 @@
 import { jsPDF } from "jspdf";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
-import { courseReferences, courseRoadmaps } from "@/lib/learn/course-roadmaps";
+import { courseReferences, getCourseRoadmap } from "@/lib/learn/course-roadmaps";
 import { visualCourses } from "@/lib/learn/visual-courses";
 
 export const runtime = "nodejs";
 
 export function GET(_request: Request, { params }: { params: { slug: string } }) {
   const { slug } = params;
-  const track = Object.hasOwn(courseRoadmaps, slug) ? slug as keyof typeof courseRoadmaps : undefined;
-  const course = track ? EDLEARN_COURSES[track] : undefined;
+  const course = Object.hasOwn(EDLEARN_COURSES, slug) ? EDLEARN_COURSES[slug] : undefined;
   const lab = Object.hasOwn(visualCourses, slug) ? visualCourses[slug as keyof typeof visualCourses] : undefined;
   if (!course && !lab) return new Response("Course not found", { status: 404 });
 
@@ -36,12 +35,16 @@ export function GET(_request: Request, { params }: { params: { slug: string } })
 
   write("EdWorld Co.  /  Study notes", 11, true);
   write(title, 22, true);
-  if (course && track) {
+  const roadmap = getCourseRoadmap(slug);
+  if (roadmap.length) {
     write("Study roadmap", 15, true);
-    for (const [level, topics, recap] of courseRoadmaps[track]) {
-      write(level + " - " + topics, 12, true);
-      write(recap);
+    for (const [level, topics, practice] of roadmap) {
+      write(level, 12, true);
+      for (const topic of topics) write("- " + topic);
+      write("Try it: " + practice);
     }
+  }
+  if (course) {
     for (const unit of course.modules) {
       write(unit.title, 15, true);
       for (const lesson of unit.lessons) {
@@ -51,8 +54,8 @@ export function GET(_request: Request, { params }: { params: { slug: string } })
         write("Practice: " + lesson.practiceTask.prompt);
       }
     }
-    write("Reference", 12, true);
-    write(courseReferences[track]);
+    const reference = courseReferences[slug];
+    if (reference) { write("Reference", 12, true); write(reference); }
   } else if (lab) {
     write(lab.summary);
     for (const [label, detail] of lab.steps) { write(label, 14, true); write(detail); }

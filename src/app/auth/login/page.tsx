@@ -24,8 +24,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const { loginWithEmail, sendOtp, verifyOtp } = useAuth();
 
-  // Mode switcher: "otp" (Student default) vs "password"
-  const [authMethod, setAuthMethod] = useState<"otp" | "password">("otp");
+  const [authMethod, setAuthMethod] = useState<"otp" | "password">("password");
 
   // Email OTP state
   const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
@@ -279,7 +278,7 @@ function LoginForm() {
   return (
     <FigmaAuthLayout
       title="Sign in to EdWorld Co."
-      subtitle="Continue with Google, a code, or your password."
+      subtitle="Sign in with your email and password, or continue with Google."
       activeTab="login"
       signupHref={validatedRedirect ? `/auth/signup?redirectUrl=${encodeURIComponent(validatedRedirect)}` : undefined}
     >
@@ -326,34 +325,6 @@ function LoginForm() {
           <div className="flex-grow border-t border-neutral-200"></div>
           <span className="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">or sign in with</span>
           <div className="flex-grow border-t border-neutral-200"></div>
-        </div>
-
-        {/* Method Switcher Tabs: Email OTP (Student default) vs Password */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#efeeeb] border border-neutral-200/80 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => { setAuthMethod("otp"); setError(null); setIsProfileErrorRetryable(false); }}
-            className={`py-2 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              authMethod === "otp"
-                ? "bg-white text-slate-900 font-bold shadow-xs border border-neutral-200/70"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Mail className="w-3.5 h-3.5" />
-            <span>Email OTP</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => { setAuthMethod("password"); setError(null); setIsProfileErrorRetryable(false); }}
-            className={`py-2 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              authMethod === "password"
-                ? "bg-white text-slate-900 font-bold shadow-xs border border-neutral-200/70"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Password</span>
-          </button>
         </div>
 
         {/* Error Alert Box with Retry Action */}
@@ -404,6 +375,22 @@ function LoginForm() {
         {/* EMAIL OTP FLOW */}
         {authMethod === "otp" && (
           <>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold">Sign in with an email code</h2>
+              <button
+                type="button"
+                disabled={loading || profileLoading || googleLoading}
+                onClick={() => {
+                  setEmail(identifier);
+                  setAuthMethod("password");
+                  setError(null);
+                  setIsProfileErrorRetryable(false);
+                }}
+                className="min-h-11 shrink-0 text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline disabled:opacity-60"
+              >
+                Use password
+              </button>
+            </div>
             {otpStep === "request" ? (
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div className="space-y-1.5">
@@ -555,7 +542,7 @@ function LoginForm() {
             {/* Password with Show/Hide Toggle */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label htmlFor="login-password" className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Password
                 </label>
                 <Link
@@ -568,6 +555,8 @@ function LoginForm() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  id="login-password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
@@ -583,6 +572,23 @@ function LoginForm() {
                   title={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={loading || profileLoading || googleLoading}
+                  onClick={() => {
+                    setIdentifier(email);
+                    setOtpStep("request");
+                    setOtpDigits(Array(6).fill(""));
+                    setAuthMethod("otp");
+                    setError(null);
+                    setIsProfileErrorRetryable(false);
+                  }}
+                  className="min-h-11 text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline disabled:opacity-60"
+                >
+                  Sign in with email OTP
                 </button>
               </div>
             </div>

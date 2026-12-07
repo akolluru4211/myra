@@ -480,7 +480,7 @@ function SignupForm() {
                 )}
 
                 {/* Optional: Create my EdMail Step */}
-                <div className="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-100/90 space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-background border border-border space-y-2.5">
                   <label className="flex items-start gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
@@ -514,7 +514,7 @@ function SignupForm() {
                           placeholder="e.g. adarsh.cs"
                           className="flex-1 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
                         />
-                        <span className="px-2.5 py-2 bg-[#f7f6f4] text-slate-500 font-semibold text-xs border-l border-neutral-200">
+                        <span className="px-2.5 py-2 bg-background text-slate-500 font-semibold text-xs border-l border-border">
                           @edworld.co.in
                         </span>
                       </div>

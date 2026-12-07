@@ -27,9 +27,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await generateAndSendOtp(identifier, purpose, ip);
+    const { success, maskedIdentifier, cooldownSeconds, message } = await generateAndSendOtp(identifier, purpose, ip);
 
-    return NextResponse.json(result, { status: 200 });
+    return NextResponse.json({ success, maskedIdentifier, cooldownSeconds, message }, { status: 200 });
   } catch (err: any) {
     if (err instanceof OtpDeliveryError) {
       return NextResponse.json({ error: "OTP_DELIVERY_UNAVAILABLE", message: err.message }, { status: 503 });

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { courseRoadmaps } from "@/lib/learn/course-roadmaps";
+import CourseRoadmap from "@/components/learn/CourseRoadmap";
 import { useParams, useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -144,21 +144,7 @@ export default function CourseOutlinePage() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-6 space-y-6">
-        {Object.hasOwn(courseRoadmaps, course.slug) && (
-          <details className="rounded-xl border border-blue-100 bg-white p-4">
-            <summary className="cursor-pointer font-semibold">Study roadmap</summary>
-            <ol className="mt-4 grid gap-4 md:grid-cols-3">
-              {courseRoadmaps[course.slug as keyof typeof courseRoadmaps].map(([level, topics, recap]) => (
-                <li key={level} className="min-w-0 space-y-1">
-                  <h2 className="font-semibold">{level}</h2>
-                  <p className="text-sm font-medium text-blue-800">{topics}</p>
-                  <p className="text-sm leading-relaxed text-slate-700">{recap}</p>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 space-y-6">
         {/* Course Banner */}
         <div className="border-b border-blue-100 px-1 pb-6 sm:px-3 sm:pb-8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -200,6 +186,8 @@ export default function CourseOutlinePage() {
             </div>
           </div>
         </div>
+
+        <CourseRoadmap slug={course.slug} />
 
         {/* Module Outline & Lessons */}
         <div className="space-y-4">

@@ -15,8 +15,8 @@ const tools = [
 
 export default function CareerPage() {
   return (
-    <section aria-labelledby="career-title" className="mx-auto w-full max-w-6xl py-2 sm:py-6">
-      <header className="rounded-3xl border border-teal-100 bg-[#eaf7f4] px-6 py-8 sm:px-10 sm:py-11">
+    <section aria-labelledby="career-title" className="mx-auto w-full max-w-6xl pb-6">
+      <header className="border-b border-border pb-5">
         <h1 id="career-title" className="text-4xl font-semibold tracking-tight text-[#173630] sm:text-5xl">
           Career workspace
         </h1>

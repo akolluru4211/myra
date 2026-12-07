@@ -269,7 +269,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </header>
 
           {/* Main Admin Workspace Container */}
-          <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+          <main className="page-content flex-1 max-w-7xl w-full mx-auto px-4 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
             {children}
           </main>
 

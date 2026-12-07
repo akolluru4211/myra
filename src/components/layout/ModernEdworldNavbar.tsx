@@ -186,7 +186,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     <>
       <header
         className={cn(
-          "student-app-header w-full select-none border-b border-blue-100/80 bg-white/95",
+          "student-app-header w-full select-none border-b border-slate-200 bg-white",
           "min-h-14 px-4 sm:px-8 flex items-center"
         )}
       >
@@ -295,7 +295,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               type="button"
               onClick={() => setIsRightDrawerOpen(!isRightDrawerOpen)}
               className={cn(
-                "p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-full border text-black bg-white transition-all cursor-pointer shadow-xs flex items-center justify-center gap-1.5 touch-target",
+                "p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-black bg-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 touch-target",
                 user ? "hidden" : "lg:hidden",
                 isRightDrawerOpen
                   ? "border-[#1d4ed8] text-[#1d4ed8] ring-2 ring-[#1d4ed8]/20"

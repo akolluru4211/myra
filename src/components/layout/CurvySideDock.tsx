@@ -89,10 +89,10 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
       id="desktop-side-menu"
       aria-label="Student navigation"
       className={cn(
-        "hidden lg:flex fixed left-4 top-4 bottom-4 z-40",
-        "rounded-xl border border-blue-100 bg-[#f7faff] text-slate-950 shadow-sm",
+        "hidden lg:flex fixed inset-y-0 left-0 z-40",
+        "border-r border-border bg-card text-foreground",
         "flex-col py-4 gap-3 overflow-hidden",
-        expanded ? "w-52 px-3 xl:w-60" : "w-16 px-1"
+        expanded ? "w-60 px-3 xl:w-[17rem]" : "w-20 px-2"
       )}
     >
       {/* Hidden structural anchors for automated test suites */}
@@ -136,7 +136,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
         aria-label={expanded ? "Collapse side menu" : "Expand side menu"}
         title={expanded ? "Collapse side menu" : "Expand side menu"}
         onClick={onToggle}
-        className="mx-1 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white text-sm font-medium text-blue-900 hover:bg-blue-50"
+        className="mx-1 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-200"
       >
         {expanded ? <ChevronLeft aria-hidden="true" size={18} /> : <ChevronRight aria-hidden="true" size={18} />}
         {expanded && <span>Collapse menu</span>}
@@ -146,7 +146,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
           <div key={group.name} className="space-y-1">
             {/* Semantic Group Label Divider */}
             {expanded && <div className="px-3 py-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+              <span className="text-xs font-semibold text-slate-600">
                 {group.name}
               </span>
             </div>}
@@ -162,14 +162,14 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
                     aria-label={item.label}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative min-h-11 rounded-xl flex items-center transition-colors",
+                      "relative min-h-11 rounded-md flex items-center transition-colors",
                       expanded ? "gap-3 px-3" : "justify-center",
                       active
-                        ? "bg-blue-700 text-white font-semibold"
+                        ? "bg-[var(--brand-wash)] shadow-[inset_2px_0_var(--brand)] font-semibold text-[var(--brand)]"
                         : "text-black hover:bg-blue-50"
                     )}
                   >
-                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-white stroke-[2.5]" : "text-slate-700 stroke-[2]")} />
+                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-[var(--brand)] stroke-[2.5]" : "text-slate-700 stroke-[2]")} />
                     {expanded && <span className="text-sm font-medium">
                       {item.label}
                     </span>}
@@ -182,14 +182,14 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
       </nav>
 
       {/* Bottom Profile Anchor */}
-      <div className="shrink-0 border-t border-[#bfdbfe] pt-2">
+      <div className="shrink-0 border-t border-slate-200 pt-2">
         <Link
           href="/profile"
           title="Student Profile"
           aria-label="Student Profile"
           aria-current={isActive("/profile") ? "page" : undefined}
           className={cn(
-            "min-h-11 rounded-xl flex items-center transition-colors",
+            "min-h-11 rounded-md flex items-center transition-colors",
             expanded ? "gap-3 px-3" : "justify-center",
             isActive("/profile")
               ? "bg-neutral-100 text-neutral-950"

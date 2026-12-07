@@ -120,7 +120,7 @@ export default function PricingPage() {
     <div className="w-full space-y-12 sm:space-y-16 font-sans text-black animate-in fade-in duration-200">
       
       {/* 1. HERO HEADER */}
-      <section className="text-center max-w-3xl mx-auto space-y-4 pt-4">
+      <section className="text-center max-w-3xl mx-auto space-y-4">
         <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
           Plans & pricing
         </h1>

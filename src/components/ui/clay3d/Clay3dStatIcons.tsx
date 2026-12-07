@@ -117,7 +117,7 @@ export function Clay3dGamepad({ className = "w-6 h-6" }: { className?: string })
         <circle cx="28" cy="17" r="1.5" fill="#f43f5e" />
         <circle cx="31" cy="20" r="1.5" fill="#eab308" />
         <circle cx="25" cy="20" r="1.5" fill="#10b981" />
-        <circle cx="28" cy="23" r="1.5" fill="#38bdf8" />
+        <circle cx="28" cy="23" r="1.5" fill="#edc775" />
         {/* Specular Glaze */}
         <path d="M12 15 C16 14 24 14 28 15" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.5" />
       </svg>

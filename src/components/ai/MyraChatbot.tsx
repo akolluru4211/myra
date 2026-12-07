@@ -338,7 +338,7 @@ export default function MyraChatbot({ showLauncher = true, initiallyOpen = false
 
     const requestTimeout = window.setTimeout(() => controller.abort("timeout"), 45000);
     try {
-      const historyPayload = messages.slice(-8).map((m) => ({
+      const historyPayload = messages.filter((message) => message.role === "user" || message.status === "sent").slice(-8).map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -352,9 +352,9 @@ export default function MyraChatbot({ showLauncher = true, initiallyOpen = false
           userId: user?.uid,
           profile: {
             name: profile?.name || user?.name || "Student",
-            targetRole: profile?.targetRole || "Software Engineer",
+            targetRole: profile?.targetRole,
             interests: profile?.interests || [],
-            careerStage: profile?.careerStage || "STUDENT",
+            careerStage: profile?.careerStage,
           },
           history: historyPayload,
           pathname,

@@ -99,7 +99,7 @@ export default function ImmersiveScene({ steps }: { steps: readonly (readonly [s
     renderer.setAnimationLoop((time) => {
       panels.forEach(({ block, label }, index) => {
         const selected = index === activeStep.current;
-        block.material.color.set(selected ? "#38bdf8" : "#526a87");
+        block.material.color.set(selected ? "#edc775" : "#526a87");
         if (!reducedMotion && selected) block.rotation.y = time * 0.0007;
         label.material.opacity = selected ? 1 : 0.65;
       });

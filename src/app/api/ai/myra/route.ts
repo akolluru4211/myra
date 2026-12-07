@@ -230,25 +230,21 @@ export async function POST(req: NextRequest) {
       let existingMemory: MyraCognitiveMemory | null = null;
       let dbProfile: any = null;
       if (userId) {
-        try {
-          existingMemory = await getUserLearningProfile(userId);
-        } catch (e) {
-          console.warn("Could not retrieve user learning profile:", e);
-        }
-        try {
-          const { queryDb } = await import("@/lib/db-server");
-          const { rows } = await queryDb(
-            `SELECT to_jsonb(profiles) AS profile
-             FROM public.profiles 
-             WHERE id = $1 LIMIT 1`,
-            [userId]
-          );
-          if (rows && rows.length > 0) {
-            dbProfile = rows[0].profile;
-          }
-        } catch (pErr) {
-          console.warn("Could not retrieve user db profile:", pErr);
-        }
+        const [memoryResult, profileResult] = await Promise.allSettled([
+          getUserLearningProfile(userId),
+          import("@/lib/db-server").then(({ queryDb }) =>
+            queryDb(
+              `SELECT to_jsonb(profiles) AS profile
+               FROM public.profiles
+               WHERE id = $1 LIMIT 1`,
+              [userId]
+            )
+          ),
+        ]);
+        if (memoryResult.status === "fulfilled") existingMemory = memoryResult.value;
+        else console.warn("Could not retrieve user learning profile:", memoryResult.reason);
+        if (profileResult.status === "fulfilled") dbProfile = profileResult.value.rows[0]?.profile;
+        else console.warn("Could not retrieve user db profile:", profileResult.reason);
       }
 
       // Merge memory, database records, and request profile into authoritative profile context
@@ -333,7 +329,7 @@ export async function POST(req: NextRequest) {
         ? await getConnectedSkillContext(userId)
         : "";
       const courseContext = getEdLearnContext(finalStudentQuery);
-      const reviewedAnswer = !skillContext && !courseContext && !isSearchOptedIn && !mode
+      const reviewedAnswer = !skillContext && !courseContext && !isSearchOptedIn && !mode && !history?.length
         ? await findReviewedMyraAnswer(finalStudentQuery)
         : null;
 
@@ -346,7 +342,7 @@ export async function POST(req: NextRequest) {
       );
 
       const toolPrompt = formatToolRegistrySystemPrompt();
-      const combinedSystemPrompt = [systemPrompt, toolPrompt, studentRecordsContext, skillContext, courseContext].filter(Boolean).join("\n\n");
+      const combinedSystemPrompt = [systemPrompt, "Keep the conversation natural and concise. Use relevant student details to tailor advice, and use recent turns to resolve follow-up questions. Ask a focused question when a missing detail changes the advice. Never invent student facts or claim an action was completed without a tool result.", toolPrompt, studentRecordsContext, skillContext, courseContext].filter(Boolean).join("\n\n");
 
       // 4. Generate AI response through centralized Myra Orchestration Service
       const orchestrationResult = await MyraOrchestrator.execute({

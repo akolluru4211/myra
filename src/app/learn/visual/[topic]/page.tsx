@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import CourseRoadmap from "@/components/learn/CourseRoadmap";
 import VisualLab from "@/components/learn/VisualLab";
 import { visualCourses } from "@/lib/learn/visual-courses";
 import { visualQuizChoices } from "@/lib/learn/visual-quiz";
@@ -17,6 +18,7 @@ export default function VisualCoursePage({ params }: { params: { topic: string }
         <p className="text-base text-slate-700">{course.summary}</p>
       </header>
       <a href={`/api/edlearn/notes/${topic}`} download className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50">Download PDF notes</a>
+      <CourseRoadmap slug={topic} />
       <details className="rounded-xl border border-blue-100 p-4">
         <summary className="cursor-pointer font-semibold">Read the lesson</summary>
         <ol className="mt-4 grid list-decimal gap-4 pl-5 md:grid-cols-3">

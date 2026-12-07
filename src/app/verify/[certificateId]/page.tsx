@@ -70,7 +70,7 @@ export default async function CertificateVerifyPage({ params }: VerifyPageProps)
       </header>
 
       {/* Main Content */}
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pb-12 sm:pb-16">
         {isVerified && certificate ? (
           <div className="space-y-8 animate-in fade-in duration-300">
             {/* Status Card */}

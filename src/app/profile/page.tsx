@@ -386,11 +386,6 @@ export default function ProfilePage() {
   const displayName = name.trim() || profile?.name || user?.name || "Edworld Member";
   const userInitial = displayName.charAt(0).toUpperCase();
 
-  // SVG Gauge Calculations
-  const radius = 24;
-  const circumference = 2 * Math.PI * radius;
-  const strokeOffset = circumference - (profileStrength / 100) * circumference;
-
   return (
     <AuthGuard>
       <div className="w-full text-slate-900 font-sans space-y-6 animate-in fade-in duration-200">
@@ -399,7 +394,7 @@ export default function ProfilePage() {
         {/* ========================================================================= */}
         <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5 border-b border-blue-100 pb-6">
           <div className="flex min-w-0 flex-[1_1_21rem] items-start gap-4 sm:gap-5">
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#EEF0FD] to-[#E0E3FA] text-[#5C59E8] font-bold text-2xl flex items-center justify-center shrink-0 shadow-xs overflow-hidden border-2 border-indigo-100">
+            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[var(--brand-wash)] text-[var(--brand)] font-bold text-2xl flex items-center justify-center shrink-0 overflow-hidden border border-border">
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
@@ -424,41 +419,9 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex w-full max-w-full flex-wrap items-center gap-x-4 gap-y-2 self-start sm:w-auto">
-            {/* Circular Profile Strength Gauge */}
-            <div className="flex items-center gap-2">
-              <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
-                <svg className="w-14 h-14 -rotate-90 transform" viewBox="0 0 60 60">
-                  <circle
-                    cx="30"
-                    cy="30"
-                    r={radius}
-                    stroke="#EEF0FD"
-                    strokeWidth="5"
-                    fill="transparent"
-                  />
-                  <circle
-                    cx="30"
-                    cy="30"
-                    r={radius}
-                    stroke="#5C59E8"
-                    strokeWidth="5"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={strokeOffset}
-                    strokeLinecap="round"
-                    fill="transparent"
-                    className="transition-all duration-700 ease-out"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center text-xs font-black text-slate-900">
-                  {profileStrength}%
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-xs font-semibold text-slate-700">
-                  Profile Strength
-                </span>
-              </div>
+            <div className="min-w-36 space-y-1">
+              <p className="text-xs text-[var(--text-muted)]">Profile strength · {profileStrength}%</p>
+              <progress aria-label="Profile strength" value={profileStrength} max={100} className="block h-1.5 w-full accent-[var(--brand)]" />
             </div>
 
             <Link href="/profile/applied" className="text-sm font-semibold text-blue-800 hover:underline">
@@ -489,18 +452,10 @@ export default function ProfilePage() {
           <EdworldDigitalIdCard
             userId={user?.uid}
             name={displayName}
-            headline={headline}
-            email={user?.email}
-            username={profile?.username || user?.uid}
             college={college || (profile as any)?.institution}
             degree={(profile as any)?.degree}
             branch={(profile as any)?.field_of_study || (profile as any)?.branch}
             graduationYear={(profile as any)?.graduation_year}
-            organization={company}
-            location={location}
-            role={role}
-            careerStage={profile?.careerStage}
-            isPublic={isPublic}
           />
         </section>
 

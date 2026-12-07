@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+const gold = { 50: "#fff9e8", 100: "#fcf0cc", 200: "#f7dfa0", 300: "#f3d38c", 400: "#edc775", 500: "#e7bf61", 600: "#c0943b", 700: "#966b24", 800: "#694917", 900: "#443011", 950: "#291c0b" };
+
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -99,19 +101,8 @@ const config: Config = {
           900: "#78350F",
           DEFAULT: "#D97706",
         },
-        brand: {
-          50: "#f0f7ff",
-          100: "#e0f2fe",
-          200: "#bae6fd",
-          300: "#7dd3fc",
-          400: "#38bdf8",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
-          800: "#075985",
-          900: "#0c4a6e",
-          DEFAULT: "#0284c7",
-        },
+        sky: gold,
+        brand: { ...gold, DEFAULT: gold[500] },
         tablet: {
           bg: "#f0f7ff",
           frame: "#ffffff",
@@ -121,9 +112,9 @@ const config: Config = {
           "card-purple": "#ffffff",
           "card-blue": "#f0f7ff",
           "card-dark": "#ffffff",
-          coral: "#0284c7",
-          "coral-hover": "#0369a1",
-          gold: "#38bdf8",
+          coral: "#c0943b",
+          "coral-hover": "#966b24",
+          gold: "#edc775",
         },
         // Quixel Modern Gamified Aesthetic Tokens
         quixel: {

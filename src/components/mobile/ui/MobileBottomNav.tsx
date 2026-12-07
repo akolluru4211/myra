@@ -188,7 +188,7 @@ export function MobileBottomNav({
   return (
     <div
       className={cn(
-        "student-tab-bar fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-blue-100 bg-white lg:hidden",
+        "student-tab-bar fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-slate-200 bg-white lg:hidden",
         className
       )}
     >
@@ -229,7 +229,7 @@ export function MobileBottomNav({
                 className={cn(
                   "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
                   active
-                    ? "bg-blue-100 text-blue-900"
+                    ? "text-blue-800"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
