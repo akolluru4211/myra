@@ -4,7 +4,7 @@
  * sanitization, and quota enforcement for @edworld.co.in.
  */
 
-import { supabase } from "../supabase.ts";
+import { edMailDb } from "./edmail-db.ts";
 import { Resend } from "resend";
 
 export const EDMAIL_DOMAIN = "edworld.co.in";
@@ -170,7 +170,7 @@ export async function checkEdMailAvailability(username: string, currentUserId?: 
   }
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, user_id")
       .eq("username", val.normalized)
@@ -249,6 +249,9 @@ export async function dispatchOutboundEdMail(params: {
   const resend = getResendClient();
 
   if (!resend) {
+    if (process.env.NODE_ENV === "production") {
+      return { success: false, status: "failed", error: "Mail delivery is not configured." };
+    }
     // Sandbox / Test Mode: Return deterministic mock provider ID
     const mockId = `sim_msg_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     return {

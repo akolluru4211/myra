@@ -1,7 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  ...(process.env.EDWORLD_STANDALONE === "1" ? { output: "standalone" } : {}),
   poweredByHeader: false,
+  experimental: {
+    outputFileTracingIncludes: {
+      "/api/ai/myra": ["./rag/index/chunks.jsonl"],
+    },
+  },
   images: {
     remotePatterns: [
       {

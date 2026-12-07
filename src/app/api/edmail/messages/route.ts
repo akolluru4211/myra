@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import { sanitizeEmailHtml } from "@/lib/edmail/edmail-service";
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search")?.toLowerCase();
 
     // 1. Get student's mailbox ID
-    const { data: mailbox, error: boxErr } = await supabase
+    const { data: mailbox, error: boxErr } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, address")
       .eq("user_id", userId)
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 2. Build query
-    let query = supabase
+    let query = edMailDb()
       .from("edmail_messages")
       .select("id, thread_id, direction, folder, from_address, from_name, to_addresses, cc_addresses, bcc_addresses, subject, snippet, is_read, is_starred, labels, delivery_status, received_at, created_at")
       .eq("mailbox_id", mailbox.id)
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Calculate unread counts by folder
-    const { data: unreadData } = await supabase
+    const { data: unreadData } = await edMailDb()
       .from("edmail_messages")
       .select("folder, count")
       .eq("mailbox_id", mailbox.id)
@@ -107,7 +107,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     // Verify ownership of the mailbox
-    const { data: mailbox } = await supabase
+    const { data: mailbox } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id")
       .eq("user_id", userId)
@@ -128,7 +128,7 @@ export async function PATCH(req: NextRequest) {
       updates.labels = value;
     }
 
-    const { error } = await supabase
+    const { error } = await edMailDb()
       .from("edmail_messages")
       .update(updates)
       .eq("mailbox_id", mailbox.id)

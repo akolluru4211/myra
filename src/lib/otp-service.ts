@@ -4,6 +4,13 @@ import { getDbPool } from "./db-server";
 import type { UserRole, AppUser, CareerStage } from "./types.ts";
 import { sendOtpVerificationEmail } from "./email-service.ts";
 
+export class OtpDeliveryError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OtpDeliveryError";
+  }
+}
+
 export type AccountStatus = "ACTIVE" | "SUSPENDED" | "DISABLED" | "PENDING" | "INVITED";
 
 export interface OtpRecord {
@@ -727,3 +734,15 @@ export function invalidateSession(token: string) {
   }
 }
 
+
+
+export async function consumeOtp(
+  identifier: string,
+  otp: string,
+  purpose: "login" | "signup" = "signup"
+): Promise<void> {
+  const res = await verifyOtp(identifier, otp, purpose);
+  if (!res.success) {
+    throw new Error("Unable to verify this code.");
+  }
+}

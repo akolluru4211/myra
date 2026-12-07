@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { paperId, question, sectionIndex } = body;
+    const { paperId, question } = body ?? {};
 
-    if (!paperId || !question) {
+    if (typeof paperId !== "string" || typeof question !== "string" || !question.trim() || question.length > 1000) {
       return NextResponse.json({ success: false, error: "Paper ID and question are required" }, { status: 400 });
     }
 
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
         year: paper.year,
         page: pageRef,
         section: sectionRef,
-        url: paper.url,
+        pdfUrl: paper.pdfUrl?.startsWith("/research/") ? paper.pdfUrl : undefined,
         license: paper.license,
         supported: true,
       },

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Get mailbox
-    const { data: mailbox, error: boxErr } = await supabase
+    const { data: mailbox, error: boxErr } = await edMailDb()
       .from("edmail_mailboxes")
       .select("*")
       .eq("user_id", userId)
@@ -27,24 +27,24 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Fetch all messages
-    const { data: messages } = await supabase
+    const { data: messages } = await edMailDb()
       .from("edmail_messages")
       .select("id, thread_id, direction, folder, from_address, to_addresses, subject, body_text, delivery_status, received_at, created_at")
       .eq("mailbox_id", mailbox.id)
       .order("created_at", { ascending: true });
 
     // 3. Fetch Student Records
-    const { data: marks } = await supabase
+    const { data: marks } = await edMailDb()
       .from("student_marks")
       .select("*")
       .eq("user_id", userId);
 
-    const { data: events } = await supabase
+    const { data: events } = await edMailDb()
       .from("student_events")
       .select("*")
       .eq("user_id", userId);
 
-    const { data: documents } = await supabase
+    const { data: documents } = await edMailDb()
       .from("edmail_documents")
       .select("*")
       .eq("user_id", userId);
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     };
 
     // Update export timestamp on mailbox
-    await supabase
+    await edMailDb()
       .from("edmail_mailboxes")
       .update({ export_requested_at: new Date().toISOString() })
       .eq("id", mailbox.id);

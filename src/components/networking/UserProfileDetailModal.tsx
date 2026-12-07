@@ -84,13 +84,14 @@ export default function UserProfileDetailModal({
       />
 
       <div className="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
-        <div className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-[#0C101A] text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
+        <div role="dialog" aria-labelledby="network-profile-title" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }} className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-[#0C101A] text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
           {/* Top Banner & Header */}
           <div className="relative bg-[#080B11] p-6 sm:p-7 text-white border-b border-white/10">
             <button
               onClick={onClose}
               className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               aria-label="Close profile modal"
+              autoFocus
             >
               <X className="w-5 h-5" />
             </button>
@@ -113,7 +114,7 @@ export default function UserProfileDetailModal({
 
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg sm:text-xl font-bold text-white truncate font-display">
+                    <h2 id="network-profile-title" className="text-lg sm:text-xl font-bold text-white truncate font-display">
                       {user.name}
                     </h2>
                     {user.edId && (
@@ -204,7 +205,7 @@ export default function UserProfileDetailModal({
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-indigo-300 text-[10px] uppercase font-bold tracking-wider">
                     <Sparkles className="w-3 h-3 text-indigo-400" />
-                    <span>Public Student Portfolio</span>
+                    <span>Public portfolio</span>
                   </div>
                   <div className="font-mono text-xs font-bold text-white truncate mt-0.5">
                     {portfolioDisplayUrl}
@@ -235,8 +236,9 @@ export default function UserProfileDetailModal({
                 </button>
 
                 <Link
-                  href={`/${username}`}
+                  href={`/${encodeURIComponent(username)}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-md"
                 >
                   <span>Open</span>
@@ -352,7 +354,7 @@ export default function UserProfileDetailModal({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-[#0F1422] border border-white/10">
+                  <div className="edworld-blue-card p-4 rounded-2xl  border border-white/10">
                     <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Career Stage</span>
                     <p className="text-xs font-semibold text-white mt-1 flex items-center gap-1.5">
                       <Briefcase className="w-3.5 h-3.5 text-white" />
@@ -361,7 +363,7 @@ export default function UserProfileDetailModal({
                   </div>
 
                   {user.cgpa && (
-                    <div className="p-4 rounded-2xl bg-[#0F1422] border border-white/10">
+                    <div className="edworld-blue-card p-4 rounded-2xl  border border-white/10">
                       <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Academic Metric</span>
                       <p className="text-xs font-semibold text-white mt-1 flex items-center gap-1.5">
                         <GraduationCap className="w-3.5 h-3.5 text-white" />
@@ -378,7 +380,7 @@ export default function UserProfileDetailModal({
               <div className="space-y-4">
                 {user.projects && user.projects.length > 0 ? (
                   user.projects.map((proj, idx) => (
-                    <div key={idx} className="p-4 rounded-2xl bg-[#0F1422] border border-white/10 space-y-2.5">
+                    <div key={idx} className="edworld-blue-card p-4 rounded-2xl  border border-white/10 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <h4 className="text-sm font-semibold text-white">{proj.title}</h4>
                         <div className="flex items-center gap-2">
@@ -419,7 +421,7 @@ export default function UserProfileDetailModal({
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 bg-[#0F1422] rounded-2xl border border-white/10 text-slate-400 text-xs">
+                  <div className="edworld-blue-card text-center py-8  rounded-2xl border border-white/10 text-slate-400 text-xs">
                     <FolderGit2 className="w-8 h-8 mx-auto text-slate-500 mb-2" />
                     <p>No public portfolio projects listed yet.</p>
                   </div>
@@ -432,7 +434,7 @@ export default function UserProfileDetailModal({
               <div className="space-y-3">
                 {user.certifications && user.certifications.length > 0 ? (
                   user.certifications.map((cert, idx) => (
-                    <div key={idx} className="p-4 rounded-2xl bg-[#0F1422] border border-white/10 flex items-center justify-between gap-3">
+                    <div key={idx} className="edworld-blue-card p-4 rounded-2xl  border border-white/10 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-white/10 text-white border border-white/10 flex items-center justify-center shrink-0">
                           <Award className="w-5 h-5 text-indigo-400" />
@@ -456,7 +458,7 @@ export default function UserProfileDetailModal({
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 bg-[#0F1422] rounded-2xl border border-white/10 text-slate-400 text-xs">
+                  <div className="edworld-blue-card text-center py-8  rounded-2xl border border-white/10 text-slate-400 text-xs">
                     <Award className="w-8 h-8 mx-auto text-slate-500 mb-2" />
                     <p>No verified certifications listed yet.</p>
                   </div>
@@ -467,7 +469,7 @@ export default function UserProfileDetailModal({
             {/* 4. EDUCATION */}
             {activeTab === "education" && (
               <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#0F1422] border border-white/10 space-y-2">
+                <div className="edworld-blue-card p-4 rounded-2xl  border border-white/10 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-white">
                     <GraduationCap className="w-4 h-4 text-indigo-400" />
                     <span>Education</span>

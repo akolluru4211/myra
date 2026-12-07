@@ -1,0 +1,168 @@
+import type { ProblemStatement } from "./problem-statements-data";
+
+type StudentBrief = Omit<ProblemStatement, "nonFunctionalConstraints" | "suggestedRoadmap">;
+
+function brief(project: StudentBrief, constraints: string[], stages: [string, string, string]): ProblemStatement {
+  return {
+    ...project,
+    nonFunctionalConstraints: constraints,
+    suggestedRoadmap: [
+      { phase: "Define the baseline", description: stages[0] },
+      { phase: "Build and compare", description: stages[1] },
+      { phase: "Verify and present", description: stages[2] },
+    ],
+  };
+}
+
+export const STUDENT_PROJECT_BRIEFS: ProblemStatement[] = [
+  brief({
+    id: "ps-campus-accessibility-map", title: "Campus Accessibility Map", domain: "Full-Stack Web",
+    difficulty: "Beginner", timeEstimate: "2–4 days",
+    summary: "Find campus routes that match a student's mobility needs.",
+    problemStatement: "A campus map shows the shortest route but gives students no way to avoid stairs or discover closed ramps. Build a route finder that explains why a route meets the selected accessibility preferences.",
+    starterArchitecture: "Represent paths as a graph with accessibility flags. Exclude unavailable paths and use shortest-path search over the remaining edges. Surface unknown accessibility data explicitly.",
+    functionalRequirements: ["Find step-free routes between two buildings.", "Display the reason when a route is unavailable.", "Let a steward record temporary closures."],
+    acceptanceCriteria: ["A fixture with an inaccessible shortcut selects the longer step-free route.", "Closing the only eligible ramp returns an explicit no-route result."],
+    techStack: ["TypeScript", "React", "GeoJSON"], industryRelevance: "Accessible navigation and civic mapping.",
+    deliverables: ["Interactive map or route list", "Test graph and route scenarios"],
+  }, ["Use synthetic paths or a map with reuse permission.", "Core controls work with a keyboard."], [
+    "Create a small test graph with stairs, ramps, and an inaccessible shortcut.",
+    "Implement routing and explain the selected path.",
+    "Run route tests and demonstrate a closure scenario.",
+  ]),
+  brief({
+    id: "ps-course-question-retrieval", title: "Course Question Answering with Evidence", domain: "AI & Machine Learning",
+    difficulty: "Intermediate", timeEstimate: "4–7 days",
+    summary: "Answer questions from course notes and show the passage behind each answer.",
+    problemStatement: "Students get plausible answers from chat tools but cannot tell which answers their notes support. Build a course assistant that can point to evidence and acknowledge missing information.",
+    starterArchitecture: "Index short sections with page references. Start with lexical search, compare a semantic index against it, and show the supporting passages beside the answer.",
+    functionalRequirements: ["Index openly licensed or student-authored notes.", "Compare two retrieval methods over a held-out question set.", "Explain when no passage supports an answer."],
+    acceptanceCriteria: ["Citations resolve to the original text and page.", "The evaluation includes supported and unsupported questions and reports both outcomes."],
+    techStack: ["Python", "BM25", "SQLite"], industryRelevance: "Evaluation and traceability for document assistants.",
+    deliverables: ["Search or Q&A prototype", "Evaluation dataset and results"],
+  }, ["Keep source notes and evaluation questions separate.", "Use a local baseline that runs without a paid API."], [
+    "Define questions and evidence before implementing retrieval.",
+    "Build the index and test evidence matching.",
+    "Publish failure cases and compare retrieval results.",
+  ]),
+  brief({
+    id: "ps-campus-database-audit", title: "Campus Inventory Reconciliation", domain: "FinTech & Data",
+    difficulty: "Beginner", timeEstimate: "2–4 days",
+    summary: "Reconcile equipment checkout records and explain discrepancies.",
+    problemStatement: "Two departments track lab equipment in separate CSV files. Misspelled IDs and duplicate returns make the weekly inventory count unreliable.",
+    starterArchitecture: "Normalize source records into a staging table. Validate asset identifiers, reconcile each checkout and return in sequence, and export ambiguous cases for review.",
+    functionalRequirements: ["Import two CSV formats.", "Flag duplicates and unmatched returns.", "Export a reviewer-friendly report with source rows."],
+    acceptanceCriteria: ["Reimporting the same file leaves totals unchanged.", "Each seeded discrepancy appears exactly once with a source reference."],
+    techStack: ["Python", "SQL", "SQLite"], industryRelevance: "Data quality and reconciliation pipelines.",
+    deliverables: ["CLI import tool", "Reconciliation report and test fixtures"],
+  }, ["Use synthetic inventory records.", "Keep rejected rows available for review."], [
+    "Model the checkout and return lifecycle.",
+    "Implement validation and reconciliation.",
+    "Re-run imports and demonstrate how reviewers trace a discrepancy.",
+  ]),
+  brief({
+    id: "ps-container-health-lab", title: "Container Health and Recovery Lab", domain: "DevOps & Cloud",
+    difficulty: "Intermediate", timeEstimate: "3–5 days",
+    summary: "Containerize a small application and distinguish readiness from liveness.",
+    problemStatement: "A service appears online while its database is still starting, and a single health check causes needless restarts whenever the database becomes unavailable.",
+    starterArchitecture: "Use separate liveness and readiness signals. Build a multistage container image, run the application as a restricted user, and demonstrate startup and dependency failure with a local Compose stack.",
+    functionalRequirements: ["Expose liveness and readiness endpoints.", "Run the app and a test database under Compose.", "Document how to restore service after a failure."],
+    acceptanceCriteria: ["Liveness stays healthy during a simulated database outage while readiness fails.", "Readiness recovers when the database returns."],
+    techStack: ["Docker", "Docker Compose", "Node.js", "PostgreSQL"], industryRelevance: "Service ownership and incident diagnosis.",
+    deliverables: ["Dockerfile and Compose configuration", "Failure drill with observed probe results"],
+  }, ["Run the drill locally with disposable data.", "Keep secrets out of the container image."], [
+    "Build a small app with a disposable database.",
+    "Containerize the stack and implement independent probes.",
+    "Stop and restart the dependency and record both statuses.",
+  ]),
+  brief({
+    id: "ps-sensor-quality-monitor", title: "Low-Cost Indoor Sensor Quality Monitor", domain: "Electronics & Embedded",
+    difficulty: "Intermediate", timeEstimate: "4–7 days",
+    summary: "Measure indoor conditions and detect stale or implausible sensor data.",
+    problemStatement: "A classroom monitoring system displays stale readings as current when a sensor disconnects. Design a prototype that reports measurement freshness and basic sensor faults.",
+    starterArchitecture: "Sample an I²C sensor on a fixed schedule. Attach timestamps and quality flags to every reading, then stream serialized records to a local dashboard.",
+    functionalRequirements: ["Record temperature and humidity with timestamps.", "Mark readings stale after a configurable interval.", "Demonstrate a disconnected sensor and recovery."],
+    acceptanceCriteria: ["Unplugging the sensor raises a stale state within two sampling intervals.", "A resumed reading clears the stale state and preserves the gap in the chart."],
+    techStack: ["ESP32", "I²C", "C++", "Serial"], industryRelevance: "Embedded monitoring and sensor diagnostics.",
+    deliverables: ["Firmware or simulator", "Wiring diagram and fault-demo log"],
+  }, ["Use low-voltage development hardware or a simulator.", "Label calibration limits and avoid safety-critical claims."], [
+    "Log a stable sequence from one sensor or simulator.",
+    "Add timing, quality flags, and a simple display.",
+    "Record disconnect and reconnect scenarios.",
+  ]),
+  brief({
+    id: "ps-rtl-streaming-fifo", title: "Parameterized RTL FIFO", domain: "VLSI & Chip Design",
+    difficulty: "Advanced", timeEstimate: "5–8 days",
+    summary: "Design and verify a synchronous FIFO for buffering digital data.",
+    problemStatement: "A producer and consumer process data at different rates. Without flow control, a burst can overwrite unread data. Build and verify a reusable single-clock FIFO.",
+    starterArchitecture: "Use a circular buffer, explicit occupancy tracking, and ready/valid handshakes. Verify the module with a reference queue in the testbench.",
+    functionalRequirements: ["Parameterize data width and depth.", "Handle simultaneous reads and writes.", "Provide reset behavior and full/empty state."],
+    acceptanceCriteria: ["A randomized testbench matches the reference queue through pointer wraparound.", "No read or write is accepted outside the declared handshake rules."],
+    techStack: ["SystemVerilog", "Verilator", "GTKWave"], industryRelevance: "Digital verification and interface design.",
+    deliverables: ["Synthesizable RTL", "Self-checking testbench and sample waveform"],
+  }, ["Use a single clock and define reset behavior.", "State how non-power-of-two depths are handled."], [
+    "Specify the interface and corner cases.",
+    "Implement the FIFO and a reference queue.",
+    "Run directed and randomized simulations and inspect the waveform.",
+  ]),
+  brief({
+    id: "ps-robot-route-replanning", title: "Robot Route Replanning Simulator", domain: "Robotics & Control",
+    difficulty: "Intermediate", timeEstimate: "4–7 days",
+    summary: "Replan a robot route when an obstacle blocks a corridor.",
+    problemStatement: "A robot's fixed route fails when a delivery cart blocks an aisle. Build a simulator that compares route options and safely stops when no route remains.",
+    starterArchitecture: "Model a grid with changing blocked cells. Use A* to plan routes and run replanning when the next segment becomes blocked.",
+    functionalRequirements: ["Render a route on a grid.", "Accept simulated obstacle changes during movement.", "Log route distance and replanning events."],
+    acceptanceCriteria: ["A blocked route replans without entering an occupied cell.", "An enclosed target returns a safe stopped state in a fixed test."],
+    techStack: ["Python", "A*", "Pygame"], industryRelevance: "Mobile robotics planning and simulation.",
+    deliverables: ["Runnable simulator and test maps", "Comparison of static and adaptive routes"],
+  }, ["Keep the project simulation-only.", "Use seeded maps for reproducible comparisons."], [
+    "Define movement and collision rules.",
+    "Implement A* and obstacle updates.",
+    "Compare results on fixed blocked and unblocked maps.",
+  ]),
+  brief({
+    id: "ps-solar-generation-forecast", title: "Campus Solar Generation Forecast", domain: "Energy & Sustainability",
+    difficulty: "Intermediate", timeEstimate: "4–7 days",
+    summary: "Compare simple next-day generation forecasts for a small solar installation.",
+    problemStatement: "A facilities team wants to schedule flexible loads using tomorrow's solar forecast. Measurements include night-time zeros and gaps, and a good model must distinguish the two.",
+    starterArchitecture: "Validate the time series, build a persistence baseline, and compare a simple irradiance-informed model using chronological holdout data.",
+    functionalRequirements: ["Flag missing readings without treating them as zero.", "Report daily and daytime errors separately.", "Show predictions and observed values on a timeline."],
+    acceptanceCriteria: ["Evaluation never trains on future samples.", "A seeded missing daytime value is excluded and reported separately from valid night-time zeros."],
+    techStack: ["Python", "pandas", "Matplotlib"], industryRelevance: "Renewable energy analytics and load planning.",
+    deliverables: ["Forecast notebook", "Metrics table and limitations note"],
+  }, ["Use a public licensed dataset or clearly labeled synthetic measurements.", "Record timezone and units."], [
+    "Document measurements and build a persistence baseline.",
+    "Implement a second model and chronological evaluation.",
+    "Compare results under different weather conditions.",
+  ]),
+  brief({
+    id: "ps-rainwater-demand-model", title: "Rainwater Storage Scenario Model", domain: "Civil & Environmental",
+    difficulty: "Beginner", timeEstimate: "2–4 days",
+    summary: "Compare tank sizes using a simple daily water-balance model.",
+    problemStatement: "A school wants to estimate how much garden irrigation a rainwater tank could cover. Monthly averages hide overflows during storms and shortages during dry periods.",
+    starterArchitecture: "Convert daily rainfall and roof area into collected volume. Apply a daily water balance with tank capacity, irrigation demand, overflow, and unmet demand.",
+    functionalRequirements: ["Simulate rainfall and demand from daily inputs.", "Compare at least three tank sizes.", "Report overflow and unmet demand."],
+    acceptanceCriteria: ["Each simulated day balances inflow, consumption, overflow, and stored volume.", "Zero rain and an initially empty tank produce no supplied water."],
+    techStack: ["Python", "CSV", "Matplotlib"], industryRelevance: "Environmental planning and engineering estimation.",
+    deliverables: ["Scenario simulator", "Assumptions and sensitivity report"],
+  }, ["Use the output as a classroom estimate.", "Make units explicit and check input ranges."], [
+    "Write the water-balance equations and test hand-calculated cases.",
+    "Implement the daily simulator and comparisons.",
+    "Report how assumptions affect the results.",
+  ]),
+  brief({
+    id: "ps-accessible-public-service-form", title: "Accessible Public Service Application Form", domain: "Full-Stack Web",
+    difficulty: "Beginner", timeEstimate: "2–4 days",
+    summary: "Build a form that helps applicants recover from errors without losing their work.",
+    problemStatement: "A public service application clears entered values when validation fails. Keyboard and screen-reader users cannot easily locate errors or review their submission.",
+    starterArchitecture: "Use native form controls, accessible error summaries, server-side validation, and an explicit review step with a synthetic submission store.",
+    functionalRequirements: ["Label every control and associate it with its errors.", "Keep valid input when a field fails validation.", "Show a review step before final submission."],
+    acceptanceCriteria: ["An invalid submission moves focus to the error summary and preserves valid entries.", "The complete flow works using keyboard navigation."],
+    techStack: ["HTML", "TypeScript", "React"], industryRelevance: "Inclusive product design and reliable forms.",
+    deliverables: ["Web form prototype", "Keyboard and validation test record"],
+  }, ["Use example data only.", "Never display an entered value as raw HTML."], [
+    "Map the form fields and error states.",
+    "Add validation and the review step.",
+    "Test keyboard navigation and input recovery.",
+  ]),
+];

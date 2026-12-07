@@ -809,7 +809,7 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
   // ---------------------------------------------------------------------------
 
   describe("Tier 1 - Area 9: Landing Page", () => {
-    const landingSource = readProjectFile("src/app/page.tsx");
+    const landingSource = readProjectFile("src/app/HomeContent.tsx");
     const modernLandingSource = readProjectFile("src/components/landing/ModernEdworldLanding.tsx");
 
     it("T1.A9.1: Preview feature flag override (?preview=true) bypasses coming soon lock", () => {
@@ -1256,14 +1256,10 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         "AppShell.tsx must enforce light canvas background"
       );
 
-      // 3. CurvySideDock styling adheres to dock background and rounded-[32px] tokens
-      assert(
-        (curvyDockSource.includes("bg-[#5C59E8]") || curvyDockSource.includes("bg-[#2563EB]")) &&
-        curvyDockSource.includes("rounded-[32px]"),
-        "CurvySideDock.tsx must apply dock color and rounded-[32px]"
-      );
+      // Desktop navigation identifies the current destination.
+      assert(curvyDockSource.includes('aria-current={active ? "page" : undefined}'));
 
-      // 4. Navbar adheres to design system pill switchers and search bar
+      // 4. The shared workspace uses the modern navbar
       assert(
         navbarSource.includes("ModernEdworldNavbar") ||
         navbarSource.includes("bg-white/80"),

@@ -139,11 +139,11 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
   // 1. Static Exports, Default Email Addresses & Administrative Constants
   // ---------------------------------------------------------------------------
   describe("1. Static Exports, Default Email Addresses & Administrative Constants", () => {
-    it("exports canonical admin, support, and grievance emails pointing to edworld.eden@gmail.com", () => {
+    it("exports canonical admin, support, and grievance emails pointing to office@edworld.co.in", () => {
       const svc = createEmailServiceInstance();
-      assert.equal(svc.PRIMARY_ADMIN_EMAIL, "edworld.eden@gmail.com");
-      assert.equal(svc.SUPPORT_EMAIL, "edworld.eden@gmail.com");
-      assert.equal(svc.GRIEVANCE_EMAIL, "edworld.eden@gmail.com");
+      assert.equal(svc.PRIMARY_ADMIN_EMAIL, "office@edworld.co.in");
+      assert.equal(svc.SUPPORT_EMAIL, "office@edworld.co.in");
+      assert.equal(svc.GRIEVANCE_EMAIL, "office@edworld.co.in");
       assert.equal(svc.SENDER_NAME, "EdWorld Co.");
     });
 
@@ -380,7 +380,8 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
         html: "<p>System message</p>",
       });
 
-      assert.deepEqual(sentPayload.to, ["edworld.eden@gmail.com"]);
+      assert.deepEqual(sentPayload.to, ["office@edworld.co.in"]);
+      assert.equal(sentPayload.replyTo, "office@edworld.co.in");
     });
 
     it("automatically injects PRIMARY_ADMIN_EMAIL into BCC when sending to external recipients", async () => {
@@ -408,7 +409,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
         html: "<p>Hello</p>",
       });
 
-      assert.ok(sentPayload.bcc.includes("edworld.eden@gmail.com"));
+      assert.ok(sentPayload.bcc.includes("office@edworld.co.in"));
       assert.ok(sentPayload.bcc.includes("mentor@college.edu"));
       assert.equal(sentPayload.bcc.length, 2);
     });
@@ -432,7 +433,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
       });
 
       await svc.sendEmailNotification({
-        to: ["edworld.eden@gmail.com"],
+        to: ["office@edworld.co.in"],
         subject: "Admin Direct Message",
         html: "<p>Hello Admin</p>",
       });
@@ -460,12 +461,12 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
 
       await svc.sendEmailNotification({
         to: "external@example.com",
-        bcc: ["edworld.eden@gmail.com"],
+        bcc: ["office@edworld.co.in"],
         subject: "Pre-existing BCC",
         html: "<p>Hello</p>",
       });
 
-      assert.deepEqual(sentPayload.bcc, ["edworld.eden@gmail.com"]);
+      assert.deepEqual(sentPayload.bcc, ["office@edworld.co.in"]);
     });
 
     it("persists email dispatch in system_audit_logs with category and metadata", async () => {
@@ -494,7 +495,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
 
       assert.ok(auditInsert, "Audit log insert must be called");
       assert.equal(auditInsert.action, "EMAIL_DISPATCH_INTERVIEW");
-      assert.equal(auditInsert.target_id, "edworld.eden@gmail.com");
+      assert.equal(auditInsert.target_id, "office@edworld.co.in");
       assert.equal(auditInsert.metadata.subject, "Interview Scheduled");
       assert.equal(auditInsert.metadata.category, "interview");
       assert.equal(auditInsert.metadata.metadata.interviewId, "int_101");
@@ -686,7 +687,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
       const fallbackList = await svc.getNewsletterSubscribers(100);
 
       assert.equal(fallbackList.length, 1);
-      assert.equal(fallbackList[0].email, "edworld.eden@gmail.com");
+      assert.equal(fallbackList[0].email, "office@edworld.co.in");
       assert.equal(fallbackList[0].status, "ACTIVE");
       assert.equal(fallbackList[0].source, "system_root");
     });
@@ -787,7 +788,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
       });
 
       assert.equal(res.success, true);
-      assert.deepEqual(emailPayload.to, ["edworld.eden@gmail.com"]);
+      assert.deepEqual(emailPayload.to, ["office@edworld.co.in"]);
       assert.ok(emailPayload.subject.includes("[EdWorld Contact Inquiry]"));
       assert.ok(emailPayload.subject.includes("Partnership from Aakash Verma"));
       assert.ok(emailPayload.html.includes("aakash@college.edu"));
@@ -821,7 +822,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
       });
 
       assert.equal(res.success, true);
-      assert.deepEqual(emailPayload.to, ["edworld.eden@gmail.com"]);
+      assert.deepEqual(emailPayload.to, ["office@edworld.co.in"]);
       assert.ok(emailPayload.subject.includes("🚨 [Urgent Safety Report]"));
       assert.ok(emailPayload.subject.includes("SUSPECTED_PHISHING"));
       assert.ok(emailPayload.html.includes("job_listing_spam_789"));
@@ -1037,7 +1038,7 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
 
       assert.equal(res.success, true);
       assert.ok(emailPayload);
-      assert.deepEqual(emailPayload.to, ["edworld.eden@gmail.com"]);
+      assert.deepEqual(emailPayload.to, ["office@edworld.co.in"]);
     });
 
     it("handles extreme recipient lists without memory degradation", async () => {

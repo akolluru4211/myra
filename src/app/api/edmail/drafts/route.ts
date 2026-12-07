@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       threadId,
     } = body;
 
-    const { data: mailbox } = await supabase
+    const { data: mailbox } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, address")
       .eq("user_id", userId)
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     let result;
     if (draftId) {
       // Update existing draft
-      result = await supabase
+      result = await edMailDb()
         .from("edmail_messages")
         .update({
           to_addresses: Array.isArray(to) ? to : [],
@@ -55,12 +55,13 @@ export async function POST(req: NextRequest) {
           updated_at: new Date().toISOString(),
         })
         .eq("id", draftId)
+        .eq("folder", "drafts")
         .eq("mailbox_id", mailbox.id)
         .select()
         .single();
     } else {
       // Create new draft
-      result = await supabase
+      result = await edMailDb()
         .from("edmail_messages")
         .insert({
           mailbox_id: mailbox.id,

@@ -1,4 +1,7 @@
+import { findReviewedMyraAnswer } from "@/lib/ai/myra-reviewed-answers";
 import { NextRequest, NextResponse } from "next/server";
+import { getEdLearnContext } from "@/lib/ai/edlearn-context";
+import { getConnectedSkillContext } from "@/lib/ai/connected-skill-context";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 import { 
@@ -202,7 +205,7 @@ export async function POST(req: NextRequest) {
           {
             error: "SERVICE_UNAVAILABLE",
             message: reservation.reason || "Entitlement service is temporarily unavailable. Please try again shortly.",
-            retryable: true,
+            retryable: reservation.retryable !== false,
           },
           { status: 503 }
         );
@@ -227,40 +230,36 @@ export async function POST(req: NextRequest) {
       let existingMemory: MyraCognitiveMemory | null = null;
       let dbProfile: any = null;
       if (userId) {
-        try {
-          existingMemory = await getUserLearningProfile(userId);
-        } catch (e) {
-          console.warn("Could not retrieve user learning profile:", e);
-        }
-        try {
-          const { queryDb } = await import("@/lib/db-server");
-          const { rows } = await queryDb(
-            `SELECT id, name, display_name, target_role, career_stage, headline, institution, degree, field_of_study, graduation_year, cgpa, interests, primary_goal 
-             FROM public.profiles 
-             WHERE id = $1 LIMIT 1`,
-            [userId]
-          );
-          if (rows && rows.length > 0) {
-            dbProfile = rows[0];
-          }
-        } catch (pErr) {
-          console.warn("Could not retrieve user db profile:", pErr);
-        }
+        const [memoryResult, profileResult] = await Promise.allSettled([
+          getUserLearningProfile(userId),
+          import("@/lib/db-server").then(({ queryDb }) =>
+            queryDb(
+              `SELECT to_jsonb(profiles) AS profile
+               FROM public.profiles
+               WHERE id = $1 LIMIT 1`,
+              [userId]
+            )
+          ),
+        ]);
+        if (memoryResult.status === "fulfilled") existingMemory = memoryResult.value;
+        else console.warn("Could not retrieve user learning profile:", memoryResult.reason);
+        if (profileResult.status === "fulfilled") dbProfile = profileResult.value.rows[0]?.profile;
+        else console.warn("Could not retrieve user db profile:", profileResult.reason);
       }
 
       // Merge memory, database records, and request profile into authoritative profile context
       const enrichedProfile: StudentProfileContext = {
-        name: profile?.name || dbProfile?.display_name || dbProfile?.name || undefined,
-        institution: profile?.institution || dbProfile?.institution || undefined,
-        degree: profile?.degree || dbProfile?.degree || undefined,
-        field_of_study: profile?.field_of_study || dbProfile?.field_of_study || undefined,
-        graduation_year: profile?.graduation_year || dbProfile?.graduation_year || undefined,
-        cgpa: profile?.cgpa || dbProfile?.cgpa || undefined,
-        targetRole: profile?.targetRole || dbProfile?.target_role || "Software Engineer",
-        primaryGoal: profile?.primaryGoal || dbProfile?.primary_goal || undefined,
-        interests: profile?.interests || (Array.isArray(dbProfile?.interests) ? dbProfile.interests : []),
-        dailyStudyHours: profile?.dailyStudyHours || 2,
-        careerStage: profile?.careerStage || dbProfile?.career_stage || "STUDENT",
+        name: dbProfile?.display_name || dbProfile?.name || profile?.name,
+        institution: dbProfile?.institution || profile?.institution,
+        degree: dbProfile?.degree || profile?.degree,
+        field_of_study: dbProfile?.field_of_study || profile?.field_of_study,
+        graduation_year: dbProfile?.graduation_year ?? profile?.graduation_year,
+        cgpa: dbProfile?.cgpa ?? profile?.cgpa,
+        targetRole: dbProfile?.target_role || profile?.targetRole,
+        primaryGoal: dbProfile?.primary_goal || profile?.primaryGoal,
+        interests: Array.isArray(dbProfile?.interests) ? dbProfile.interests : profile?.interests,
+        dailyStudyHours: dbProfile?.daily_study_hours ?? profile?.dailyStudyHours,
+        careerStage: dbProfile?.career_stage || profile?.careerStage,
         frequentTopics: existingMemory?.frequentTopics?.slice(0, 5) || profile?.frequentTopics,
         searchedTechnologies: existingMemory?.searchedTechnologies?.slice(0, 5) || profile?.searchedTechnologies,
         strugglePoints: existingMemory?.strugglePoints?.slice(-5) || profile?.strugglePoints,
@@ -283,6 +282,30 @@ export async function POST(req: NextRequest) {
         }
       }
       const finalStudentQuery = rawStudentQuery || detectedScreenContext || "Hello Myra";
+      let studentRecordsContext = "";
+      if (userId && /\b(appl(?:y|ied|ications?)|progress|courses?|lessons?|certificates?|certifications?)\b/i.test(finalStudentQuery)) {
+        try {
+          const { queryDb } = await import("@/lib/db-server");
+          const { rows } = await queryDb(
+            `SELECT
+              (SELECT count(*)::int FROM public.job_applications_pipeline WHERE user_id = $1) AS tracked_applications,
+              (SELECT count(*)::int FROM public.edlearn_progress WHERE user_id = $1) AS courses_with_progress,
+              (SELECT count(*)::int FROM public.course_certificates WHERE user_id = $1 AND passed = true) AS earned_course_certificates`,
+            [userId]
+          );
+          const summary = rows[0];
+          if (summary) {
+            studentRecordsContext = [
+              "Verified counts for the signed-in student. Use only when relevant. Tracked applications may include saved external listings and do not prove an application was submitted.",
+              `Tracked applications: ${summary.tracked_applications}.`,
+              `Courses with recorded progress: ${summary.courses_with_progress}.`,
+              `Issued course certificates: ${summary.earned_course_certificates}.`,
+            ].join("\n");
+          }
+        } catch {
+          studentRecordsContext = "Student record counts are unavailable. Do not guess them.";
+        }
+      }
 
       // 2. Dynamically resolve live GitHub repository or web URL / search reach ONLY if explicitly enabled
       const isSearchOptedIn = Boolean(webSearch);
@@ -302,6 +325,14 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const skillContext = userId && (mode === "interview" || /\b(skill|career|interview|portfolio|github|leetcode|linkedin|r[eé]sum[eé]|preparation)s?\b/i.test(finalStudentQuery))
+        ? await getConnectedSkillContext(userId)
+        : "";
+      const courseContext = getEdLearnContext(finalStudentQuery);
+      const reviewedAnswer = !skillContext && !courseContext && !isSearchOptedIn && !mode && !history?.length
+        ? await findReviewedMyraAnswer(finalStudentQuery)
+        : null;
+
       // 3. Build adaptive prompt with learned memory, web data and strict tool registry
       const { systemPrompt, prompt } = buildMyraContextPrompt(
         finalStudentQuery,
@@ -311,7 +342,7 @@ export async function POST(req: NextRequest) {
       );
 
       const toolPrompt = formatToolRegistrySystemPrompt();
-      const combinedSystemPrompt = `${systemPrompt}\n\n${toolPrompt}`;
+      const combinedSystemPrompt = [systemPrompt, "Keep the conversation natural and concise. Use relevant student details to tailor advice, and use recent turns to resolve follow-up questions. Ask a focused question when a missing detail changes the advice. Never invent student facts or claim an action was completed without a tool result.", toolPrompt, studentRecordsContext, skillContext, courseContext].filter(Boolean).join("\n\n");
 
       // 4. Generate AI response through centralized Myra Orchestration Service
       const orchestrationResult = await MyraOrchestrator.execute({
@@ -319,6 +350,7 @@ export async function POST(req: NextRequest) {
         featureContext: "ask_myra",
         prompt,
         rawQuery: finalStudentQuery,
+        reviewedAnswer: reviewedAnswer ?? undefined,
         systemPromptOverride: combinedSystemPrompt,
         clientProfile: enrichedProfile,
         temperature: 0.6,
@@ -411,6 +443,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         reply: replyText,
         model: modelName,
+        reviewed: modelName === "Reviewed knowledge",
         actionProposal,
         webReach: validatedWebReach,
         webSearchStatus: isSearchOptedIn

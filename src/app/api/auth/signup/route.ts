@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { consumeOtp } from "@/lib/otp-service";
 import { getDbPool } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 import { sendSignupWelcomeEmail } from "@/lib/email-service";
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
   const {
     email,
     password,
+    otp,
     name,
     dob,
     gradeLevel,
@@ -50,6 +52,15 @@ export async function POST(req: NextRequest) {
   }
 
   const cleanEmail = String(email).trim().toLowerCase();
+  if (typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
+    return NextResponse.json({ error: "OTP_REQUIRED", message: "Enter the six-digit verification code." }, { status: 400 });
+  }
+  try {
+    await consumeOtp(cleanEmail, otp, "signup");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to verify this code.";
+    return NextResponse.json({ error: "OTP_VERIFY_FAILED", message }, { status: 400 });
+  }
   const cleanName = String(name).trim();
   const cleanPhone = phone ? String(phone).trim() : null;
   const cleanGrade = gradeLevel ? String(gradeLevel).trim() : "College";
@@ -70,9 +81,18 @@ export async function POST(req: NextRequest) {
   }
 
   // Derive age band
-  const birthYear = parseInt(cleanDob.split("-")[0], 10) || 2002;
-  const approxAge = new Date().getFullYear() - birthYear;
-  const ageBand = approxAge < 16 ? "13-15" : approxAge < 18 ? "16-18" : "18+";
+  const birthDate = new Date(`${cleanDob}T00:00:00Z`);
+  const today = new Date();
+  const eighteenthBirthday = new Date(birthDate);
+  eighteenthBirthday.setUTCFullYear(birthDate.getUTCFullYear() + 18);
+  const isPublicByDefault = typeof dob === "string" &&
+    cleanDob === dob &&
+    Number.isFinite(birthDate.getTime()) &&
+    birthDate.toISOString().slice(0, 10) === cleanDob &&
+    eighteenthBirthday <= today;
+  const sixteenthBirthday = new Date(birthDate);
+  sixteenthBirthday.setUTCFullYear(birthDate.getUTCFullYear() + 16);
+  const ageBand = isPublicByDefault ? "18+" : sixteenthBirthday <= today ? "16-18" : "13-15";
 
   // Check roles: Public signups default strictly to CLIENT with is_admin = false.
   // Administrative privileges cannot be self-assigned via email prefix; they must be provisioned.
@@ -260,7 +280,7 @@ export async function POST(req: NextRequest) {
         $8,
         $9::jsonb,
         $10,
-        false,
+        $12,
         $11,
         NOW(),
         NOW()
@@ -284,6 +304,7 @@ export async function POST(req: NextRequest) {
         sanitizedInterests,
         dbCareerStage,
         isAdmin,
+        isPublicByDefault,
       ]
     );
 
@@ -370,7 +391,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "DATABASE_ERROR",
-        message: err.message || "Failed to persist user registration in Supabase database.",
+        message: "Could not save your account. Request a new verification code and try again.",
       },
       { status: 500 }
     );

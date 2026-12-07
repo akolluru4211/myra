@@ -10,6 +10,8 @@ interface FigmaAuthLayoutProps {
   subtitle: string;
   activeTab: "login" | "signup" | "reset";
   onTabChange?: (tab: "login" | "signup") => void;
+  signupHref?: string;
+  loginHref?: string;
 }
 
 export default function FigmaAuthLayout({

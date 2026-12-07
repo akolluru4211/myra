@@ -12,7 +12,6 @@ import {
   Video, 
   Sparkles, 
   ArrowRight, 
-  TrendingUp, 
   Clock, 
   BarChart3,
   Zap,
@@ -185,7 +184,7 @@ export default function InterviewsHubPage() {
     return (
       <AuthGuard>
         <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center p-6 bg-white">
-          <div className="max-w-md w-full bg-white border border-blue-100/80 p-8 text-center space-y-6 rounded-3xl shadow-[0_10px_30px_rgba(80,90,130,0.06)]">
+          <div className="max-w-md w-full border-blue-100/80 p-8 text-center space-y-6 border-b">
             <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] border border-blue-200 text-[#1E40AF] flex items-center justify-center mx-auto shadow-xs">
               <Lock className="w-7 h-7" />
             </div>
@@ -196,6 +195,9 @@ export default function InterviewsHubPage() {
               <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-2 font-display">
                 Full AI interview studio is for career track (18+)
               </h1>
+              <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("open-myra-copilot", { detail: { prompt: "Help me prepare for a mock interview using my connected profile skills and career goals." } }))} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-800 hover:bg-blue-50">
+                <Sparkles aria-hidden="true" className="size-4" /> Prepare with Myra
+              </button>
               <p className="text-xs text-slate-500 leading-relaxed">
                 Minors practice presentation and verbal clarity inside foundational practice modules.
               </p>
@@ -217,17 +219,13 @@ export default function InterviewsHubPage() {
     <AuthGuard>
       <div className="w-full text-slate-900 font-sans space-y-8 animate-in fade-in duration-300">
         {/* Header */}
-        <div className="p-6 sm:p-8 bg-white border border-blue-100/80 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_10px_30px_rgba(80,90,130,0.06)] relative overflow-hidden">
+        <div className="p-6 sm:p-8 border-blue-100/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border-b">
           <div className="space-y-1">
             <UserGreeting
               context="interview"
             />
           </div>
 
-          <div className="p-3.5 px-4 rounded-2xl bg-[#EFF6FF] border border-blue-200 flex items-center gap-3 text-xs text-[#3730A3] shadow-xs">
-            <TrendingUp className="w-4 h-4 text-[#2563EB] shrink-0" />
-            <p className="font-bold text-sm text-[#1E1B4B]">STAR Evaluation &amp; Speech Calibration</p>
-          </div>
         </div>
 
         {/* Contextual Project Defense Prep Banner */}
@@ -273,31 +271,20 @@ export default function InterviewsHubPage() {
         )}
 
         {/* Primary Hero Action: Start Text Practice (No resume, no mic, no camera needed) */}
-        <div className="p-6 sm:p-8 bg-white border border-neutral-200 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_10px_30px_rgba(80,90,130,0.06)] relative overflow-hidden">
+        <div className="p-6 sm:p-8 border-neutral-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border-b">
           <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-800 bg-[#EFF6FF] border border-blue-200 uppercase tracking-wider font-display">
-                Zero Setup &bull; Text Practice
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-neutral-600 bg-neutral-100 border border-neutral-200">
-                No Resume Needed
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-neutral-600 bg-neutral-100 border border-neutral-200 hidden sm:inline">
-                No Mic / Camera Required
-              </span>
-            </div>
             <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight font-display">
-              Practice interview questions at your own pace
+              Text practice
             </h2>
             <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              Answer 5 targeted technical or behavioral questions from 46 sectors. Get evaluated immediately on relevance, clarity, and role-specific depth with structured STAR feedback.
+              Answer five questions and get immediate feedback. No résumé, mic, or camera needed.
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full md:w-auto">
             <Link
               href={`/interviews/swe?mode=text&sector=${encodeURIComponent(selectedSector)}`}
-              className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-[#EFF6FF]0 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <BookOpen className="w-4 h-4 text-white" />
               <span>Start text practice</span>
@@ -307,7 +294,7 @@ export default function InterviewsHubPage() {
         </div>
 
         {/* 1,000 Questions Bank & 46 Sectors Explorer */}
-        <div className="p-6 sm:p-8 bg-white border border-blue-100/80 rounded-3xl space-y-5 shadow-[0_10px_30px_rgba(80,90,130,0.06)]">
+        <div className="p-6 sm:p-8 border-blue-100/80 space-y-5 border-b">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -370,7 +357,7 @@ export default function InterviewsHubPage() {
         </div>
 
         {/* Resume Step Callout */}
-        <div className="p-4 sm:p-5 bg-white border border-blue-100/80 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[0_10px_30px_rgba(80,90,130,0.06)]">
+        <div className="p-4 sm:p-5 border-blue-100/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-amber-800 bg-[#EFF6FF] border border-blue-200">
               {activeResume ? "Resume Connected" : "Step 1: Resume Required"}
@@ -414,13 +401,13 @@ export default function InterviewsHubPage() {
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Practice Formats
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">Interview Modes</h2>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1 font-display">Interview modes</h2>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {/* Format 1: EdSpeech */}
-            <div className="p-5 sm:p-6 bg-white border border-blue-100/80 rounded-2xl hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group shadow-sm">
+            <div className="p-5 sm:p-6 border-blue-100/80 hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group border-b">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
@@ -442,7 +429,7 @@ export default function InterviewsHubPage() {
             </div>
 
             {/* Format 2: Full Verbal */}
-            <div className="p-5 sm:p-6 bg-white border border-blue-100/80 rounded-2xl hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group shadow-sm">
+            <div className="p-5 sm:p-6 border-blue-100/80 hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group border-b">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
@@ -464,7 +451,7 @@ export default function InterviewsHubPage() {
             </div>
 
             {/* Format 3: Code Reasoning */}
-            <div className="p-5 sm:p-6 bg-white border border-blue-100/80 rounded-2xl hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group shadow-sm">
+            <div className="p-5 sm:p-6 border-blue-100/80 hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group border-b">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center border border-blue-200">
@@ -486,7 +473,7 @@ export default function InterviewsHubPage() {
             </div>
 
             {/* Format 4: Group Discussion */}
-            <div className="p-5 sm:p-6 bg-white border border-blue-100/80 rounded-2xl hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group shadow-sm">
+            <div className="p-5 sm:p-6 border-blue-100/80 hover:border-slate-300 space-y-4 flex flex-col justify-between transition-all group border-b">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center border border-blue-200">
@@ -585,13 +572,13 @@ export default function InterviewsHubPage() {
         </div>
 
         {/* 5. Recorded Sessions & Score History */}
-        <div className="p-6 sm:p-8 bg-white border border-blue-100/80 rounded-3xl space-y-5 shadow-[0_10px_30px_rgba(80,90,130,0.06)]">
+        <div className="p-6 sm:p-8 border-blue-100/80 space-y-5 border-b">
           <div className="flex items-center justify-between border-b border-blue-100 pb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] border border-blue-200 flex items-center justify-center text-[#2563EB]">
                 <BarChart3 className="w-5 h-5" />
               </div>
-              <h2 className="text-xl font-black text-slate-900 font-display">Recorded Interview Sessions</h2>
+              <h2 className="text-xl font-black text-slate-900 font-display">Recorded interviews</h2>
             </div>
             <span className="text-xs font-medium text-slate-500">{sessions.length} Recorded Sessions</span>
           </div>

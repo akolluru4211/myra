@@ -91,7 +91,7 @@ export async function GET(
         },
         userProgress: progressData,
       },
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err: any) {
     console.error("[EdLearn Course Detail Error]:", err);
     return NextResponse.json({ success: false, error: "Failed to retrieve course details" }, { status: 500 });

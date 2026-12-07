@@ -34,16 +34,29 @@ export default function ProblemStatementDetailModal({
   onOpenMyraWithPrompt,
 }: ProblemStatementDetailModalProps) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
   if (!isOpen || !problem) return null;
 
-  const handleCopy = () => {
-    const textToCopy = `PROBLEM: ${problem.title}\nDOMAIN: ${problem.domain} (${problem.difficulty})\nESTIMATED TIME: ${problem.timeEstimate}\n\nSCENARIO & STATEMENT:\n${problem.problemStatement}\n\nFUNCTIONAL REQUIREMENTS:\n${problem.functionalRequirements.map((r, i) => `${i + 1}. ${r}`).join("\n")}\n\nNON-FUNCTIONAL CONSTRAINTS:\n${problem.nonFunctionalConstraints.map((c) => `- ${c}`).join("\n")}\n\nTECH STACK: ${problem.techStack.join(", ")}`;
-    
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(textToCopy);
+  const handleCopy = async () => {
+    const sections: [string, string | string[]][] = [
+      ["Problem statement", problem.problemStatement],
+      ["Solution approach", problem.starterArchitecture],
+      ["Functional requirements", problem.functionalRequirements],
+      ["Constraints", problem.nonFunctionalConstraints],
+      ["Implementation roadmap", problem.suggestedRoadmap.map(step => step.phase + " — " + step.description)],
+      ["Deliverables", problem.deliverables],
+      ["Acceptance criteria", problem.acceptanceCriteria ?? []],
+    ];
+    const overview = `${problem.title}\n${problem.domain} · ${problem.difficulty} · ${problem.timeEstimate}`;
+    const body = sections.filter(([, value]) => value.length).map(([label, value]) =>
+      `${label}\n${Array.isArray(value) ? value.map(item => "- " + item).join("\n") : value}`);
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText([overview, ...body, `Tools: ${problem.techStack.join(", ")}`].join("\n\n"));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopyError(true);
     }
   };
 
@@ -146,6 +159,11 @@ export default function ProblemStatementDetailModal({
             </div>
           </div>
 
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-950">Suggested solution approach</h3>
+            <p className="text-sm leading-relaxed text-slate-700">{problem.starterArchitecture}</p>
+          </section>
+
           {/* Functional Requirements */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -193,6 +211,19 @@ export default function ProblemStatementDetailModal({
             </div>
           </div>
 
+          <section className="space-y-3">
+            <h3 className="text-sm font-semibold text-slate-950">What to submit</h3>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+              {problem.deliverables.map(item => <li key={item}>{item}</li>)}
+            </ul>
+            {Boolean(problem.acceptanceCriteria?.length) && <>
+              <h3 className="text-sm font-semibold text-slate-950">How to verify your solution</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+                {problem.acceptanceCriteria?.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            </>}
+          </section>
+
           {/* Implementation Roadmap */}
           <div className="space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -213,6 +244,7 @@ export default function ProblemStatementDetailModal({
           </div>
         </div>
 
+        {copyError && <p role="alert" className="px-4 py-2 text-sm text-red-700">Unable to copy. You can select the brief text manually.</p>}
         {/* Modal Footer Controls */}
         <div className="p-4 sm:p-5 border-t border-blue-200 bg-[#EFF6FF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <button

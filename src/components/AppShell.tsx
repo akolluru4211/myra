@@ -1,58 +1,48 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { CURRENT_TOS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/types";
 import ReconsentModal from "@/components/legal/ReconsentModal";
 import ModernEdworldNavbar from "@/components/layout/ModernEdworldNavbar";
-import ModernEdworldFooter from "@/components/layout/ModernEdworldFooter";
 import CurvySideDock from "@/components/layout/CurvySideDock";
-import MyraChatbot from "@/components/ai/MyraChatbot";
-import FloatingMyraSignupBuddy from "@/components/auth/FloatingMyraSignupBuddy";
 import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
 import SubscriptionExpiryBanner from "@/components/ui/SubscriptionExpiryBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
 import { cn } from "@/lib/utils";
 
+const MyraChatbot = dynamic(() => import("@/components/ai/MyraChatbot"), { ssr: false });
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [showReconsent, setShowReconsent] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [myraRequest, setMyraRequest] = useState<{ prompt?: string } | null>(null);
 
   const isLandingPage = pathname === "/";
   const isAuthPage =
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/auth/login" ||
+    pathname === "/auth/admin-login" ||
     pathname === "/auth/signup" ||
     pathname?.startsWith("/auth/");
 
-  const isSignupPage = pathname === "/signup" || pathname === "/auth/signup";
   const isMobilePrototype = pathname === "/mobile" || pathname?.startsWith("/mobile/");
   const isAdminPage = pathname === "/admin" || pathname?.startsWith("/admin/");
 
-  const [isSiteLaunched, setIsSiteLaunched] = useState<boolean | null>(null);
-  const [isPreview, setIsPreview] = useState(false);
-
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("preview") === "true") {
-        setIsPreview(true);
-      }
-    }
-
-    if (isLandingPage) {
-      fetch("/api/feature-flags")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          setIsSiteLaunched(Boolean(data?.isSiteLaunched));
-        })
-        .catch(() => setIsSiteLaunched(false));
-    }
-  }, [isLandingPage]);
+    const requestMyra = (event: Event) => {
+      const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt;
+      setMyraRequest((previous) => previous ?? { prompt });
+    };
+    window.addEventListener("open-myra-copilot", requestMyra);
+    return () => window.removeEventListener("open-myra-copilot", requestMyra);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -64,6 +54,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       }
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!user || pathname !== "/dashboard") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("myra") !== "1") return;
+    url.searchParams.delete("myra");
+    window.history.replaceState(window.history.state, "", url);
+    window.dispatchEvent(new CustomEvent("open-myra-copilot"));
+  }, [pathname, user]);
 
   const handleReconsentAccept = async () => {
     setShowReconsent(false);
@@ -83,7 +82,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (isAuthPage) {
     return (
       <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative overflow-hidden selection:bg-[#2563EB] selection:text-white">
-        <div className="relative z-10 w-full min-h-screen flex flex-col justify-center">
+        <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full min-h-screen flex flex-col">
           {children}
         </div>
         <CookieConsentBanner />
@@ -117,8 +116,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-hidden",
-        "bg-white text-black"
+        "student-workspace min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
+        sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-20",
+        "bg-background text-foreground"
       )}
     >
       <a
@@ -129,11 +129,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Curvy Floating Side Navigation Dock for Desktop */}
-      {!isLandingPage && <CurvySideDock />}
+      <CurvySideDock expanded={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
 
       {/* Modern Sticky Glassmorphic Navbar */}
-      <div className={cn("relative z-40", !isLandingPage && "lg:pl-28")}>
-        <ModernEdworldNavbar />
+      <div className="student-header-wrap relative z-40">
+        <ModernEdworldNavbar sidebarVisible={sidebarOpen} />
       </div>
 
       {/* Main Workspace Container */}
@@ -141,21 +141,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         id="main-content"
         tabIndex={-1}
         className={cn(
-          "flex-1 outline-none relative z-10",
+          "flex-1 outline-none relative z-10 has-[[data-page-loading]]:z-auto",
           isLandingPage
             ? "w-full"
-            : "max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 lg:pl-28",
-          Boolean(user && !isLandingPage) && "pb-24 lg:pb-6"
+            : "student-main page-content w-full mx-auto pb-4 sm:pb-8",
+          Boolean(user && !isLandingPage) && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
         )}
       >
         {user && !isLandingPage && <SubscriptionExpiryBanner />}
         {children}
       </main>
 
-      {/* Modern Light Footer (Hidden on mobile when user is signed in with the bottom dock) */}
-      <div className={cn("relative z-20", !isLandingPage && "lg:pl-28", Boolean(user && !isLandingPage) && "hidden lg:block")}>
-        <ModernEdworldFooter />
-      </div>
 
       {/* Mobile Bottom Navigation for Authenticated Users */}
       {user && !isLandingPage && <MobileBottomNav />}
@@ -166,7 +162,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       {/* Floating Smart Career & Study Mentor */}
-      <MyraChatbot />
+      {myraRequest && <MyraChatbot showLauncher={false} initiallyOpen initialPrompt={myraRequest.prompt} />}
 
       {/* Global Privacy & Cookie Consent */}
       <CookieConsentBanner />
@@ -176,3 +172,4 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+

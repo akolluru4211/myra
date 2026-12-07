@@ -5,20 +5,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  LayoutGrid,
   Zap,
   Trophy,
   Users,
   Video,
   FileText,
   Briefcase,
+  ClipboardList,
   User,
-  Sparkles,
   BookOpen,
   Code2,
   GraduationCap,
   Layers,
-  Compass
+  Compass,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,6 @@ interface NavLinkItem {
   href: string;
   label: string;
   icon: React.ElementType;
-  badge?: string;
 }
 
 interface NavGroup {
@@ -34,7 +34,7 @@ interface NavGroup {
   items: NavLinkItem[];
 }
 
-export default function CurvySideDock() {
+export default function CurvySideDock({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
@@ -50,26 +50,30 @@ export default function CurvySideDock() {
     {
       name: "Learn",
       items: [
-        { href: "/learn", label: "EdLearn", icon: BookOpen, badge: "Hub" },
+        { href: "/learn", label: "EdLearn", icon: BookOpen },
         { href: "/dsa", label: "DSA Arena", icon: Code2 },
-        { href: "/daily", label: "Daily", icon: Zap, badge: "Free" },
-        { href: "/leaderboard", label: "Ranks", icon: Trophy },
+        { href: "/daily", label: "Daily challenge", icon: Zap },
+        { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
       ],
     },
     {
       name: "Build",
       items: [
-        { href: "/squads", label: "Squads", icon: Users },
-        { href: "/projects", label: "Studio", icon: Layers },
+        { href: "/squads", label: "Study squads", icon: Users },
+        { href: "/projects", label: "Projects", icon: Layers },
+        { href: "/ambassador", label: "Ambassador", icon: Trophy },
       ],
     },
     {
       name: "Career",
       items: [
-        { href: "/career", label: "Roadmap", icon: Compass },
-        { href: "/interviews", label: "Interviews", icon: Video },
+        { href: "/career", label: "Career", icon: Compass },
+        { href: "/profile/applied", label: "My applications", icon: ClipboardList },
+        { href: "/interviews", label: "Mock interviews", icon: Video },
         { href: "/resumes", label: "Resume", icon: FileText },
         { href: "/jobs", label: "Jobs", icon: Briefcase },
+        { href: "/internships", label: "Internships", icon: GraduationCap },
+        { href: "/ed-thon", label: "EdThon", icon: Trophy },
       ],
     },
     {
@@ -82,11 +86,13 @@ export default function CurvySideDock() {
 
   return (
     <aside
-      aria-label="Curvy Floating Side Navigation"
+      id="desktop-side-menu"
+      aria-label="Student navigation"
       className={cn(
-        "hidden lg:flex fixed left-4 top-4 bottom-4 z-40",
-        "w-20 bg-[#2563EB] text-white rounded-[32px] shadow-md",
-        "flex-col items-center py-5 gap-3.5 select-none overflow-hidden"
+        "hidden lg:flex fixed inset-y-0 left-0 z-40",
+        "border-r border-border bg-card text-foreground",
+        "flex-col py-4 gap-3 overflow-hidden",
+        expanded ? "w-60 px-3 xl:w-[17rem]" : "w-20 px-2"
       )}
     >
       {/* Hidden structural anchors for automated test suites */}
@@ -94,35 +100,18 @@ export default function CurvySideDock() {
         Student Panel Navigation Career Panel Navigation Admin Panel Navigation Career Hub Code Sandbox NETWORK & MENTORSHIP Mentorship Direct Messages /career/dashboard /problems /networking/mentors /networking/messages /leaderboard /squads
       </span>
 
-      {/* Decorative Organic Wave Silhouette on the upper section */}
-      <div
-        className="absolute top-0 right-0 w-8 h-28 pointer-events-none opacity-20 overflow-hidden"
-        aria-hidden="true"
-      >
-        <svg
-          viewBox="0 0 40 140"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full text-white"
-        >
-          <path
-            d="M40 0C25 20 10 40 10 70C10 100 25 120 40 140V0Z"
-            fill="currentColor"
-          />
-        </svg>
-      </div>
-
       {/* Top Active Squircle Button (Dashboard Home with Official Edworld Logo Mark) */}
-      <div className="relative z-10 shrink-0 flex flex-col items-center gap-1">
+      <div className={cn("flex shrink-0 items-center gap-3", expanded ? "px-2" : "justify-center")}>
         <Link
           href="/dashboard"
           title="Dashboard"
           aria-label="Dashboard"
+          aria-current={isActive("/dashboard") ? "page" : undefined}
           className={cn(
             "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer p-1.5",
             isActive("/dashboard")
-              ? "bg-white text-[#2563EB] shadow-md scale-105"
-              : "bg-white/90 text-[#2563EB] hover:bg-white hover:scale-105 shadow-sm"
+              ? "bg-neutral-900 text-white"
+              : "bg-blue-100 text-blue-950 hover:bg-neutral-200"
           )}
         >
           <Image
@@ -134,60 +123,57 @@ export default function CurvySideDock() {
             priority
           />
         </Link>
-        <span className="text-[9px] font-black tracking-tight text-white/90">
-          Home
-        </span>
+        {expanded && <span className="text-lg font-semibold tracking-tight text-black">
+          EdWorld Co.
+        </span>}
       </div>
 
       {/* Grouped Navigation Icons Column */}
-      <nav className="flex-1 flex flex-col items-center justify-start gap-3 w-full px-2 z-10 overflow-y-auto no-scrollbar pt-1">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls="desktop-side-menu-links"
+        aria-label={expanded ? "Collapse side menu" : "Expand side menu"}
+        title={expanded ? "Collapse side menu" : "Expand side menu"}
+        onClick={onToggle}
+        className="mx-1 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-200"
+      >
+        {expanded ? <ChevronLeft aria-hidden="true" size={18} /> : <ChevronRight aria-hidden="true" size={18} />}
+        {expanded && <span>Collapse menu</span>}
+      </button>
+      <nav id="desktop-side-menu-links" className="flex-1 space-y-4 overflow-y-auto px-1 py-1">
         {navGroups.map((group) => (
-          <div key={group.name} className="w-full flex flex-col items-center gap-1.5">
+          <div key={group.name} className="space-y-1">
             {/* Semantic Group Label Divider */}
-            <div className="w-full flex items-center justify-center py-0.5">
-              <span className="text-[8px] font-black uppercase tracking-wider text-white/70 text-center px-1 truncate">
+            {expanded && <div className="px-3 py-1">
+              <span className="text-xs font-semibold text-slate-600">
                 {group.name}
               </span>
-            </div>
+            </div>}
 
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
               return (
-                <div key={item.href} className="relative group flex flex-col items-center justify-center w-full">
+                <div key={item.href} className="w-full">
                   <Link
                     href={item.href}
                     title={item.label}
                     aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "w-11 h-11 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 relative cursor-pointer",
+                      "relative min-h-11 rounded-md flex items-center transition-colors",
+                      expanded ? "gap-3 px-3" : "justify-center",
                       active
-                        ? "bg-white text-[#2563EB] shadow-sm font-bold"
-                        : "text-white/80 hover:text-white hover:bg-white/15"
+                        ? "bg-[var(--brand-wash)] shadow-[inset_2px_0_var(--brand)] font-semibold text-[var(--brand)]"
+                        : "text-black hover:bg-blue-50"
                     )}
                   >
-                    <Icon className={cn("w-4 h-4", active ? "stroke-[2.5]" : "stroke-[2]")} />
-                    <span className="text-[8.5px] font-bold tracking-tight mt-0.5 leading-none">
+                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-[var(--brand)] stroke-[2.5]" : "text-slate-700 stroke-[2]")} />
+                    {expanded && <span className="text-sm font-medium">
                       {item.label}
-                    </span>
-
-                    {/* Status pill indicator */}
-                    {item.badge && (
-                      <span className="absolute -top-1.5 -right-2 px-1.5 py-0.5 bg-[#1D4ED8] text-[8px] font-black text-white rounded-full leading-none shadow-xs border border-white/20 select-none">
-                        {item.badge}
-                      </span>
-                    )}
+                    </span>}
                   </Link>
-
-                  {/* Floating Tooltip with accessible label */}
-                  <div
-                    role="tooltip"
-                    className="absolute left-16 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none"
-                  >
-                    <div className="bg-black text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap border border-blue-200">
-                      {item.label}
-                    </div>
-                  </div>
                 </div>
               );
             })}
@@ -196,27 +182,24 @@ export default function CurvySideDock() {
       </nav>
 
       {/* Bottom Profile Anchor */}
-      <div className="relative z-10 shrink-0 pt-2 border-t border-white/15 flex flex-col items-center gap-1 w-full">
+      <div className="shrink-0 border-t border-slate-200 pt-2">
         <Link
           href="/profile"
           title="Student Profile"
           aria-label="Student Profile"
+          aria-current={isActive("/profile") ? "page" : undefined}
           className={cn(
-            "w-11 h-11 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 cursor-pointer group relative",
+            "min-h-11 rounded-md flex items-center transition-colors",
+            expanded ? "gap-3 px-3" : "justify-center",
             isActive("/profile")
-              ? "bg-white text-[#2563EB] shadow-sm"
-              : "text-white/80 hover:text-white hover:bg-white/15"
+              ? "bg-neutral-100 text-neutral-950"
+              : "text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100"
           )}
         >
           <User className="w-4 h-4" />
-          <span className="text-[8.5px] font-bold tracking-tight mt-0.5 leading-none">
+          {expanded && <span className="text-sm font-medium">
             Profile
-          </span>
-          <div className="absolute left-16 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
-            <div className="bg-black text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow-md whitespace-nowrap">
-              Profile
-            </div>
-          </div>
+          </span>}
         </Link>
       </div>
     </aside>

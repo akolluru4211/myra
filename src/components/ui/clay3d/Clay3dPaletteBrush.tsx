@@ -42,8 +42,8 @@ export default function Clay3dPaletteBrush({ className = "w-12 h-12" }: Clay3dPa
 
           <radialGradient id="paintBlue" cx="35%" cy="30%" r="45%">
             <stop offset="0%" stopColor="#bae6fd" />
-            <stop offset="60%" stopColor="#0ea5e9" />
-            <stop offset="100%" stopColor="#0369a1" />
+            <stop offset="60%" stopColor="#e7bf61" />
+            <stop offset="100%" stopColor="#966b24" />
           </radialGradient>
 
           <radialGradient id="paintPurple" cx="35%" cy="30%" r="45%">

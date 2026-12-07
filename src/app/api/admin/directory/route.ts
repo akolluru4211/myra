@@ -1,83 +1,70 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { resolveStaffClearance } from "@/lib/staff-clearance";
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
 
 export const dynamic = "force-dynamic";
 
+async function directoryAdmin(req: NextRequest) {
+  const session = await resolveVerifiedSession(req.cookies.get("edworld_session")?.value);
+  if (!session) return null;
+  const { rows } = await queryDb<{ id: string; name: string; role: string; is_admin: boolean }>(
+    "SELECT id, name, role, is_admin FROM public.profiles WHERE id = $1", [session.userId]);
+  const profile = rows[0];
+  return profile && (profile.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER"].includes(profile.role)) ? profile : null;
+}
+
 export async function GET(req: NextRequest) {
   try {
-    const actor = await resolveStaffClearance(req);
-    if (!actor) {
-      return NextResponse.json({ success: false, error: "Unauthorized: Staff clearance required." }, { status: 403 });
+    if (!await directoryAdmin(req)) {
+      return NextResponse.json({ success: false, error: "Administrator access required." }, { status: 403 });
     }
-
     const { searchParams } = new URL(req.url);
-    const college = searchParams.get("college");
-    const role = searchParams.get("role");
-    const status = searchParams.get("status"); // active, suspended
-    const search = searchParams.get("search");
-
-    let sql = `
-      SELECT 
-        COALESCE(u.id, p.id) AS id,
-        COALESCE(p.name, u.name, 'Learner') AS name,
-        COALESCE(u.email, p.email, 'No email') AS email,
-        COALESCE(p.institution, 'Unspecified College') AS college,
-        COALESCE(p.grade_level, u.grade, 'Undergraduate') AS degree_year,
-        COALESCE(p.career_stage, u.career_stage, 'college') AS career_stage,
-        COALESCE(p.primary_goal, 'Campus Placements') AS primary_goal,
-        COALESCE(u.is_admin, p.is_admin, false) AS is_admin,
-        COALESCE(p.created_at, u.created_at, NOW()) AS created_at
-      FROM public.users u
-      FULL OUTER JOIN public.profiles p ON u.id = p.id
-      WHERE 1=1
-    `;
-    const params: any[] = [];
-
-    // College staff scoped to their institution
-    if (actor.role === "REVIEWER" && actor.institution) {
-      params.push(actor.institution);
-      sql += ` AND p.institution ILIKE $${params.length}`;
-    } else if (college && college !== "all" && college !== "All") {
-      params.push(`%${college.trim()}%`);
-      sql += ` AND p.institution ILIKE $${params.length}`;
+    const search = searchParams.get("search")?.trim().slice(0, 160) || "";
+    const college = searchParams.get("college")?.trim().slice(0, 160) || "all";
+    const role = searchParams.get("role") || "all";
+    const status = searchParams.get("status") || "all";
+    const page = Number(searchParams.get("page") ?? 1);
+    if (!Number.isInteger(page) || page < 1 || page > 100000 ||
+      !["all", "STUDENT", "ADMIN", "AMBASSADOR"].includes(role) ||
+      !["all", "active", "suspended"].includes(status)) {
+      return NextResponse.json({ success: false, error: "Invalid directory filters." }, { status: 400 });
     }
-
-    if (role && role !== "all") {
-      if (role === "ADMIN" || role === "ADMINISTRATOR") {
-        sql += ` AND (u.is_admin = true OR p.is_admin = true)`;
-      } else if (role === "STUDENT") {
-        sql += ` AND (u.is_admin = false OR u.is_admin IS NULL) AND (p.is_admin = false OR p.is_admin IS NULL)`;
-      }
-    }
-
-    if (search && search.trim()) {
-      params.push(`%${search.trim().toLowerCase()}%`);
-      sql += ` AND (LOWER(COALESCE(p.name, u.name, '')) LIKE $${params.length} OR LOWER(COALESCE(u.email, p.email, '')) LIKE $${params.length} OR LOWER(COALESCE(p.institution, '')) LIKE $${params.length})`;
-    }
-
-    sql += ` ORDER BY COALESCE(u.created_at, p.created_at) DESC LIMIT 100`;
-
-    const { rows } = await queryDb(sql, params);
-
-    return NextResponse.json({
-      success: true,
-      total: rows.length,
-      users: rows.map(r => ({
-        ...r,
-        role: r.is_admin ? "ADMIN" : "STUDENT",
-        is_suspended: false,
-      })),
-    });
-  } catch (err: any) {
-    console.error("[Staff Directory Error]:", err);
-    return NextResponse.json({ success: false, error: "Failed to retrieve student directory" }, { status: 500 });
+    const pageSize = 50;
+    const { rows } = await queryDb(`
+      WITH registrations AS (
+        SELECT COALESCE(au.id, u.id, p.id) AS id, p.id IS NOT NULL AS has_profile,
+          COALESCE(p.name, u.name, au.raw_user_meta_data->>'full_name', 'Learner') AS name,
+          COALESCE(au.email, u.email, p.email, '') AS email,
+          COALESCE(p.institution, '') AS college,
+          COALESCE(p.grade_level, u.grade, '') AS degree_year,
+          COALESCE(p.career_stage, u.career_stage, '') AS career_stage,
+          COALESCE(p.primary_goal, '') AS primary_goal,
+          CASE WHEN p.is_admin = true OR u.is_admin = true OR p.role IN ('ADMIN','SUPER_ADMIN','FOUNDER') THEN 'ADMIN'
+            WHEN p.role = 'AMBASSADOR' THEN 'AMBASSADOR'
+            WHEN p.role IN ('CLIENT','STUDENT') OR p.role IS NULL THEN 'STUDENT'
+            ELSE p.role END AS role,
+          COALESCE(au.banned_until > now(), false) AS is_suspended,
+          COALESCE(au.created_at, u.created_at, p.created_at) AS created_at
+        FROM public.users u FULL JOIN public.profiles p ON p.id = u.id
+        FULL JOIN auth.users au ON au.id = COALESCE(u.id, p.id)
+      )
+      SELECT * FROM registrations
+      WHERE ($1 = '' OR strpos(lower(name), lower($1)) > 0 OR strpos(lower(email), lower($1)) > 0 OR strpos(lower(college), lower($1)) > 0)
+        AND ($2 = 'all' OR strpos(lower(college), lower($2)) > 0)
+        AND ($3 = 'all' OR role = $3)
+        AND ($4 = 'all' OR is_suspended = ($4 = 'suspended'))
+      ORDER BY created_at DESC NULLS LAST, id DESC LIMIT $5 OFFSET $6`,
+      [search, college, role, status, pageSize + 1, (page - 1) * pageSize]);
+    return NextResponse.json({ success: true, users: rows.slice(0, pageSize), hasMore: rows.length > pageSize },
+      { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    return NextResponse.json({ success: false, error: "Unable to load the registration directory." }, { status: 503 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const actor = await resolveStaffClearance(req);
+    const actor = await directoryAdmin(req);
     if (!actor) {
       return NextResponse.json({ success: false, error: "Unauthorized: Staff clearance required." }, { status: 403 });
     }
@@ -115,7 +102,8 @@ export async function POST(req: NextRequest) {
       `SELECT name, institution, grade_level, career_stage, primary_goal FROM public.profiles WHERE id = $1 LIMIT 1`,
       [targetUserId]
     );
-    const previousValues = currentRows[0] || {};
+    if (!currentRows[0]) return NextResponse.json({ success: false, error: "This account has not created a profile yet." }, { status: 404 });
+    const previousValues = currentRows[0];
 
     // Perform updates
     for (const key of attemptedKeys) {

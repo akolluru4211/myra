@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
 import { PublicUserProfile } from "@/lib/types";
 import { formatEdId } from "@/lib/utils";
+import { resolveMyraUser } from "@/lib/ai/myra-session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const currentUserId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId") || null;
+    const currentUserId = await resolveMyraUser(req);
+    if (!currentUserId) {
+      return NextResponse.json({ error: "Sign in to view the member directory." }, { status: 401 });
+    }
     const networkType = (req.nextUrl.searchParams.get("type") || "all").toLowerCase();
     const searchQuery = (req.nextUrl.searchParams.get("query") || "").trim().toLowerCase();
     const limit = Math.min(parseInt(req.nextUrl.searchParams.get("limit") || "50", 10), 100);
@@ -27,22 +31,26 @@ export async function GET(req: NextRequest) {
           blockedUserIds.push(b.blocker_id === currentUserId ? b.blocked_id : b.blocker_id);
         });
       } catch (blockErr) {
-        console.warn("[User Blocks Query Note]:", blockErr);
+        throw blockErr;
       }
     }
 
-    // 2. Query all registered members from profiles joined with users (real data, public, Career track only)
+    // List public adult profiles across all tracks.
     const membersRes = await pool.query(`
       SELECT 
         p.id,
         p.name,
-        p.email,
+        to_jsonb(p)->>'avatar_url' AS avatar_url,
+        CASE WHEN (to_jsonb(p)->>'show_college')::boolean IS DISTINCT FROM false THEN COALESCE(to_jsonb(p)->>'college', to_jsonb(p)->>'institution') END AS college,
+        CASE WHEN (to_jsonb(p)->>'show_college')::boolean IS DISTINCT FROM false THEN to_jsonb(p)->>'degree' END AS degree,
+        CASE WHEN (to_jsonb(p)->>'show_experience')::boolean IS DISTINCT FROM false THEN COALESCE(to_jsonb(p)->>'company', to_jsonb(p)->>'current_company') END AS company,
         p.username,
+        p.age_band,
         p.headline,
         p.bio,
         p.grade_level,
         p.career_stage,
-        p.interests,
+        CASE WHEN (to_jsonb(p)->>'show_skills')::boolean IS DISTINCT FROM false THEN p.interests END AS interests,
         p.is_mentor,
         p.mentor_tags,
         p.is_public,
@@ -54,9 +62,10 @@ export async function GET(req: NextRequest) {
       FROM public.profiles p
       LEFT JOIN public.users u ON u.id = p.id
       WHERE p.is_public = true
-        AND (p.visual_mode = 'career' OR p.visual_mode IS NULL)
         AND (p.career_stage IS NULL OR LOWER(p.career_stage) != 'junior')
-        AND (p.age_band IS NULL OR p.age_band = '18+')
+        AND COALESCE(p.age_band::text, to_jsonb(u)->>'age_band') = '18+'
+        AND (to_jsonb(p)->>'show_in_network')::boolean IS DISTINCT FROM false
+        AND UPPER(COALESCE(to_jsonb(p)->>'visibility', 'PUBLIC')) = 'PUBLIC'
       ORDER BY p.created_at DESC
     `);
 
@@ -64,7 +73,6 @@ export async function GET(req: NextRequest) {
 
     // Filter out current user and blocked users
     const validProfiles = rawProfiles.filter((p: any) => {
-      if (currentUserId && p.id === currentUserId) return false;
       if (blockedUserIds.includes(p.id)) return false;
       return true;
     });
@@ -136,7 +144,7 @@ export async function GET(req: NextRequest) {
       // Parse skills safely from interests JSON array (zero fabricated fallbacks)
       let parsedSkills: string[] = [];
       if (Array.isArray(p.interests)) {
-        parsedSkills = p.interests.map((i: any) => (typeof i === "string" ? i : i.name || i.id)).filter(Boolean);
+        parsedSkills = p.interests.map((i: any) => (typeof i === "string" ? i : i?.name)).filter((skill: unknown) => typeof skill === "string" && Boolean(skill.trim()));
       }
 
       // Compute mutual connections with current user
@@ -163,8 +171,8 @@ export async function GET(req: NextRequest) {
         else if (conn.status === "BLOCKED") connectionStatus = "blocked";
       }
 
-      const displayName = p.name || (p.email ? p.email.split("@")[0].replace(/[^a-zA-Z0-9]/g, " ") : "Member");
-      const displayUsername = p.username || displayName.toLowerCase().replace(/\s+/g, "_");
+      const displayName = p.name || p.username || "Member";
+      const displayUsername = p.username || p.id;
 
       return {
         userId: p.id,
@@ -176,10 +184,10 @@ export async function GET(req: NextRequest) {
         bio: p.bio || undefined,
         role: userType,
         userType,
-        college: p.grade_level || p.grade || undefined,
-        degree: undefined,
+        college: p.college || undefined,
+        degree: p.degree || undefined,
         currentRole: p.headline || undefined,
-        company: undefined,
+        company: p.company || undefined,
         skills: parsedSkills,
         timetable: [],
         isPublic: true,
@@ -235,6 +243,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("[Network Members Exception]:", err);
-    return NextResponse.json({ success: false, error: err.message || "Internal error" }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Member directory unavailable." }, { status: 500 });
   }
 }

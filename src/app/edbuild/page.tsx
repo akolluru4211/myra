@@ -84,6 +84,7 @@ function EdBuildContent() {
   const [enteredKey, setEnteredKey] = useState("");
   const [keyError, setKeyError] = useState<string | null>(null);
   const [isJoiningKey, setIsJoiningKey] = useState(false);
+  const selectedBrief = PROBLEM_STATEMENTS_DATA.find(project => project.id === selectedProblemPreset);
 
   // Cohort invite link state (?cohort=BATCH-XXXXX)
   const [cohortInfo, setCohortInfo] = useState<{
@@ -332,7 +333,7 @@ function EdBuildContent() {
         )}
 
         {/* 1. HERO & ACTION BAR */}
-          <section className="tactile-chassis bg-[#0C101A] border border-white/10 p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden shadow-xl text-white">
+          <section className="edworld-blue-card tactile-chassis  border border-white/10 p-6 sm:p-8 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-5 relative overflow-hidden shadow-xl text-white">
             <div className="space-y-2.5 max-w-2xl relative z-10">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 font-display">
@@ -638,7 +639,7 @@ function EdBuildContent() {
                     </h3>
 
                     {createSuccessData.accessType === "private" && createSuccessData.joinKey && (
-                      <div className="p-5 rounded-2xl bg-[#EFF6FF] border border-blue-200 max-w-sm mx-auto space-y-2.5">
+                      <div className="p-5 border-blue-200 max-w-sm mx-auto space-y-2.5 border-b">
                         <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider block">
                           Your Private Room Join Key
                         </span>
@@ -820,6 +821,16 @@ function EdBuildContent() {
                       </select>
                     </div>
 
+                    {selectedBrief && (
+                      <details className="rounded-lg border border-blue-200 px-3 py-2">
+                        <summary className="cursor-pointer text-sm font-medium text-blue-800">Suggested solution and deliverables</summary>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-700">{selectedBrief.starterArchitecture}</p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                          {selectedBrief.deliverables.map(item => <li key={item}>{item}</li>)}
+                        </ul>
+                      </details>
+                    )}
+
                     {/* Problem Statement Text Area */}
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-black uppercase tracking-wider">
@@ -861,7 +872,7 @@ function EdBuildContent() {
           {/* 5. JOIN WITH PRIVATE KEY MODAL */}
           {isJoinKeyModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-              <div className="bg-white border border-[#BFDBFE] shadow-xl w-full max-w-md overflow-hidden text-black font-sans rounded-3xl">
+              <div className="border-[#BFDBFE] w-full max-w-md overflow-hidden text-black font-sans border-b">
                 <div className="p-5 border-b border-blue-200 flex items-center justify-between bg-[#EFF6FF]">
                   <div className="flex items-center gap-2">
                     <Key className="w-5 h-5 text-[#2563EB]" />

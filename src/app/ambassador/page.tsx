@@ -3,12 +3,10 @@
 export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { 
   Award, 
-  ArrowLeft, 
   CheckCircle2, 
   Clock, 
   AlertCircle, 
@@ -26,13 +24,13 @@ import {
   Flame,
   Sparkles
 } from "lucide-react";
-import EdworldLogo from "@/components/ui/EdworldLogo";
 
 export default function CampusAmbassadorPage() {
   const { user, profile, loading: authLoading } = useAuth();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [application, setApplication] = useState<any>(null);
   const [ambassador, setAmbassador] = useState<any>(null);
 
@@ -52,8 +50,15 @@ export default function CampusAmbassadorPage() {
     if (!user) return;
     try {
       setLoading(true);
-      const res = await fetch(`/api/ambassador/apply?userId=${user.uid}`);
+      setStatusError(null);
+      const res = await fetch("/api/ambassador/apply");
       const data = await res.json();
+      if (!res.ok || !data.success) {
+        setStatusError(res.status === 401 ? "Sign in again to view your application." :
+          data.code === "DATABASE_UNCONFIGURED" ? "The application database is unavailable." :
+          "Could not load your application status.");
+        return;
+      }
       if (data.success) {
         setApplication(data.application);
         setAmbassador(data.ambassador);
@@ -70,6 +75,7 @@ export default function CampusAmbassadorPage() {
         }
       }
     } catch (err) {
+      setStatusError("Could not load your application status.");
       console.warn("Could not load ambassador status:", err);
     } finally {
       setLoading(false);
@@ -99,7 +105,6 @@ export default function CampusAmbassadorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user?.uid,
           studentName: profile?.name || (user as any)?.displayName || "Learner",
           email: user?.email,
           collegeName,
@@ -135,55 +140,25 @@ export default function CampusAmbassadorPage() {
   const isApproved = ambassador && ambassador.is_active;
 
   return (
-    <div className="min-h-screen bg-[#F4F5FA] font-sans text-slate-800 pb-20">
-      {/* Top Header */}
-      <header className="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-2xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors">
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <EdworldLogo className="h-6 w-auto" />
-              <span className="text-base font-black font-display text-slate-900">
-                Campus Ambassador Program
-              </span>
-            </div>
-          </div>
-
-          <Link
-            href="/dashboard"
-            className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
-          >
-            Dashboard
-          </Link>
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Hero Card */}
-        <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-lg space-y-3 relative overflow-hidden">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-white/20 text-white backdrop-blur-xs flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-amber-300" />
-              <span>Campus Leadership Network</span>
-            </span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight text-white leading-tight">
-            Represent EdWorld at Your College &amp; Accelerate Your Career
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-            Lead campus hackathons, host technical workshops, mentor student squads, and earn verified leadership credentials, stipends, and executive mentorship.
-          </p>
-        </div>
+    <div className="mx-auto w-full max-w-5xl pb-12 text-slate-950">
+      <div className="space-y-6">
+        <section className="space-y-3 border-b border-blue-100 pb-6 sm:pb-8">
+          <h1 className="student-page-title">Campus Ambassador</h1>
+          <p className="max-w-prose text-base leading-relaxed text-slate-700">Represent EdWorld on campus and help students connect through local events.</p>
+        </section>
 
         {/* Dynamic State Card: If Approved, Show Ambassador Portal */}
-        {isApproved ? (
+        {loading ? (
+          <p role="status" className="py-5 text-sm text-slate-600">Checking application status…</p>
+        ) : statusError ? (
+          <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-blue-100 py-4">
+            <p className="text-sm text-slate-700">{statusError}</p>
+            <button type="button" onClick={fetchStatus} className="min-h-11 rounded-lg bg-blue-50 px-4 text-sm font-semibold text-blue-800">Retry</button>
+          </div>
+        ) : isApproved ? (
           <div className="space-y-6">
             {/* Ambassador Verified Details */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+            <div className="border-slate-200/80 py-6 space-y-4 border-b">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -225,29 +200,26 @@ export default function CampusAmbassadorPage() {
               </div>
 
               {/* Verified Rewards Metric */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase font-mono">Verified Referrals</div>
+                  <div className="text-sm font-medium text-slate-600">Verified Referrals</div>
                   <div className="text-xl font-black font-display text-slate-900 mt-1">
                     {ambassador.referralCount || 0}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Students enrolled</div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase font-mono">Leadership Tier</div>
+                  <div className="text-sm font-medium text-slate-600">Leadership Tier</div>
                   <div className="text-xl font-black font-display text-indigo-600 mt-1">
                     {ambassador.verified_rewards?.tier || "Bronze"}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Verified standing</div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 col-span-2 sm:col-span-1">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase font-mono">Status</div>
+                  <div className="text-sm font-medium text-slate-600">Status</div>
                   <div className="text-xl font-black font-display text-emerald-600 mt-1">
                     Active
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">In good standing</div>
                 </div>
               </div>
             </div>
@@ -255,7 +227,7 @@ export default function CampusAmbassadorPage() {
             {/* Assigned Tasks & Campus Events */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Tasks */}
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+              <div className="border-slate-200/80 p-5 space-y-3 border-b">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900 font-display">
                   <ListTodo className="w-4 h-4 text-[#5C59E8]" />
                   <span>Assigned Campus Tasks</span>
@@ -277,7 +249,7 @@ export default function CampusAmbassadorPage() {
               </div>
 
               {/* Campus Events */}
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+              <div className="border-slate-200/80 p-5 space-y-3 border-b">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900 font-display">
                   <Calendar className="w-4 h-4 text-amber-500" />
                   <span>Approved Campus Events</span>
@@ -301,7 +273,7 @@ export default function CampusAmbassadorPage() {
           </div>
         ) : (
           /* Application Flow / Status Tracking */
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-2xs space-y-5">
+          <div className="border-slate-200/80 py-6 sm:py-8 space-y-5 border-b">
             {/* Status Display if Application Exists */}
             {application && (
               <div
@@ -345,50 +317,50 @@ export default function CampusAmbassadorPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1 text-xs">
-                    <label className="font-bold text-slate-700">College / University Name *</label>
-                    <input
+                  <div className="space-y-1.5 text-sm">
+                    <label htmlFor="ambassador-college" className="font-bold text-slate-700">College / University Name *</label>
+                    <input id="ambassador-college"
                       type="text"
                       value={collegeName}
                       onChange={(e) => setCollegeName(e.target.value)}
                       required
                       placeholder="e.g. Osmania University"
-                      className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full min-h-11 p-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     />
                   </div>
 
-                  <div className="space-y-1 text-xs">
-                    <label className="font-bold text-slate-700">Degree &amp; Current Academic Year</label>
-                    <input
+                  <div className="space-y-1.5 text-sm">
+                    <label htmlFor="ambassador-degree" className="font-bold text-slate-700">Degree &amp; Current Academic Year</label>
+                    <input id="ambassador-degree"
                       type="text"
                       value={degreeYear}
                       onChange={(e) => setDegreeYear(e.target.value)}
                       placeholder="e.g. B.Tech Computer Science, 3rd Year"
-                      className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full min-h-11 p-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1 text-xs">
-                  <label className="font-bold text-slate-700">Why do you want to be an Ambassador? *</label>
-                  <textarea
+                <div className="space-y-1.5 text-sm">
+                  <label htmlFor="ambassador-motivation" className="font-bold text-slate-700">Why do you want to be an Ambassador? *</label>
+                  <textarea id="ambassador-motivation"
                     value={whyAmbassador}
                     onChange={(e) => setWhyAmbassador(e.target.value)}
                     required
                     rows={3}
                     placeholder="Describe your student leadership experience or passion for peer learning..."
-                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full min-h-11 p-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
 
-                <div className="space-y-1 text-xs">
-                  <label className="font-bold text-slate-700">Relevant Experience (Clubs, Events, Hackathons)</label>
-                  <input
+                <div className="space-y-1.5 text-sm">
+                  <label htmlFor="ambassador-experience" className="font-bold text-slate-700">Relevant Experience (Clubs, Events, Hackathons)</label>
+                  <input id="ambassador-experience"
                     type="text"
                     value={relevantExperience}
                     onChange={(e) => setRelevantExperience(e.target.value)}
                     placeholder="e.g. Technical Club Secretary, GDSC Lead member"
-                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full min-h-11 p-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
 
@@ -408,7 +380,7 @@ export default function CampusAmbassadorPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-2.5 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
+                    className="min-h-11 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? "Submitting..." : application?.status === "changes_requested" ? "Resubmit Application" : "Submit Ambassador Application"}
                   </button>
@@ -417,7 +389,7 @@ export default function CampusAmbassadorPage() {
             )}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

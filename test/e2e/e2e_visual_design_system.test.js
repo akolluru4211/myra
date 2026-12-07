@@ -352,16 +352,8 @@ describe("Tier 2: Global Shell Architecture", () => {
       );
     });
 
-    it("T2.2.4: applies desktop layout offset lg:pl-28 across Navbar, main container, and Footer", () => {
-      assert(
-        appShellSource.includes("lg:pl-28"),
-        "AppShell must apply lg:pl-28 desktop padding to accommodate CurvySideDock"
-      );
-      const matches = appShellSource.match(/lg:pl-28/g);
-      assert(
-        matches && matches.length >= 2,
-        `lg:pl-28 must be applied to offset layout sections (found ${matches ? matches.length : 0})`
-      );
+    it("T2.2.4: offsets the shared workspace for the desktop sidebar", () => {
+      assert(appShellSource.includes("lg:pl-60 xl:pl-[17rem]"));
     });
 
     it("T2.2.5: grants landing page exemption bypassing dock and navbar padding", () => {
@@ -383,37 +375,17 @@ describe("Tier 2: Global Shell Architecture", () => {
   });
 
   describe("2.3 Curvy Floating Side Navigation Dock (src/components/layout/CurvySideDock.tsx)", () => {
-    it("T2.3.1: configures fixed floating desktop dock container classes", () => {
-      assert(
-        sideDockSource.includes("hidden lg:flex"),
-        "CurvySideDock must be hidden on mobile/tablet and visible on desktop (hidden lg:flex)"
-      );
-      assert(
-        sideDockSource.includes("fixed left-4 top-4 bottom-4"),
-        "CurvySideDock must be fixed floating at left-4 top-4 bottom-4"
-      );
-      assert(
-        sideDockSource.includes("w-20"),
-        "CurvySideDock width must be w-20 (80px)"
-      );
+    it("T2.3.1: uses fixed labeled navigation at desktop widths", () => {
+      assert(sideDockSource.includes("hidden lg:flex fixed left-4 top-4 bottom-4"));
+      assert(sideDockSource.includes("w-52 xl:w-60"));
     });
 
-    it("T2.3.2: styles dock with periwinkle background #5C59E8 / bg-periwinkle and organic radius rounded-[32px]", () => {
-      assert(
-        sideDockSource.includes("bg-[#5C59E8]") || sideDockSource.includes("bg-periwinkle") || sideDockSource.includes("bg-[#2563EB]"),
-        "CurvySideDock must use periwinkle background bg-[#5C59E8] or semantic token bg-periwinkle"
-      );
-      assert(
-        sideDockSource.includes("rounded-[32px]"),
-        "CurvySideDock must use organic radius rounded-[32px]"
-      );
-      assert(
-        sideDockSource.includes("shadow-ambient-float") || sideDockSource.includes("shadow-md"),
-        "CurvySideDock must apply shadow-ambient-float drop shadow"
-      );
+    it("T2.3.2: uses a bordered light sidebar", () => {
+      assert(sideDockSource.includes("bg-[#edf5f4]"));
+      assert(sideDockSource.includes("border-[#cfdfdc]"));
     });
 
-    it("T2.3.3: implements active squircle dashboard button (w-12 h-12 rounded-2xl bg-white text-[#5C59E8])", () => {
+    it("T2.3.3: provides a 48px Dashboard link and exposes its active state", () => {
       assert(
         sideDockSource.includes('href="/dashboard"'),
         "CurvySideDock must include Link to /dashboard"
@@ -427,8 +399,8 @@ describe("Tier 2: Global Shell Architecture", () => {
         "Dashboard squircle button must use rounded-2xl border radius"
       );
       assert(
-        sideDockSource.includes("bg-white text-[#5C59E8]") || sideDockSource.includes("bg-white text-[#2563EB]"),
-        "Dashboard squircle button active state must be bg-white text-[#5C59E8]"
+        sideDockSource.includes('aria-current={isActive("/dashboard") ? "page" : undefined}'),
+        "Dashboard must expose its active state"
       );
     });
 
@@ -450,11 +422,9 @@ describe("Tier 2: Global Shell Architecture", () => {
       }
     });
 
-    it("T2.3.5: renders decorative organic wave silhouette SVG element", () => {
-      assert(
-        sideDockSource.includes("<svg") && sideDockSource.includes("M40 0C25 20 10 40 10 70C10 100 25 120 40 140V0Z"),
-        "CurvySideDock must include the organic wave SVG silhouette path"
-      );
+    it("T2.3.5: keeps desktop links readable and scrollable", () => {
+      assert(sideDockSource.includes("overflow-y-auto"));
+      assert(sideDockSource.includes("text-sm font-medium"));
     });
 
     it("T2.3.6: preserves hidden structural test anchor for automated test runners", () => {
@@ -480,8 +450,8 @@ describe("Tier 2: Global Shell Architecture", () => {
         "ModernEdworldNavbar must use light background bg-[#F4F5FA] or bg-canvas"
       );
       assert(
-        navbarSource.includes("border-slate-200") || navbarSource.includes("border-blue-200"),
-        "ModernEdworldNavbar must use subtle border border-slate-200"
+        navbarSource.includes("border-neutral-200"),
+        "ModernEdworldNavbar must use a neutral border"
       );
     });
 
@@ -508,33 +478,18 @@ describe("Tier 2: Global Shell Architecture", () => {
       );
     });
 
-    it("T2.4.3: includes pill search input with <kbd>⌘K</kbd> shortcut badge", () => {
-      assert(
-        navbarSource.includes("Search or type command"),
-        "Navbar must render pill search input with 'Search or type command' placeholder"
-      );
-      assert(
-        navbarSource.includes("<kbd") && navbarSource.includes("⌘K"),
-        "Navbar search input must include keyboard shortcut badge <kbd>⌘K</kbd>"
-      );
+    it("T2.4.3: provides a keyboard-accessible Browse tools button", () => {
+      assert(navbarSource.includes("<span>Browse tools</span>"));
     });
 
-    it("T2.4.4: includes soft lavender action pill (bg-[#EEF0FD] text-[#3730A3])", () => {
-      assert(
-        (navbarSource.includes("bg-[#EEF0FD]") || navbarSource.includes("bg-[#DBEAFE]")) &&
-          (navbarSource.includes("text-[#3730A3]") || navbarSource.includes("text-[#1E40AF]")),
-        "Navbar must render soft lavender secondary pill button with bg-[#EEF0FD] and text-[#3730A3]"
-      );
+    it("T2.4.4: provides a secondary Focus Studio action", () => {
+      assert.match(navbarSource, /href="\/focus"[\s\S]*?<span>Focus Studio<\/span>/);
     });
 
-    it("T2.4.5: solid periwinkle action button dispatches open-myra-copilot CustomEvent", () => {
+    it("T2.4.5: Ask Myra dispatches open-myra-copilot CustomEvent", () => {
       assert(
         navbarSource.includes("Ask Myra"),
         "Navbar must render 'Ask Myra' primary action button"
-      );
-      assert(
-        navbarSource.includes("bg-[#5C59E8]") || navbarSource.includes("bg-periwinkle") || navbarSource.includes("bg-[#2563EB]"),
-        "Ask Myra button must use solid periwinkle background bg-[#5C59E8] or bg-periwinkle"
       );
       assert(
         navbarSource.includes('new CustomEvent("open-myra-copilot")'),
@@ -571,32 +526,14 @@ describe("Tier 3: Cross-Feature Boundary & Layout Clearances", () => {
   const globalsCss = readProjectFile("src/app/globals.css");
 
   describe("3.1 Mathematical Proof of Ergonomic Clearance & Touch Targets", () => {
-    it("T3.1.1: proves dock width (80px) + left offset (16px) total footprint equals 96px", () => {
-      // In Tailwind: w-20 = 20 * 0.25rem = 5rem = 80px (at root 16px font-size)
-      // left-4 = 4 * 0.25rem = 1rem = 16px
-      const dockWidthRem = 20 * 0.25; // 5.0 rem
-      const dockLeftOffsetRem = 4 * 0.25; // 1.0 rem
-      const totalOccupiedWidthRem = dockWidthRem + dockLeftOffsetRem; // 6.0 rem
-      const totalOccupiedPixels = totalOccupiedWidthRem * 16; // 96 px
-
-      assert.strictEqual(dockWidthRem, 5.0, "Dock width w-20 must equate to 5.0 rem");
-      assert.strictEqual(dockLeftOffsetRem, 1.0, "Dock offset left-4 must equate to 1.0 rem");
-      assert.strictEqual(totalOccupiedPixels, 96, "Physical horizontal space occupied by dock must be exactly 96px");
-      assert(sideDockSource.includes("w-20"), "CurvySideDock must declare w-20");
-      assert(sideDockSource.includes("left-4"), "CurvySideDock must declare left-4");
+    it("T3.1.1: uses separate laptop and wide desktop sidebar widths", () => {
+      assert(sideDockSource.includes("w-52 xl:w-60"));
     });
 
-    it("T3.1.2: proves desktop layout offset lg:pl-28 (112px) clears dock with a positive 16px gutter", () => {
-      // In Tailwind: pl-28 = 28 * 0.25rem = 7rem = 112px
-      const desktopOffsetRem = 28 * 0.25; // 7.0 rem
-      const desktopOffsetPixels = desktopOffsetRem * 16; // 112 px
-      const dockFootprintPixels = 96; // from T3.1.1
-      const safetyGutterPixels = desktopOffsetPixels - dockFootprintPixels; // 16 px
-
-      assert.strictEqual(desktopOffsetPixels, 112, "lg:pl-28 must equal 112px");
-      assert.strictEqual(safetyGutterPixels, 16, "Clearance safety gutter must equal 16px (1.0 rem)");
-      assert(safetyGutterPixels > 0, "Desktop offset must strictly exceed dock footprint to prevent overlap");
-      assert(appShellSource.includes("lg:pl-28"), "AppShell must declare lg:pl-28");
+    it("T3.1.2: preserves a 16px gutter next to the sidebar at both widths", () => {
+      assert(appShellSource.includes("lg:pl-60 xl:pl-[17rem]"));
+      assert.equal(240 - 208 - 16, 16);
+      assert.equal(272 - 240 - 16, 16);
     });
 
     it("T3.1.3: mathematically verifies touch targets exceed Apple HIG (>= 44px) and Material 3 guidelines", () => {
@@ -607,7 +544,7 @@ describe("Tier 3: Cross-Feature Boundary & Layout Clearances", () => {
       assert(dashboardTargetPx >= 44, "Dashboard target must be >= 44px");
 
       // 2. CurvySideDock navigation icons: w-11 h-11 = 2.75rem = 44px >= 44px
-      assert(sideDockSource.includes("w-11 h-11"), "CurvySideDock must declare w-11 h-11");
+      assert(sideDockSource.includes("min-h-11"), "Desktop links must be at least 44px tall and fill the sidebar");
       const navTargetPx = 11 * 0.25 * 16;
       assert.strictEqual(navTargetPx, 44);
       assert(navTargetPx >= 44, "Nav item target must be >= 44px");
@@ -652,14 +589,7 @@ describe("Tier 3: Cross-Feature Boundary & Layout Clearances", () => {
         "Ask Myra action button must declare min-h-[44px] or touch-target"
       );
 
-      // Tab switcher links
-      const tabNavIdx = navbarSource.indexOf('aria-label="Primary sections"');
-      assert(tabNavIdx !== -1, "Navbar must contain primary sections tab switcher nav");
-      const tabSlice = navbarSource.slice(tabNavIdx, tabNavIdx + 500);
-      assert(
-        tabSlice.includes("min-h-[44px]") || tabSlice.includes("touch-target"),
-        "Primary tab switchers must declare min-h-[44px] or touch-target"
-      );
+
     });
 
     it("T3.1.4: proves responsive dock cleanly collapses on viewports below 1024px (< lg)", () => {
@@ -695,37 +625,25 @@ describe("Tier 3: Cross-Feature Boundary & Layout Clearances", () => {
       );
     });
 
-    it("T3.2.2: enforces rounded-3xl or 24-32px border radius for elevated containers", () => {
+    it("T3.2.2: uses rounded corners on footer and desktop navigation", () => {
       assert(
         footerSource.includes("rounded-t-3xl"),
         "ModernEdworldFooter must use rounded-t-3xl"
       );
       assert(
-        sideDockSource.includes("rounded-[32px]"),
-        "CurvySideDock must use 32px organic border radius rounded-[32px]"
+        sideDockSource.includes("rounded-2xl"),
+        "Desktop navigation uses rounded corners"
       );
     });
 
-    it("T3.2.3: enforces subtle hairline borders (border-slate-200 or border-indigo-100)", () => {
-      assert(
-        footerSource.includes("border-slate-200/80") || footerSource.includes("border-slate-200") || footerSource.includes("border-blue-200"),
-        "ModernEdworldFooter must use subtle border border-slate-200"
-      );
-      assert(
-        sideDockSource.includes("border-white/15"),
-        "CurvySideDock must use subtle translucent border border-white/15"
-      );
+    it("T3.2.3: uses borders on footers and desktop navigation", () => {
+      assert(footerSource.includes("border-[#cfdfdc]"));
+      assert(sideDockSource.includes("border-[#cfdfdc]"));
     });
 
-    it("T3.2.4: enforces diffused ambient drop shadows (shadow-ambient-card or shadow-ambient-float)", () => {
-      assert(
-        footerSource.includes("shadow-ambient-card") || footerSource.includes("shadow-sm") || footerSource.includes("shadow-md"),
-        "ModernEdworldFooter must use shadow-ambient-card"
-      );
-      assert(
-        sideDockSource.includes("shadow-ambient-float") || sideDockSource.includes("shadow-md"),
-        "CurvySideDock must use shadow-ambient-float"
-      );
+    it("T3.2.4: keeps the sidebar visually separate from the workspace", () => {
+      assert(appShellSource.includes("bg-[#f1f6f5]"));
+      assert(sideDockSource.includes("bg-[#edf5f4]"));
     });
 
     it("T3.2.5: verifies smooth transitions on interactive cards and buttons", () => {
@@ -809,25 +727,10 @@ describe("Tier 4: Visual Design Consistency Sweep", () => {
     );
   });
 
-  it("T4.1.4: audits button color taxonomy across scoped shell components", () => {
+  it("T4.1.4: differentiates primary and secondary navbar actions", () => {
     const navbar = readProjectFile("src/components/layout/ModernEdworldNavbar.tsx");
-    const footer = readProjectFile("src/components/layout/ModernEdworldFooter.tsx");
-
-    // Primary action button uses solid periwinkle #5C59E8 or blue #2563EB or bg-periwinkle
-    assert(
-      navbar.includes("bg-[#5C59E8]") || navbar.includes("bg-periwinkle") || navbar.includes("bg-[#2563EB]"),
-      "Navbar primary action must use periwinkle bg-[#5C59E8] or semantic token bg-periwinkle or blue bg-[#2563EB]"
-    );
-    assert(
-      footer.includes("bg-[#5C59E8]") || footer.includes("bg-periwinkle") || footer.includes("bg-[#2563EB]"),
-      "Footer primary action must use periwinkle bg-[#5C59E8] or semantic token bg-periwinkle or blue bg-[#2563EB]"
-    );
-
-    // Secondary action button uses soft lavender #EEF0FD or blue #DBEAFE
-    assert(
-      navbar.includes("bg-[#EEF0FD]") || navbar.includes("bg-periwinkle-light") || navbar.includes("bg-lavender") || navbar.includes("bg-[#DBEAFE]"),
-      "Navbar secondary action must use lavender bg-[#EEF0FD], bg-[#DBEAFE], or semantic lavender token"
-    );
+    assert.match(navbar, /bg-\[#292825\][^\n]+\s+aria-label="Ask Myra AI Companion"/);
+    assert.match(navbar, /href="\/focus"\s+className="[^"]*bg-\[#efeeeb\]/);
   });
 
   it("T4.1.5: audits high-contrast text typography pairing across light canvas containers", () => {

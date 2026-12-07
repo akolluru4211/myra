@@ -80,7 +80,18 @@ interface AuthContextType {
   sendOtp: (identifier: string, purpose?: "login" | "signup") => Promise<{ success: boolean; maskedIdentifier: string; cooldownSeconds: number; devOtp?: string }>;
   verifyOtp: (identifier: string, otp: string, purpose?: "login" | "signup", metaData?: any) => Promise<{ role: UserRole; redirectUrl: string }>;
   loginWithEmail: (emailOrPhone: string, pass: string) => Promise<{ role: UserRole; redirectUrl: string; careerStage?: CareerStage; onboardingCompleted?: boolean }>;
-  signupWithEmail: (name: string, email: string, pass: string, dob?: string, gradeLevel?: string, phone?: string, careerStage?: CareerStage) => Promise<{ needsEmailVerification?: boolean }>;
+  signupWithEmail: (
+    name: string,
+    email: string,
+    pass: string,
+    otpOrDob?: string,
+    dobOrGrade?: string,
+    gradeOrPhone?: string,
+    phoneOrStage?: string | CareerStage,
+    extraCareerStage?: CareerStage
+  ) => Promise<{ needsEmailVerification?: boolean; userId?: string }>;
+  sessionCheckFailed?: boolean;
+  retrySessionCheck?: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   updateUserPassword: (newPassword: string) => Promise<void>;
@@ -558,17 +569,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     name: string,
     email: string,
     pass: string,
-    dob?: string,
-    gradeLevel?: string,
-    phone?: string,
-    careerStage?: CareerStage
-  ): Promise<{ needsEmailVerification?: boolean }> => {
+    otpOrDob?: string,
+    dobOrGrade?: string,
+    gradeOrPhone?: string,
+    phoneOrStage?: string | CareerStage,
+    extraCareerStage?: CareerStage
+  ): Promise<{ needsEmailVerification?: boolean; userId?: string }> => {
     if (!pass || pass.length < 8) {
       throw new Error("Password must be at least 8 characters long.");
     }
     if (!/[a-zA-Z]/.test(pass) || !/\d/.test(pass)) {
       throw new Error("Password must contain at least one letter and one number.");
     }
+
+    const hasOtpFirst = typeof otpOrDob === "string" && /^\d{6}$/.test(otpOrDob);
+    const otp = hasOtpFirst ? otpOrDob : undefined;
+    const dob = hasOtpFirst ? dobOrGrade : otpOrDob;
+    const gradeLevel = hasOtpFirst ? gradeOrPhone : dobOrGrade;
+    const phone = hasOtpFirst ? (phoneOrStage as string | undefined) : gradeOrPhone;
+    const careerStage = hasOtpFirst ? extraCareerStage : (phoneOrStage as CareerStage | undefined);
 
     setLoading(true);
     try {
@@ -585,6 +604,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         body: JSON.stringify({
           email: cleanEmail,
           password: pass,
+          otp,
           name: name.trim(),
           dob: defaultDob,
           gradeLevel: gradeLevel || "College",
@@ -672,7 +692,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
       }
 
-      return { needsEmailVerification: false };
+      return { needsEmailVerification: false, userId };
     } finally {
       setLoading(false);
     }
@@ -1093,6 +1113,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         canCreateResume,
         canRunMockInterview,
         canApplyToJob,
+        sessionCheckFailed: false,
+        retrySessionCheck: async () => {},
       }}
     >
       {children}

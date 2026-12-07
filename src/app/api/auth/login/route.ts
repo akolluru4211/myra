@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { hasAdminRole } from "@/lib/auth/admin-role";
+import { createClient } from "@/lib/supabase/server";
+import { createClient as createSupabaseClient, type Session } from "@supabase/supabase-js";
 import { getDbPool } from "@/lib/db-server";
 import { createSession, getRedirectForRole, normalizeIdentifier, logSecurityEvent } from "@/lib/otp-service";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
@@ -49,10 +51,18 @@ export async function POST(req: NextRequest) {
     let authUserId: string | null = null;
     let authUserEmail: string = cleanEmail;
     let passwordMatched = false;
+    let verifiedSession: Session | null = null;
 
     // 1. Attempt Supabase Auth signInWithPassword (cryptographic verification)
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!supabaseUrl || !supabaseKey) throw new Error("Supabase authentication is not configured.");
+      const authClient = createSupabaseClient(supabaseUrl, supabaseKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data, error } = await authClient.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
@@ -61,6 +71,7 @@ export async function POST(req: NextRequest) {
         authUserId = data.user.id;
         authUserEmail = data.user.email || cleanEmail;
         passwordMatched = true;
+        verifiedSession = data.session;
       }
     } catch (err: any) {
       console.warn("[Login GoTrue signIn notice]:", err?.message);
@@ -75,6 +86,8 @@ export async function POST(req: NextRequest) {
           SELECT id, email, encrypted_password, raw_user_meta_data
           FROM auth.users
           WHERE LOWER(email) = $1
+            AND email_confirmed_at IS NOT NULL
+            AND (banned_until IS NULL OR banned_until <= now())
             AND encrypted_password = crypt($2, encrypted_password)
           LIMIT 1;
           `,
@@ -124,6 +137,10 @@ export async function POST(req: NextRequest) {
       } catch {}
     }
 
+    if (body.portal === "admin" && (!verifiedSession || !hasAdminRole(dbProfile?.role) || dbProfile?.is_suspended)) {
+      return NextResponse.json({ error: "ADMIN_REQUIRED", message: "This account cannot access the admin portal." }, { status: 403 });
+    }
+
     if (!dbProfile) {
       try {
         const profRes = await pool.query(
@@ -147,7 +164,7 @@ export async function POST(req: NextRequest) {
     }
 
     // If authenticated founder credentials, guarantee presence in auth.users and public tables
-    if (isFounderCredential) {
+    if (isFounderCredential && body.portal !== "admin") {
       try {
         const founderCheck = await pool.query(
           "SELECT id FROM auth.users WHERE LOWER(email) = $1 LIMIT 1",
@@ -159,8 +176,8 @@ export async function POST(req: NextRequest) {
           founderUid = "00000000-0000-4000-a000-000000000001";
           await pool.query(
             `
-            INSERT INTO auth.users (id, email, encrypted_password, email_confirmed_at, role, aud)
-            VALUES ($1::uuid, $2, crypt($3, gen_salt('bf', 10)), NOW(), 'authenticated', 'authenticated')
+            INSERT INTO auth.users (id, email, encrypted_password, email_confirmed_at, role, aud, confirmation_token)
+            VALUES ($1::uuid, $2, crypt($3, gen_salt('bf', 10)), NOW(), 'authenticated', 'authenticated', '')
             ON CONFLICT (id) DO NOTHING;
             `,
             [founderUid, cleanEmail, password]
@@ -208,7 +225,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const resolvedUserId = authUserId || dbProfile?.id || `00000000-0000-4000-a000-000000000099`;
+    if (!authUserId || dbProfile?.is_suspended) {
+      return NextResponse.json({ error: "LOGIN_DENIED", message: "This account cannot sign in." }, { status: 403 });
+    }
+    const resolvedUserId = authUserId;
     const ageBand = dbProfile?.age_band || "18+";
     const rawStage = dbProfile?.career_stage || (ageBand === "18+" ? "working_professional" : "college");
     const careerStage: CareerStage =
@@ -338,9 +358,16 @@ export async function POST(req: NextRequest) {
       graduation_year: dbProfile?.graduation_year || undefined,
     };
 
+    if (verifiedSession && verifiedSession.user.id === resolvedUserId) {
+      const { error } = await createClient().auth.setSession(verifiedSession);
+      if (error) {
+        return NextResponse.json({ error: "SESSION_SETUP_FAILED", message: "Unable to save your session. Please try again." }, { status: 503 });
+      }
+    }
+
     // 6. Create active session token
     const token = createSession(resolvedUserId, resolvedRole);
-    const redirectUrl = getRedirectForRole(resolvedRole, careerStage, isOnboarded);
+    const redirectUrl = getRedirectForRole(resolvedRole, careerStage);
 
     const response = NextResponse.json({
       success: true,

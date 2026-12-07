@@ -85,7 +85,7 @@ export default function DsaCurriculumHubPage() {
     return (
       <AuthGuard>
         <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center p-6 font-sans">
-          <div className="max-w-md w-full bg-[#EFF6FF] border border-[#BFDBFE] text-black p-8 text-center space-y-6 rounded-3xl shadow-sm">
+          <div className="max-w-md w-full border-[#BFDBFE] text-black p-8 text-center space-y-6 border-b">
             <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center mx-auto shadow-2xs border border-blue-200">
               <Lock className="w-7 h-7" />
             </div>
@@ -128,18 +128,18 @@ export default function DsaCurriculumHubPage() {
     <AuthGuard>
       <div className="w-full text-black font-sans space-y-6 animate-in fade-in duration-200">
         {/* Header Banner */}
-        <div className="p-6 sm:p-8 bg-[#EFF6FF] border border-[#BFDBFE] text-black flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-3xl shadow-sm">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-blue-100 py-5 md:flex-row md:items-center">
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight font-display">
-              Data Structures &amp; Algorithms Studio
+              Data Structures &amp; Algorithms
             </h1>
             <p className="text-xs sm:text-sm text-slate-700 font-normal">
-              Essential DSA topics with interactive step-through visualizers and prediction drills.
+              Explore algorithms step by step, then test what you learned.
             </p>
           </div>
 
           {/* Quick Metrics Capsule */}
-          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-2 sm:gap-4 bg-white border border-[#BFDBFE] p-3.5 rounded-2xl shadow-2xs">
+          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-2 sm:gap-4 border-[#BFDBFE] p-3.5 border-b">
             <div className="text-center px-2 sm:px-3 border-r border-blue-100">
               <span className="text-lg sm:text-2xl font-bold text-black tabular-nums">
                 {completedCount}/{topics.length || 20}
@@ -156,7 +156,7 @@ export default function DsaCurriculumHubPage() {
               <span className="text-lg sm:text-2xl font-bold text-blue-700 tabular-nums">
                 {inProgressCount}
               </span>
-              <span className="text-xs text-slate-600 block font-medium">In flight</span>
+              <span className="text-xs text-slate-600 block font-medium">In progress</span>
             </div>
           </div>
         </div>
@@ -170,14 +170,14 @@ export default function DsaCurriculumHubPage() {
               <button
                 key={tier}
                 type="button"
-                onClick={() => setSelectedTier(tier)}
+                aria-pressed={selectedTier === tier} onClick={() => setSelectedTier(tier)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer whitespace-nowrap ${
                   selectedTier === tier
                     ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
                     : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200"
                 }`}
               >
-                {tier === "All" ? "All Tiers (20)" : `${tier}`}
+                {tier}
               </button>
             ))}
           </div>

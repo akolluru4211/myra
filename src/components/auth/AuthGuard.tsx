@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { UserRole } from "@/lib/types";
-import AuthLoadingScreen from "@/components/ui/AuthLoadingScreen";
+import PageLoadingScreen from "@/components/ui/PageLoadingScreen";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -19,17 +19,15 @@ export default function AuthGuard({
 }: AuthGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, profile, role, loading } = useAuth();
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const { user, profile, role, loading, sessionCheckFailed, retrySessionCheck } = useAuth();
 
-  useEffect(() => {
-    if (loading) return;
+  const destination = (() => {
+    if (loading || (requireAuth && sessionCheckFailed)) return null;
 
     // 1. Not Authenticated
     if (requireAuth && !user) {
       const redirectUrl = pathname ? `?redirectUrl=${encodeURIComponent(pathname)}` : "";
-      router.replace(`/auth/login${redirectUrl}`);
-      return;
+      return `/auth/login${redirectUrl}`;
     }
 
     // 2. Role-Based Access Control (RBAC) Verification
@@ -47,36 +45,37 @@ export default function AuthGuard({
                 else if (currentRole === "COLLEGE_ADMIN" || currentRole === "PLACEMENT_OFFICER") targetPortal = "/colleges";
         else if (currentRole === "ADMIN" || currentRole === "SUPER_ADMIN") targetPortal = "/admin";
 
-        router.replace(targetPortal);
-        return;
+        return targetPortal;
       }
     }
 
-    // 3. Strict Onboarding Gate: If user has not completed onboarding, do not allow into dashboard!
-    const currentRole = role || "CLIENT";
-    const isStandardUser = currentRole === "CLIENT";
     const isOnboardingPage = pathname === "/onboarding" || pathname?.startsWith("/onboarding/");
-
-    if (requireAuth && user && isStandardUser) {
-      const isOnboarded = Boolean(profile?.onboarding_completed);
-      
-      if (!isOnboarded && !isOnboardingPage) {
-        router.replace("/onboarding");
-        return;
-      }
-
-      if (isOnboarded && isOnboardingPage) {
-        router.replace("/dashboard");
-        return;
-      }
+    if (requireAuth && user && (!role || role === "CLIENT") && profile?.onboarding_completed && isOnboardingPage) {
+      return "/dashboard";
     }
 
-    // 4. User is authenticated and authorized
-    setIsAuthorized(true);
-  }, [user, profile, role, loading, pathname, allowedRoles, requireAuth, router]);
+    return null;
+  })();
 
-  if (loading || !isAuthorized) {
-    return <AuthLoadingScreen message={loading ? "Checking session..." : "Verifying permissions..."} />;
+  useEffect(() => {
+    if (destination) router.replace(destination);
+  }, [destination, router]);
+
+  if (requireAuth && sessionCheckFailed) {
+    return (
+      <main className="grid min-h-[50vh] place-items-center p-6 text-center">
+        <div>
+          <p role="alert" className="text-slate-700">We couldn’t verify your session. Try again in a moment.</p>
+          <button onClick={retrySessionCheck} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 font-medium text-white">
+            Retry
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  if (loading || destination) {
+    return <PageLoadingScreen />;
   }
 
   return <>{children}</>;

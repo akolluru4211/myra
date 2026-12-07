@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category"); // 'study_material' | 'certificate' | 'all'
 
-    let query = supabase
+    let query = edMailDb()
       .from("edmail_documents")
       .select("*")
       .eq("user_id", userId)
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     } = body;
 
     // Verify student mailbox
-    const { data: mailbox } = await supabase
+    const { data: mailbox } = await edMailDb()
       .from("edmail_mailboxes")
       .select("id, storage_used_bytes, storage_quota_bytes")
       .eq("user_id", userId)
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Storage quota exceeded (512 MB limit). Please delete older files to free space." }, { status: 413 });
     }
 
-    const { data: document, error } = await supabase
+    const { data: document, error } = await edMailDb()
       .from("edmail_documents")
       .insert({
         mailbox_id: mailbox.id,
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
 
     // Update storage usage
     if (byteSize > 0) {
-      await supabase
+      await edMailDb()
         .from("edmail_mailboxes")
         .update({
           storage_used_bytes: mailbox.storage_used_bytes + byteSize,
@@ -142,7 +142,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Document ID is required" }, { status: 400 });
     }
 
-    const { data: doc } = await supabase
+    const { data: doc } = await edMailDb()
       .from("edmail_documents")
       .select("id, mailbox_id, byte_size")
       .eq("id", documentId)
@@ -153,7 +153,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Document not found or unauthorized" }, { status: 404 });
     }
 
-    await supabase
+    await edMailDb()
       .from("edmail_documents")
       .delete()
       .eq("id", documentId)
@@ -161,14 +161,14 @@ export async function DELETE(req: NextRequest) {
 
     // Reclaim storage space
     if (doc.byte_size > 0) {
-      const { data: box } = await supabase
+      const { data: box } = await edMailDb()
         .from("edmail_mailboxes")
         .select("storage_used_bytes")
         .eq("id", doc.mailbox_id)
         .single();
 
       if (box) {
-        await supabase
+        await edMailDb()
           .from("edmail_mailboxes")
           .update({
             storage_used_bytes: Math.max(0, box.storage_used_bytes - doc.byte_size),

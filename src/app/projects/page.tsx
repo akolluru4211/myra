@@ -25,21 +25,15 @@ import {
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useAuth } from "@/lib/auth-context";
 import { 
-  PROBLEM_STATEMENTS_DATA, 
+  PROBLEM_STATEMENTS_DATA,
+  PROBLEM_DOMAINS,
   ProblemStatement, 
   ProblemDomain, 
   ProblemDifficulty 
 } from "@/lib/projects/problem-statements-data";
 import ProblemStatementDetailModal from "@/components/project/ProblemStatementDetailModal";
 
-const ALL_DOMAINS: ("All" | ProblemDomain)[] = [
-  "All",
-  "Distributed Systems",
-  "AI & Machine Learning",
-  "Full-Stack Web",
-  "DevOps & Cloud",
-  "FinTech & Data",
-];
+const ALL_DOMAINS = ["All", ...PROBLEM_DOMAINS] as const;
 
 const ALL_DIFFICULTIES: ("All" | ProblemDifficulty)[] = [
   "All",
@@ -83,7 +77,10 @@ export default function ProjectStudioPage() {
         const matchesIndustry = problem.industryRelevance.toLowerCase().includes(query);
         const matchesSponsor = problem.companySponsor?.name.toLowerCase().includes(query) || problem.companySponsor?.hiringTrack.toLowerCase().includes(query);
 
-        if (!matchesTitle && !matchesSummary && !matchesStatement && !matchesTech && !matchesIndustry && !matchesSponsor) {
+        const matchesSolution = [problem.domain, problem.starterArchitecture, ...(problem.acceptanceCriteria ?? [])]
+          .some(value => value.toLowerCase().includes(query));
+
+        if (!matchesTitle && !matchesSummary && !matchesStatement && !matchesTech && !matchesIndustry && !matchesSponsor && !matchesSolution) {
           return false;
         }
       }
@@ -137,22 +134,16 @@ export default function ProjectStudioPage() {
   return (
     <AuthGuard>
       <div className="min-h-screen text-slate-100 font-sans pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6 animate-in fade-in duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 animate-in fade-in duration-200">
           
           {/* 1. HEADER */}
-          <section className="tactile-chassis bg-[#0C101A] border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl rounded-2xl">
+          <section className="edworld-blue-card tactile-chassis  border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl rounded-2xl">
             <div className="space-y-1.5 max-w-3xl">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                  Project Studio &bull; Capstone Track
-                </span>
-                <span className="text-xs text-slate-300 font-medium">Real-World Engineering Challenges</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-white font-display tracking-tight">
-                Industry Problem Statements
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Project studio
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                Filter and inspect real-world production engineering briefs. Build verifiable proof-of-work capstones tailored to high-tier software engineering, AI, and distributed systems roles.
+              <p className="text-sm leading-relaxed text-slate-700">
+                Find an engineering brief and build a capstone for your portfolio.
               </p>
             </div>
 
@@ -163,27 +154,27 @@ export default function ProjectStudioPage() {
                 className="liquid-btn-primary text-xs font-semibold py-2.5 px-4 shadow-sm inline-flex items-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Recommend with Myra</span>
+                <span>Ask Myra for a project</span>
               </button>
             </div>
           </section>
 
           {/* 2. TOP SEARCH & FILTER BAR */}
-          <section className="tactile-chassis bg-[#0C101A] border border-white/10 p-5 sm:p-6 space-y-4 shadow-lg rounded-2xl">
+          <section className="space-y-4 border-b border-border pb-5">
             
             {/* Primary Search Input */}
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search problem statements by keyword, technology, or scenario (e.g. Redis, RAG, Kafka, Rate Limiter)..."
+                aria-label="Search project briefs" placeholder="Search by topic or technology"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-[#0F1422] border border-white/15 text-white placeholder-slate-500 rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
               />
               {searchQuery && (
                 <button
-                  onClick={() => setSearchQuery("")}
+                  type="button" aria-label="Clear project search" onClick={() => setSearchQuery("")}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -477,7 +468,7 @@ export default function ProjectStudioPage() {
           </section>
 
           {/* 4. FOOTER GUIDANCE BANNER */}
-          <section className="p-5 sm:p-6 tactile-chassis bg-[#0C101A] border border-white/10 rounded-2xl text-xs text-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <section className="border-t border-border py-4 text-sm text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-slate-300">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>All problem statements are calibrated to real-world production engineering architectures.</span>
@@ -495,6 +486,7 @@ export default function ProjectStudioPage() {
 
         {/* 5. INTERACTIVE PROBLEM STATEMENT DETAIL MODAL */}
         <ProblemStatementDetailModal
+          key={isModalOpen ? activeProblem?.id : "closed"}
           problem={activeProblem}
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}

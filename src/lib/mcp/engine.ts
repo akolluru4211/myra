@@ -9,6 +9,8 @@ import { developerTools } from "./tools/developer";
 import { claudeMCPTools } from "./tools/claude-tools";
 import { careerTools } from "./tools/career";
 import { resendTools } from "./tools/resend";
+import { leetcodeTools } from "./tools/leetcode";
+import { professionalProfileTools } from "./tools/professional-profiles";
 import { recordAuditLog } from "@/lib/audit-logger";
 import { RoleType } from "@/lib/server-role-guard";
 
@@ -23,7 +25,9 @@ export const ALL_MCP_TOOLS: MCPToolDefinition[] = [
   ...founderTools,
   ...collegeTools,
   ...adminTools,
-  ...resendTools
+  ...resendTools,
+  ...leetcodeTools,
+  ...professionalProfileTools
 ];
 
 // Map by tool name for O(1) lookup

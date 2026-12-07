@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
-import { queryDb } from "@/lib/db-server";
+import { getDbPool } from "@/lib/db-server";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 import crypto from "crypto";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { courseSlug, submissionTextOrCode, complexityExplanation = "", studentName = "Learner" } = body;
+    const { courseSlug, submissionTextOrCode, complexityExplanation = "" } = body;
 
     if (!courseSlug || !submissionTextOrCode) {
       return NextResponse.json({ success: false, error: "Course slug and submission are required" }, { status: 400 });
@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     const userId = await resolveMyraUser(req);
+    if (!userId) return NextResponse.json({ success: false, error: "Sign in to submit your capstone." }, { status: 401 });
     const capstone = course.capstone;
 
     // Automated grading evaluation
@@ -58,15 +59,41 @@ export async function POST(req: NextRequest) {
     let certificateCode = null;
 
     if (hasPassed) {
-      feedbackItems.push("🎉 Congratulations! Your capstone project meets all industry rubric standards.");
+      feedbackItems.push("🎉 Congratulations! Your submission reached the passing score for this course.");
 
-      // Safe, idempotent certificate generation
+      // Serialize issuance for the same student and reuse any existing credential.
       const randomSuffix = crypto.randomBytes(3).toString("hex").toUpperCase();
       certificateCode = `EDW-CERT-${new Date().getFullYear()}-${randomSuffix}`;
       const verificationHash = crypto.createHash("sha256").update(`${certificateCode}:${userId}:${course.slug}:${earnedScore}`).digest("hex");
 
+      const client = await Promise.resolve().then(() => getDbPool().connect()).catch((error) => {
+        console.error("Certificate database unavailable", error);
+        return null;
+      });
+      if (!client) return NextResponse.json({ success: false, error: "The certificate database is unavailable." }, { status: 503 });
       try {
-        const certRes = await queryDb(
+        await client.query("BEGIN");
+        const profile = await client.query<{ name: string | null }>("SELECT name FROM public.profiles WHERE id = $1 FOR UPDATE", [userId]);
+        const studentName = profile.rows[0]?.name?.trim();
+        if (!studentName) {
+          await client.query("ROLLBACK");
+          return NextResponse.json({ success: false, error: "Add your name to your profile before requesting a certificate." }, { status: 409 });
+        }
+        const existing = await client.query("SELECT id, certificate_code, recipient_name, course_title, course_slug, course_category, score_percentage, passed, verification_hash, issued_at FROM public.course_certificates WHERE user_id = $1 AND course_slug = $2 AND passed = true ORDER BY issued_at DESC LIMIT 1", [userId, course.slug]);
+        let courseId: string | undefined;
+        if (!existing.rows.length) {
+          const courseRecord = await client.query<{ id: string }>(
+            `INSERT INTO public.courses (slug, title, tagline, category)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (slug) DO UPDATE SET slug = EXCLUDED.slug
+             RETURNING id`,
+            [course.slug, course.title, course.tagline, course.track]
+          );
+          courseId = courseRecord.rows[0]?.id;
+          if (!courseId) throw new Error("Course record is unavailable.");
+        }
+
+        const certRes = existing.rows.length ? existing : await client.query(
           `INSERT INTO public.course_certificates (
             certificate_code, user_id, recipient_name, course_id, course_title, course_slug,
             course_category, score_percentage, passed, verification_hash, issued_at, metadata
@@ -75,9 +102,9 @@ export async function POST(req: NextRequest) {
                     course_category, score_percentage, passed, verification_hash, issued_at`,
           [
             certificateCode,
-            userId || null,
+            userId,
             studentName,
-            course.slug,
+            courseId,
             course.title,
             course.slug,
             course.track,
@@ -91,15 +118,16 @@ export async function POST(req: NextRequest) {
           ]
         );
         certificateData = certRes.rows[0];
+        certificateCode = certificateData.certificate_code;
 
         // Also add certificate to Student Record if user is logged in
         if (userId) {
-          await queryDb(
+          await client.query(
             `INSERT INTO public.student_certificates (
               user_id, title, issuer, issue_date, credential_id, verification_url,
               is_verified, verified_by, source, created_at, updated_at
-            ) VALUES ($1, $2, $3, NOW(), $4, $5, true, $6, 'edworld_issued', NOW(), NOW())
-            ON CONFLICT DO NOTHING`,
+            ) SELECT $1, $2, $3, NOW(), $4, $5, true, $6, 'edworld_issued', NOW(), NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM public.student_certificates WHERE user_id = $1 AND credential_id = $4)`,
             [
               userId,
               `${course.title} Capstone Credential`,
@@ -111,16 +139,21 @@ export async function POST(req: NextRequest) {
           );
 
           // Update user's course progress to passed
-          await queryDb(
+          await client.query(
             `INSERT INTO public.edlearn_progress (user_id, course_slug, capstone_status, capstone_grade, updated_at)
              VALUES ($1, $2, 'passed', $3, NOW())
              ON CONFLICT (user_id, course_slug)
              DO UPDATE SET capstone_status = 'passed', capstone_grade = $3, updated_at = NOW()`,
-            [userId, course.slug, JSON.stringify({ score: earnedScore, passed: true, certificateCode })]
+            [userId, course.slug, JSON.stringify({ score: certificateData.score_percentage, passed: true, certificateCode })]
           );
         }
+        await client.query("COMMIT");
       } catch (dbErr) {
+        await client.query("ROLLBACK").catch(() => undefined);
         console.warn("DB error recording certificate:", dbErr);
+        return NextResponse.json({ success: false, error: "Your certificate couldn’t be saved. Try again." }, { status: 503 });
+      } finally {
+        client.release();
       }
     } else {
       feedbackItems.push("Your submission is partial or missing key rubric deliverables. Please review the failed test deliverables below, revise your solution, and resubmit.");

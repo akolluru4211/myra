@@ -16,17 +16,20 @@ export interface RagChunk {
   text: string;
 }
 
+const STOP_WORDS = new Set(["the", "and", "how", "what", "can", "why", "who", "for", "with", "this", "that"]);
+
 export class MyraRagRetriever {
+  private static searchableText = new WeakMap<RagChunk, { title: string; text: string }>();
   private static cachedChunks: RagChunk[] | null = null;
   private static lastLoaded = 0;
 
   public static loadChunks(): RagChunk[] {
     const indexPath = path.join(process.cwd(), "rag", "index", "chunks.jsonl");
-    if (!fs.existsSync(indexPath)) return [];
 
     try {
-      const stats = fs.statSync(indexPath);
-      if (this.cachedChunks && this.lastLoaded >= stats.mtimeMs) {
+      const stats = fs.statSync(indexPath, { throwIfNoEntry: false });
+      if (!stats) return [];
+      if (this.cachedChunks && this.lastLoaded === stats.mtimeMs) {
         return this.cachedChunks;
       }
 
@@ -53,13 +56,11 @@ export class MyraRagRetriever {
     const chunks = this.loadChunks();
     if (!chunks.length || !query.trim()) return [];
 
-    // Filter query tokens (3+ chars, ignore common noise)
-    const stopWords = new Set(["the", "and", "how", "what", "can", "why", "who", "for", "with", "this", "that"]);
     const queryTokens = query
       .toLowerCase()
       .replace(/[^\w\s]/g, " ")
       .split(/\s+/)
-      .filter((t) => t.length > 2 && !stopWords.has(t));
+      .filter((t) => t.length > 2 && !STOP_WORDS.has(t));
 
     if (!queryTokens.length) return [];
 
@@ -67,12 +68,15 @@ export class MyraRagRetriever {
 
     for (const chunk of chunks) {
       let score = 0;
-      const titleLower = chunk.title.toLowerCase();
-      const textLower = chunk.text.toLowerCase();
+      let searchable = this.searchableText.get(chunk);
+      if (!searchable) {
+        searchable = { title: chunk.title.toLowerCase(), text: chunk.text.toLowerCase() };
+        this.searchableText.set(chunk, searchable);
+      }
 
       for (const tok of queryTokens) {
-        if (titleLower.includes(tok)) score += 3.0; // Higher weight for title / file name
-        if (textLower.includes(tok)) score += 1.0;
+        if (searchable.title.includes(tok)) score += 3.0; // Higher weight for title / file name
+        if (searchable.text.includes(tok)) score += 1.0;
       }
 
       if (score > 0) {

@@ -1,33 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ToastProvider } from "@/lib/toast-context";
 import AppShell from "@/components/AppShell";
+import OfflineNotice from "@/components/ui/OfflineNotice";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-  weight: ["600", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: "../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
   variable: "--font-mono",
   display: "swap",
-  weight: ["400", "500", "600"],
+  weight: "100 800",
 });
 
+// The page CSP uses a per-request nonce, so HTML must render per request.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0a0a0a",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -66,10 +56,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico" },
       { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/icon.png",
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
@@ -103,11 +93,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} scroll-smooth font-sans`}>
-      <body className="min-h-screen flex flex-col bg-white text-black antialiased selection:bg-[#2563EB] selection:text-white">
+    <html lang="en" className={`${jetbrainsMono.variable} scroll-smooth font-sans`}>
+      <body className="min-h-screen flex flex-col bg-background text-foreground antialiased">
         <AuthProvider>
           <ToastProvider>
             <AppShell>{children}</AppShell>
+            <OfflineNotice />
           </ToastProvider>
         </AuthProvider>
       </body>

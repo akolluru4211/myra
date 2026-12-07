@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { lessonVisuals } from "@/lib/learn/visual-courses";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -42,6 +43,7 @@ export default function LessonWorkspacePage() {
 
   // Myra Tutoring State
   const [hintLevel, setHintLevel] = useState(1);
+  const [actionError, setActionError] = useState("");
   const [tutorReply, setTutorReply] = useState<string | null>(null);
   const [tutorLoading, setTutorLoading] = useState(false);
 
@@ -96,11 +98,13 @@ export default function LessonWorkspacePage() {
   const handleRunPractice = async () => {
     if (!activeLesson) return;
     try {
+      setActionError("");
       setEvaluating(true);
       setExecResult(null);
 
       const res = await fetch("/api/edlearn/practice/submit", {
         method: "POST",
+        signal: AbortSignal.timeout(15_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           courseSlug: slug,
@@ -110,13 +114,14 @@ export default function LessonWorkspacePage() {
       });
 
       const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Practice couldn’t run.");
       setExecResult(data);
       if (data.passed) {
         setCompletedLessons((prev) => Array.from(new Set([...prev, activeLesson.id])));
       }
       setMobileTab("feedback");
     } catch (err) {
-      console.warn("Practice run error:", err);
+      setActionError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
       setEvaluating(false);
     }
@@ -125,11 +130,13 @@ export default function LessonWorkspacePage() {
   // Call Myra Tutor Actions
   const handleAskMyra = async (actionType: "give_hint" | "explain_mistake" | "suggest_next") => {
     try {
+      setActionError("");
       setTutorLoading(true);
       setTutorReply(null);
 
       const res = await fetch("/api/edlearn/tutor", {
         method: "POST",
+        signal: AbortSignal.timeout(15_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           actionType,
@@ -141,6 +148,7 @@ export default function LessonWorkspacePage() {
       });
 
       const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Myra couldn’t load a hint.");
       if (data.success) {
         setTutorReply(data.reply);
         if (actionType === "give_hint") {
@@ -149,7 +157,7 @@ export default function LessonWorkspacePage() {
         setMobileTab("hints");
       }
     } catch (err) {
-      console.warn("Myra tutor error:", err);
+      setActionError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
       setTutorLoading(false);
     }
@@ -158,28 +166,30 @@ export default function LessonWorkspacePage() {
   // Submit Capstone Project
   const handleSubmitCapstone = async () => {
     try {
+      setActionError("");
       setEvaluating(true);
       setCapstoneResult(null);
 
       const res = await fetch("/api/edlearn/capstones/submit", {
         method: "POST",
+        signal: AbortSignal.timeout(15_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           courseSlug: slug,
           submissionTextOrCode: capstoneCode,
           complexityExplanation: complexityText,
-          studentName: "Adarsh",
         }),
       });
 
       const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Submission couldn’t be saved.");
       setCapstoneResult(data);
 
       if (data.passed && data.certificateCode) {
         setCertificateData({
           id: data.certificate?.id || data.certificateCode,
           certificate_code: data.certificateCode,
-          recipient_name: "Adarsh",
+          recipient_name: data.certificate?.recipient_name || "Learner",
           course_title: course.title,
           course_category: course.track,
           score_percentage: data.score,
@@ -188,7 +198,7 @@ export default function LessonWorkspacePage() {
         });
       }
     } catch (err) {
-      console.warn("Capstone submit error:", err);
+      setActionError(err instanceof Error ? err.message : "Something went wrong. Try again.");
     } finally {
       setEvaluating(false);
     }
@@ -224,7 +234,7 @@ export default function LessonWorkspacePage() {
             <span className="text-sm sm:text-base font-black font-display text-slate-900 line-clamp-1">
               {activeLesson.title}
             </span>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600 hidden sm:inline-block">
+            <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600 hidden sm:inline-block">
               {activeLesson.level}
             </span>
           </div>
@@ -256,7 +266,7 @@ export default function LessonWorkspacePage() {
       </header>
 
       {/* Mobile Tab Switcher */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-2 py-1.5 flex items-center justify-around text-xs font-bold select-none">
+      <div className="grid grid-cols-2 gap-1 border-b border-slate-200 bg-white p-2 text-sm font-semibold sm:grid-cols-4 lg:hidden">
         {[
           { id: "lesson", label: "Explanation" },
           { id: "editor", label: "Editor" },
@@ -267,7 +277,7 @@ export default function LessonWorkspacePage() {
             key={tab.id}
             type="button"
             onClick={() => setMobileTab(tab.id as any)}
-            className={`px-3 py-1 rounded-lg transition-colors ${
+            aria-pressed={mobileTab === tab.id} className={`min-h-11 rounded-lg px-2 py-2 transition-colors ${
               mobileTab === tab.id
                 ? "bg-[#5C59E8] text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100"
@@ -278,6 +288,7 @@ export default function LessonWorkspacePage() {
         ))}
       </div>
 
+      {actionError && <p role="alert" className="border-y border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{actionError}</p>}
       {/* Workspace Grid Layout */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
         {/* Left Column: Short Explanation & Worked Example */}
@@ -288,8 +299,8 @@ export default function LessonWorkspacePage() {
         >
           {/* Concept Explanation */}
           <div className="space-y-2">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#5C59E8] bg-indigo-50 px-2 py-0.5 rounded">
-              Concept Breakdown
+            <span className="text-xs font-bold uppercase tracking-wider text-[#5C59E8] bg-indigo-50 px-2 py-0.5 rounded">
+              Concept
             </span>
             <h2 className="text-lg font-black font-display text-slate-900">
               {activeLesson.title}
@@ -298,6 +309,20 @@ export default function LessonWorkspacePage() {
               {activeLesson.explanation}
             </p>
           </div>
+
+          {lessonVisuals[activeLesson.id] && (
+            <section aria-label="Visual walkthrough" className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
+              <h3 className="mb-3 text-base font-semibold text-slate-950">Visual walkthrough</h3>
+              <ol className="space-y-3">
+                {lessonVisuals[activeLesson.id].map((step, index) => (
+                  <li key={step} className="flex items-start gap-3 text-sm text-slate-800">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blue-700 text-white">{index + 1}</span>
+                    <span className="pt-1">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {/* Worked Example */}
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
@@ -314,7 +339,7 @@ export default function LessonWorkspacePage() {
               </pre>
             )}
             <p className="text-[11px] text-slate-500 italic">
-              Key Note: {activeLesson.workedExample.explanation}
+              Takeaway: {activeLesson.workedExample.explanation}
             </p>
           </div>
 

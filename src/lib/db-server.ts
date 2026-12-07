@@ -1,4 +1,6 @@
 import { Pool } from "pg";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -17,11 +19,18 @@ function getConnectionString(): string {
 
 export function getDbPool(): Pool {
   if (!global.__pgPool) {
+    const url = new URL(getConnectionString());
+    const supabaseHost = /(?:\.pooler\.supabase\.com|\.supabase\.co)$/i.test(url.hostname);
+    // pg gives URL SSL parameters precedence over explicit TLS settings.
+    if (supabaseHost) {
+      for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert"]) url.searchParams.delete(key);
+    }
     global.__pgPool = new Pool({
-      connectionString: getConnectionString(),
-      ssl: {
-        rejectUnauthorized: false,
-      },
+      connectionString: url.toString(),
+      ssl: supabaseHost ? {
+        ca: readFileSync(join(process.cwd(), "certs", "supabase-prod-ca-2021.crt"), "utf8"),
+        rejectUnauthorized: true,
+      } : { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,

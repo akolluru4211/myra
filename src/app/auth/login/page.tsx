@@ -14,7 +14,6 @@ import {
   EyeOff,
   Mail,
   Loader2,
-  Smartphone,
   RotateCw,
   RefreshCw
 } from "lucide-react";
@@ -25,8 +24,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const { loginWithEmail, sendOtp, verifyOtp } = useAuth();
 
-  // Mode switcher: "otp" (Student default) vs "password"
-  const [authMethod, setAuthMethod] = useState<"otp" | "password">("otp");
+  const [authMethod, setAuthMethod] = useState<"otp" | "password">("password");
 
   // Email OTP state
   const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
@@ -83,8 +81,7 @@ function LoginForm() {
     setIsProfileErrorRetryable(false);
 
     try {
-      const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-      const callbackUrl = new URL("/auth/callback", origin);
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
       if (validatedRedirect) {
         callbackUrl.searchParams.set("next", validatedRedirect);
       }
@@ -93,6 +90,7 @@ function LoginForm() {
         provider: "google",
         options: {
           redirectTo: callbackUrl.toString(),
+          skipBrowserRedirect: true,
         },
       });
 
@@ -100,9 +98,8 @@ function LoginForm() {
         throw oauthError;
       }
 
-      if (data?.url) {
-        window.location.href = data.url;
-      }
+      if (!data?.url) throw new Error("Could not start Google sign-in. Please try again.");
+      window.location.assign(data.url);
     } catch (err: any) {
       console.error("[Google OAuth Error]:", err);
       setError(translateAuthError(err));
@@ -116,8 +113,8 @@ function LoginForm() {
     if (loading || googleLoading) return;
 
     const cleanId = identifier.trim();
-    if (!cleanId) {
-      setError("Please enter your Email or Mobile Number.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanId)) {
+      setError("Please enter a valid email address.");
       return;
     }
 
@@ -249,12 +246,11 @@ function LoginForm() {
     setIsProfileErrorRetryable(false);
 
     try {
-      const { role, careerStage, onboardingCompleted } = await loginWithEmail(email, password);
+      const { role, careerStage } = await loginWithEmail(email, password);
 
       // Centralized post-sign-in resolution
       const { destination } = resolvePostSignInDestination({
         role: role || "CLIENT",
-        onboardingCompleted,
         requestedDestination: validatedRedirect,
         careerStage,
       });
@@ -281,9 +277,10 @@ function LoginForm() {
 
   return (
     <FigmaAuthLayout
-      title="Sign in to Edworld"
-      subtitle="Access your student dashboard, daily study timetable, and career roadmap."
+      title="Sign in to EdWorld Co."
+      subtitle="Sign in with your email and password, or continue with Google."
       activeTab="login"
+      signupHref={validatedRedirect ? `/auth/signup?redirectUrl=${encodeURIComponent(validatedRedirect)}` : undefined}
     >
       <div className="space-y-5">
         
@@ -292,7 +289,7 @@ function LoginForm() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading || googleLoading}
-          className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm text-slate-800 bg-white border border-blue-200 hover:bg-slate-50 active:bg-slate-100 transition-all flex items-center justify-center gap-3 shadow-xs disabled:opacity-60 cursor-pointer"
+          className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs sm:text-sm text-slate-800 bg-white border border-neutral-200 hover:bg-slate-50 active:bg-slate-100 transition-all flex items-center justify-center gap-3 shadow-xs disabled:opacity-60 cursor-pointer"
         >
           {googleLoading ? (
             <>
@@ -325,37 +322,9 @@ function LoginForm() {
         </button>
 
         <div className="relative flex py-1 items-center">
-          <div className="flex-grow border-t border-blue-200"></div>
+          <div className="flex-grow border-t border-neutral-200"></div>
           <span className="flex-shrink mx-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">or sign in with</span>
-          <div className="flex-grow border-t border-blue-200"></div>
-        </div>
-
-        {/* Method Switcher Tabs: Email OTP (Student default) vs Password */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-[#DBEAFE] border border-blue-200/80 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => { setAuthMethod("otp"); setError(null); setIsProfileErrorRetryable(false); }}
-            className={`py-2 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              authMethod === "otp"
-                ? "bg-white text-slate-900 font-bold shadow-xs border border-blue-200/70"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5" />
-            <span>Email OTP</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => { setAuthMethod("password"); setError(null); setIsProfileErrorRetryable(false); }}
-            className={`py-2 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              authMethod === "password"
-                ? "bg-white text-slate-900 font-bold shadow-xs border border-blue-200/70"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Password</span>
-          </button>
+          <div className="flex-grow border-t border-neutral-200"></div>
         </div>
 
         {/* Error Alert Box with Retry Action */}
@@ -393,7 +362,7 @@ function LoginForm() {
                 <div className="pt-0.5">
                   <Link
                     href={`/auth/forgot-password?email=${encodeURIComponent(email)}`}
-                    className="inline-flex items-center gap-1 font-bold text-[#2563EB] hover:text-[#4E4BC6] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-[#292825] hover:text-[#44403c] hover:underline"
                   >
                     Forgot your password? Reset it here <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -406,22 +375,40 @@ function LoginForm() {
         {/* EMAIL OTP FLOW */}
         {authMethod === "otp" && (
           <>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold">Sign in with an email code</h2>
+              <button
+                type="button"
+                disabled={loading || profileLoading || googleLoading}
+                onClick={() => {
+                  setEmail(identifier);
+                  setAuthMethod("password");
+                  setError(null);
+                  setIsProfileErrorRetryable(false);
+                }}
+                className="min-h-11 shrink-0 text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline disabled:opacity-60"
+              >
+                Use password
+              </button>
+            </div>
             {otpStep === "request" ? (
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    Email or Mobile Number
+                    Email address
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      type="text"
+                      id="otp-email"
+                      type="email"
+                      autoComplete="email"
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder="student@university.edu or +91 9876543210"
+                      placeholder="student@university.edu"
                       disabled={loading || googleLoading}
-                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-blue-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5C59E8] focus:ring-2 focus:ring-[#5C59E8]/20 transition-all disabled:opacity-60"
+                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -429,7 +416,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading || googleLoading}
-                  className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-black hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -471,7 +458,7 @@ function LoginForm() {
                       onPaste={handlePaste}
                       disabled={loading || profileLoading}
                       aria-label={`Digit ${idx + 1} of 6`}
-                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-blue-300 text-slate-900 focus:outline-none focus:border-[#5C59E8] focus:ring-2 focus:ring-[#5C59E8]/20 transition-all shadow-2xs disabled:opacity-60"
+                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-neutral-300 text-slate-900 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all shadow-2xs disabled:opacity-60"
                     />
                   ))}
                 </div>
@@ -499,7 +486,7 @@ function LoginForm() {
                       type="button"
                       onClick={handleResendOtp}
                       disabled={loading || profileLoading}
-                      className="font-bold text-[#2563EB] hover:text-[#4E4BC6] transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                      className="font-bold text-[#292825] hover:text-[#44403c] transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-60"
                     >
                       <RotateCw className="w-3 h-3" />
                       <span>Resend OTP</span>
@@ -510,7 +497,7 @@ function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading || profileLoading || otpDigits.join("").length !== 6}
-                  className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
+                  className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-black hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
                 >
                   {loading || profileLoading ? (
                     <>
@@ -547,7 +534,7 @@ function LoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
                   disabled={loading || profileLoading}
-                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-blue-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5C59E8] focus:ring-2 focus:ring-[#5C59E8]/20 transition-all disabled:opacity-60"
+                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
                 />
               </div>
             </div>
@@ -555,12 +542,12 @@ function LoginForm() {
             {/* Password with Show/Hide Toggle */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <label htmlFor="login-password" className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Password
                 </label>
                 <Link
                   href={`/auth/forgot-password?email=${encodeURIComponent(email)}`}
-                  className="text-xs font-bold text-[#2563EB] hover:text-[#4E4BC6] hover:underline"
+                  className="text-xs font-bold text-[#292825] hover:text-[#44403c] hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -568,13 +555,15 @@ function LoginForm() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  id="login-password"
+                  autoComplete="current-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   disabled={loading || profileLoading}
-                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-blue-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#5C59E8] focus:ring-2 focus:ring-[#5C59E8]/20 transition-all disabled:opacity-60"
+                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -583,6 +572,23 @@ function LoginForm() {
                   title={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={loading || profileLoading || googleLoading}
+                  onClick={() => {
+                    setIdentifier(email);
+                    setOtpStep("request");
+                    setOtpDigits(Array(6).fill(""));
+                    setAuthMethod("otp");
+                    setError(null);
+                    setIsProfileErrorRetryable(false);
+                  }}
+                  className="min-h-11 text-sm font-semibold text-[var(--brand)] underline-offset-4 hover:underline disabled:opacity-60"
+                >
+                  Sign in with email OTP
                 </button>
               </div>
             </div>
@@ -595,7 +601,7 @@ function LoginForm() {
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                   disabled={loading || profileLoading}
-                  className="w-4 h-4 rounded border-blue-300 text-[#2563EB] focus:ring-[#5C59E8] cursor-pointer"
+                  className="w-4 h-4 rounded border-neutral-300 text-[#292825] focus:ring-[#57534e] cursor-pointer"
                 />
                 <span className="text-xs text-slate-600 font-medium">Keep me signed in for 30 days</span>
               </label>
@@ -605,7 +611,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading || profileLoading}
-              className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-[#2563EB] hover:bg-[#1D4ED8] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
+              className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-black hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
             >
               {loading || profileLoading ? (
                 <>
@@ -623,17 +629,6 @@ function LoginForm() {
         )}
 
         {/* Bottom Switcher */}
-        <div className="pt-4 border-t border-blue-200 text-center">
-          <p className="text-xs text-slate-600">
-            Don&apos;t have an account yet?{" "}
-            <Link
-              href={validatedRedirect ? `/auth/signup?redirectUrl=${encodeURIComponent(validatedRedirect)}` : "/auth/signup"}
-              className="font-bold text-[#2563EB] hover:text-[#4E4BC6] underline underline-offset-3"
-            >
-              Create free student account
-            </Link>
-          </p>
-        </div>
 
       </div>
     </FigmaAuthLayout>
@@ -645,8 +640,8 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center">
-          <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex items-center gap-3">
-            <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
+          <div className="p-6 border-neutral-200 flex items-center gap-3 border-b">
+            <Loader2 className="w-5 h-5 animate-spin text-[#292825]" />
             <span className="text-sm font-semibold text-slate-800">Loading sign in...</span>
           </div>
         </div>

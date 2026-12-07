@@ -20,7 +20,6 @@ import EdworldLogo from "@/components/ui/EdworldLogo";
 import GrowthRing from "@/components/ui/GrowthRing";
 
 import Interactive3DCard from "@/components/ui/Interactive3DCard";
-import Footer from "@/components/layout/Footer";
 
 type StageKey = "student" | "pro";
 
@@ -285,7 +284,6 @@ export default function TabletLandingView() {
       </main>
 
       {/* Tablet Compliance Footer */}
-      <Footer />
 
     </div>
   );

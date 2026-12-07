@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import {
   dispatchOutboundEdMail,
@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid message." }, { status: 400 });
+    }
     const {
       to = [],
       cc = [],
@@ -31,8 +34,16 @@ export async function POST(req: NextRequest) {
       attachments = [],
     } = body;
 
+    if (!Array.isArray(attachments) || attachments.length > 10 ||
+        attachments.some((file) => typeof file?.filename !== "string" || !file.filename.trim() ||
+          typeof file.content !== "string" || !/^[A-Za-z0-9+/]*={0,2}$/.test(file.content) ||
+          file.content.length % 4 !== 0) ||
+        attachments.reduce((sum, file) => sum + Buffer.from(file.content, "base64").length, 0) > 3 * 1024 * 1024) {
+      return NextResponse.json({ error: "Attach up to 10 valid files totaling 3 MB or less." }, { status: 400 });
+    }
+
     // 1. Verify mailbox existence and ownership
-    const { data: mailbox, error: boxErr } = await supabase
+    const { data: mailbox, error: boxErr } = await edMailDb()
       .from("edmail_mailboxes")
       .select("*")
       .eq("user_id", userId)
@@ -42,17 +53,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "EdMail mailbox not found or inactive." }, { status: 404 });
     }
 
-    if (mailbox.status === "suspended") {
-      return NextResponse.json({ error: "Mailbox is currently suspended due to safety or policy review." }, { status: 403 });
+    if (mailbox.status !== "ready") {
+      return NextResponse.json({ error: "Mailbox is currently inactive." }, { status: 403 });
     }
 
     // 2. Validate recipients & quotas
-    const cleanTo = Array.isArray(to) ? to.map((e: string) => e.trim().toLowerCase()).filter(Boolean) : [];
-    const cleanCc = Array.isArray(cc) ? cc.map((e: string) => e.trim().toLowerCase()).filter(Boolean) : [];
-    const cleanBcc = Array.isArray(bcc) ? bcc.map((e: string) => e.trim().toLowerCase()).filter(Boolean) : [];
+    const recipientGroups = [to, cc, bcc];
+    const validAddress = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+    if (recipientGroups.some((group) => !Array.isArray(group) ||
+      group.some((address) => typeof address !== "string" || !validAddress.test(address.trim()))) ||
+      [subject, bodyText, bodyHtml].some((value) => typeof value !== "string") ||
+      (idempotencyKey != null && (typeof idempotencyKey !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(idempotencyKey)))) {
+      return NextResponse.json({ error: "Check the message and recipient email addresses." }, { status: 400 });
+    }
+    const [cleanTo, cleanCc, cleanBcc] = recipientGroups.map((group) =>
+      Array.from(new Set<string>(group.map((address: string) => address.trim().toLowerCase())))
+    );
+    const requestKey = idempotencyKey ? `send/${mailbox.id}/${idempotencyKey}` : undefined;
     const totalRecipients = cleanTo.length + cleanCc.length + cleanBcc.length;
 
-    if (totalRecipients === 0) {
+    if (cleanTo.length === 0) {
       return NextResponse.json({ error: "At least one recipient email is required." }, { status: 400 });
     }
 
@@ -65,30 +85,32 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Idempotency Check: prevent duplicate email dispatch on rapid double-clicks
-    if (idempotencyKey) {
-      const { data: existingLog } = await supabase
+    if (requestKey) {
+      const { data: existingLog } = await edMailDb()
         .from("edmail_delivery_logs")
         .select("id, message_id")
-        .eq("event_id", idempotencyKey)
+        .eq("provider", "resend")
+        .eq("event_id", requestKey)
         .maybeSingle();
 
       if (existingLog) {
         return NextResponse.json({
           success: true,
           messageId: existingLog.message_id,
+          deliveryStatus: "accepted",
           notice: "Request already processed (idempotent).",
         });
       }
     }
 
     // 4. Resolve sender profile name
-    const { data: profile } = await supabase
+    const { data: profile } = await edMailDb()
       .from("profiles")
-      .select("display_name, first_name, last_name")
+      .select("display_name, name")
       .eq("id", userId)
       .maybeSingle();
 
-    const senderName = profile?.display_name || `${profile?.first_name || ""} ${profile?.last_name || ""}`.trim() || mailbox.username;
+    const senderName = profile?.display_name || profile?.name || mailbox.username;
     const resolvedThreadId = threadId || `thread_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     // 5. Dispatch outbound message via managed mail provider
@@ -100,15 +122,19 @@ export async function POST(req: NextRequest) {
       bcc: cleanBcc,
       subject: subject || "(No Subject)",
       text: bodyText || "",
-      html: bodyHtml || `<p>${bodyText}</p>`,
+      html: bodyHtml ? sanitizeEmailHtml(bodyHtml, false) : bodyText ? "" : "<p></p>",
       idempotencyKey,
+      attachments: attachments.map(({ filename, content }) => ({ filename, content })),
     });
 
-    const deliveryStatus = dispatchRes.status === "accepted" ? "accepted" : "failed";
+    if (!dispatchRes.success || dispatchRes.status !== "accepted") {
+      return NextResponse.json({ error: dispatchRes.error || "Mail provider could not accept the message." }, { status: 502 });
+    }
+    const deliveryStatus = "accepted";
 
     // 6. Record outbound message in database under Sent folder
     const snippet = (bodyText || subject || "").slice(0, 140);
-    const { data: savedMsg, error: saveErr } = await supabase
+    const { data: savedMsg, error: saveErr } = await edMailDb()
       .from("edmail_messages")
       .insert({
         mailbox_id: mailbox.id,
@@ -124,7 +150,7 @@ export async function POST(req: NextRequest) {
         subject: subject || "(No Subject)",
         snippet,
         body_text: bodyText || "",
-        body_html: bodyHtml || `<p>${bodyText}</p>`,
+        body_html: bodyHtml ? sanitizeEmailHtml(bodyHtml, false) : "",
         is_read: true,
         is_starred: false,
         labels: [],
@@ -136,20 +162,41 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (saveErr) {
-      return NextResponse.json({ error: saveErr.message }, { status: 500 });
+      console.error("EdMail sent copy could not be saved", saveErr.code);
+      return NextResponse.json({
+        success: true,
+        providerMessageId: dispatchRes.providerMessageId,
+        deliveryStatus,
+        warning: "Your message was accepted, but the Sent copy could not be saved.",
+      });
+    }
+
+    if (attachments.length) {
+      const { error } = await edMailDb().from("edmail_attachments").insert(
+        attachments.map(({ filename, content }) => ({
+          message_id: savedMsg.id,
+          mailbox_id: mailbox.id,
+          filename,
+          content_type: "application/octet-stream",
+          byte_size: Buffer.from(content, "base64").length,
+          content_base64: content,
+        })),
+      );
+      if (error) console.error("Could not save sent attachment copies:", error.message);
     }
 
     // 7. If this was sent from an existing draft, delete or remove that draft
     if (draftId) {
-      await supabase
+      await edMailDb()
         .from("edmail_messages")
         .delete()
         .eq("id", draftId)
+        .eq("folder", "drafts")
         .eq("mailbox_id", mailbox.id);
     }
 
     // 8. Update mailbox daily send count
-    await supabase
+    await edMailDb()
       .from("edmail_mailboxes")
       .update({
         daily_send_count: mailbox.daily_send_count + 1,
@@ -158,10 +205,10 @@ export async function POST(req: NextRequest) {
       .eq("id", mailbox.id);
 
     // 9. Record idempotency log
-    if (idempotencyKey) {
-      await supabase.from("edmail_delivery_logs").insert({
+    if (requestKey) {
+      await edMailDb().from("edmail_delivery_logs").insert({
         provider: "resend",
-        event_id: idempotencyKey,
+        event_id: requestKey,
         event_type: "email.sent",
         recipient: cleanTo[0] || "",
         message_id: savedMsg.id,

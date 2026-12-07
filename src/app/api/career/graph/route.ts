@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { synthesizePersonalCareerGraph, computeSkillIntelligence } from "@/lib/services/career-intelligence-graph";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   try {
     const authUser = await resolveAuthenticatedUser(req);

@@ -6,6 +6,13 @@
  */
 
 import { Resend } from "resend";
+
+export const OFFICE_REPLY_TO = "edworld.eden@gmail.com";
+
+export function isAuthenticationEmailConfigured(): boolean {
+  const key = process.env.RESEND_API_KEY;
+  return Boolean(key && !key.includes("placeholder") && key.startsWith("re_"));
+}
 import { supabase } from "./supabase.ts";
 import { 
   renderBrandedEmailHtml, 

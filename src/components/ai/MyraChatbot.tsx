@@ -36,6 +36,7 @@ interface ChatMessage {
   timestamp: string;
   sourceUrl?: string;
   sourceTitle?: string;
+  reviewed?: boolean;
   actionProposal?: any;
   webSearchStatus?: "completed" | "no_results" | "disabled";
   status?: "sent" | "error" | "auth_required" | "quota_exceeded";
@@ -57,37 +58,21 @@ if (typeof window !== "undefined") {
   pageLoadSessionId = (window as any).__myra_page_session_id;
 }
 
-const CHATGPT_SUGGESTIONS = [
-  {
-    title: "Optimize resume bullets",
-    subtitle: "Add measurable impact & strong action verbs",
-    prompt: "Help me rewrite my resume bullet points using action verbs and measurable metrics for maximum ATS scoring.",
-  },
-  {
-    title: "Practice mock interview",
-    subtitle: "STAR method behavioral & technical drill",
-    prompt: "Can you conduct a 1-on-1 mock interview with me for a Software Engineering role? Start with the first question.",
-  },
-  {
-    title: "Explain DSA concepts",
-    subtitle: "Break down graph algorithms & DP step-by-step",
-    prompt: "Explain Dynamic Programming versus Greedy algorithms with clear intuition, step-by-step logic, and edge cases.",
-  },
-  {
-    title: "System design architecture",
-    subtitle: "Design scalable distributed microservices",
-    prompt: "Walk me through how to design a high-concurrency real-time URL shortener with caching, database sharding, and rate limiting.",
-  },
+const STARTER_PROMPTS = [
+  { title: "Practice an interview", detail: "One question at a time", image: "/images/edworld-interview-practice.webp", prompt: "Run a practice interview for my target role. Ask one question, wait for my answer, then give specific feedback." },
+  { title: "Work through a topic", detail: "An example, then an exercise", image: "/images/edworld-coding-practice.webp", prompt: "Help me with an EdLearn topic. Ask what I’m studying, then show one worked example and give me a short exercise." },
+  { title: "Improve my résumé", detail: "Turn real work into clear bullets", image: "/images/myra-avatar.png", prompt: "Help me rewrite a résumé bullet. Ask for the original bullet and details I can verify. Do not invent metrics." },
+  { title: "Plan my next step", detail: "Choose a goal for this week", image: "/images/myra-avatar.png", prompt: "Suggest a study and career plan for this week. Use my saved goals if available and ask about my available time." },
 ];
 
-export default function MyraChatbot() {
+export default function MyraChatbot({ showLauncher = true, initiallyOpen = false, initialPrompt = "" }: { showLauncher?: boolean; initiallyOpen?: boolean; initialPrompt?: string }) {
   const { user, profile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initiallyOpen);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialPrompt);
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [copiedSnippetIndex, setCopiedSnippetIndex] = useState<number | null>(null);
@@ -102,6 +87,8 @@ export default function MyraChatbot() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mobilePositionRef = useRef<HTMLDivElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const currentChatSessionIdRef = useRef<number>(1);
   const previousUserIdRef = useRef<string | undefined>(user?.uid);
@@ -126,11 +113,37 @@ export default function MyraChatbot() {
     }
   }, [messages, isLoading, isOpen]);
 
-  // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
+    if (!isOpen) return;
+    const media = window.matchMedia("(max-width: 1023px)");
+    const viewport = window.visualViewport;
+    const position = mobilePositionRef.current;
+    const opener = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+
+    function syncMobileViewport() {
+      if (!position) return;
+      document.body.style.overflow = media.matches ? "hidden" : previousOverflow;
+      position.style.setProperty("--myra-app-height", viewport ? `${viewport.height}px` : "100dvh");
+      position.style.setProperty("--myra-app-top", `${viewport?.offsetTop || 0}px`);
     }
+
+    syncMobileViewport();
+    media.addEventListener("change", syncMobileViewport);
+    viewport?.addEventListener("resize", syncMobileViewport);
+    viewport?.addEventListener("scroll", syncMobileViewport);
+    const focusTimer = window.setTimeout(() => {
+      (media.matches ? mobileCloseRef.current : inputRef.current)?.focus();
+    }, 100);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      media.removeEventListener("change", syncMobileViewport);
+      viewport?.removeEventListener("resize", syncMobileViewport);
+      viewport?.removeEventListener("scroll", syncMobileViewport);
+      document.body.style.overflow = previousOverflow;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, [isOpen]);
 
   // Manage transcript lifecycle across page load, account switch, and panel close/reopen
@@ -209,6 +222,8 @@ export default function MyraChatbot() {
       window.removeEventListener("close-myra-copilot", handleCloseCopilot as EventListener);
     };
   }, []);
+
+  const closeCopilot = () => window.dispatchEvent(new CustomEvent("close-myra-copilot"));
 
   const handleClearChat = () => {
     // Abort any in-flight reply
@@ -321,8 +336,9 @@ export default function MyraChatbot() {
     setOcrImagePreview(null);
     setIsLoading(true);
 
+    const requestTimeout = window.setTimeout(() => controller.abort("timeout"), 45000);
     try {
-      const historyPayload = messages.slice(-8).map((m) => ({
+      const historyPayload = messages.filter((message) => message.role === "user" || message.status === "sent").slice(-8).map((m) => ({
         role: m.role,
         content: m.content,
       }));
@@ -336,9 +352,9 @@ export default function MyraChatbot() {
           userId: user?.uid,
           profile: {
             name: profile?.name || user?.name || "Student",
-            targetRole: profile?.targetRole || "Software Engineer",
+            targetRole: profile?.targetRole,
             interests: profile?.interests || [],
-            careerStage: profile?.careerStage || "STUDENT",
+            careerStage: profile?.careerStage,
           },
           history: historyPayload,
           pathname,
@@ -405,7 +421,7 @@ export default function MyraChatbot() {
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           status: "error",
           errorData: {
-            canRetry: true,
+            canRetry: data.retryable !== false,
             failedPrompt: textToSend.trim(),
           },
         };
@@ -427,12 +443,13 @@ export default function MyraChatbot() {
         actionProposal: data.actionProposal || null,
         sourceUrl: data.sourceUrl || null,
         sourceTitle: data.sourceTitle || null,
+        reviewed: data.reviewed === true,
         webSearchStatus: data.webSearchStatus || (webSearchEnabled ? "no_results" : "disabled"),
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err: any) {
-      if (err?.name === "AbortError") {
+      if (controller.signal.aborted && controller.signal.reason !== "timeout") {
         // Aborted cleanly by user action (New Chat or session change)
         return;
       }
@@ -451,7 +468,9 @@ export default function MyraChatbot() {
         {
           id: `assistant-err-${Date.now()}`,
           role: "assistant",
-          content: "Sorry, I ran into a network error. Your message draft has been preserved — click Retry below or resend.",
+          content: controller.signal.reason === "timeout"
+            ? "Myra took too long to reply. Your draft is saved. Try again."
+            : "Could not reach Myra. Your draft is saved. Try again.",
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           status: "error",
           errorData: {
@@ -461,6 +480,7 @@ export default function MyraChatbot() {
         },
       ]);
     } finally {
+      window.clearTimeout(requestTimeout);
       if (currentChatSessionIdRef.current === requestSessionId) {
         setIsLoading(false);
       }
@@ -533,7 +553,7 @@ export default function MyraChatbot() {
 
       if (part.startsWith("*") && part.endsWith("*") && part.length >= 2 && !part.slice(1, -1).includes("*")) {
         return (
-          <em key={pIdx} className="italic text-slate-200">
+          <em key={pIdx} className="italic text-slate-800">
             {part.slice(1, -1)}
           </em>
         );
@@ -571,7 +591,7 @@ export default function MyraChatbot() {
 
       if (line.startsWith("#### ")) {
         elements.push(
-          <h5 key={`h4-${blockKey}-${i}`} className="font-bold text-slate-200 text-xs sm:text-sm mt-2.5 mb-0.5 font-display">
+          <h5 key={`h4-${blockKey}-${i}`} className="font-bold text-slate-800 text-xs sm:text-sm mt-2.5 mb-0.5 font-display">
             {renderInlineTokens(line.replace(/^####\s+/, ""))}
           </h5>
         );
@@ -582,7 +602,7 @@ export default function MyraChatbot() {
       const bulletMatch = line.match(/^(\s*)[-*]\s+(.*)$/);
       if (bulletMatch) {
         elements.push(
-          <div key={`bullet-${blockKey}-${i}`} className="flex items-start gap-2.5 my-1 text-xs sm:text-sm leading-relaxed text-slate-200 pl-1">
+          <div key={`bullet-${blockKey}-${i}`} className="flex items-start gap-2.5 my-1 text-xs sm:text-sm leading-relaxed text-slate-800 pl-1">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-2 shrink-0" />
             <span className="flex-1">{renderInlineTokens(bulletMatch[2])}</span>
           </div>
@@ -594,7 +614,7 @@ export default function MyraChatbot() {
       const numMatch = line.match(/^(\s*)(\d+)\.\s+(.*)$/);
       if (numMatch) {
         elements.push(
-          <div key={`num-${blockKey}-${i}`} className="flex items-start gap-2.5 my-1 text-xs sm:text-sm leading-relaxed text-slate-200 pl-1">
+          <div key={`num-${blockKey}-${i}`} className="flex items-start gap-2.5 my-1 text-xs sm:text-sm leading-relaxed text-slate-800 pl-1">
             <span className="font-bold text-black text-xs mt-0.5 shrink-0 w-4 font-mono">{numMatch[2]}.</span>
             <span className="flex-1">{renderInlineTokens(numMatch[3])}</span>
           </div>
@@ -610,7 +630,7 @@ export default function MyraChatbot() {
       }
 
       elements.push(
-        <p key={`p-${blockKey}-${i}`} className="my-1 text-xs sm:text-sm leading-relaxed text-slate-200">
+        <p key={`p-${blockKey}-${i}`} className="my-1 text-xs sm:text-sm leading-relaxed text-slate-800">
           {renderInlineTokens(line)}
         </p>
       );
@@ -642,11 +662,11 @@ export default function MyraChatbot() {
       if (seg.type === "code") {
         return (
           <div key={`code-${sIdx}`} className="my-3 rounded-2xl bg-[#090C14] text-slate-100 overflow-hidden border border-blue-200 shadow-lg font-mono">
-            <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#121624] border-b border-blue-200 text-[10px] text-slate-600">
+            <div className="flex items-center justify-between px-3.5 py-1.5 bg-[#121624] border-b border-blue-200 text-[10px] text-slate-300">
               <span className="uppercase tracking-wider font-bold">{seg.lang || "code"}</span>
               <button
                 onClick={() => handleCopyCode(seg.content, sIdx)}
-                className="flex items-center gap-1 hover:text-black transition-colors cursor-pointer text-[11px]"
+                className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer text-[11px]"
                 title="Copy code"
               >
                 {copiedSnippetIndex === sIdx ? (
@@ -662,7 +682,7 @@ export default function MyraChatbot() {
                 )}
               </button>
             </div>
-            <pre className="p-3.5 text-xs overflow-x-auto leading-relaxed text-slate-200">
+            <pre className="p-3.5 text-xs overflow-x-auto leading-relaxed text-slate-100">
               <code>{seg.content}</code>
             </pre>
           </div>
@@ -673,15 +693,15 @@ export default function MyraChatbot() {
   };
 
   return (
-    <div className="fixed inset-x-2 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 lg:bottom-6 lg:right-6 z-50 font-sans pointer-events-none flex justify-center sm:justify-end pb-[env(safe-area-inset-bottom,0px)]">
+    <div ref={mobilePositionRef} className="myra-app-position fixed inset-x-0 bottom-0 z-50 flex justify-center font-sans pointer-events-none lg:inset-x-auto lg:bottom-6 lg:right-6 lg:justify-end">
       {/* Floating Trigger Button on Desktop only (hidden on mobile where labeled bottom-nav tab is used, avoiding covering page buttons) */}
-      {!isOpen && (
+      {showLauncher && !isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="hidden lg:flex pointer-events-auto items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#0C101A] hover:bg-[#121624] text-black border border-white/15 shadow-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer group select-none"
+          className="hidden lg:flex pointer-events-auto items-center gap-2.5 px-4 py-2.5 rounded-full bg-white hover:bg-neutral-100 text-black border border-neutral-200 shadow-2xl transition-all hover:scale-105 active:scale-95 cursor-pointer group select-none"
           aria-label="Open Myra AI Chat"
         >
-          <div className="relative w-6 h-6 rounded-full overflow-hidden border border-blue-300 shrink-0">
+          <div className="relative w-6 h-6 rounded-full overflow-hidden border border-neutral-300 shrink-0">
             <Image
               src="/images/myra-avatar.png"
               alt="Myra AI"
@@ -690,49 +710,39 @@ export default function MyraChatbot() {
             />
           </div>
           <span className="text-xs font-bold text-black tracking-wide font-display">Ask Myra</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
         </button>
       )}
 
       {/* ChatGPT Aesthetic Floating Modal */}
       {isOpen && (
         <div
-          className={`pointer-events-auto relative bg-[#0C101A] text-black border border-blue-200 rounded-3xl shadow-2xl flex flex-col overflow-hidden transition-all duration-200 animate-in fade-in slide-in-from-bottom-3 ${
+          role="dialog"
+          aria-labelledby="myra-chat-title"
+          className={`myra-app-dialog pointer-events-auto relative flex flex-col overflow-hidden bg-white text-black lg:rounded-3xl lg:border lg:border-blue-100 lg:shadow-[0_18px_70px_#0f172a26] ${
             isExpanded
-              ? "w-full max-w-[calc(100vw-1rem)] sm:w-[680px] h-[calc(100dvh-2rem)] max-h-[880px]"
-              : "w-full max-w-[calc(100vw-1rem)] sm:w-[440px] h-[calc(100dvh-4rem)] sm:h-[640px] max-h-[88dvh]"
+              ? "w-full lg:w-[680px] lg:h-[calc(100dvh-2rem)] lg:max-h-[880px]"
+              : "w-full lg:w-[440px] lg:h-[640px] lg:max-h-[88dvh]"
           }`}
         >
           {/* ChatGPT Sleek Minimalist Header */}
-          <div className="bg-white px-4 py-3 flex items-center justify-between border-b border-blue-200 shrink-0">
+          <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-blue-50/70 px-4 py-2.5">
             <div className="flex items-center gap-2.5">
-              <div className="relative w-7 h-7 rounded-full overflow-hidden border border-blue-300 bg-[#EFF6FF] shrink-0">
+              <div className="relative size-10 shrink-0 overflow-hidden rounded-xl border border-blue-100 bg-white">
                 <Image
                   src="/images/myra-avatar.png"
-                  alt="Myra"
+                  alt=""
                   fill
                   className="object-cover"
                 />
               </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-sm text-black font-display">Myra</h3>
-                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#DBEAFE] text-slate-300">
-                    Study &amp; Career Mentor
-                  </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" title="Online" />
-                </div>
-                <span className="text-[10px] text-slate-600">
-                  Class 12 • College • Placements • Higher-Ed
-                </span>
-              </div>
+              <h3 id="myra-chat-title" className="text-lg font-semibold tracking-tight text-slate-950">Myra</h3>
             </div>
 
             <div className="flex items-center gap-1 text-slate-600">
               <button
                 onClick={handleClearChat}
                 title="New chat"
-                className="p-1.5 hover:text-black hover:bg-[#DBEAFE] rounded-xl transition-colors cursor-pointer"
+                className="grid size-11 place-items-center hover:text-black hover:bg-blue-100 rounded-xl transition-colors cursor-pointer"
                 aria-label="New chat"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -741,16 +751,17 @@ export default function MyraChatbot() {
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 title={isExpanded ? "Collapse view" : "Expand view"}
-                className="p-1.5 hover:text-black hover:bg-[#DBEAFE] rounded-xl transition-colors cursor-pointer hidden sm:block"
+                className="grid size-11 place-items-center hover:text-black hover:bg-blue-100 rounded-xl transition-colors cursor-pointer hidden lg:grid"
                 aria-label="Toggle expand"
               >
                 {isExpanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
               </button>
 
               <button
-                onClick={() => setIsOpen(false)}
+                ref={mobileCloseRef}
+                onClick={closeCopilot}
                 title="Close chat"
-                className="p-1.5 hover:text-black hover:bg-[#DBEAFE] rounded-xl transition-colors cursor-pointer"
+                className="grid size-11 place-items-center hover:text-black hover:bg-blue-100 rounded-xl transition-colors cursor-pointer"
                 aria-label="Close chat"
               >
                 <X className="w-4 h-4" />
@@ -759,53 +770,42 @@ export default function MyraChatbot() {
           </div>
 
           {/* ChatGPT Message Stream */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#0C101A]">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 bg-white">
             {/* Empty State: ChatGPT Prompt Grid */}
-            {messages.length === 0 ? (
-              <div className="h-full flex flex-col justify-center items-center text-center px-2 py-6 space-y-6">
+            {(messages.length === 0 || (messages.length === 1 && messages[0].id === "initial-welcome")) ? (
+              <div className="mx-auto flex w-full max-w-lg flex-col space-y-4 py-2 sm:py-5">
                 <div className="space-y-2">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-blue-300 mx-auto shadow-lg relative">
-                    <Image
-                      src="/images/myra-avatar.png"
-                      alt="Myra AI"
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black font-display text-black tracking-tight">
-                    What can I help with today?
+                  <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+                    How can I help?
                   </h2>
-                  <p className="text-xs text-slate-600 max-w-xs mx-auto">
-                    Ask questions about mock interviews, DSA algorithms, ATS resumes, or career paths.
-                  </p>
                 </div>
 
                 {/* 2x2 Clean Suggestion Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
-                  {CHATGPT_SUGGESTIONS.map((card, cIdx) => (
+                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+                  {STARTER_PROMPTS.map((card) => (
                     <button
-                      key={cIdx}
-                      onClick={() => handleSend(card.prompt)}
-                      className="p-3.5 rounded-2xl bg-[#0F1422] hover:bg-[#141B2D] border border-blue-200 hover:border-white/25 transition-all text-left group cursor-pointer shadow-sm"
+                      key={card.title}
+                      type="button"
+                      onClick={() => { setInput(card.prompt); inputRef.current?.focus(); }}
+                      className="flex min-h-16 min-w-0 items-center gap-3 rounded-xl border border-blue-100 bg-white p-2.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700"
                     >
-                      <div className="font-bold text-xs text-black group-hover:text-indigo-300 transition-colors">
-                        {card.title}
-                      </div>
-                      <div className="text-[11px] text-slate-600 line-clamp-1 mt-0.5">
-                        {card.subtitle}
+                      <Image src={card.image} alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg bg-blue-50 object-cover" />
+                      <div className="min-w-0">
+                        <span className="block text-sm font-semibold text-slate-950">{card.title}</span>
+                        <span className="block text-xs leading-snug text-slate-600">{card.detail}</span>
                       </div>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              messages.map((msg) => (
+              messages.filter((msg) => msg.id !== "initial-welcome").map((msg) => (
                 <div
                   key={msg.id}
                   className={`flex gap-2.5 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   {msg.role === "assistant" && (
-                    <div className="relative w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-[#EFF6FF] shrink-0 mt-0.5">
+                    <div className="relative w-7 h-7 rounded-full overflow-hidden border border-neutral-200 bg-blue-50 shrink-0 mt-0.5">
                       <Image
                         src="/images/myra-avatar.png"
                         alt="Myra"
@@ -816,16 +816,12 @@ export default function MyraChatbot() {
                   )}
 
                   <div
-                    className={`text-xs sm:text-[13px] leading-relaxed font-sans ${
+                    className={`min-w-0 break-words text-[15px] leading-relaxed font-sans ${
                       msg.role === "user"
-                        ? "bg-[#2F2F2F] text-black rounded-3xl px-4 py-2.5 max-w-[85%] shadow-sm"
-                        : msg.status === "auth_required"
-                        ? "bg-[#EFF6FF] border border-blue-300 text-black rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
-                        : msg.status === "quota_exceeded"
-                        ? "bg-[#EFF6FF] border border-blue-300 text-black rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
-                        : msg.status === "error"
-                        ? "bg-[#EFF6FF] border border-blue-300 text-black rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
-                        : "bg-[#141824] border border-blue-200 text-slate-100 rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
+                        ? "bg-blue-100 text-slate-950 rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%]"
+                        : msg.status === "auth_required" || msg.status === "quota_exceeded" || msg.status === "error"
+                        ? "bg-blue-50 border border-neutral-300 text-black rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
+                        : "bg-white text-neutral-900 rounded-2xl rounded-tl-xs px-4 py-3 max-w-[92%] sm:max-w-[88%]"
                     }`}
                   >
                     <div className="break-words">
@@ -834,13 +830,13 @@ export default function MyraChatbot() {
 
                     {/* Auth Required State */}
                     {msg.status === "auth_required" && (
-                      <div className="mt-3 pt-3 border-t border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                      <div className="mt-3 pt-3 border-t border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                         <span className="text-[11px] text-slate-700">
                           Sign in to save your progress and continue chatting.
                         </span>
                         <Link
                           href={`/login?redirectUrl=${encodeURIComponent(pathname || "/dashboard")}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-xs transition-colors shadow-sm"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs transition-colors shadow-sm"
                         >
                           <span>Sign in</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -850,7 +846,7 @@ export default function MyraChatbot() {
 
                     {/* Quota Exceeded State */}
                     {msg.status === "quota_exceeded" && (
-                      <div className="mt-3 pt-3 border-t border-blue-200 flex flex-col gap-2">
+                      <div className="mt-3 pt-3 border-t border-neutral-200 flex flex-col gap-2">
                         <div className="flex items-center justify-between text-[11px] text-slate-700">
                           <span>Daily Free Limit: {msg.errorData?.limit || 25} queries</span>
                           {msg.errorData?.resetTime && (
@@ -862,7 +858,7 @@ export default function MyraChatbot() {
                         <div className="flex items-center gap-2 pt-1">
                           <Link
                             href="/pricing"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-xs transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-medium text-xs transition-colors shadow-sm"
                           >
                             <span>Upgrade to Pro</span>
                             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -873,15 +869,14 @@ export default function MyraChatbot() {
 
                     {/* Temporary Error with Retry State */}
                     {msg.status === "error" && msg.errorData?.canRetry && msg.errorData.failedPrompt && (
-                      <div className="mt-3 pt-3 border-t border-blue-200 flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-slate-700">Temporary network or service issue</span>
+                      <div className="mt-3 pt-3 border-t border-neutral-200 flex justify-end">
                         <button
                           type="button"
                           onClick={() => handleSend(msg.errorData?.failedPrompt)}
                           disabled={isLoading}
-                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#DBEAFE] hover:bg-[#BFDBFE] text-black font-medium text-xs transition-colors cursor-pointer border border-blue-200"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-50 hover:bg-[#e5e3df] text-black font-medium text-xs transition-colors cursor-pointer border border-neutral-200"
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <RotateCcw aria-hidden="true" className="w-3 h-3" />
                           <span>Retry</span>
                         </button>
                       </div>
@@ -897,11 +892,14 @@ export default function MyraChatbot() {
                     )}
 
                     {/* Web Search Citation / Source Link */}
+                    {msg.role === "assistant" && msg.reviewed && (
+                      <p className="mt-2 text-xs font-medium text-blue-700">Reviewed answer</p>
+                    )}
                     {msg.sourceUrl && (() => {
                       const linkCheck = validateChatLink(msg.sourceUrl, msg.sourceTitle || msg.sourceUrl);
                       if (!linkCheck.isValid || !linkCheck.sanitizedUrl) {
                         return (
-                          <div className="mt-2.5 pt-2 border-t border-blue-200 text-[10px] text-slate-500 flex items-center gap-1.5 font-mono">
+                          <div className="mt-2.5 pt-2 border-t border-neutral-200 text-[10px] text-slate-500 flex items-center gap-1.5 font-mono">
                             <Globe className="w-3 h-3 text-slate-400" />
                             <span className="truncate">Source (unverified link): {linkCheck.displayLabel}</span>
                           </div>
@@ -909,7 +907,7 @@ export default function MyraChatbot() {
                       }
 
                       return (
-                        <div className="mt-2.5 pt-2 border-t border-blue-200 text-[10px] text-slate-700 flex items-center justify-between gap-1.5">
+                        <div className="mt-2.5 pt-2 border-t border-neutral-200 text-[10px] text-slate-700 flex items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <Globe className="w-3 h-3 text-blue-600 shrink-0" />
                             <span className="text-slate-500 shrink-0 font-medium">Source:</span>
@@ -925,7 +923,7 @@ export default function MyraChatbot() {
                               <ArrowUpRight className="w-2.5 h-2.5" />
                             </a>
                           </div>
-                          <span className="text-[9px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-medium shrink-0">
+                          <span className="text-[9px] bg-neutral-100 text-blue-800 px-1.5 py-0.5 rounded font-medium shrink-0">
                             Verified Citation
                           </span>
                         </div>
@@ -934,7 +932,7 @@ export default function MyraChatbot() {
 
                     {/* Web Search Completed with No Results */}
                     {msg.webSearchStatus === "no_results" && !msg.sourceUrl && (
-                      <div className="mt-2 pt-2 border-t border-blue-200 text-[10px] text-amber-700 bg-amber-50/60 px-2 py-1 rounded-md flex items-center gap-1.5">
+                      <div className="mt-2 pt-2 border-t border-neutral-200 text-[10px] text-amber-700 bg-amber-50/60 px-2 py-1 rounded-md flex items-center gap-1.5">
                         <Globe className="w-3 h-3 text-amber-600 shrink-0" />
                         <span>Web search executed, but no external sources were found. Answer provided from internal knowledge.</span>
                       </div>
@@ -947,7 +945,7 @@ export default function MyraChatbot() {
             {/* ChatGPT 3-Dot Typing Animation */}
             {isLoading && (
               <div className="flex gap-3 items-center">
-                <div className="relative w-7 h-7 rounded-full overflow-hidden border border-white/15 bg-[#EFF6FF] shrink-0">
+                <div className="relative w-7 h-7 rounded-full overflow-hidden border border-neutral-200 bg-blue-50 shrink-0">
                   <Image
                     src="/images/myra-avatar.png"
                     alt="Myra"
@@ -955,7 +953,7 @@ export default function MyraChatbot() {
                     className="object-cover"
                   />
                 </div>
-                <div className="bg-[#0F1422] border border-blue-200 rounded-2xl rounded-tl-xs px-4 py-3 flex items-center gap-1.5 shadow-sm">
+                <div className="bg-white border border-neutral-200 rounded-2xl rounded-tl-xs px-4 py-3 flex items-center gap-1.5 shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]" />
                   <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]" />
                   <span className="w-2 h-2 rounded-full bg-slate-400 animate-bounce" />
@@ -968,12 +966,12 @@ export default function MyraChatbot() {
 
           {/* OCR / Image Preview Attachment Strip */}
           {ocrImagePreview && (
-            <div className="px-4 py-2 bg-white border-t border-blue-200 flex items-center justify-between text-xs">
+            <div className="px-4 py-2 bg-white border-t border-neutral-200 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="relative w-7 h-7 rounded-lg border border-blue-300 overflow-hidden shrink-0">
+                <div className="relative w-7 h-7 rounded-lg border border-neutral-300 overflow-hidden shrink-0">
                   <img src={ocrImagePreview} alt="OCR capture" className="w-full h-full object-cover" />
                 </div>
-                <span className="text-[11px] text-slate-300 truncate font-mono">
+                <span className="text-[11px] text-neutral-700 truncate font-mono">
                   {isOcrProcessing ? "Extracting text..." : "Image attached"}
                 </span>
               </div>
@@ -988,7 +986,7 @@ export default function MyraChatbot() {
           )}
 
           {ocrError && (
-            <div className="px-4 py-1.5 text-[11px] text-rose-400 bg-rose-950/40 border-t border-rose-500/20">
+            <div className="px-4 py-1.5 text-[11px] text-rose-800 bg-rose-50 border-t border-rose-500/20">
               {ocrError}
             </div>
           )}
@@ -1019,7 +1017,7 @@ export default function MyraChatbot() {
           />
 
           {/* ChatGPT Floating Pill Input Capsule */}
-          <div className="p-3 bg-white border-t border-blue-200 shrink-0 space-y-2">
+          <div className="p-3 bg-white border-t border-neutral-200 shrink-0 space-y-2">
             {/* Search the Web Toggle & Privacy Note */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1 text-[11px]">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -1038,7 +1036,7 @@ export default function MyraChatbot() {
               </label>
 
               {webSearchEnabled ? (
-                <span className="text-[10px] text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full font-medium">
+                <span className="text-[10px] text-blue-700 bg-neutral-100 border border-neutral-200 px-2 py-0.5 rounded-full font-medium">
                   Search terms or public URLs will be sent to external provider.
                 </span>
               ) : (
@@ -1053,7 +1051,7 @@ export default function MyraChatbot() {
                 e.preventDefault();
                 handleSend();
               }}
-              className="relative flex items-center bg-[#1A1F2C] border border-white/15 focus-within:border-white/30 rounded-3xl px-3 py-1.5 transition-all shadow-inner"
+              className="relative flex items-center bg-blue-50 border border-neutral-200 focus-within:border-neutral-500 rounded-3xl px-3 py-1.5 transition-all shadow-inner"
             >
               {/* Attachment Button */}
               <button
@@ -1061,7 +1059,7 @@ export default function MyraChatbot() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isOcrProcessing || isLoading}
                 title="Attach image or screenshot"
-                className="p-1.5 text-slate-400 hover:text-white rounded-xl transition-colors shrink-0 cursor-pointer disabled:opacity-40"
+                className="p-1.5 text-neutral-600 hover:text-black rounded-xl transition-colors shrink-0 cursor-pointer disabled:opacity-40"
               >
                 {isOcrProcessing ? (
                   <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
@@ -1076,9 +1074,9 @@ export default function MyraChatbot() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onPaste={handlePaste}
-                placeholder={isOcrProcessing ? "Extracting text from image..." : "Message Myra..."}
+                placeholder={isOcrProcessing ? "Extracting text from image..." : "Ask about a course, interview, or career goal"}
                 disabled={isLoading || isOcrProcessing}
-                className="flex-1 bg-transparent border-0 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none px-2.5 py-1 disabled:opacity-50 font-normal"
+                className="flex-1 min-w-0 bg-transparent border-0 text-neutral-900 placeholder-neutral-600 text-base focus:outline-none px-2.5 py-1 disabled:opacity-50 font-normal"
               />
 
               {/* Circular ArrowUp Send Button */}
@@ -1087,8 +1085,8 @@ export default function MyraChatbot() {
                 disabled={!input.trim() || isLoading || isOcrProcessing}
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0 shadow-md ${
                   input.trim() && !isLoading && !isOcrProcessing
-                    ? "bg-white text-slate-950 hover:bg-slate-200 cursor-pointer"
-                    : "bg-[#DBEAFE] text-slate-500 cursor-not-allowed"
+                    ? "bg-blue-700 text-white hover:bg-blue-800 cursor-pointer"
+                    : "bg-blue-50 text-slate-500 cursor-not-allowed"
                 }`}
                 aria-label="Send message"
               >
@@ -1108,7 +1106,7 @@ export default function MyraChatbot() {
                 <span>Manage learning data:</span>
                 <Link
                   href="/settings/memory"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeCopilot}
                   className="text-blue-600 hover:underline font-semibold"
                 >
                   Myra memory settings →
@@ -1121,3 +1119,4 @@ export default function MyraChatbot() {
     </div>
   );
 }
+

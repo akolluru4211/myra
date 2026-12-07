@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   X,
   CreditCard,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Zap,
@@ -39,11 +38,10 @@ export default function PricingPage() {
       priceInr: 0,
       period: "forever",
       description: "Essential foundational tools for interview practice and resume parsing.",
-      badge: "Zero Cost",
       features: [
         "1 Single-Column ATS Vector Resume",
         "2 AI Mock Interviews / month",
-        "View-Only Job & Internship Board",
+        "Browse jobs and apply directly on employer sites",
         "Community Discord & Pod Access",
         "Basic STAR Rubric Feedback",
       ],
@@ -53,20 +51,19 @@ export default function PricingPage() {
     },
     {
       id: "pro",
-      name: "Career Pro",
-      priceInr: billingCycle === "monthly" ? 49 : 39,
-      period: "month",
-      description: "Maximum velocity for campus placements and off-campus tech drives.",
-      badge: "✦ Most Popular",
+      name: "EdPro Placement",
+      priceInr: billingCycle === "monthly" ? 49 : 490,
+      period: billingCycle === "monthly" ? "month" : "year",
+      description: "Prepare a job-specific résumé, rehearse interviews, and keep your applications organized.",
+      badge: "Most popular",
       features: [
         "Unlimited ATS Resumes & Job Tailoring",
         "Unlimited AI Voice & Video Mock Interviews",
         "Real-Time Waveform & Speech Cadence",
-        "Direct Applications to Verified Jobs",
-        "Focus Lock Distraction Blocker",
+        "Application tracking and EdMail in one workspace",
         "Priority Recruiter Visibility Badge",
       ],
-      ctaLabel: billingCycle === "monthly" ? "Upgrade to Pro (₹49)" : "Upgrade to Pro (₹39/mo)",
+      ctaLabel: "Choose EdPro",
       ctaHref: "/settings/billing?plan=pro",
       isPopular: true,
     },
@@ -76,7 +73,6 @@ export default function PricingPage() {
       priceInr: null,
       period: "Custom Cohort",
       description: "End-to-end placement telemetry and cohort training for universities.",
-      badge: "Campus Partner",
       features: [
         "TPO Placement Readiness Dashboard",
         "Campus-wide Mock Assessment Drives",
@@ -96,8 +92,7 @@ export default function PricingPage() {
     { feature: "Job Description Keyword Matcher", free: "Basic Match", pro: "Deep Parser & Chips", campus: "Deep Parser & Chips" },
     { feature: "AI Mock Interviews (Voice + Video)", free: "2 / month", pro: "Unlimited", campus: "Unlimited" },
     { feature: "Speech Cadence & Filler-Word Counter", free: "✗", pro: "✓ (130-160 WPM Target)", campus: "✓ (130-160 WPM Target)" },
-    { feature: "Direct Verified Job Applications", free: "View Only", pro: "✓ Direct Apply", campus: "✓ Priority Cohort Pools" },
-    { feature: "Focus Lock Distraction Blocker", free: "Standard", pro: "✓ Full Access", campus: "✓ Institutional Control" },
+    { feature: "Direct employer Apply links", free: "Included", pro: "Included", campus: "Included" },
     { feature: "TPO Placement Analytics Portal", free: "✗", pro: "✗", campus: "✓ Real-Time Telemetry" },
     { feature: "Support SLA", free: "Community", pro: "Priority Email", campus: "Dedicated Account Manager" },
   ];
@@ -108,8 +103,8 @@ export default function PricingPage() {
       a: "Yes! Our Free Student Starter is ₹0 forever. It includes 1 vector ATS resume, 2 AI mock interviews every month, and complete access to the curated job board and community.",
     },
     {
-      q: "How does Career Pro billing work?",
-      a: "Career Pro is ₹49 per month (or ₹39 per month billed annually). You get unlimited AI mock interviews in 3D lockdown mode, unlimited resume tailoring, and full access to Focus Lock deep study features.",
+      q: "How does EdPro billing work?",
+      a: "EdPro Placement is ₹49 per month or ₹490 per year.",
     },
     {
       q: "Are there any hidden platform charges or lock-ins?",
@@ -125,28 +120,17 @@ export default function PricingPage() {
     <div className="w-full space-y-12 sm:space-y-16 font-sans text-black animate-in fade-in duration-200">
       
       {/* 1. HERO HEADER */}
-      <section className="text-center max-w-3xl mx-auto space-y-4 pt-4">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <span className="text-xs font-semibold px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full font-display">
-            Honest Student Pricing
-          </span>
-          <span className="text-xs font-medium px-3 py-1 bg-blue-50/50 text-slate-700 border border-blue-200 rounded-full font-mono">
-            No Hidden Fees &bull; GST Included
-          </span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl font-black font-display text-black tracking-tight">
-          Fair, predictable plans for every student.
+      <section className="text-center max-w-3xl mx-auto space-y-4">
+        <h1 className="text-[1.75rem] sm:text-4xl lg:text-[2.5rem] font-semibold leading-tight tracking-tight text-slate-950">
+          Plans & pricing
         </h1>
 
-        <p className="text-sm sm:text-base text-slate-700 leading-relaxed max-w-2xl mx-auto font-normal">
-          Start completely free with foundational resume optimization and AI mock interviews. Upgrade to Career Pro for unlimited interview reps and production labs.
-        </p>
-
-        {/* Monthly / Annual Billing Toggle */}
+        {/* Monthly / Yearly Toggle */}
         <div className="pt-4 flex items-center justify-center gap-2">
-          <div className="inline-flex items-center gap-1.5 p-1.5 bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl shadow-sm">
+          <div className="inline-flex items-center gap-1.5 p-1.5 border-[#BFDBFE] border-b">
             <button
+              type="button"
+              aria-pressed={billingCycle === "monthly"}
               onClick={() => setBillingCycle("monthly")}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                 billingCycle === "monthly"
@@ -154,10 +138,12 @@ export default function PricingPage() {
                   : "bg-transparent text-slate-700 hover:text-black"
               }`}
             >
-              Monthly Billing
+              Monthly
             </button>
             
             <button
+              type="button"
+              aria-pressed={billingCycle === "annual"}
               onClick={() => setBillingCycle("annual")}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
                 billingCycle === "annual"
@@ -165,9 +151,9 @@ export default function PricingPage() {
                   : "bg-transparent text-slate-700 hover:text-black"
               }`}
             >
-              <span>Annual Billing</span>
+              <span>Yearly</span>
               <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded-md border border-blue-200">
-                Save 20%
+                Save ₹98
               </span>
             </button>
           </div>
@@ -175,7 +161,7 @@ export default function PricingPage() {
       </section>
 
       {/* 2. THREE PRICING TIERS */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
         {plans.map((p) => (
           <div
             key={p.id}
@@ -195,16 +181,9 @@ export default function PricingPage() {
 
             <div className="space-y-6">
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 font-display">
-                    {p.name}
-                  </span>
-                  {!p.isPopular && (
-                    <span className="text-[11px] font-semibold px-2 py-0.5 bg-white text-slate-700 border border-blue-200 rounded-full">
-                      {p.badge}
-                    </span>
-                  )}
-                </div>
+                <h2 className="text-base font-semibold text-slate-900">
+                  {p.name}
+                </h2>
 
                 <div className="flex items-baseline gap-1.5 pt-1">
                   <span className="text-4xl sm:text-5xl font-black font-display text-black tracking-tight">
@@ -222,9 +201,6 @@ export default function PricingPage() {
 
               {/* Included Features List */}
               <div className="space-y-3 pt-4 border-t border-blue-200">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block font-display">
-                  Included Capabilities:
-                </span>
                 <div className="space-y-2.5">
                   {p.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-800">
@@ -257,28 +233,21 @@ export default function PricingPage() {
       </section>
 
       {/* 3. FEATURE COMPARISON MATRIX TABLE */}
-      <section className="bg-[#EFF6FF] border border-[#BFDBFE] p-6 sm:p-8 max-w-5xl mx-auto space-y-6 rounded-3xl shadow-sm text-black">
+      <section className="border-[#BFDBFE] p-6 sm:p-8 max-w-5xl mx-auto space-y-6 text-black border-b">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold rounded-full font-display">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>Side-by-Side Entitlements</span>
-          </div>
           <h2 className="text-xl sm:text-2xl font-black text-black font-display">
-            Plan Feature Matrix
+            Compare plans
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Detailed breakdown of limits and capabilities across tiers.
-          </p>
         </div>
 
-        <div className="overflow-x-auto border border-[#BFDBFE] rounded-2xl bg-white shadow-sm">
+        <div className="overflow-x-auto border-[#BFDBFE] border-b">
           <table className="w-full text-xs text-left">
             <thead>
               <tr className="bg-[#EFF6FF] border-b border-blue-200 text-black font-bold uppercase tracking-wider font-display">
                 <th className="py-3.5 px-4">Feature</th>
                 <th className="py-3.5 px-4">Free Starter</th>
                 <th className="py-3.5 px-4 bg-blue-100 text-[#2563EB] font-bold">
-                  Career Pro (₹49)
+                  EdPro
                 </th>
                 <th className="py-3.5 px-4">Campus Plan</th>
               </tr>
@@ -300,7 +269,7 @@ export default function PricingPage() {
       </section>
 
       {/* 4. 100% TRANSPARENT BILLING GUARANTEE */}
-      <section className="bg-[#EFF6FF] border border-[#BFDBFE] p-6 sm:p-8 text-center space-y-3 max-w-4xl mx-auto shadow-sm rounded-3xl text-black">
+      <section className="border-[#BFDBFE] p-6 sm:p-8 text-center space-y-3 max-w-4xl mx-auto text-black border-b">
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold text-black font-display">
           <span>✦ All prices inclusive of applicable GST (18%)</span>
           <span className="text-slate-400">&bull;</span>
@@ -320,11 +289,8 @@ export default function PricingPage() {
       <section className="max-w-4xl mx-auto space-y-6">
         <div className="text-center space-y-1">
           <h2 className="text-2xl sm:text-3xl font-black text-black font-display">
-            Pricing Questions &amp; Answers
+            Pricing FAQs
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Everything you need to know about plans, billing, and cancellations.
-          </p>
         </div>
 
         <div className="space-y-3">
@@ -336,6 +302,8 @@ export default function PricingPage() {
                 className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-5 transition-all shadow-sm text-black"
               >
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                   className="w-full flex items-center justify-between text-left gap-4 font-bold text-sm sm:text-base text-black cursor-pointer font-display"
                 >

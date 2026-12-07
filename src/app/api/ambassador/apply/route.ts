@@ -6,21 +6,26 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const queryUserId = searchParams.get("userId");
-    const sessionUserId = await resolveMyraUser(req);
-    const userId = queryUserId || sessionUserId;
+    const userId = await resolveMyraUser(req);
 
     if (!userId) {
-      return NextResponse.json({ success: false, error: "User ID required" }, { status: 400 });
+      return NextResponse.json({ success: false, error: "Sign in to view your application." }, { status: 401 });
+    }
+
+    if (!process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
+      return NextResponse.json(
+        { success: false, code: "DATABASE_UNCONFIGURED", error: "The application database is unavailable." },
+        { status: 503 }
+      );
     }
 
     // 1. Fetch student's latest application
     const { rows: appRows } = await queryDb(
-      `SELECT id, user_id, student_name, email, college_name, degree_year,
-              why_ambassador, relevant_experience, social_links, status,
-              decision_message, internal_notes, reviewed_by, reviewed_at, created_at, updated_at
-       FROM public.ambassador_applications
+      `SELECT app.id, app.college_name, app.why_ambassador, app.relevant_experience,
+              app.social_links, app.status, app.created_at,
+              to_jsonb(app)->>'degree_year' AS degree_year,
+              to_jsonb(app)->>'decision_message' AS decision_message
+       FROM public.ambassador_applications AS app
        WHERE user_id = $1
        ORDER BY created_at DESC
        LIMIT 1`,
@@ -29,9 +34,13 @@ export async function GET(req: NextRequest) {
 
     // 2. Fetch active ambassador appointment and verified rewards
     const { rows: ambRows } = await queryDb(
-      `SELECT user_id, college_name, referral_code, is_active, status,
-              status_reason, verified_rewards, assigned_tasks, campus_events, joined_at
-       FROM public.ambassadors
+      `SELECT amb.user_id, amb.college_name, amb.referral_code, amb.is_active, amb.joined_at,
+              to_jsonb(amb)->>'status' AS status,
+              to_jsonb(amb)->>'status_reason' AS status_reason,
+              to_jsonb(amb)->'verified_rewards' AS verified_rewards,
+              to_jsonb(amb)->'assigned_tasks' AS assigned_tasks,
+              to_jsonb(amb)->'campus_events' AS campus_events
+       FROM public.ambassadors AS amb
        WHERE user_id = $1
        LIMIT 1`,
       [userId]
@@ -40,10 +49,11 @@ export async function GET(req: NextRequest) {
     // 3. Count verified referred students without leaking their private PII
     let referralCount = 0;
     if (ambRows.length > 0) {
-      const amb = ambRows[0];
       const countRes = await queryDb(
-        `SELECT COUNT(*) as total FROM public.ambassador_referrals WHERE referral_code = $1 AND is_verified = true`,
-        [amb.referral_code]
+        `SELECT COUNT(*) as total FROM public.ambassador_referrals AS ref
+         WHERE (to_jsonb(ref)->>'ambassador_user_id' = $1 OR to_jsonb(ref)->>'referral_code' = $2)
+           AND to_jsonb(ref)->>'is_verified' = 'true'`,
+        [userId, ambRows[0].referral_code]
       );
       referralCount = parseInt(countRes.rows[0]?.total || "0", 10);
     }
@@ -64,10 +74,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const sessionUserId = await resolveMyraUser(req);
+    const userId = await resolveMyraUser(req);
+    if (!userId) {
+      return NextResponse.json({ success: false, error: "Sign in to submit your application." }, { status: 401 });
+    }
     const body = await req.json().catch(() => ({}));
     const {
-      userId = sessionUserId,
       studentName = "Learner",
       email,
       collegeName,
@@ -78,7 +90,7 @@ export async function POST(req: NextRequest) {
       isResubmission = false,
     } = body;
 
-    if (!userId || !collegeName || !whyAmbassador) {
+    if (!collegeName || !whyAmbassador) {
       return NextResponse.json({ success: false, error: "College name and statement of purpose are required." }, { status: 400 });
     }
 
@@ -165,7 +177,7 @@ export async function POST(req: NextRequest) {
       `INSERT INTO public.admin_review_queue (
         review_type, requester_id, requester_name, requester_email,
         institution, title, status, evidence, proposed_values
-      ) VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8)`,
+      ) VALUES ($1, $2, $3, $4, $5, $6, 'pending', $7, $8)`,
       [
         "ambassador_application",
         userId,
