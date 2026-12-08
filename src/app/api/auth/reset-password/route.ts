@@ -11,7 +11,12 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const rawToken = typeof body.token === "string" ? body.token.trim() : "";
     const rawEmail = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+    const newPassword =
+      typeof body.newPassword === "string"
+        ? body.newPassword
+        : typeof body.password === "string"
+          ? body.password
+          : "";
 
     if (!rawToken || !rawEmail) {
       return NextResponse.json(
@@ -72,22 +77,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Update user's password in auth.users using pgcrypto Blowfish crypt
-    await pool.query(
-      `UPDATE auth.users 
-       SET encrypted_password = crypt($1, gen_salt('bf', 10)),
-           updated_at = NOW()
-       WHERE id = $2`,
-      [newPassword, tokenRecord.user_id]
-    );
+    // 2. Update user's password and mark token used atomically
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const updateRes = await client.query(
+        `UPDATE auth.users 
+         SET encrypted_password = crypt($1, gen_salt('bf', 10)),
+             updated_at = NOW()
+         WHERE id = $2`,
+        [newPassword, tokenRecord.user_id]
+      );
+      if (updateRes.rowCount === 0) {
+        throw new Error("User account not found.");
+      }
 
-    // 3. Mark token as consumed
-    await pool.query(
-      `UPDATE public.password_reset_tokens 
-       SET used = true 
-       WHERE id = $1`,
-      [tokenRecord.id]
-    );
+      await client.query(
+        `UPDATE public.password_reset_tokens 
+         SET used = true 
+         WHERE id = $1`,
+        [tokenRecord.id]
+      );
+      await client.query("COMMIT");
+    } catch (txErr) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw txErr;
+    } finally {
+      client.release();
+    }
 
     // 4. Fetch display name for confirmation email
     const profileRes = await pool.query(

@@ -49,7 +49,7 @@ function ResetPasswordContent() {
         const res = await fetch("/api/auth/reset-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, email, password }),
+          body: JSON.stringify({ token, email, newPassword: password, password }),
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
@@ -62,7 +62,7 @@ function ResetPasswordContent() {
 
       setSuccess(true);
       setTimeout(() => {
-        router.push("/auth/login?password_reset=true");
+        router.push("/login?password_reset=true");
       }, 2000);
     } catch (err: any) {
       setError(translateAuthError(err));

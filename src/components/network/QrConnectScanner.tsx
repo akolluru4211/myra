@@ -1,37 +1,56 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import jsQR from "jsqr";
-import { Camera, CheckCircle2, Loader2, QrCode, ScanLine, Upload, UserPlus, X } from "lucide-react";
+import { Camera, CheckCircle2, ExternalLink, Loader2, QrCode, ScanLine, Upload, UserPlus, X } from "lucide-react";
 
 interface QrConnectScannerProps {
   onConnected?: (targetUserId: string) => void;
   compact?: boolean;
 }
 
-function extractTargetUserId(rawText: string): string | null {
+interface ConnectedPortfolioUser {
+  id: string;
+  name: string;
+  username: string;
+  headline?: string;
+  portfolioPath: string;
+}
+
+function extractTargetIdentifier(rawText: string): { userId: string | null; handle: string | null } {
   const trimmed = rawText.trim();
-  if (!trimmed) return null;
+  if (!trimmed) return { userId: null, handle: null };
 
-  // Match UUID directly
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  if (uuidRegex.test(trimmed)) return trimmed;
+  if (uuidRegex.test(trimmed)) return { userId: trimmed, handle: null };
 
-  // Match edworld:connect:<uuid>
   const customMatch = trimmed.match(/edworld:connect:([0-9a-f-]{36})/i);
-  if (customMatch) return customMatch[1];
+  if (customMatch) return { userId: customMatch[1], handle: null };
 
-  // Match URL query ?connect=<uuid> or /u/<id>
   try {
     const url = new URL(trimmed);
     const connectParam = url.searchParams.get("connect");
-    if (connectParam && uuidRegex.test(connectParam)) return connectParam;
+    if (connectParam && uuidRegex.test(connectParam)) {
+      return { userId: connectParam, handle: null };
+    }
+    const uMatch = url.pathname.match(/^\/u\/([^/]+)/i);
+    if (uMatch?.[1]) {
+      return uuidRegex.test(uMatch[1]) ? { userId: uMatch[1], handle: null } : { userId: null, handle: decodeURIComponent(uMatch[1]) };
+    }
+    const rootMatch = url.pathname.match(/^\/([a-zA-Z0-9_-]{2,64})$/);
+    if (rootMatch?.[1]) {
+      return { userId: null, handle: rootMatch[1] };
+    }
   } catch {
     const queryMatch = trimmed.match(/[?&]connect=([0-9a-f-]{36})/i);
-    if (queryMatch) return queryMatch[1];
+    if (queryMatch) return { userId: queryMatch[1], handle: null };
+    if (/^[a-zA-Z0-9_-]{2,64}$/.test(trimmed)) {
+      return { userId: null, handle: trimmed };
+    }
   }
 
-  return null;
+  return { userId: null, handle: null };
 }
 
 export default function QrConnectScanner({ onConnected, compact = false }: QrConnectScannerProps) {
@@ -42,6 +61,7 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
   const [scanning, setScanning] = useState(false);
   const [manualInput, setManualInput] = useState("");
   const [connecting, setConnecting] = useState(false);
+  const [connectedUser, setConnectedUser] = useState<ConnectedPortfolioUser | null>(null);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const stopCamera = () => {
@@ -61,8 +81,8 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
   }, []);
 
   const connectToScannedValue = async (raw: string) => {
-    const targetUserId = extractTargetUserId(raw);
-    if (!targetUserId) {
+    const { userId: directUserId, handle } = extractTargetIdentifier(raw);
+    if (!directUserId && !handle) {
       setStatusMessage({
         type: "error",
         text: "Unrecognized QR code. Scan a valid EdWorld Profile QR or paste a connect link.",
@@ -72,7 +92,32 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
 
     setConnecting(true);
     setStatusMessage(null);
+    setConnectedUser(null);
     try {
+      let targetUserId = directUserId;
+      let resolvedProfile: any = null;
+
+      // Resolve handle or fetch public portfolio profile
+      const lookupKey = targetUserId || handle!;
+      const profileRes = await fetch(`/api/profile/public/${encodeURIComponent(lookupKey)}`, {
+        credentials: "include",
+      });
+      const profileJson = await profileRes.json().catch(() => ({}));
+      if (profileRes.ok && profileJson?.success && profileJson?.data) {
+        resolvedProfile = profileJson.data;
+        if (!targetUserId && resolvedProfile.id) {
+          targetUserId = resolvedProfile.id;
+        }
+      }
+
+      if (!targetUserId) {
+        setStatusMessage({
+          type: "error",
+          text: "Could not find an EdWorld member for this QR code.",
+        });
+        return;
+      }
+
       const res = await fetch("/api/network/connections", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,9 +137,17 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
         return;
       }
 
+      const portfolioHandle = resolvedProfile?.username || targetUserId;
+      setConnectedUser({
+        id: targetUserId,
+        name: resolvedProfile?.name || "EdWorld Member",
+        username: portfolioHandle,
+        headline: resolvedProfile?.headline || undefined,
+        portfolioPath: `/u/${encodeURIComponent(portfolioHandle)}/portfolio`,
+      });
       setStatusMessage({
         type: "success",
-        text: "Connection request sent! They will appear in your Network.",
+        text: data.message || "Connection request sent! You can now view their portfolio.",
       });
       setManualInput("");
       onConnected?.(targetUserId);
@@ -309,6 +362,24 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
         >
           {statusMessage.type === "success" && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
           <span>{statusMessage.text}</span>
+        </div>
+      )}
+
+      {connectedUser && (
+        <div className="p-3 rounded-2xl bg-[#1d1a14] border border-[#e7bf61]/40 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold text-[#fae3a3] truncate">{connectedUser.name}</p>
+            <p className="text-[11px] text-[#c2a878] truncate">
+              {connectedUser.headline || `@${connectedUser.username}`}
+            </p>
+          </div>
+          <Link
+            href={connectedUser.portfolioPath}
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e7bf61] text-[#17120a] text-[11px] font-extrabold hover:bg-[#fae3a3] transition-colors"
+          >
+            <span>View Portfolio</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
         </div>
       )}
     </div>
