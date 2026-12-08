@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import jsQR from "jsqr";
 import { Camera, CheckCircle2, Loader2, QrCode, ScanLine, Upload, UserPlus, X } from "lucide-react";
 
 interface QrConnectScannerProps {
@@ -118,13 +119,6 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
     }
 
     const BarcodeDetectorCtor = (window as any).BarcodeDetector;
-    if (!BarcodeDetectorCtor) {
-      setStatusMessage({
-        type: "error",
-        text: "Live QR camera decoding is not supported in this browser. Upload a QR screenshot or paste the connect link below.",
-      });
-      return;
-    }
 
     try {
       let stream: MediaStream;
@@ -144,16 +138,35 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
         videoRef.current.srcObject = stream;
         await videoRef.current.play().catch(() => {});
 
-        const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
+        const detector = BarcodeDetectorCtor ? new BarcodeDetectorCtor({ formats: ["qr_code"] }) : null;
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
         const tick = async () => {
-          if (!videoRef.current || !streamRef.current) return;
+          const video = videoRef.current;
+          if (!video || !streamRef.current) return;
           try {
-            const barcodes = await detector.detect(videoRef.current);
-            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-              const rawVal = barcodes[0].rawValue;
-              stopCamera();
-              await connectToScannedValue(rawVal);
-              return;
+            if (detector) {
+              const barcodes = await detector.detect(video);
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                const rawVal = barcodes[0].rawValue;
+                stopCamera();
+                await connectToScannedValue(rawVal);
+                return;
+              }
+            } else if (ctx && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert",
+              });
+              if (decoded?.data) {
+                stopCamera();
+                await connectToScannedValue(decoded.data);
+                return;
+              }
             }
           } catch {}
           rafRef.current = requestAnimationFrame(tick);
@@ -175,23 +188,33 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
     setStatusMessage(null);
 
     const BarcodeDetectorCtor = (window as any).BarcodeDetector;
-    if (!BarcodeDetectorCtor) {
-      setStatusMessage({
-        type: "error",
-        text: "QR image decoding requires a Chromium/Android browser. Paste the EdWorld connect link below.",
-      });
-      return;
-    }
 
     try {
       const bitmap = await createImageBitmap(file);
-      const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
-      const codes = await detector.detect(bitmap);
-      if (codes && codes.length > 0 && codes[0].rawValue) {
-        await connectToScannedValue(codes[0].rawValue);
-      } else {
-        setStatusMessage({ type: "error", text: "No QR code found in the selected image." });
+      if (BarcodeDetectorCtor) {
+        const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
+        const codes = await detector.detect(bitmap);
+        if (codes && codes.length > 0 && codes[0].rawValue) {
+          await connectToScannedValue(codes[0].rawValue);
+          return;
+        }
       }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(bitmap, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const decoded = jsQR(imageData.data, imageData.width, imageData.height);
+        if (decoded?.data) {
+          await connectToScannedValue(decoded.data);
+          return;
+        }
+      }
+
+      setStatusMessage({ type: "error", text: "No QR code found in the selected image." });
     } catch {
       setStatusMessage({ type: "error", text: "Could not read QR code from image." });
     }
