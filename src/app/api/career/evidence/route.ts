@@ -1,18 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { trackEdBuildEvent } from "@/lib/analytics/edbuild-analytics";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const authUser = await resolveAuthenticatedUser(req);
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get("userId");
+    const requestedUserId = searchParams.get("userId");
     const visibility = searchParams.get("visibility");
+    const targetUserId = authUser?.userId || requestedUserId;
 
-    if (!userId) {
+    if (!targetUserId) {
       return NextResponse.json({ error: "User ID required" }, { status: 400 });
     }
+    if (!authUser && visibility !== "public") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (authUser && requestedUserId && requestedUserId !== authUser.userId && visibility !== "public" && !authUser.isAdmin) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    const userId = targetUserId;
 
     const pool = getDbPool();
     const client = await pool.connect();
@@ -41,9 +51,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const body = await req.json();
     const {
-      userId,
       type,
       title,
       description,
@@ -55,6 +68,7 @@ export async function POST(req: NextRequest) {
       edbuild_group_id,
       individual_contribution,
     } = body;
+    const userId = authUser.userId;
 
     if (!userId || !type || !title) {
       return NextResponse.json({ error: "userId, type, and title are required" }, { status: 400 });

@@ -349,7 +349,7 @@ function EdBuildContent() {
               <h1 className="text-2xl sm:text-3xl font-black text-white font-display tracking-tight">
                 Team Up, Build Real Projects &amp; Earn Verified Certificates
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-[#c2a878] leading-relaxed font-normal">
                 Collaborate in live chat rooms, submit code repositories for review, and receive verified certificates of completion.
               </p>
             </div>
@@ -374,9 +374,9 @@ function EdBuildContent() {
                   setEnteredKey("");
                   setIsJoinKeyModalOpen(true);
                 }}
-                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#0F1422] hover:bg-white/10 border border-white/10 text-white inline-flex items-center gap-2 cursor-pointer transition-all"
+                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#151515] hover:bg-[#29251b] border border-[#e7bf61]/40 text-[#fae3a3] inline-flex items-center gap-2 cursor-pointer transition-all"
               >
-                <Key className="w-4 h-4 text-white" />
+                <Key className="w-4 h-4 text-[#e7bf61]" />
                 <span>Join with Private Key</span>
               </button>
             </div>
@@ -589,7 +589,7 @@ function EdBuildContent() {
                   <Users className="w-6 h-6 text-slate-400" />
                 </div>
                 <h3 className="text-base font-bold text-white font-display">No public groups found</h3>
-                <p className="text-xs text-slate-300 font-normal">
+                <p className="text-xs text-[#c2a878] font-normal">
                   Be the first to launch a public team for your engineering project.
                 </p>
                 <button

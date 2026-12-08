@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { sendEmailNotification } from "@/lib/email-service";
 import { renderBrandedEmailHtml } from "@/lib/email-templates";
 
@@ -7,12 +8,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const currentUserId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId");
+    const authUser = await resolveAuthenticatedUser(req);
+    const currentUserId = authUser?.userId || null;
     const peerId = req.nextUrl.searchParams.get("peerId");
 
     if (!currentUserId) {
       return NextResponse.json(
-        { success: false, error: "Authentication required: missing user ID." },
+        { success: false, error: "Authentication required: valid session required." },
         { status: 401 }
       );
     }
@@ -153,11 +155,17 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const currentUserId = req.headers.get("x-user-id");
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized: Valid authentication session required." },
+        { status: 401 }
+      );
+    }
     const body = await req.json();
     const { receiverId, message, content, senderName } = body;
 
-    const actualSenderId = currentUserId || body.senderId;
+    const actualSenderId = authUser.userId;
     const messageText = (content || message || "").trim();
 
     if (!actualSenderId || !receiverId || !messageText) {

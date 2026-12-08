@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import Razorpay from "razorpay";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { queryDb } from "@/lib/db-server";
 import { capturedPayment, matchesBankSettlement, paymentIdPattern, type QueuedPayment } from "@/lib/billing/settlement";
 
@@ -10,12 +11,34 @@ export const maxDuration = 60;
 const json = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
 async function financeAdmin(req: NextRequest) {
-  const session = await resolveVerifiedSession(req.cookies.get("edworld_session")?.value);
-  if (!session) return null;
-  const { rows } = await queryDb<{ role: string | null; is_admin: boolean }>(
-    "SELECT role, is_admin FROM public.profiles WHERE id = $1", [session.userId]);
-  const profile = rows[0];
-  return profile && (profile.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER"].includes(profile.role ?? "")) ? session.userId : null;
+  const authUser = await resolveAuthenticatedUser(req);
+  if (!authUser) return null;
+  if (authUser.isAdmin || ["ADMIN", "SUPER_ADMIN", "FOUNDER"].includes(String(authUser.role || "").toUpperCase())) {
+    return authUser.userId;
+  }
+  return null;
+}
+
+async function fetchRecentRazorpaySettlements() {
+  const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  if (!keyId || !keySecret || keyId === "rzp_test_mock_key_id") return [];
+  try {
+    const rzp = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const res = await rzp.settlements.all({ count: 15 });
+    return (res?.items || []).map((s: any) => ({
+      id: s.id,
+      amount_paise: Number(s.amount || 0),
+      fees_paise: Number(s.fees || 0),
+      tax_paise: Number(s.tax || 0),
+      status: s.status || "created",
+      utr: s.utr || null,
+      created_at: s.created_at ? new Date(s.created_at * 1000).toISOString() : null,
+    }));
+  } catch (err) {
+    console.warn("[billing-settlements] Razorpay settlements.all note:", (err as any)?.message);
+    return [];
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -23,12 +46,15 @@ export async function GET(req: NextRequest) {
     if (!await financeAdmin(req)) return json({ error: "Administrator access required." }, 403);
     const { rows } = await queryDb(`SELECT payment_id, order_id, plan, cycle, amount_paise, captured_at
       FROM public.billing_settlement_queue WHERE confirmed_at IS NULL AND refunded_at IS NULL ORDER BY captured_at LIMIT 100`);
-    const receipts = await queryDb(`SELECT q.payment_id FROM public.billing_settlement_queue q
+    const [receipts, razorpaySettlements] = await Promise.all([
+      queryDb(`SELECT q.payment_id FROM public.billing_settlement_queue q
       LEFT JOIN auth.users au ON au.id = q.user_id AND au.email_confirmed_at IS NOT NULL
       WHERE q.confirmed_at IS NOT NULL AND q.refunded_at IS NULL
         AND (q.finance_receipt_id IS NULL OR (au.email IS NOT NULL AND q.student_receipt_id IS NULL))
-      ORDER BY q.confirmed_at DESC LIMIT 100`);
-    return json({ payments: rows, pendingReceipts: receipts.rows.map(row => row.payment_id) });
+      ORDER BY q.confirmed_at DESC LIMIT 100`),
+      fetchRecentRazorpaySettlements(),
+    ]);
+    return json({ payments: rows, pendingReceipts: receipts.rows.map(row => row.payment_id), razorpaySettlements });
   } catch {
     return json({ error: "The settlement queue is unavailable." }, 503);
   }

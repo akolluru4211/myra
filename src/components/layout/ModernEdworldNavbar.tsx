@@ -186,14 +186,14 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     <>
       <header
         className={cn(
-          "student-app-header w-full select-none border-b border-slate-200 bg-white",
+          "student-app-header w-full select-none border-b border-[var(--border)] bg-[#0e0e0e]/95 backdrop-blur-md text-[var(--foreground)]",
           "min-h-14 px-4 sm:px-8 flex items-center"
         )}
       >
         <div className="flex w-full items-center justify-between gap-2 lg:justify-end">
           <Link href={user ? "/dashboard" : "/"} aria-label="EdWorld Co. home" className="relative isolate inline-flex min-h-11 shrink-0 items-center px-1 lg:hidden">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-blue-400/70 blur-md" />
-            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-[#e7bf61]/40 blur-md" />
+            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black border border-[#e7bf61]/40" />
           </Link>
 
 
@@ -203,10 +203,10 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   <button
                 type="button"
                 onClick={handleOpenMyra}
-                className={cn("min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-black hover:bg-blue-50 hover:text-blue-700 lg:px-3", user ? "hidden lg:inline-flex" : "inline-flex")}
+                className={cn("min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#f3d58e] hover:bg-[#29251b] hover:text-[#fae3a3] lg:px-3 transition-colors", user ? "hidden lg:inline-flex" : "inline-flex")}
                 aria-label="Ask Myra AI Companion"
               >
-                <Sparkles className="w-3.5 h-3.5 text-blue-700" />
+                <Sparkles className="w-3.5 h-3.5 text-[#e7bf61]" />
                 <span className="hidden lg:inline">Ask Myra</span>
               </button>
             )}
@@ -222,17 +222,17 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                   aria-label="Account menu"
                   aria-expanded={isProfileMenuOpen}
-                  className="inline-flex items-center gap-1.5 px-2 py-1.5 min-h-11 text-xs font-semibold text-black hover:text-blue-700 transition-colors touch-target"
+                  className="inline-flex items-center gap-1.5 px-2 py-1.5 min-h-11 text-xs font-semibold text-[#f3d58e] hover:text-[#fae3a3] transition-colors touch-target"
                 >
-                  <div className="w-6 h-6 rounded-full bg-[#1d4ed8] text-white flex items-center justify-center font-bold text-[10px]">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#fae3a3] to-[#d5a749] text-[#17120a] flex items-center justify-center font-extrabold text-[10px] shadow-[0_0_12px_rgba(231,191,97,0.45)]">
                     {initials || "U"}
                   </div>
-                  <span className="hidden xl:inline max-w-[90px] truncate text-slate-800 font-bold">{studentName}</span>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                  <span className="hidden xl:inline max-w-[90px] truncate text-[#f3d58e] font-bold">{studentName}</span>
+                  <ChevronDown className="w-3 h-3 text-[#c2a878]" />
                 </button>
 
                 {isProfileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-white p-1.5 animate-in fade-in zoom-in-95 duration-150 z-50 shadow-ambient-card border border-neutral-200/80 rounded-2xl">
+                  <div className="absolute right-0 mt-2 w-56 bg-[#151515] text-[#f3d58e] p-1.5 animate-in fade-in zoom-in-95 duration-150 z-50 shadow-[0_12px_32px_rgba(0,0,0,0.75)] border border-[#39352c] rounded-2xl">
                     <div className="px-4 py-2 border-b border-blue-100">
                       <p className="text-xs font-bold text-slate-900 truncate">{studentName}</p>
                       <p className="text-[11px] text-slate-500 truncate">{user.email}</p>

@@ -41,20 +41,20 @@ export default function SubscriptionExpiryBanner() {
   const dayLabel = summary.daysRemaining === 1 ? "1 day left" : `${summary.daysRemaining} days left`;
 
   return (
-    <div className="mb-4 rounded-2xl border border-amber-400/50 bg-amber-50 px-4 py-3 text-amber-950 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="mb-5 rounded-2xl border border-amber-400/50 bg-[#141007]/95 px-4 py-3 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.16)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div className="flex items-start sm:items-center gap-3">
-        <div className="p-2 rounded-xl bg-amber-500/15 text-amber-700 shrink-0">
+        <div className="p-2 rounded-xl bg-amber-400/15 text-amber-300 shrink-0 border border-amber-400/25">
           <AlertTriangle className="w-4 h-4" />
         </div>
         <div className="text-xs space-y-0.5">
-          <p className="font-bold flex flex-wrap items-center gap-2">
+          <p className="font-bold flex flex-wrap items-center gap-2 text-amber-200">
             <span>Subscription Renewal Reminder</span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 font-mono text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-mono text-[10px]">
               {dayLabel}
             </span>
           </p>
-          <p className="text-amber-900/90 flex items-center gap-1.5 flex-wrap">
-            <Calendar className="w-3.5 h-3.5 shrink-0" />
+          <p className="text-amber-100/85 flex items-center gap-1.5 flex-wrap">
+            <Calendar className="w-3.5 h-3.5 shrink-0 text-amber-400" />
             <span>{summary.expiryReminderNote}</span>
           </p>
         </div>
@@ -63,14 +63,14 @@ export default function SubscriptionExpiryBanner() {
       <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
         <Link
           href="/settings/billing"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-900 text-white hover:bg-amber-800 text-xs font-bold transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-black hover:from-amber-300 hover:to-yellow-200 text-xs font-extrabold transition-all shadow-[0_0_16px_rgba(245,158,11,0.35)]"
         >
           <span>Renew Plan</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
         <button
           onClick={handleDismiss}
-          className="p-1.5 rounded-lg text-amber-800 hover:bg-amber-500/15 transition-colors"
+          className="p-1.5 rounded-lg text-amber-300 hover:bg-amber-400/15 transition-colors cursor-pointer"
           aria-label="Dismiss expiry reminder for today"
         >
           <X className="w-4 h-4" />

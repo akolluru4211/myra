@@ -30,7 +30,10 @@ import {
   Globe,
   Camera,
   Upload,
-  Calendar
+  Calendar,
+  QrCode,
+  Maximize2,
+  X
 } from "lucide-react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -38,6 +41,7 @@ import { recordAuditLog } from "@/lib/audit-logger";
 import AuthGuard from "@/components/auth/AuthGuard";
 import SyncedAccountsCard from "@/components/dashboard/SyncedAccountsCard";
 import EdworldDigitalIdCard from "@/components/profile/EdworldDigitalIdCard";
+import { QrCodeView } from "@/components/ui/QrCodeView";
 import ActivityHeatmap from "@/components/profile/ActivityHeatmap";
 import { SyncedAccounts, UserDomainItem, UserDomainPriority, SkillLevel } from "@/lib/types";
 import { DOMAIN_CATALOG } from "@/lib/services/career-learning-os";
@@ -386,6 +390,14 @@ export default function ProfilePage() {
   const displayName = name.trim() || profile?.name || user?.name || "Edworld Member";
   const userInitial = displayName.charAt(0).toUpperCase();
 
+  const [showQrModal, setShowQrModal] = useState(false);
+  const connectQrValue =
+    user?.uid && typeof window !== "undefined"
+      ? `${window.location.origin}/network?connect=${user.uid}`
+      : user?.uid
+      ? `https://www.edworld.co.in/network?connect=${user.uid}`
+      : "";
+
   return (
     <AuthGuard>
       <div className="w-full text-slate-900 font-sans space-y-6 animate-in fade-in duration-200">
@@ -442,21 +454,72 @@ export default function ProfilePage() {
         {/* ========================================================================= */}
         {/* 2. EDWORLD DIGITAL IDENTITY CARD                                          */}
         {/* ========================================================================= */}
-        <section className="space-y-3">
+        <section id="connect-qr" className="space-y-4">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-slate-900">
-              EdWorld Digital Student ID
+            <h2 className="text-base font-bold text-[#fae3a3]">
+              EdWorld Digital Student ID &amp; Connect QR
             </h2>
           </div>
 
-          <EdworldDigitalIdCard
-            userId={user?.uid}
-            name={displayName}
-            college={college || (profile as any)?.institution}
-            degree={(profile as any)?.degree}
-            branch={(profile as any)?.field_of_study || (profile as any)?.branch}
-            graduationYear={(profile as any)?.graduation_year}
-          />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+            <div className="lg:col-span-2">
+              <EdworldDigitalIdCard
+                userId={user?.uid}
+                name={displayName}
+                college={college || (profile as any)?.institution}
+                degree={(profile as any)?.degree}
+                branch={(profile as any)?.field_of_study || (profile as any)?.branch}
+                graduationYear={(profile as any)?.graduation_year}
+              />
+            </div>
+
+            {connectQrValue && (
+              <div className="rounded-3xl border border-[#e7bf61]/40 bg-[#151515] p-6 flex flex-col items-center text-center space-y-4 shadow-[0_0_28px_rgba(231,191,97,0.14)]">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3] uppercase tracking-wider">
+                  <QrCode className="w-4 h-4 text-[#e7bf61]" />
+                  <span>Scan to Connect</span>
+                </div>
+                <div className="p-4 rounded-2xl bg-white shadow-inner">
+                  <QrCodeView value={connectQrValue} size={220} />
+                </div>
+                <p className="text-xs text-[#c2a878]">
+                  Ask a peer to scan this QR from their EdWorld mobile scanner to connect instantly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowQrModal(true)}
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#fae3a3] via-[#e7bf61] to-[#d5a749] text-[#17120a] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
+                >
+                  <Maximize2 className="w-4 h-4" />
+                  <span>Large Full-Screen QR</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {showQrModal && connectQrValue && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="w-full max-w-md rounded-3xl border border-[#e7bf61]/60 bg-[#151515] p-6 sm:p-8 flex flex-col items-center text-center space-y-5 shadow-[0_0_50px_rgba(231,191,97,0.25)]">
+                <div className="w-full flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-[#fae3a3]">{displayName} &bull; Connect QR</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowQrModal(false)}
+                    className="p-2 rounded-xl bg-[#202020] text-[#c2a878] hover:text-white cursor-pointer"
+                    aria-label="Close large QR modal"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="p-5 rounded-3xl bg-white">
+                  <QrCodeView value={connectQrValue} size={320} className="w-[min(74vw,320px)] h-[min(74vw,320px)]" />
+                </div>
+                <p className="text-xs text-[#c2a878]">
+                  Hold your peer&apos;s phone camera over this large QR code to connect on EdWorld Co.
+                </p>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* ========================================================================= */}

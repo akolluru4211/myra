@@ -101,6 +101,28 @@ export async function POST(req: NextRequest) {
             [userId]
           );
         }
+      } else if (event === "settlement.processed") {
+        // Track Razorpay bank settlement lifecycle (Settlement ID + UTR)
+        const settlement = payload.payload?.settlement?.entity;
+        if (settlement?.id) {
+          await client.query(
+            `INSERT INTO public.audit_logs (
+               id, actor_id, actor_role, action, target_type, target_id, metadata, created_at
+             )
+             VALUES (gen_random_uuid(), 'razorpay_settlement', 'system_webhook', 'billing.settlement_processed', 'settlement', $1, $2::jsonb, NOW())`,
+            [
+              settlement.id,
+              JSON.stringify({
+                settlement_id: settlement.id,
+                utr: settlement.utr || null,
+                amount_paise: settlement.amount || 0,
+                fees_paise: settlement.fees || 0,
+                tax_paise: settlement.tax || 0,
+                status: settlement.status || "processed",
+              }),
+            ]
+          );
+        }
       }
 
       // Write audit log entry for every webhook lifecycle event

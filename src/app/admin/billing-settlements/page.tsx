@@ -2,6 +2,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { planName, type PaidPlan } from "@/lib/billing/plans";
 type Pending = { payment_id: string; amount_paise: number; plan: PaidPlan; captured_at: string };
+type RazorpaySettlement = {
+  id: string;
+  amount_paise: number;
+  fees_paise: number;
+  tax_paise: number;
+  status: string;
+  utr: string | null;
+  created_at: string | null;
+};
 const indiaDateTime = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -14,6 +23,7 @@ const field = "mt-1 block w-full rounded-lg border border-slate-300 p-2 text-sla
 export default function BillingSettlementsPage() {
   const [payments, setPayments] = useState<Pending[]>([]);
   const [pendingReceipts, setPendingReceipts] = useState<string[]>([]);
+  const [razorpaySettlements, setRazorpaySettlements] = useState<RazorpaySettlement[]>([]);
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,8 +45,9 @@ export default function BillingSettlementsPage() {
         if (!response.ok) throw new Error();
         const data = await response.json();
         if (!controller.signal.aborted) {
-          setPayments(data.payments);
-          setPendingReceipts(data.pendingReceipts);
+          setPayments(data.payments || []);
+          setPendingReceipts(data.pendingReceipts || []);
+          setRazorpaySettlements(data.razorpaySettlements || []);
         }
       } catch {
         if (!controller.signal.aborted) setMessage("Unable to load pending payments.");
@@ -121,5 +132,43 @@ export default function BillingSettlementsPage() {
         <button type="button" disabled={busy} className="min-h-11 text-blue-700 hover:underline" onClick={() => void retryReceipt(id)}>Retry email</button>
       </li>)}</ul>
     </section>}
+    <section className="space-y-3 border-t border-slate-200 pt-6">
+      <div>
+        <h2 className="text-lg font-semibold">Recent Razorpay Bank Settlements</h2>
+        <p className="text-xs text-slate-600">Standard cycle: T+2 working days (domestic) / T+7 working days (international). Net settled = Payment - Fees - GST.</p>
+      </div>
+      {razorpaySettlements.length === 0 ? (
+        <p className="text-sm text-slate-500">No Razorpay settlements recorded yet.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50 text-slate-600 font-mono uppercase text-[10px]">
+              <tr>
+                <th className="py-2.5 px-3">Settlement ID</th>
+                <th className="py-2.5 px-3">UTR</th>
+                <th className="py-2.5 px-3">Net Settled</th>
+                <th className="py-2.5 px-3">Fees + Tax</th>
+                <th className="py-2.5 px-3">State</th>
+                <th className="py-2.5 px-3">Created</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {razorpaySettlements.map((s) => (
+                <tr key={s.id}>
+                  <td className="py-2.5 px-3 font-mono">{s.id}</td>
+                  <td className="py-2.5 px-3 font-mono">{s.utr || "—"}</td>
+                  <td className="py-2.5 px-3 font-mono font-semibold">₹{(s.amount_paise / 100).toFixed(2)}</td>
+                  <td className="py-2.5 px-3 font-mono text-slate-600">₹{((s.fees_paise + s.tax_paise) / 100).toFixed(2)}</td>
+                  <td className="py-2.5 px-3 uppercase font-mono">{s.status}</td>
+                  <td className="py-2.5 px-3 text-slate-600">
+                    {s.created_at ? indiaDateTime.format(new Date(s.created_at)) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   </div>;
 }

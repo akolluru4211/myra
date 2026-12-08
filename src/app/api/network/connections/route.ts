@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { 
   sendConnectionRequestNotification, 
   sendConnectionAcceptedNotification 
@@ -9,10 +10,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId");
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "Unauthorized: Missing user authentication." }, { status: 401 });
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized: Valid authentication session required." }, { status: 401 });
     }
+    const userId = authUser.userId;
 
     const pool = getDbPool();
 
@@ -95,8 +97,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized: Valid authentication session required." }, { status: 401 });
+    }
+    const userId = authUser.userId;
     const body = await req.json();
-    const userId = req.headers.get("x-user-id") || body.userId;
     const targetUserId = body.receiverId || body.targetUserId || body.recipientId;
     const message = (body.message || "").trim();
     const rawType = (body.requestType || body.type || "").toLowerCase();
@@ -172,8 +178,12 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized: Valid authentication session required." }, { status: 401 });
+    }
+    const userId = authUser.userId;
     const body = await req.json();
-    const userId = req.headers.get("x-user-id") || body.userId;
     const connectionId = body.connectionId;
     const action = (body.action || "").toLowerCase(); // "accept" | "decline"
 
@@ -210,7 +220,11 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const userId = req.headers.get("x-user-id") || req.nextUrl.searchParams.get("userId");
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json({ success: false, error: "Unauthorized: Valid authentication session required." }, { status: 401 });
+    }
+    const userId = authUser.userId;
     const connectionId = req.nextUrl.searchParams.get("connectionId");
     const targetUserId = req.nextUrl.searchParams.get("targetUserId");
 

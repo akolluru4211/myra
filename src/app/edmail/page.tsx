@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useToast } from "@/lib/toast-context";
 import {
   Mail,
   Inbox,
@@ -49,6 +50,7 @@ type RecordTab = "events" | "study_files" | "certificates";
 export default function EdMailWebmailPage() {
   const router = useRouter();
   const { user, profile, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const userId = user?.uid;
   const profileUsername = profile?.username;
   const [mailboxRetry, setMailboxRetry] = useState(0);
@@ -424,15 +426,15 @@ export default function EdMailWebmailPage() {
         setEventTitle("");
         setEventStart("");
         setEventEnd("");
-        alert("Added to Events & Calendar!");
+        showToast("success", "Added to Events & Calendar!");
         if (activeSection === "student_records" && activeRecordTab === "events") {
           fetchEvents();
         }
       } else {
-        alert(data.error || "Failed to save event");
+        showToast("error", "Event Error", data.error || "Failed to save event");
       }
     } catch (err: any) {
-      alert(err.message || "Failed to save event");
+      showToast("error", "Event Error", err.message || "Failed to save event");
     } finally {
       setSavingEvent(false);
     }
@@ -465,13 +467,13 @@ export default function EdMailWebmailPage() {
         setCertTitle("");
         setCertIssuer("");
         setCertVerifyLink("");
-        alert("Certificate saved to Student Record!");
+        showToast("success", "Certificate saved to Student Record!");
         if (activeSection === "student_records" && activeRecordTab === "certificates") {
           fetchDocuments();
         }
       }
     } catch (err: any) {
-      alert(err.message || "Failed to save certificate");
+      showToast("error", "Certificate Error", err.message || "Failed to save certificate");
     } finally {
       setSavingCert(false);
     }
@@ -502,7 +504,7 @@ export default function EdMailWebmailPage() {
         setNewDocTitle("");
       }
     } catch (err: any) {
-      alert(err.message || "Failed to upload document");
+      showToast("error", "Upload Failed", err.message || "Failed to upload document");
     } finally {
       setUploadingDoc(false);
     }
@@ -885,12 +887,12 @@ export default function EdMailWebmailPage() {
                           a.download = `edmail_archive_${mailbox.username}.json`;
                           a.click();
                           URL.revokeObjectURL(url);
-                          alert("Export downloaded successfully!");
+                          showToast("success", "Export downloaded successfully!");
                         } else {
-                          alert(data.error || "Failed to generate export");
+                          showToast("error", "Export Failed", data.error || "Failed to generate export");
                         }
                       } catch {
-                        alert("Export request failed");
+                        showToast("error", "Export request failed");
                       }
                     }}
                     className="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
@@ -908,13 +910,13 @@ export default function EdMailWebmailPage() {
                         const res = await fetch("/api/edmail/mailbox/delete", { method: "POST" });
                         const data = await res.json();
                         if (data.success) {
-                          alert(data.notice);
+                          showToast("info", "Mailbox Closed", data.notice);
                           window.location.reload();
                         } else {
-                          alert(data.error || "Failed to close mailbox");
+                          showToast("error", "Close Failed", data.error || "Failed to close mailbox");
                         }
                       } catch {
-                        alert("Failed to close mailbox");
+                        showToast("error", "Failed to close mailbox");
                       }
                     }}
                     className="text-[11px] font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
@@ -1185,7 +1187,7 @@ export default function EdMailWebmailPage() {
                                             sourceMessageId: selectedMessage.id,
                                           }),
                                         });
-                                        alert("Saved to Study Files!");
+                                        showToast("success", "Saved to Study Files!");
                                       }}
                                       className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold"
                                     >

@@ -469,8 +469,7 @@ export async function middleware(req: NextRequest) {
   // 10. Protected Page Routes (/dashboard, /employee, /hr, /founder, /admin, /profile, etc.)
   const clientAuthSession =
     req.cookies.get("edworld_session")?.value ||
-    req.cookies.get("sb-access-token")?.value ||
-    req.cookies.get("edworld_auth")?.value;
+    req.cookies.get("sb-access-token")?.value;
 
   if (!clientAuthSession) {
     // Unauthenticated user attempting protected route: Redirect immediately to /login preserving query

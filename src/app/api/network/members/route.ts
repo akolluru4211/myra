@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
 import { PublicUserProfile } from "@/lib/types";
 import { formatEdId } from "@/lib/utils";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const currentUserId = await resolveMyraUser(req);
+    const authUser = await resolveAuthenticatedUser(req);
+    const currentUserId = authUser?.userId || null;
     if (!currentUserId) {
       return NextResponse.json({ error: "Sign in to view the member directory." }, { status: 401 });
     }

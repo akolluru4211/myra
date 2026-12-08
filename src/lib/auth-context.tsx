@@ -77,6 +77,7 @@ interface AuthContextType {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   isPro: boolean;
+  isPremium: boolean;
   sendOtp: (identifier: string, purpose?: "login" | "signup") => Promise<{ success: boolean; maskedIdentifier: string; cooldownSeconds: number; devOtp?: string }>;
   verifyOtp: (identifier: string, otp: string, purpose?: "login" | "signup", metaData?: any) => Promise<{ role: UserRole; redirectUrl: string }>;
   loginWithEmail: (emailOrPhone: string, pass: string) => Promise<{ role: UserRole; redirectUrl: string; careerStage?: CareerStage; onboardingCompleted?: boolean }>;
@@ -1059,6 +1060,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     subscription?.status === "active" &&
       (subscription?.plan === "pro" || subscription?.plan === "premium")
   );
+  const isPremium = Boolean(
+    subscription?.status === "active" && subscription?.plan === "premium"
+  );
 
   const canCreateResume = (currentCount: number) => {
     if (isPro) return true;
@@ -1095,6 +1099,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         isSuperAdmin,
         isPro,
+        isPremium,
         sendOtp,
         verifyOtp,
         loginWithEmail,

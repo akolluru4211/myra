@@ -4,7 +4,9 @@ export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import QrConnectScanner from "@/components/network/QrConnectScanner";
 import { PublicUserProfile } from "@/lib/types";
 import UserProfileDetailModal from "@/components/networking/UserProfileDetailModal";
 import DirectMessageModal from "@/components/networking/DirectMessageModal";
@@ -21,6 +23,9 @@ import {
 
 export default function NetworkPage() {
   const { user, loading: authLoading } = useAuth();
+  const searchParams = useSearchParams();
+  const qrConnectTarget = searchParams?.get("connect");
+  const [showQrScanner, setShowQrScanner] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"all" | "students" | "professionals" | "connections" | "pending">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -85,6 +90,37 @@ export default function NetworkPage() {
   useEffect(() => {
     if (user) void loadConnections();
   }, [user, loadConnections]);
+
+  useEffect(() => {
+    if (!user || !qrConnectTarget || qrConnectTarget === user.uid) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/network/connections", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            receiverId: qrConnectTarget,
+            requestType: "peer",
+            message: "Connected via EdWorld Profile QR",
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!cancelled) {
+          if (res.ok && data.success) {
+            showToast("Connection request sent via QR!");
+            void loadConnections();
+          } else if (data.error) {
+            showToast(data.error, "info");
+          }
+        }
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, qrConnectTarget, loadConnections]);
 
   useEffect(() => {
     if (!user) return;
@@ -207,9 +243,34 @@ export default function NetworkPage() {
     <div className="w-full text-slate-900 font-sans space-y-6 animate-in fade-in duration-200">
       {/* Real-Time Toast Notification */}
       {notificationToast && (
-        <div className="fixed top-20 right-6 z-50  text-black px-4 py-3 rounded-xl shadow-lg border border-[#374151] flex items-center gap-3">
+        <div className="fixed top-20 right-6 z-50 bg-[#151515] text-[#fae3a3] px-4 py-3 rounded-xl shadow-[0_0_24px_rgba(231,191,97,0.2)] border border-[#e7bf61]/40 flex items-center gap-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <p className="text-xs font-semibold text-black">{notificationToast.message}</p>
+          <p className="text-xs font-semibold">{notificationToast.message}</p>
+        </div>
+      )}
+
+      {/* QR Connect Action Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#39352c] bg-[#151515] px-4 py-3">
+        <div className="text-xs text-[#c2a878]">
+          <strong className="text-[#fae3a3]">In-Person Networking:</strong> Scan another student&apos;s Profile QR code to connect instantly.
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowQrScanner((v) => !v)}
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fae3a3] via-[#e7bf61] to-[#d5a749] text-[#17120a] text-xs font-extrabold cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
+        >
+          {showQrScanner ? "Hide QR Scanner" : "Scan QR to Connect"}
+        </button>
+      </div>
+
+      {showQrScanner && (
+        <div className="max-w-lg">
+          <QrConnectScanner
+            onConnected={() => {
+              showToast("Connection request sent via QR!");
+              void loadConnections();
+            }}
+          />
         </div>
       )}
 
@@ -278,14 +339,14 @@ export default function NetworkPage() {
                     onClick={() => setActiveTab(tab.id as any)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
                       isActive
-                        ? "bg-white text-slate-950 font-bold border-white"
-                        : "bg-blue-50 text-slate-600 hover:text-black border-blue-100"
+                        ? "bg-[#e7bf61] text-[#17120a] font-bold border-[#e7bf61] shadow-[0_0_12px_rgba(231,191,97,0.3)]"
+                        : "bg-[#151515] text-[#c2a878] hover:text-[#fae3a3] border-[#39352c]"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${
-                        isActive ? "bg-slate-200 text-slate-950" : "bg-blue-100 text-slate-600"
+                        isActive ? "bg-[#17120a]/15 text-[#17120a]" : "bg-[#202020] text-[#c2a878]"
                       }`}
                     >
                       {tab.count}
@@ -396,10 +457,10 @@ export default function NetworkPage() {
               const isPendingReceived = member.connectionStatus === "pending_received";
 
               return (
-                <article key={member.userId} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-blue-100 bg-white text-slate-950">
-                  <div aria-hidden="true" className="h-20 bg-gradient-to-r from-blue-200 via-sky-100 to-white" />
+                <article key={member.userId} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#39352c] bg-[#151515] text-[#f3d58e]">
+                  <div aria-hidden="true" className="h-20 bg-gradient-to-r from-[#1a150b] via-[#2b2416] to-[#151515] border-b border-[#39352c]" />
                   <div className="flex flex-1 flex-col px-5 pb-5">
-                    <div className="-mt-12 mb-4 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-white bg-blue-100 text-2xl font-semibold text-blue-900 relative">
+                    <div className="-mt-12 mb-4 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#151515] bg-[#2b2416] text-2xl font-semibold text-[#fae3a3] relative">
                       <span aria-hidden="true">{initials}</span>
                       {member.avatarUrl && (
                         <img

@@ -108,10 +108,10 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
           aria-label="Dashboard"
           aria-current={isActive("/dashboard") ? "page" : undefined}
           className={cn(
-            "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer p-1.5",
+            "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer p-1.5 border",
             isActive("/dashboard")
-              ? "bg-neutral-900 text-white"
-              : "bg-blue-100 text-blue-950 hover:bg-neutral-200"
+              ? "bg-black border-[#e7bf61] shadow-[0_0_16px_rgba(231,191,97,0.35)]"
+              : "bg-black border-[#39352c] hover:border-[#e7bf61]/60"
           )}
         >
           <Image
@@ -123,7 +123,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
             priority
           />
         </Link>
-        {expanded && <span className="text-lg font-semibold tracking-tight text-black">
+        {expanded && <span className="text-lg font-semibold tracking-tight text-[#e7bf61] [text-shadow:var(--gold-text-glow)]">
           EdWorld Co.
         </span>}
       </div>
@@ -136,7 +136,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
         aria-label={expanded ? "Collapse side menu" : "Expand side menu"}
         title={expanded ? "Collapse side menu" : "Expand side menu"}
         onClick={onToggle}
-        className="mx-1 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-200"
+        className="mx-1 flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium text-[#c2a878] hover:bg-[#29251b] hover:text-[#f3d58e]"
       >
         {expanded ? <ChevronLeft aria-hidden="true" size={18} /> : <ChevronRight aria-hidden="true" size={18} />}
         {expanded && <span>Collapse menu</span>}
@@ -146,7 +146,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
           <div key={group.name} className="space-y-1">
             {/* Semantic Group Label Divider */}
             {expanded && <div className="px-3 py-1">
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-semibold text-[#c2a878]">
                 {group.name}
               </span>
             </div>}
@@ -166,10 +166,10 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
                       expanded ? "gap-3 px-3" : "justify-center",
                       active
                         ? "bg-[var(--brand-wash)] shadow-[inset_2px_0_var(--brand)] font-semibold text-[var(--brand)]"
-                        : "text-black hover:bg-blue-50"
+                        : "text-[#f3d58e]/85 hover:bg-[#29251b] hover:text-[#fae3a3]"
                     )}
                   >
-                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-[var(--brand)] stroke-[2.5]" : "text-slate-700 stroke-[2]")} />
+                    <Icon className={cn("w-4 h-4 shrink-0", active ? "text-[var(--brand)] stroke-[2.5]" : "text-[#c2a878] stroke-[2]")} />
                     {expanded && <span className="text-sm font-medium">
                       {item.label}
                     </span>}
@@ -182,7 +182,7 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
       </nav>
 
       {/* Bottom Profile Anchor */}
-      <div className="shrink-0 border-t border-slate-200 pt-2">
+      <div className="shrink-0 border-t border-[var(--border)] pt-2">
         <Link
           href="/profile"
           title="Student Profile"
@@ -192,8 +192,8 @@ export default function CurvySideDock({ expanded, onToggle }: { expanded: boolea
             "min-h-11 rounded-md flex items-center transition-colors",
             expanded ? "gap-3 px-3" : "justify-center",
             isActive("/profile")
-              ? "bg-neutral-100 text-neutral-950"
-              : "text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100"
+              ? "bg-[var(--brand-wash)] text-[#e7bf61]"
+              : "text-[#c2a878] hover:text-[#f3d58e] hover:bg-[#29251b]"
           )}
         >
           <User className="w-4 h-4" />

@@ -37,6 +37,7 @@ import ContinueDsaWidget from "@/components/dashboard/ContinueDsaWidget";
 import DailyHabitHeroCard from "@/components/dashboard/DailyHabitHeroCard";
 import PromotionalMotivationCard from "@/components/dashboard/PromotionalMotivationCard";
 import FeaturedEventsCarousel from "@/components/dashboard/FeaturedEventsCarousel";
+import QrConnectScanner from "@/components/network/QrConnectScanner";
 
 export default function DashboardPage() {
   const { user, profile } = useAuth();
@@ -268,7 +269,36 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-white text-slate-900 font-sans pb-12 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+      {/* MOBILE-ONLY VIEW: Growth Analytics + QR Networking Scanner */}
+      <div className="md:hidden min-h-screen bg-[#0a0a0a] text-[#f3d58e] font-sans pb-24 space-y-5 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <div>
+            <p className="text-[11px] font-mono uppercase tracking-wider text-[#c2a878]">Mobile Growth &amp; Connect</p>
+            <h1 className="text-xl font-black text-[#fae3a3] [text-shadow:var(--gold-text-glow)]">
+              Hi, {studentName}
+            </h1>
+          </div>
+          <Link
+            href="/profile#connect-qr"
+            className="px-3.5 py-2 rounded-xl bg-[#151515] border border-[#e7bf61]/40 text-[#fae3a3] text-xs font-bold shrink-0"
+          >
+            My QR Pass
+          </Link>
+        </div>
+
+        {/* Growth Analytics */}
+        <section aria-label="Growth Analytics" className="space-y-4">
+          <StudentProgressWidget onOpenMyra={handleOpenMyra} />
+        </section>
+
+        {/* Networking QR Scanner */}
+        <section aria-label="Networking QR Scanner">
+          <QrConnectScanner />
+        </section>
+      </div>
+
+      {/* DESKTOP VIEW */}
+      <div className="hidden md:block min-h-screen bg-[#0a0a0a] text-[#f3d58e] font-sans pb-12 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
         
         {/* Onboarding Incomplete Alert Banner */}
         {!isOnboardingDone && profile?.onboarding_completed === false && (
@@ -393,10 +423,10 @@ export default function DashboardPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <Link
                   href={learnNextStep.href}
-                  className="flex-1 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                  className="flex-1 min-w-0 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                 >
                   <span className="truncate">{learnNextStep.label}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />

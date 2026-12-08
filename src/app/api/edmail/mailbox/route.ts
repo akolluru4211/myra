@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getDbPool } from "@/lib/db-server";
 import { edMailDb } from "@/lib/edmail/edmail-db";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
 import {
   validateEdMailUsername,
@@ -16,19 +18,31 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: NextRequest) {
   try {
-    const userId = await resolveServerSessionUserId(req);
+    const authUser = await resolveAuthenticatedUser(req);
+    const userId = authUser?.userId || (await resolveServerSessionUserId(req));
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized: Authentication required." }, { status: 401 });
     }
 
-    const { data: mailbox, error } = await edMailDb()
-      .from("edmail_mailboxes")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle();
+    let mailbox: any = null;
+    if (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      const { data, error } = await edMailDb()
+        .from("edmail_mailboxes")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
 
-    if (error && error.code !== "PGRST116") {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      if (error && error.code !== "PGRST116") {
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      mailbox = data;
+    } else {
+      const pool = getDbPool();
+      const res = await pool.query(
+        `SELECT * FROM public.edmail_mailboxes WHERE user_id = $1::text LIMIT 1`,
+        [userId]
+      );
+      mailbox = res.rows[0] || null;
     }
 
     if (!mailbox) {

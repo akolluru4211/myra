@@ -38,7 +38,10 @@ export async function GET(req: NextRequest) {
           ON r.broadcast_id = b.id AND r.student_id = $1
         ORDER BY b.created_at DESC, b.id DESC LIMIT 50`, [account!.id]);
     return json({ notifications: rows });
-  } catch {
+  } catch (err: any) {
+    if (err?.code === "42P01") {
+      return json({ notifications: [] });
+    }
     return json({ error: "Notifications are temporarily unavailable." }, 503);
   }
 }
