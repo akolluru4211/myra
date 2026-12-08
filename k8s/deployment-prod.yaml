@@ -31,7 +31,14 @@ spec:
             - name: NODE_ENV
               value: "production"
             - name: NEXT_PUBLIC_APP_URL
-              value: "https://app.edworld.co"
+              value: "https://edworld.co.in"
+            - name: NEXT_PUBLIC_APP_DOMAIN
+              value: "edworld.co.in"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: edworld-secrets
+                  key: database-url
             - name: NEXT_PUBLIC_SUPABASE_URL
               value: "https://wgyscapdywroefsjenno.supabase.co"
             - name: NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -54,6 +61,10 @@ spec:
                 secretKeyRef:
                   name: edworld-secrets
                   key: razorpay-secret
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
           resources:
             requests:
               cpu: "500m"
@@ -63,15 +74,15 @@ spec:
               memory: "2048Mi"
           readinessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/liveness
               port: 3000
-            initialDelaySeconds: 20
+            initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet:
-              path: /api/health
+              path: /api/health/liveness
               port: 3000
             initialDelaySeconds: 30
             periodSeconds: 15

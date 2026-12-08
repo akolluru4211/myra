@@ -1,21 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { queryDb } from "@/lib/db-server";
 import { accountFields, getIntegrationSession, type AccountProvider } from "@/lib/services/connected-accounts";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const { db: supabase, userId } = await getIntegrationSession();
+    const { userId } = await getIntegrationSession(req);
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized: User ID required" }, { status: 401 });
     }
 
-    const { data, error } = await supabase
-      .from("connected_accounts")
-      .select("*")
-      .eq("user_id", userId);
-
-    if (error) throw error;
+    const { rows: data } = await queryDb(
+      `SELECT * FROM public.connected_accounts WHERE user_id = $1`,
+      [userId]
+    );
 
     const normalizedAccounts = (data || []).map((a: any) => ({
       id: a.id,
@@ -41,7 +40,7 @@ export async function GET() {
 }
 
 export async function DELETE(req: NextRequest) {
-  const { db, userId } = await getIntegrationSession();
+  const { userId } = await getIntegrationSession(req);
   if (!userId) return NextResponse.json({ error: "Sign in to disconnect a profile." }, { status: 401 });
   const provider = req.nextUrl.searchParams.get("provider")?.toUpperCase();
   if (!provider || !Object.prototype.hasOwnProperty.call(accountFields, provider)) {
@@ -49,9 +48,18 @@ export async function DELETE(req: NextRequest) {
   }
 
   const field = accountFields[provider as AccountProvider];
-  const removed = await db.from("connected_accounts").delete().eq("user_id", userId).ilike("provider", provider);
-  if (removed.error) return NextResponse.json({ error: "Couldn’t disconnect this profile." }, { status: 503 });
-  const updated = await db.from("profiles").update({ [field]: null }).eq("id", userId);
-  if (updated.error) return NextResponse.json({ error: "Couldn’t clear your profile link. Try again." }, { status: 503 });
-  return NextResponse.json({ success: true });
+  try {
+    await queryDb(
+      `DELETE FROM public.connected_accounts WHERE user_id = $1 AND UPPER(provider) = $2`,
+      [userId, provider]
+    );
+    await queryDb(
+      `UPDATE public.profiles SET ${field} = NULL, updated_at = NOW() WHERE id = $1::uuid`,
+      [userId]
+    );
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    console.error("[Connected Accounts DELETE Error]:", err);
+    return NextResponse.json({ error: "Couldn’t disconnect this profile." }, { status: 503 });
+  }
 }

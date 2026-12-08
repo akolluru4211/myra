@@ -118,6 +118,21 @@ const SEGMENT_PUBLIC_API_PREFIXES = [
   "/api/certificates/",
 ];
 
+const RESERVED_USERNAME_ROOTS = new Set([
+  "about", "admin", "ambassador", "api", "aptitude", "auth", "billing",
+  "career", "colleges", "college", "companies", "consent", "contact",
+  "cookies", "daily", "dashboard", "dsa", "edbuild", "edmail", "employee",
+  "employer", "events", "focus", "for", "for-career", "for-college",
+  "for-professionals", "founder", "hackathons", "hr", "internships",
+  "interview-experiences", "interviews", "jobs", "leaderboard",
+  "leadership-assessment", "learn", "login", "mails", "messages", "mobile",
+  "network", "networking", "newsletter", "offers", "onboarding", "opportunities",
+  "portfolio", "practice", "pricing", "privacy", "problems", "profile",
+  "projects", "projectstudio", "refund", "resumes", "sector",
+  "sector-landing", "settings", "signup", "squads", "student-record",
+  "styleguide", "terms", "u", "updates", "verify",
+]);
+
 /**
  * Checks if a given pathname is an authorized public page.
  * Uses exact matching for standalone pages and strict segment-boundary matching for page families.
@@ -130,6 +145,11 @@ function isPublicPagePath(path: string): boolean {
     if (path === prefix.slice(0, -1) || path.startsWith(prefix)) {
       return true;
     }
+  }
+  // Allow single-segment public portfolio URLs like edworld.co.in/<username>
+  const singleSegmentMatch = path.match(/^\/([a-zA-Z0-9_-]{2,64})$/);
+  if (singleSegmentMatch && !RESERVED_USERNAME_ROOTS.has(singleSegmentMatch[1].toLowerCase())) {
+    return true;
   }
   return false;
 }

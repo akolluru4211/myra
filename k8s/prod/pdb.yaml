@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edworld-app-pdb
+  namespace: edworld-prod
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: edworld-app

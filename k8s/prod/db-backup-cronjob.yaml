@@ -1,0 +1,46 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: edworld-db-backups-pvc
+  namespace: edworld-prod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: edworld-db-backup-clone
+  namespace: edworld-prod
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: db-backup
+              image: edworld-registry.azurecr.io/edworld-app:prod-v1.0.0
+              command: ["node", "/app/scripts/db-backup-clone.mjs", "--backup"]
+              env:
+                - name: BACKUP_DIR
+                  value: "/backups"
+                - name: DATABASE_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: edworld-secrets
+                      key: database-url
+              volumeMounts:
+                - name: backup-storage
+                  mountPath: /backups
+          volumes:
+            - name: backup-storage
+              persistentVolumeClaim:
+                claimName: edworld-db-backups-pvc

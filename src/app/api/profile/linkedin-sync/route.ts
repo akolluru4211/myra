@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { queryDb } from "@/lib/db-server";
 import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,6 @@ export async function POST(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
     const user = { id: authUser.userId };
 
     const body = await req.json().catch(() => ({}));
@@ -161,21 +160,54 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Persist synced LinkedIn data into profiles & connected_accounts
+    const cleanUrl = typeof linkedinUrl === "string" && linkedinUrl.trim() ? linkedinUrl.trim() : null;
+    const handle = cleanUrl ? (cleanUrl.split("/").filter(Boolean).pop() || "linkedin-user") : "linkedin-user";
+    try {
+      await queryDb(
+        `UPDATE public.profiles
+         SET headline = COALESCE(NULLIF($1, ''), headline),
+             bio = COALESCE(NULLIF($2, ''), bio),
+             skills = CASE WHEN array_length($3::text[], 1) > 0 THEN $3::text[] ELSE skills END,
+             linkedin_url = COALESCE($4, linkedin_url),
+             updated_at = NOW()
+         WHERE id = $5::uuid`,
+        [parsedData.headline || "", parsedData.summary || "", parsedData.skills || [], cleanUrl, user.id]
+      );
+
+      await queryDb(
+        `INSERT INTO public.connected_accounts (
+           user_id, provider, provider_username, profile_url, sync_status, synced_data, last_synced_at, updated_at
+         )
+         VALUES ($1, 'LINKEDIN', $2, $3, 'active', $4::jsonb, NOW(), NOW())
+         ON CONFLICT (user_id, provider) DO UPDATE SET
+           provider_username = EXCLUDED.provider_username,
+           profile_url = COALESCE(EXCLUDED.profile_url, public.connected_accounts.profile_url),
+           sync_status = 'active',
+           synced_data = EXCLUDED.synced_data,
+           last_synced_at = NOW(),
+           updated_at = NOW()`,
+        [user.id, handle, cleanUrl || `https://www.linkedin.com/in/${encodeURIComponent(handle)}`, JSON.stringify({ linkedin: parsedData })]
+      );
+    } catch (persistErr) {
+      console.warn("LinkedIn profile persistence note:", persistErr);
+    }
+
     // Save audit log
     try {
-      await supabase.from("audit_logs").insert({
-        actor_id: user.id,
-        actor_role: "user",
-        action: "profile.linkedin_synced",
-        target_type: "profile",
-        target_id: user.id,
-        metadata: {
-          persona,
-          skillsCount: parsedData.skills.length,
-          experienceCount: parsedData.experience.length,
-          educationCount: parsedData.education.length
-        }
-      });
+      await queryDb(
+        `INSERT INTO public.audit_logs (actor_id, actor_role, action, target_type, target_id, metadata)
+         VALUES ($1, 'user', 'profile.linkedin_synced', 'profile', $1, $2::jsonb)`,
+        [
+          user.id,
+          JSON.stringify({
+            persona,
+            skillsCount: parsedData.skills.length,
+            experienceCount: parsedData.experience.length,
+            educationCount: parsedData.education.length
+          })
+        ]
+      );
     } catch (e) {
       console.warn("LinkedIn audit log note:", e);
     }

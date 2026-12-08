@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { queryDb } from "@/lib/db-server";
 import { validateSession } from "@/lib/otp-service";
 import { apiSuccess, apiError } from "@/lib/api-response";
 
@@ -54,39 +55,38 @@ export async function GET(
       console.warn("[Public Profile RPC Notice]:", rpcErr);
     }
 
-    // 3. Resilient Fallbacks if RPC did not return a match
+    // 3. Resilient Fallbacks via Postgres queryDb (avoids UUID cast errors and anon RLS blocks)
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usernameParam);
     if (!profile) {
-      // Direct username / name / email match on profiles
-      const { data: directProfile } = await supabase
-        .from("profiles")
-        .select("*")
-        .or(`username.ilike.${usernameParam},name.ilike.${usernameParam},display_name.ilike.${usernameParam},email.ilike.${usernameParam}@%`)
-        .maybeSingle();
-
-      if (directProfile) {
-        profile = directProfile;
+      const { rows: directRows } = await queryDb(
+        isUuid
+          ? `SELECT * FROM public.profiles WHERE id = $1::uuid LIMIT 1`
+          : `SELECT * FROM public.profiles
+             WHERE LOWER(username) = LOWER($1)
+                OR LOWER(name) = LOWER($1)
+                OR LOWER(display_name) = LOWER($1)
+                OR LOWER(SPLIT_PART(COALESCE(email, ''), '@', 1)) = LOWER($1)
+             LIMIT 1`,
+        [usernameParam]
+      );
+      if (directRows[0]) {
+        profile = directRows[0];
       }
     }
 
+    // Fallback: Check users table safely (only cast id to uuid when valid UUID)
     if (!profile) {
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usernameParam);
-      if (isUuid) {
-        const { data: byId } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", usernameParam)
-          .maybeSingle();
-        if (byId) profile = byId;
-      }
-    }
-
-    // Fallback: Check users table
-    if (!profile) {
-      const { data: userRecord } = await supabase
-        .from("users")
-        .select("*")
-        .or(`id.eq.${usernameParam},email.ilike.${usernameParam}@%,name.ilike.${usernameParam}`)
-        .maybeSingle();
+      const { rows: userRows } = await queryDb(
+        isUuid
+          ? `SELECT * FROM public.users WHERE id = $1::uuid LIMIT 1`
+          : `SELECT * FROM public.users
+             WHERE LOWER(SPLIT_PART(COALESCE(email, ''), '@', 1)) = LOWER($1)
+                OR LOWER(name) = LOWER($1)
+                OR LOWER(REPLACE(COALESCE(name, ''), ' ', '_')) = LOWER($1)
+             LIMIT 1`,
+        [usernameParam]
+      );
+      const userRecord = userRows[0];
 
       if (userRecord) {
         profile = {
@@ -98,6 +98,7 @@ export async function GET(
           career_stage: userRecord.career_stage || "PROFESSIONAL",
           headline: "Software Engineer & Builder",
           is_public: true,
+          age_band: userRecord.age_band || "18+",
           created_at: userRecord.created_at || new Date().toISOString()
         };
       }

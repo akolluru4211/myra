@@ -1,18 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+import { queryDb } from "@/lib/db-server";
 import { fetchGitHubProfileData, fetchLeetCodeProfileData, verifyLinkedInProfile } from "./social-integrations";
 
 export const accountFields = { GITHUB: "github_url", LEETCODE: "leetcode_url", LINKEDIN: "linkedin_url" } as const;
 export type AccountProvider = keyof typeof accountFields;
 
-export async function getIntegrationSession() {
-  const db = createClient();
-  const { data } = await db.auth.getUser();
-  return { db, userId: data?.user?.id };
+export async function getIntegrationSession(req?: NextRequest) {
+  if (req) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (authUser?.userId) {
+      return { userId: authUser.userId };
+    }
+  }
+  try {
+    const db = createClient();
+    const { data } = await db.auth.getUser();
+    return { userId: data?.user?.id || null };
+  } catch {
+    return { userId: null };
+  }
 }
 
 export async function connectPublicProfile(req: NextRequest, provider: AccountProvider) {
-  const { db, userId } = await getIntegrationSession();
+  const { userId } = await getIntegrationSession(req);
   if (!userId) return NextResponse.json({ error: "Sign in to connect a profile." }, { status: 401 });
 
   const body = await req.json().catch(() => null);
@@ -33,21 +45,29 @@ export async function connectPublicProfile(req: NextRequest, provider: AccountPr
     const url = provider === "GITHUB" ? `https://github.com/${encodeURIComponent(data.username || "")}`
       : provider === "LEETCODE" ? `https://leetcode.com/u/${encodeURIComponent(data.username || "")}/`
       : `https://www.linkedin.com/in/${encodeURIComponent(data.username || "")}`;
-    const now = new Date().toISOString();
-    const { error } = await db.from("connected_accounts").upsert({
-      user_id: userId,
-      provider,
-      provider_username: data.username,
-      profile_url: url,
-      sync_status: "active",
-      synced_data: { [provider.toLowerCase()]: data },
-      last_synced_at: now,
-      updated_at: now,
-    }, { onConflict: "user_id,provider" });
-    if (error) throw error;
+    const syncedPayload = JSON.stringify({ [provider.toLowerCase()]: data });
 
-    const profile = await db.from("profiles").update({ [accountFields[provider]]: url }).eq("id", userId);
-    if (profile.error) throw profile.error;
+    await queryDb(
+      `INSERT INTO public.connected_accounts (
+         user_id, provider, provider_username, profile_url, sync_status, synced_data, last_synced_at, updated_at
+       )
+       VALUES ($1, $2, $3, $4, 'active', $5::jsonb, NOW(), NOW())
+       ON CONFLICT (user_id, provider) DO UPDATE SET
+         provider_username = EXCLUDED.provider_username,
+         profile_url = EXCLUDED.profile_url,
+         sync_status = 'active',
+         synced_data = EXCLUDED.synced_data,
+         last_synced_at = NOW(),
+         updated_at = NOW()`,
+      [userId, provider, data.username, url, syncedPayload]
+    );
+
+    const field = accountFields[provider];
+    await queryDb(
+      `UPDATE public.profiles SET ${field} = $1, updated_at = NOW() WHERE id = $2::uuid`,
+      [url, userId]
+    );
+
     return NextResponse.json({ success: true, data }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("[Profile integration]", provider, error);

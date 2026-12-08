@@ -24,6 +24,7 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/certs ./certs
 COPY --from=builder --chown=node:node /app/rag ./rag
+COPY --from=builder --chown=node:node /app/scripts/db-backup-clone.mjs ./scripts/db-backup-clone.mjs
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s \

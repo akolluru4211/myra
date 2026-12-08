@@ -1,14 +1,17 @@
-import { getIntegrationSession } from "@/lib/services/connected-accounts";
+import { queryDb } from "@/lib/db-server";
 
 const languages = /^(?:Python|JavaScript|TypeScript|Java|C|C\+\+|C#|Go|Rust|Kotlin|Swift|Ruby|PHP|SQL|Dart|Scala|R|Shell|HTML|CSS)$/i;
 
 export async function getConnectedSkillContext(expectedUserId: string): Promise<string> {
   try {
-    const { db, userId } = await getIntegrationSession();
-    if (!userId || userId !== expectedUserId) return "";
-    const { data, error } = await db.from("connected_accounts")
-      .select("provider,synced_data").eq("user_id", userId).eq("sync_status", "active");
-    if (error || !data?.length) return "";
+    if (!expectedUserId) return "";
+    const { rows: data } = await queryDb(
+      `SELECT provider, synced_data
+       FROM public.connected_accounts
+       WHERE user_id = $1 AND sync_status = 'active'`,
+      [expectedUserId]
+    );
+    if (!data?.length) return "";
 
     const facts: string[] = [];
     for (const entry of data) {

@@ -1,23 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
+import { queryDb } from "@/lib/db-server";
 import { synthesizeDeveloperEvidence } from "@/lib/services/social-integrations";
 import { getIntegrationSession } from "@/lib/services/connected-accounts";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const { db: supabase, userId } = await getIntegrationSession();
+    const { userId } = await getIntegrationSession(req);
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized: User ID required" }, { status: 401 });
     }
 
     // Retrieve user's connected accounts
-    const { data: accounts, error } = await supabase
-      .from("connected_accounts")
-      .select("*")
-      .eq("user_id", userId);
-
-    if (error) throw error;
+    const { rows: accounts } = await queryDb(
+      `SELECT * FROM public.connected_accounts WHERE user_id = $1`,
+      [userId]
+    );
 
     let githubData = null;
     let leetcodeData = null;
