@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { queryDb } from "@/lib/db-server";
 import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export async function GET(req: NextRequest) {
@@ -9,16 +9,15 @@ export async function GET(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
 
-    const { data: applications, error: dbError } = await supabase
-      .from("job_applications_pipeline")
-      .select("*")
-      .eq("user_id", authUser.userId)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (dbError) throw dbError;
+    const { rows: applications } = await queryDb(
+      `SELECT *
+       FROM public.job_applications_pipeline
+       WHERE user_id = $1::uuid
+       ORDER BY created_at DESC
+       LIMIT 100`,
+      [authUser.userId]
+    );
 
     return NextResponse.json({
       success: true,
@@ -36,7 +35,6 @@ export async function POST(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
     const user = { id: authUser.userId };
 
     const body = await req.json();
@@ -59,18 +57,14 @@ export async function POST(req: NextRequest) {
         fingerprint.slice(0, 8), fingerprint.slice(8, 12), "8" + fingerprint.slice(13, 16),
         "8" + fingerprint.slice(17, 20), fingerprint.slice(20, 32),
       ].join("-");
-      const { error } = await supabase.from("job_applications_pipeline").upsert({
-        id,
-        user_id: user.id,
-        company_name: organization.trim(),
-        job_title: title.trim(),
-        job_location: location.trim(),
-        job_url: link.href,
-        source: `external_${kind}`,
-        status: "applied",
-        applied_at: new Date().toISOString(),
-      }, { onConflict: "id", ignoreDuplicates: true });
-      if (error) throw error;
+      await queryDb(
+        `INSERT INTO public.job_applications_pipeline (
+           id, user_id, company_name, job_title, job_location, job_url, source, status, applied_at
+         )
+         VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, 'applied', NOW())
+         ON CONFLICT (id) DO NOTHING`,
+        [id, user.id, organization.trim(), title.trim(), location.trim(), link.href, `external_${kind}`]
+      );
       return NextResponse.json({ success: true });
     }
     const {
@@ -91,38 +85,39 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Company name and job title are required" }, { status: 400 });
     }
 
-    const { data: newApp, error: insertError } = await supabase
-      .from("job_applications_pipeline")
-      .insert({
-        user_id: user.id,
-        company_name: companyName.trim(),
-        job_title: jobTitle.trim(),
-        job_location: jobLocation?.trim() || null,
-        salary_range: salaryRange?.trim() || null,
-        job_url: jobUrl?.trim() || null,
+    const { rows } = await queryDb(
+      `INSERT INTO public.job_applications_pipeline (
+         user_id, company_name, job_title, job_location, salary_range,
+         job_url, source, status, applied_at, notes, resume_id,
+         next_action_date, next_action_label
+       )
+       VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::uuid, $12, $13)
+       RETURNING *`,
+      [
+        user.id,
+        companyName.trim(),
+        jobTitle.trim(),
+        jobLocation?.trim() || null,
+        salaryRange?.trim() || null,
+        jobUrl?.trim() || null,
         source,
         status,
-        applied_at: status === "applied" ? new Date().toISOString() : null,
-        notes: notes?.trim() || null,
-        resume_id: resumeId || null,
-        next_action_date: nextActionDate || null,
-        next_action_label: nextActionLabel?.trim() || null
-      })
-      .select()
-      .single();
-
-    if (insertError) throw insertError;
+        status === "applied" ? new Date().toISOString() : null,
+        notes?.trim() || null,
+        resumeId || null,
+        nextActionDate || null,
+        nextActionLabel?.trim() || null,
+      ]
+    );
+    const newApp = rows[0];
 
     // Log application event
     try {
-      await supabase.from("audit_logs").insert({
-        actor_id: user.id,
-        actor_role: "user",
-        action: "career.application_created",
-        target_type: "job_application",
-        target_id: newApp.id,
-        metadata: { companyName, jobTitle, status }
-      });
+      await queryDb(
+        `INSERT INTO public.audit_logs (actor_id, actor_role, action, target_type, target_id, metadata)
+         VALUES ($1, 'user', 'career.application_created', 'job_application', $2, $3::jsonb)`,
+        [user.id, newApp.id, JSON.stringify({ companyName, jobTitle, status })]
+      );
     } catch (e) {
       console.warn("Audit log note:", e);
     }
@@ -143,7 +138,6 @@ export async function PATCH(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
     const user = { id: authUser.userId };
 
     const body = await req.json();
@@ -153,30 +147,44 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Application ID is required" }, { status: 400 });
     }
 
-    const updatePayload: Record<string, any> = {
-      updated_at: new Date().toISOString()
-    };
+    const setClauses: string[] = ["updated_at = NOW()"];
+    const params: any[] = [id, user.id];
 
     if (status !== undefined) {
-      updatePayload.status = status;
+      params.push(status);
+      setClauses.push(`status = $${params.length}`);
       if (status === "applied") {
-        updatePayload.applied_at = new Date().toISOString();
+        setClauses.push("applied_at = NOW()");
       }
     }
-    if (notes !== undefined) updatePayload.notes = notes;
-    if (interviewPrepNotes !== undefined) updatePayload.interview_prep_notes = interviewPrepNotes;
-    if (nextActionDate !== undefined) updatePayload.next_action_date = nextActionDate;
-    if (nextActionLabel !== undefined) updatePayload.next_action_label = nextActionLabel;
+    if (notes !== undefined) {
+      params.push(notes);
+      setClauses.push(`notes = $${params.length}`);
+    }
+    if (interviewPrepNotes !== undefined) {
+      params.push(interviewPrepNotes);
+      setClauses.push(`interview_prep_notes = $${params.length}`);
+    }
+    if (nextActionDate !== undefined) {
+      params.push(nextActionDate);
+      setClauses.push(`next_action_date = $${params.length}`);
+    }
+    if (nextActionLabel !== undefined) {
+      params.push(nextActionLabel);
+      setClauses.push(`next_action_label = $${params.length}`);
+    }
 
-    const { data: updatedApp, error: updateError } = await supabase
-      .from("job_applications_pipeline")
-      .update(updatePayload)
-      .eq("id", id)
-      .eq("user_id", user.id)
-      .select()
-      .single();
-
-    if (updateError) throw updateError;
+    const { rows } = await queryDb(
+      `UPDATE public.job_applications_pipeline
+       SET ${setClauses.join(", ")}
+       WHERE id = $1::uuid AND user_id = $2::uuid
+       RETURNING *`,
+      params
+    );
+    const updatedApp = rows[0] || null;
+    if (!updatedApp) {
+      return NextResponse.json({ error: "Application not found" }, { status: 404 });
+    }
 
     return NextResponse.json({
       success: true,
@@ -194,7 +202,6 @@ export async function DELETE(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
     const user = { id: authUser.userId };
 
     const { searchParams } = new URL(req.url);
@@ -204,13 +211,11 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Application ID is required" }, { status: 400 });
     }
 
-    const { error: deleteError } = await supabase
-      .from("job_applications_pipeline")
-      .delete()
-      .eq("id", id)
-      .eq("user_id", user.id);
-
-    if (deleteError) throw deleteError;
+    await queryDb(
+      `DELETE FROM public.job_applications_pipeline
+       WHERE id = $1::uuid AND user_id = $2::uuid`,
+      [id, user.id]
+    );
 
     return NextResponse.json({ success: true, deletedId: id });
   } catch (err: any) {

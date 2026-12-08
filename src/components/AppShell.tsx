@@ -145,16 +145,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           isLandingPage
             ? "w-full"
             : "student-main page-content w-full mx-auto pb-4 sm:pb-8",
-          Boolean(user && !isLandingPage) && "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6"
+          Boolean(user && !isLandingPage) && "pb-6"
         )}
       >
         {user && !isLandingPage && <SubscriptionExpiryBanner />}
         {children}
       </main>
 
-
-      {/* Mobile Bottom Navigation for Authenticated Users */}
-      {user && !isLandingPage && <MobileBottomNav />}
 
       <ReconsentModal
         isOpen={showReconsent}

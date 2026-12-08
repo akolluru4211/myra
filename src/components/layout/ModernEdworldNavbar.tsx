@@ -295,11 +295,10 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               type="button"
               onClick={() => setIsRightDrawerOpen(!isRightDrawerOpen)}
               className={cn(
-                "p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-black bg-white transition-colors cursor-pointer flex items-center justify-center gap-1.5 touch-target",
-                user ? "hidden" : "lg:hidden",
+                "hidden p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-[#f3d58e] bg-[#151515] transition-colors cursor-pointer items-center justify-center gap-1.5 touch-target",
                 isRightDrawerOpen
-                  ? "border-[#1d4ed8] text-[#1d4ed8] ring-2 ring-[#1d4ed8]/20"
-                  : "border-neutral-200 hover:bg-slate-50 hover:border-slate-300"
+                  ? "border-[#e7bf61] text-[#fae3a3]"
+                  : "border-[#39352c] hover:bg-[#29251b]"
               )}
               aria-label="Open Right Side Navigation Menu"
               aria-expanded={isRightDrawerOpen}

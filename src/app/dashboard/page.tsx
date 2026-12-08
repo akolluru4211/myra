@@ -38,6 +38,7 @@ import DailyHabitHeroCard from "@/components/dashboard/DailyHabitHeroCard";
 import PromotionalMotivationCard from "@/components/dashboard/PromotionalMotivationCard";
 import FeaturedEventsCarousel from "@/components/dashboard/FeaturedEventsCarousel";
 import QrConnectScanner from "@/components/network/QrConnectScanner";
+import MobileGrowthHub from "@/components/dashboard/MobileGrowthHub";
 
 export default function DashboardPage() {
   const { user, profile } = useAuth();
@@ -294,6 +295,11 @@ export default function DashboardPage() {
         {/* Networking QR Scanner */}
         <section aria-label="Networking QR Scanner">
           <QrConnectScanner />
+        </section>
+
+        {/* Learning Courses, Applied Jobs, Registered Teams/Events & Payment Check */}
+        <section aria-label="Courses, Applications, Registrations and Payment">
+          <MobileGrowthHub />
         </section>
       </div>
 
