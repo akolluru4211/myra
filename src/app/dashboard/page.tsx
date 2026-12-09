@@ -288,6 +288,30 @@ export default function DashboardPage() {
           </Link>
         </div>
 
+        {/* Mobile Quick Buttons: Courses & Events */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/learn"
+            className="rounded-2xl border border-[#e7bf61]/40 bg-[#151515] hover:bg-[#1f1b13] px-4 py-3 flex items-center justify-between text-xs font-extrabold text-[#fae3a3]"
+          >
+            <span className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#e7bf61]" />
+              <span>Courses</span>
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#e7bf61]" />
+          </Link>
+          <Link
+            href="/events"
+            className="rounded-2xl border border-[#e7bf61]/40 bg-[#151515] hover:bg-[#1f1b13] px-4 py-3 flex items-center justify-between text-xs font-extrabold text-[#fae3a3]"
+          >
+            <span className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#e7bf61]" />
+              <span>Events</span>
+            </span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#e7bf61]" />
+          </Link>
+        </div>
+
         {/* Growth Analytics */}
         <section aria-label="Growth Analytics" className="space-y-4">
           <StudentProgressWidget onOpenMyra={handleOpenMyra} />
@@ -552,6 +576,20 @@ export default function DashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 select-none">
               Shortcuts:
             </span>
+            <Link
+              href="/learn"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-100 border border-blue-200 text-slate-700 transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Courses</span>
+            </Link>
+            <Link
+              href="/events"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-100 border border-blue-200 text-slate-700 transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+            >
+              <Calendar className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Events</span>
+            </Link>
             <Link
               href="/dsa"
               className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-slate-100 border border-blue-200 text-slate-700 transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"

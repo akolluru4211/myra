@@ -218,6 +218,28 @@ export default function DashboardScreen({ navigation }: any) {
                 <Text style={styles.actionSubtitle}>Industry leaders</Text>
               </TouchableOpacity>
             </View>
+
+            <View style={[styles.row, { marginTop: 12 }]}>
+              <TouchableOpacity
+                style={[styles.actionCard, { marginRight: 8 }]}
+                onPress={() => Linking.openURL("https://edworld.co.in/learn")}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.actionIcon}>📚</Text>
+                <Text style={styles.actionTitle}>Courses</Text>
+                <Text style={styles.actionSubtitle}>Guided learning</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.actionCard, { marginLeft: 8 }]}
+                onPress={() => Linking.openURL("https://edworld.co.in/events")}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.actionIcon}>📅</Text>
+                <Text style={styles.actionTitle}>Events</Text>
+                <Text style={styles.actionSubtitle}>Hackathons &amp; drives</Text>
+              </TouchableOpacity>
+            </View>
           </>
         )}
 
