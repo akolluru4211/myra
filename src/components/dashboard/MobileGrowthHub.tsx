@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Bell,
   BookOpen,
   Briefcase,
   Calendar,
@@ -12,12 +13,14 @@ import {
   Loader2,
   Users,
 } from "lucide-react";
+import EdworldCompeteHub from "@/components/dashboard/EdworldCompeteHub";
 
 interface MobileHubData {
   courses: Array<{ slug: string; title: string; category?: string }>;
   applications: Array<{ id: string; company_name: string; job_title: string; status: string }>;
   myGroups: Array<{ id: string; name: string; status?: string }>;
   events: Array<{ id: string; title: string; registration_deadline?: string; is_saved?: boolean }>;
+  notifications: Array<{ id: string; title: string; message: string; read?: boolean }>;
   billing: {
     plan: string;
     status: string;
@@ -34,6 +37,7 @@ export default function MobileGrowthHub() {
     applications: [],
     myGroups: [],
     events: [],
+    notifications: [],
     billing: null,
   });
   const [loading, setLoading] = useState(true);
@@ -42,12 +46,13 @@ export default function MobileGrowthHub() {
     let active = true;
     (async () => {
       try {
-        const [coursesRes, appsRes, groupsRes, eventsRes, billingRes] = await Promise.allSettled([
+        const [coursesRes, appsRes, groupsRes, eventsRes, billingRes, notifRes] = await Promise.allSettled([
           fetch("/api/learn/courses", { credentials: "include" }),
           fetch("/api/career/applications", { credentials: "include" }),
           fetch("/api/edbuild/groups", { credentials: "include" }),
           fetch("/api/events", { credentials: "include" }),
           fetch("/api/billing/status", { credentials: "include" }),
+          fetch("/api/student-notifications", { credentials: "include" }),
         ]);
 
         const next: MobileHubData = {
@@ -55,6 +60,7 @@ export default function MobileGrowthHub() {
           applications: [],
           myGroups: [],
           events: [],
+          notifications: [],
           billing: null,
         };
 
@@ -88,6 +94,10 @@ export default function MobileGrowthHub() {
               lastPayment: j.paymentHistory?.[0] || null,
             };
           }
+        }
+        if (notifRes.status === "fulfilled" && notifRes.value.ok) {
+          const j = await notifRes.value.json().catch(() => ({}));
+          next.notifications = (j.notifications || []).slice(0, 3);
         }
 
         if (active) setData(next);
@@ -266,6 +276,35 @@ export default function MobileGrowthHub() {
           </div>
         )}
       </section>
+
+      {/* Notifications */}
+      <section className="rounded-3xl border border-[#e7bf61]/30 bg-[#151515] p-4 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
+            <Bell className="w-4 h-4 text-[#e7bf61]" />
+            <span>Notifications</span>
+          </div>
+          <Link href="/settings/alerts" className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1">
+            <span>Alerts</span>
+            <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+        {data.notifications.length === 0 ? (
+          <p className="text-xs text-[#c2a878]">You&apos;re all caught up — no new alerts.</p>
+        ) : (
+          <div className="space-y-1.5">
+            {data.notifications.map((n) => (
+              <div key={n.id} className="rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs">
+                <p className="font-semibold text-[#f3d58e] truncate">{n.title}</p>
+                <p className="text-[11px] text-[#c2a878] line-clamp-2">{n.message}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Clickable EdWorld Competitive Features */}
+      <EdworldCompeteHub compact />
     </div>
   );
 }

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import { useAuth } from "@/lib/auth-context";
+import EdworldCompeteHub from "@/components/dashboard/EdworldCompeteHub";
 
 // Core Dashboard Components
 import StudentProgressWidget from "@/components/dashboard/StudentProgressWidget";
@@ -685,6 +686,9 @@ export default function DashboardPage() {
             </Link>
           </div>
         </section>
+
+        {/* 1.4 WHERE EDWORLD COMPETES HUB */}
+        <EdworldCompeteHub />
 
         {/* 1.5 DEEP WORK FOCUS LOCK STRIP */}
         <section className="p-6 rounded-3xl bg-white border border-blue-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 text-slate-900">

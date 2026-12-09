@@ -8,6 +8,7 @@ import {
   SafeAreaView,
   ActivityIndicator,
   RefreshControl,
+  Linking,
 } from "react-native";
 import { useMobileAuth } from "../services/authContext";
 
@@ -219,6 +220,43 @@ export default function DashboardScreen({ navigation }: any) {
             </View>
           </>
         )}
+
+        {/* EdWorld Execution Pillars & Notifications */}
+        <Text style={styles.sectionTitle}>EDWORLD ADVANTAGE &amp; FEATURES</Text>
+        {[
+          { title: "Project-Specific Peer Discovery", sub: "Beyond LinkedIn • Network & QR", tab: "mentors" as const },
+          { title: "Continuous Project Execution", sub: "Beyond Unstop / Devpost • EdBuild", url: "https://edworld.co.in/edbuild" },
+          { title: "Evidence Before Applying", sub: "Beyond Internshala • Verified Proof", tab: "jobs" as const },
+          { title: "Applying Skills in a Team", sub: "Beyond Coursera / LeetCode • EdLearn", url: "https://edworld.co.in/learn" },
+          { title: "Guided Team Formation & Milestones", sub: "Beyond GitHub • Project Studio", url: "https://edworld.co.in/projects" },
+          { title: "Project-Context AI Guidance", sub: "Beyond ChatGPT • Myra AI", tab: "interviews" as const },
+          { title: "Structured Accountability & Evidence", sub: "Beyond WhatsApp / Discord • Squads", url: "https://edworld.co.in/squads" },
+        ].map((item) => (
+          <TouchableOpacity
+            key={item.title}
+            style={styles.taskCard}
+            onPress={() => (item.tab ? navigation?.navigate(item.tab) : item.url ? Linking.openURL(item.url) : undefined)}
+            activeOpacity={0.75}
+          >
+            <View style={styles.taskContent}>
+              <Text style={styles.taskTitle}>{item.title}</Text>
+              <Text style={styles.taskSubtitle}>{item.sub}</Text>
+            </View>
+            <Text style={styles.taskPoints}>Open →</Text>
+          </TouchableOpacity>
+        ))}
+
+        <Text style={styles.sectionTitle}>NOTIFICATIONS</Text>
+        <TouchableOpacity
+          style={styles.emptyStateCard}
+          onPress={() => Linking.openURL("https://edworld.co.in/settings/alerts")}
+          activeOpacity={0.75}
+        >
+          <Text style={styles.emptyStateTitle}>🔔 Stay Updated on Interviews &amp; Teams</Text>
+          <Text style={styles.emptyStateSubtitle}>
+            Tap to view your alerts, mentor invites, and project milestones.
+          </Text>
+        </TouchableOpacity>
 
         {/* Sign Out / Account Switch Action */}
         <TouchableOpacity style={styles.accountAction} onPress={signOut} activeOpacity={0.7}>

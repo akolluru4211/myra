@@ -50,6 +50,7 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: "EdWorld Co",
+    startupImage: "/splash.png",
   },
   formatDetection: {
     telephone: false,

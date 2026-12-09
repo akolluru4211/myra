@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
@@ -27,12 +28,17 @@ function AppRootContent() {
   if (isLoading && !user && !profile) {
     return (
       <SafeAreaView style={styles.splashContainer}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <View style={styles.splashContent}>
+          <Image
+            source={require("./assets/splash.png")}
+            style={styles.splashImage}
+            resizeMode="contain"
+          />
           <Text style={styles.splashLogo}>Edworld Co.</Text>
           <Text style={styles.splashTagline}>Personalized Career &amp; Skills Growth</Text>
-          <ActivityIndicator size="large" color="#059669" style={styles.splashSpinner} />
-          <Text style={styles.splashLoadingNote}>Restoring session...</Text>
+          <ActivityIndicator size="large" color="#34d399" style={styles.splashSpinner} />
+          <Text style={styles.splashLoadingNote}>Opening EdWorld App...</Text>
         </View>
       </SafeAreaView>
     );
@@ -172,10 +178,11 @@ const styles = StyleSheet.create({
   fullScreen: { flex: 1, backgroundColor: "#ffffff" },
   container: { flex: 1, backgroundColor: "#ffffff" },
   mainContent: { flex: 1 },
-  splashContainer: { flex: 1, backgroundColor: "#ffffff", justifyContent: "center", alignItems: "center" },
+  splashContainer: { flex: 1, backgroundColor: "#0f172a", justifyContent: "center", alignItems: "center" },
   splashContent: { alignItems: "center", padding: 24 },
-  splashLogo: { fontSize: 32, fontWeight: "900", color: "#0f172a", letterSpacing: -0.5 },
-  splashTagline: { fontSize: 13, color: "#64748b", marginTop: 4, fontWeight: "500" },
+  splashImage: { width: 140, height: 140, borderRadius: 28, marginBottom: 18 },
+  splashLogo: { fontSize: 32, fontWeight: "900", color: "#ffffff", letterSpacing: -0.5 },
+  splashTagline: { fontSize: 13, color: "#94a3b8", marginTop: 4, fontWeight: "500" },
   splashSpinner: { marginTop: 28 },
   splashLoadingNote: { marginTop: 12, fontSize: 12, color: "#94a3b8", fontWeight: "600" },
   errorIcon: { fontSize: 40, marginBottom: 12 },
