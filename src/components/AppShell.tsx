@@ -82,7 +82,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (isAuthPage) {
     return (
       <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative overflow-hidden selection:bg-[#2563EB] selection:text-white">
-        <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full min-h-screen flex flex-col">
+        <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full max-w-full overflow-x-hidden min-h-screen flex flex-col">
           {children}
         </div>
         <CookieConsentBanner />
@@ -141,7 +141,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         id="main-content"
         tabIndex={-1}
         className={cn(
-          "flex-1 outline-none relative z-10 has-[[data-page-loading]]:z-auto",
+          "flex-1 min-w-0 max-w-full overflow-x-hidden outline-none relative z-10 has-[[data-page-loading]]:z-auto",
           isLandingPage
             ? "w-full"
             : "student-main page-content w-full mx-auto pb-4 sm:pb-8",

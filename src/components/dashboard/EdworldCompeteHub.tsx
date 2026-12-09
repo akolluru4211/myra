@@ -84,8 +84,8 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
     <section
       className={
         compact
-          ? "rounded-3xl border border-[#e7bf61]/30 bg-[#151515] p-4 space-y-3"
-          : "rounded-3xl border border-blue-100 bg-white p-6 space-y-4 shadow-xs"
+          ? "w-full min-w-0 overflow-hidden rounded-3xl border border-[#e7bf61]/30 bg-[#151515] p-4 space-y-3"
+          : "w-full min-w-0 rounded-3xl border border-blue-100 bg-white p-6 space-y-4 shadow-xs"
       }
     >
       <div className="flex items-center justify-between gap-2">
@@ -131,11 +131,11 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
               href={item.href}
               className={
                 compact
-                  ? "rounded-2xl bg-[#0e0e0e] border border-[#39352c] hover:border-[#e7bf61]/60 p-3 flex items-center justify-between gap-3 transition-colors"
+                  ? "w-full min-w-0 rounded-2xl bg-[#0e0e0e] border border-[#39352c] hover:border-[#e7bf61]/60 p-3 flex items-center justify-between gap-2 transition-colors"
                   : "rounded-2xl bg-[#F8FAFC] border border-slate-200/80 hover:border-blue-300 hover:bg-white p-4 flex flex-col justify-between gap-3 transition-all group"
               }
             >
-              <div className="flex items-start gap-3 min-w-0">
+              <div className="flex items-start gap-3 min-w-0 flex-1 overflow-hidden">
                 <div
                   className={
                     compact
@@ -145,11 +145,11 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
                 >
                   <Icon className="w-4 h-4" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <span
                     className={
                       compact
-                        ? "text-[10px] font-mono text-[#c2a878] block"
+                        ? "text-[10px] font-mono text-[#c2a878] block truncate"
                         : "text-[10px] font-mono uppercase tracking-wider text-slate-400 block"
                     }
                   >
@@ -158,7 +158,7 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
                   <h3
                     className={
                       compact
-                        ? "text-xs font-bold text-[#f3d58e] truncate"
+                        ? "text-xs font-bold text-[#f3d58e] break-words"
                         : "text-sm font-bold text-slate-900 group-hover:text-[#2563EB] transition-colors"
                     }
                   >

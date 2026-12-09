@@ -120,7 +120,7 @@ export default function MobileGrowthHub() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4 overflow-hidden">
       {/* 1. Payment & Subscription Check */}
       <section className="rounded-3xl border border-[#e7bf61]/35 bg-[#151515] p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -183,9 +183,9 @@ export default function MobileGrowthHub() {
               <Link
                 key={c.slug}
                 href={`/learn/${c.slug}`}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs hover:border-[#e7bf61]/50"
+                className="w-full min-w-0 flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs hover:border-[#e7bf61]/50"
               >
-                <span className="font-semibold text-[#f3d58e] truncate">{c.title}</span>
+                <span className="min-w-0 flex-1 font-semibold text-[#f3d58e] truncate">{c.title}</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#c2a878] shrink-0" />
               </Link>
             ))}
@@ -217,7 +217,7 @@ export default function MobileGrowthHub() {
                 key={app.id}
                 className="flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#f3d58e] truncate">{app.job_title}</p>
                   <p className="text-[11px] text-[#c2a878] truncate">{app.company_name}</p>
                 </div>

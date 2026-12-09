@@ -252,7 +252,23 @@ export async function GET(
       } catch (_) {}
     }
 
-    // 7. Sanitize profile payload
+    // 7. Enrich from Postgres profiles so avatar_url and institution are always authoritative
+    if (targetUserId) {
+      try {
+        const { rows: extraRows } = await queryDb(
+          `SELECT avatar_url, institution, headline, username FROM public.profiles WHERE id = $1::uuid LIMIT 1`,
+          [targetUserId]
+        );
+        if (extraRows[0]) {
+          profile.avatar_url = extraRows[0].avatar_url || profile.avatar_url || null;
+          profile.institution = extraRows[0].institution || profile.institution || null;
+          profile.college = extraRows[0].institution || profile.college || null;
+          profile.headline = extraRows[0].headline || profile.headline || null;
+          profile.username = extraRows[0].username || profile.username || null;
+        }
+      } catch {}
+    }
+
     const sanitizedProfile = {
       id: targetUserId,
       userId: targetUserId,

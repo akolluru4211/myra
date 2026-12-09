@@ -70,6 +70,36 @@ export default function ProfilePage() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "success" | "error">("idle");
   const [saveErrorMessage, setSaveErrorMessage] = useState<string | null>(null);
 
+  const [dbSkills, setDbSkills] = useState<string[]>([]);
+
+  // Fetch authoritative Postgres profile so Digital ID & Profile Overview always have full details
+  useEffect(() => {
+    if (!user?.uid) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/profile/public/${encodeURIComponent(user.uid)}`, {
+          credentials: "include",
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!active || !res.ok || !json?.success || !json?.data) return;
+        const p = json.data;
+        if (p.name) setName(p.name);
+        if (p.username) setUsername(p.username);
+        if (p.headline) setHeadline(p.headline);
+        if (p.bio) setBio(p.bio);
+        if (p.avatarUrl) setAvatarUrl(p.avatarUrl);
+        if (p.college) setCollege(p.college);
+        if (p.company) setCompany(p.company);
+        if (Array.isArray(p.skills) && p.skills.length > 0) setDbSkills(p.skills);
+      } catch {}
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
+
   // Sync state with auth context on initial load
   useEffect(() => {
     if (profile) {
@@ -481,6 +511,12 @@ export default function ProfilePage() {
               <EdworldDigitalIdCard
                 userId={user?.uid}
                 name={displayName}
+                username={username || (profile as any)?.username}
+                headline={headline}
+                email={user?.email}
+                avatarUrl={avatarUrl}
+                careerStage={profile?.careerStage}
+                skills={dbSkills.length > 0 ? dbSkills : Array.isArray((profile as any)?.skills) ? (profile as any).skills : []}
                 college={college || (profile as any)?.institution}
                 degree={(profile as any)?.degree}
                 branch={(profile as any)?.field_of_study || (profile as any)?.branch}

@@ -272,7 +272,7 @@ export default function DashboardPage() {
   return (
     <AuthGuard>
       {/* MOBILE-ONLY VIEW: Growth Analytics + QR Networking Scanner */}
-      <div className="md:hidden min-h-screen bg-[#0a0a0a] text-[#f3d58e] font-sans pb-24 space-y-5 animate-in fade-in duration-200">
+      <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
         <div className="flex items-center justify-between gap-3 pt-1">
           <div>
             <p className="text-[11px] font-mono uppercase tracking-wider text-[#c2a878]">Mobile Growth &amp; Connect</p>
