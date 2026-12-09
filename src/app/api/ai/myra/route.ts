@@ -2,6 +2,7 @@ import { findReviewedMyraAnswer } from "@/lib/ai/myra-reviewed-answers";
 import { NextRequest, NextResponse } from "next/server";
 import { getEdLearnContext } from "@/lib/ai/edlearn-context";
 import { getConnectedSkillContext } from "@/lib/ai/connected-skill-context";
+import { getMyraRagContext } from "@/lib/ai/myra-rag";
 import { resolveMyraUser } from "@/lib/ai/myra-session";
 import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 import { 
@@ -329,7 +330,37 @@ export async function POST(req: NextRequest) {
         ? await getConnectedSkillContext(userId)
         : "";
       const courseContext = getEdLearnContext(finalStudentQuery);
-      const reviewedAnswer = !skillContext && !courseContext && !isSearchOptedIn && !mode && !history?.length
+      const ragContext = getMyraRagContext(finalStudentQuery);
+
+      let adminPlatformContext = "";
+      const userRole = String(dbProfile?.role || profile?.role || "").toUpperCase();
+      const isAdminCaller = mode === "admin" || ["ADMIN", "SUPER_ADMIN", "FOUNDER", "SUPPORT"].includes(userRole);
+      if (isAdminCaller) {
+        try {
+          const { queryDb } = await import("@/lib/db-server");
+          const { rows } = await queryDb(
+            `SELECT
+              (SELECT count(*)::int FROM public.users) AS total_users,
+              (SELECT count(*)::int FROM public.profiles) AS total_profiles,
+              (SELECT count(*)::int FROM public.subscriptions WHERE status = 'active' AND plan <> 'free') AS paid_subscriptions,
+              (SELECT count(*)::int FROM public.admin_review_queue WHERE status = 'pending') AS pending_reviews`
+          );
+          const m = rows[0];
+          if (m) {
+            adminPlatformContext = [
+              "Live Admin Platform Metrics (Authoritative Postgres Snapshot):",
+              `- Registered users: ${m.total_users}`,
+              `- Profiles: ${m.total_profiles}`,
+              `- Active paid subscriptions: ${m.paid_subscriptions}`,
+              `- Pending admin review queue items: ${m.pending_reviews}`,
+            ].join("\n");
+          }
+        } catch {
+          adminPlatformContext = "Admin metrics are temporarily unavailable.";
+        }
+      }
+
+      const reviewedAnswer = !skillContext && !courseContext && !ragContext && !adminPlatformContext && !isSearchOptedIn && !mode && !history?.length
         ? await findReviewedMyraAnswer(finalStudentQuery)
         : null;
 
@@ -342,7 +373,7 @@ export async function POST(req: NextRequest) {
       );
 
       const toolPrompt = formatToolRegistrySystemPrompt();
-      const combinedSystemPrompt = [systemPrompt, "Keep the conversation natural and concise. Use relevant student details to tailor advice, and use recent turns to resolve follow-up questions. Ask a focused question when a missing detail changes the advice. Never invent student facts or claim an action was completed without a tool result.", toolPrompt, studentRecordsContext, skillContext, courseContext].filter(Boolean).join("\n\n");
+      const combinedSystemPrompt = [systemPrompt, "Keep the conversation natural and concise. Use relevant student or admin details to tailor advice, and use recent turns to resolve follow-up questions. Ask a focused question when a missing detail changes the advice. Never invent facts or claim an action was completed without a tool result.", toolPrompt, studentRecordsContext, adminPlatformContext, skillContext, courseContext, ragContext].filter(Boolean).join("\n\n");
 
       // 4. Generate AI response through centralized Myra Orchestration Service
       const orchestrationResult = await MyraOrchestrator.execute({

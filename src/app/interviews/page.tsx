@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import UserGreeting from "@/components/ui/UserGreeting";
+import AntiScreenshotShield from "@/components/proctoring/AntiScreenshotShield";
 import DailyPracticeCard from "@/components/interview/DailyPracticeCard";
 import SpeakingHabitsTracker from "@/components/interview/SpeakingHabitsTracker";
 import { getAvailableSectors, pickInterviewQuestions, InterviewQuestion } from "@/lib/interview/interview-bank";
@@ -217,6 +218,7 @@ export default function InterviewsHubPage() {
 
   return (
     <AuthGuard>
+      <AntiScreenshotShield watermarkLabel="EDWORLD INTERVIEW SESSION — SCREENSHOTS PROHIBITED" />
       <div className="w-full text-slate-900 font-sans space-y-8 animate-in fade-in duration-300">
         {/* Header */}
         <div className="p-6 sm:p-8 border-blue-100/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border-b">

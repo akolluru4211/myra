@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import UserGreeting from "@/components/ui/UserGreeting";
+import AntiScreenshotShield from "@/components/proctoring/AntiScreenshotShield";
 import { DsaTier, InterviewFrequency, DsaTopic, getAllDsaTopics } from "@/lib/dsa/dsa-bank";
 
 export const dynamic = "force-dynamic";
@@ -126,6 +127,7 @@ export default function DsaCurriculumHubPage() {
 
   return (
     <AuthGuard>
+      <AntiScreenshotShield watermarkLabel="EDWORLD DSA SANDBOX — SCREENSHOTS PROHIBITED" />
       <div className="w-full text-black font-sans space-y-6 animate-in fade-in duration-200">
         {/* Header Banner */}
         <div className="flex flex-col items-start justify-between gap-4 border-b border-blue-100 py-5 md:flex-row md:items-center">

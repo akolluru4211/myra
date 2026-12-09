@@ -33,7 +33,9 @@ import {
   Calendar,
   QrCode,
   Maximize2,
-  X
+  X,
+  Pencil,
+  BarChart3
 } from "lucide-react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -391,6 +393,7 @@ export default function ProfilePage() {
   const userInitial = displayName.charAt(0).toUpperCase();
 
   const [showQrModal, setShowQrModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const connectQrValue =
     user?.uid && typeof window !== "undefined"
       ? `${window.location.origin}/network?connect=${user.uid}`
@@ -448,6 +451,18 @@ export default function ProfilePage() {
               <ExternalLink className="w-3.5 h-3.5 text-[#5C59E8]" />
               <span>Public Portfolio</span>
             </Link>}
+            <button
+              type="button"
+              onClick={() => setIsEditing((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                isEditing
+                  ? "bg-slate-900 text-white"
+                  : "bg-[#EEF0FD] hover:bg-[#E0E3FA] text-[#3730A3] border border-indigo-200"
+              }`}
+            >
+              {isEditing ? <X className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
+              <span>{isEditing ? "Done Editing" : "Edit Profile"}</span>
+            </button>
           </div>
         </header>
 
@@ -523,18 +538,59 @@ export default function ProfilePage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* 3. ACTIVITY & CONSISTENCY HEATMAP                                         */}
+        {/* 3. ACTIVITY & SKILL PROFICIENCY GRAPH                                     */}
         {/* ========================================================================= */}
-        <section className="space-y-3">
+        <section className="space-y-4">
           <ActivityHeatmap
             syncedAccounts={syncedAccounts}
             userStats={(profile as any)?.user_stats}
           />
+
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center">
+                  <BarChart3 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm sm:text-base font-bold text-slate-900">Skills &amp; Connected Graph</h2>
+                  <p className="text-xs text-slate-500">Live proficiency overview from your EdWorld profile &amp; synced accounts</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditing((prev) => !prev)}
+                className="text-xs font-bold text-[#5C59E8] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span>{isEditing ? "Hide Details Editor" : "Edit Details & Integrations"}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-[#5C59E8]" },
+                { label: "Connected Syncs (GH/LC/LI)", pct: Math.min(100, Math.max(15, Object.values(syncedAccounts || {}).filter(Boolean).length * 33)), detail: `${Object.values(syncedAccounts || {}).filter(Boolean).length} / 3 linked`, color: "bg-emerald-500" },
+                { label: "Verified Certifications", pct: Math.min(100, Math.max(10, certs.length * 25)), detail: `${certs.length} earned`, color: "bg-amber-500" },
+              ].map((bar) => (
+                <div key={bar.label} className="p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-800">{bar.label}</span>
+                    <span className="font-mono text-slate-500">{bar.detail}</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                    <div className={`h-full rounded-full ${bar.color}`} style={{ width: `${bar.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* ========================================================================= */}
-        {/* 4. MAIN FORM & INTEGRATIONS GRID                                          */}
+        {/* 4. MAIN FORM & INTEGRATIONS GRID (Shown when Edit Profile is clicked)      */}
         {/* ========================================================================= */}
+        {isEditing && (
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
           {/* Left 2 Columns: Identity, Career Goals, Certs & Accounts */}
           <div className="min-w-0 space-y-6 xl:col-span-2">
@@ -1032,6 +1088,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </AuthGuard>
   );

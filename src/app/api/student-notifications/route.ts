@@ -19,14 +19,15 @@ async function viewer(req: NextRequest) {
   if (!profile) return null;
   const role = profile.role?.toUpperCase() ?? "CLIENT";
   const admin = profile.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER"].includes(role);
-  return { id, admin, student: !admin && ["CLIENT", "STUDENT"].includes(role) };
+  return { id, admin, student: !admin };
 }
 
 export async function GET(req: NextRequest) {
   try {
     const account = await viewer(req);
+    if (!account) return json({ error: "Unauthorized" }, 401);
     const adminView = req.nextUrl.searchParams.get("view") === "admin";
-    if (!(adminView ? account?.admin : account?.student)) return json({ error: "Access denied." }, 403);
+    if (adminView && !account.admin) return json({ error: "Access denied." }, 403);
 
     const { rows } = adminView
       ? await queryDb<StudentBroadcast>(`SELECT id, title, message, artwork, popup, created_at

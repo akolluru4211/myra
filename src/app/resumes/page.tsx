@@ -48,6 +48,8 @@ export default function ResumesDirectEditorPage() {
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [savedStatus, setSavedStatus] = useState<string>("Saved");
   const [showPreFillBanner, setShowPreFillBanner] = useState(isNewQuery);
+  const [syncingSocials, setSyncingSocials] = useState(false);
+  const [syncSocialMessage, setSyncSocialMessage] = useState<string | null>(null);
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -226,6 +228,59 @@ export default function ResumesDirectEditorPage() {
     handleContentChange(updatedContent);
   };
 
+  const handleSyncFromSocials = async () => {
+    if (!resume) return;
+    setSyncingSocials(true);
+    setSyncSocialMessage(null);
+    try {
+      const res = await fetch("/api/mcp/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ tool: "generate_resume_draft_from_integrations", params: {} }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success || !json.data) {
+        setSyncSocialMessage(json.error || "Connect GitHub, LeetCode, or LinkedIn in your Profile first.");
+        return;
+      }
+
+      const draft = json.data;
+      if (!draft.connectedCount) {
+        setSyncSocialMessage("No connected GitHub, LeetCode, or LinkedIn profiles found yet.");
+        return;
+      }
+
+      const existingTech = resume.content.skills?.technical || [];
+      const mergedTech = Array.from(new Set([...existingTech, ...(draft.technicalSkills || [])]));
+      const existingProjects = resume.content.projects || [];
+      const existingNames = new Set(existingProjects.map((p: any) => (p.name || "").toLowerCase()));
+      const newProjects = (draft.projects || []).filter((p: any) => !existingNames.has((p.name || "").toLowerCase()));
+
+      const updatedContent: ResumeContent = {
+        ...resume.content,
+        contact: {
+          ...resume.content.contact,
+          github: draft.links?.github || resume.content.contact.github,
+          linkedin: draft.links?.linkedin || resume.content.contact.linkedin,
+        },
+        summary: resume.content.summary || draft.summary || "",
+        skills: {
+          ...resume.content.skills,
+          technical: mergedTech,
+        },
+        projects: [...existingProjects, ...newProjects],
+      };
+
+      handleContentChange(updatedContent);
+      setSyncSocialMessage(`Synced ${draft.connectedCount} connected profile(s) into your resume.`);
+    } catch {
+      setSyncSocialMessage("Failed to sync connected profiles.");
+    } finally {
+      setSyncingSocials(false);
+    }
+  };
+
   // Junior Track Gating (13-15 years)
   if (isJuniorTrack) {
     return (
@@ -273,7 +328,23 @@ export default function ResumesDirectEditorPage() {
   return (
     <AuthGuard>
       <div className="w-full flex flex-col text-slate-900 font-sans space-y-6">
-        <div className="flex justify-end border-b border-blue-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSyncFromSocials}
+              disabled={syncingSocials}
+              className="px-3.5 py-2 rounded-xl bg-[#EEF0FD] hover:bg-[#E0E3FA] border border-indigo-200 text-[#3730A3] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#5C59E8]" />
+              <span>{syncingSocials ? "Syncing MCP Profiles..." : "Sync GitHub / LeetCode / LinkedIn"}</span>
+            </button>
+            {syncSocialMessage && (
+              <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                {syncSocialMessage}
+              </span>
+            )}
+          </div>
           <PdfExportButton
             resumeContent={resume.content}
             templateId={activeTemplate}

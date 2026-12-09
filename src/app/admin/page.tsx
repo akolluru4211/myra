@@ -70,6 +70,36 @@ export default function AdminHubPage() {
   const [applicantFeedback, setApplicantFeedback] = useState("");
   const [processing, setProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showManageQueue, setShowManageQueue] = useState(false);
+  const [myraQuestion, setMyraQuestion] = useState("");
+  const [myraAnswer, setMyraAnswer] = useState<string | null>(null);
+  const [myraLoading, setMyraLoading] = useState(false);
+
+  const handleAskMyraAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!myraQuestion.trim() || myraLoading) return;
+    setMyraLoading(true);
+    setMyraAnswer(null);
+    try {
+      const res = await fetch("/api/ai/myra", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          message: myraQuestion.trim(),
+          userId: user?.uid,
+          mode: "admin",
+          profile: { role: user?.role || "ADMIN", name: user?.name },
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      setMyraAnswer(json.reply || json.error || "No response received from Myra.");
+    } catch {
+      setMyraAnswer("Unable to reach Myra AI right now.");
+    } finally {
+      setMyraLoading(false);
+    }
+  };
 
   const fetchQueue = async () => {
     try {
@@ -170,6 +200,16 @@ export default function AdminHubPage() {
               <Award className="w-3.5 h-3.5 text-amber-500" />
               <span>Ambassadors</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setShowManageQueue((prev) => !prev)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                showManageQueue ? "bg-slate-900 text-white" : "bg-[#EFF6FF] hover:bg-blue-100 border border-blue-200 text-[#1E40AF]"
+              }`}
+            >
+              <Hammer className="w-3.5 h-3.5" />
+              <span>{showManageQueue ? "Hide Queue Editor" : "Edit & Manage Queue"}</span>
+            </button>
           </div>
         </div>
 
@@ -251,8 +291,67 @@ export default function AdminHubPage() {
             <p className="text-[10px] text-slate-500 mt-0.5">Approved or closed</p>
           </button>
         </div>
+
+        {/* Admin Analytics Graph */}
+        <div className="p-4 rounded-2xl bg-white border border-blue-100 space-y-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-slate-800">Queue Distribution Graph</span>
+            <span className="font-mono text-slate-500">Total: {counts.total_count}</span>
+          </div>
+          <div className="space-y-2">
+            {[
+              { label: "Pending", count: counts.pending_count, color: "bg-amber-500" },
+              { label: "Changes Requested", count: counts.changes_requested_count, color: "bg-indigo-500" },
+              { label: "Resolved", count: counts.resolved_count, color: "bg-emerald-500" },
+            ].map((bar) => {
+              const pct = counts.total_count > 0 ? Math.round((bar.count / counts.total_count) * 100) : 0;
+              return (
+                <div key={bar.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-slate-700">{bar.label}</span>
+                    <span className="font-mono text-slate-500">{bar.count} ({pct}%)</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className={`h-full rounded-full ${bar.color}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Embedded Myra Admin Assistant */}
+        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-indigo-200/80 space-y-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#5C59E8]" />
+            <span className="text-xs font-extrabold text-slate-900">Ask Myra AI (Admin &amp; Operations Assistant)</span>
+          </div>
+          <form onSubmit={handleAskMyraAdmin} className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={myraQuestion}
+              onChange={(e) => setMyraQuestion(e.target.value)}
+              placeholder="Ask about pending reviews, user growth, subscriptions, or platform health..."
+              className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5C59E8]"
+            />
+            <button
+              type="submit"
+              disabled={myraLoading || !myraQuestion.trim()}
+              className="px-4 py-2 rounded-xl bg-[#5C59E8] hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              {myraLoading ? "Asking Myra..." : "Ask Myra"}
+            </button>
+          </form>
+          {myraAnswer && (
+            <div className="p-3 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
+              {myraAnswer}
+            </div>
+          )}
+        </div>
       </div>
 
+      {showManageQueue && (
+      <>
       {/* Filter Tabs for Review Type */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {[
@@ -521,6 +620,8 @@ export default function AdminHubPage() {
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

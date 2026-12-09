@@ -9,13 +9,13 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "/images/edworld-logo.png",
+      "src": "/icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/images/edworld-logo.png",
+      "src": "/splash.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

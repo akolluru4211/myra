@@ -125,7 +125,7 @@ export default function CareerReadinessPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Link href="/career/copilot">
+                  <Link href="/career">
                     <button className="px-4 py-2 rounded-2xl bg-[#13141B] hover:bg-[#2A2C38] text-white text-xs font-bold transition-all flex items-center gap-2">
                       <Sparkles className="w-3.5 h-3.5 text-[#D7FC51]" />
                       <span>Ask Copilot</span>
