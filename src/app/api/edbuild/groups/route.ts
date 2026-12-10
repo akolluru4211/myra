@@ -24,9 +24,7 @@ function generateJoinKey(): string {
 
 export async function GET(req: NextRequest) {
   try {
-    const searchParams = req.nextUrl.searchParams;
-    const queryUserId = searchParams.get("userId");
-    const currentUserId = queryUserId || (await getUserId(req));
+    const currentUserId = await getUserId(req);
 
     const pool = getDbPool();
     const client = await pool.connect();
@@ -88,7 +86,7 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        publicGroups: publicGroupsRes.rows,
+        publicGroups: publicGroupsRes.rows.map(({ leader_email, leader_phone, join_key, cohort_join_code, ...group }) => group),
         myGroups,
       });
     } finally {
@@ -117,12 +115,11 @@ export async function POST(req: NextRequest) {
       leader_name,
       leader_email,
       leader_phone,
-      userId: passedUserId,
       avatar_url,
     } = body;
 
     const authUserId = await getUserId(req);
-    const userId = authUserId || passedUserId;
+    const userId = authUserId;
 
     if (!userId) {
       return NextResponse.json(

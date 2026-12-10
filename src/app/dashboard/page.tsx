@@ -93,11 +93,11 @@ export default function DashboardPage() {
       // Fetch active EdBuild project + career evidence in parallel when user is signed in
       if (user?.uid) {
         Promise.all([
-          fetch(`/api/edbuild/groups?userId=${user.uid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch("/api/edbuild/groups").then((r) => (r.ok ? r.json() : null)).catch(() => null),
           fetch(`/api/career/evidence?userId=${user.uid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         ]).then(([edbuildData, evidenceData]) => {
           if (edbuildData?.success && Array.isArray(edbuildData.myGroups) && edbuildData.myGroups.length > 0) {
-            const g = edbuildData.myGroups[0];
+            const g = edbuildData.myGroups.find((group: { status: string }) => group.status !== "APPROVED") || edbuildData.myGroups[0];
             const milestones = Array.isArray(g.milestones) ? g.milestones : [];
             const doneCount = milestones.filter((m: any) => m.completed).length;
             const nextMs = milestones.find((m: any) => !m.completed);
@@ -413,7 +413,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <Link
-                href={activeProject ? `/edbuild/${activeProject.id}` : "/edbuild"}
+                href={activeProject ? `/edbuild/${activeProject.id}` : "/edbuild/teams"}
                 className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold transition-colors"
               >
                 <span>{activeProject ? "Open Active Project" : "Choose a Brief & Team"}</span>

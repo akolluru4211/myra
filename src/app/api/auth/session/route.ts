@@ -1,14 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateSession } from "@/lib/otp-service";
-import { supabase } from "@/lib/supabase";
+import { queryDb } from "@/lib/db-server";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
-import { BoundedTtlCache } from "@/lib/cache/bounded-cache";
-
-// Bounded in-memory profile cache to avoid redundant database calls and unbounded heap growth
-const CACHE_TTL_MS = 30 * 1000; // 30 seconds
-const profileCache = new BoundedTtlCache<any>(1000, CACHE_TTL_MS);
-
 export async function GET(req: NextRequest) {
   try {
     const ip = getClientIp(req);
@@ -43,7 +37,7 @@ export async function GET(req: NextRequest) {
         if (sbUser?.id) {
           valid = true;
           userId = sbUser.id;
-          role = (sbUser.user_metadata?.role as string) || "CLIENT";
+          role = undefined;
         }
       } catch {
         // Ignore SSR fallback error
@@ -54,51 +48,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
-    // Check fast cache first
-    let profile = profileCache.get(userId) ?? null;
-
+    const { rows: [profile] } = await queryDb("SELECT * FROM public.profiles WHERE id::text = $1", [userId]);
     if (!profile) {
-      // Fetch fresh profile with a 1.2s timeout so slow networks never freeze navigation
-      try {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
-        
-        let queryPromise: Promise<{ data: any }>;
-        if (isUuid) {
-          queryPromise = Promise.resolve(
-            supabase
-              .from("profiles")
-              .select("id, email, name, role, age_band, career_stage, grade_level, phone, is_suspended, onboarding_completed")
-              .eq("id", userId)
-              .maybeSingle()
-          );
-        } else {
-          // If non-UUID ID (e.g. usr_...), lookup by active session email if mapped or fallback
-          queryPromise = Promise.resolve({
-            data: {
-              id: userId,
-              name: "Edworld Student",
-              role: role || "CLIENT",
-              onboarding_completed: true,
-              career_stage: "STUDENT",
-              age_band: "18+",
-            }
-          });
-        }
-
-        const timeoutPromise = new Promise<{ data: any }>((resolve) =>
-          setTimeout(() => resolve({ data: null }), 1200)
-        );
-
-        const result = await Promise.race([queryPromise, timeoutPromise]);
-        profile = result?.data || null;
-
-        if (profile) {
-          profileCache.set(userId, profile, CACHE_TTL_MS);
-        }
-      } catch (e) {
-        // Fallback gracefully on query error
-        profile = null;
-      }
+      return NextResponse.json({ authenticated: false, error: "PROFILE_UNAVAILABLE" }, { status: 503 });
     }
 
     if (profile?.is_suspended) {
@@ -110,7 +62,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       authenticated: true,
       userId,
-      role: role || profile?.role || "CLIENT",
+      role: profile.role || role || "CLIENT",
       profile: {
         ...profile,
         onboarding_completed: isOnboardingDone,
@@ -118,7 +70,7 @@ export async function GET(req: NextRequest) {
       user: {
         uid: userId,
         email: profile?.email || "",
-        name: profile?.name || "Learner",
+        name: profile.display_name || profile.name || "Learner",
         phone: profile?.phone,
         ageBand: profile?.age_band || "18+",
         careerStage: profile?.career_stage || (profile?.age_band === "13-15" ? "JUNIOR" : profile?.age_band === "16-18" ? "STUDENT" : "PROFESSIONAL"),
@@ -127,6 +79,6 @@ export async function GET(req: NextRequest) {
       }
     });
   } catch (err) {
-    return NextResponse.json({ authenticated: false }, { status: 500 });
+    return NextResponse.json({ authenticated: false, error: "SESSION_UNAVAILABLE" }, { status: 503 });
   }
 }

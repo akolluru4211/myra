@@ -229,6 +229,7 @@ export default function EdBuildHubPage() {
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-black">
               EdBuild Project Workspace
             </h1>
+            <Link href="/edbuild/teams" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Browse guided team briefs</Link>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
               Turn ideas into verified projects, startups, and research with Kanban tasks and team milestones.
             </p>

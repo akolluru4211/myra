@@ -43,6 +43,9 @@ function ResumeEditorContent() {
   const [undoStack, setUndoStack] = useState<ResumeStructuredContent[]>([]);
   const [redoStack, setRedoStack] = useState<ResumeStructuredContent[]>([]);
 
+  const [evidenceProjects, setEvidenceProjects] = useState<Array<{
+    id: string; title: string; individual_contribution: string; skills?: string[];
+  }>>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +92,17 @@ function ResumeEditorContent() {
 
   useEffect(() => {
     loadResume();
+    const controller = new AbortController();
+    fetch("/api/career/evidence", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && Array.isArray(data?.evidence)) {
+          setEvidenceProjects(data.evidence.filter((item: { edbuild_group_id?: string; individual_contribution?: string }) =>
+            item.edbuild_group_id && item.individual_contribution));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, [loadResume]);
 
   const updateContent = (next: ResumeStructuredContent) => {
@@ -344,6 +358,24 @@ function ResumeEditorContent() {
                     + Add Project
                   </button>
                 </div>
+                {evidenceProjects.length > 0 && (
+                  <label className="block text-sm">
+                    Add from career evidence
+                    <select value="" className="mt-1 block w-full rounded-md border border-border p-2"
+                      onChange={event => {
+                        const item = evidenceProjects.find(project => project.id === event.target.value);
+                        const projects = content.projects || [];
+                        if (!item || projects.some(project => project.name === item.title &&
+                          project.bullets?.includes(item.individual_contribution))) return;
+                        updateContent({ ...content, projects: [...projects, {
+                          name: item.title, techStack: item.skills || [], description: "", bullets: [item.individual_contribution],
+                        }] });
+                      }}>
+                      <option value="">Select a team project</option>
+                      {evidenceProjects.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+                    </select>
+                  </label>
+                )}
                 {(content.projects || []).map((pr, idx) => (
                   <div key={idx} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
                     <input

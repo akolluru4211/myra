@@ -91,17 +91,18 @@ export async function POST(req: NextRequest) {
           `SELECT g.id, g.brief_id, g.cohort_id, g.submission_repo_url, g.submission_live_url, g.reviewer_feedback, g.review_checks,
                   m.individual_contribution as member_contribution
            FROM public.edbuild_groups g
-           LEFT JOIN public.edbuild_members m ON m.group_id = g.id AND m.user_id = $2::uuid
-           WHERE g.id = $1::uuid LIMIT 1;`,
+           JOIN public.edbuild_members m ON m.group_id = g.id AND m.user_id = $2::uuid
+           WHERE g.id = $1::uuid AND g.submitted_at IS NOT NULL LIMIT 1;`,
           [edbuild_group_id, userId]
         );
 
+        if (!groupRes.rows.length) return NextResponse.json({ error: "A submitted project and team membership are required." }, { status: 403 });
         if (groupRes.rows.length > 0) {
           const g = groupRes.rows[0];
           resolvedReviewerFeedback = g.reviewer_feedback || null;
           resolvedReviewChecks = g.review_checks || null;
-          resolvedDemoUrl = resolvedDemoUrl || g.submission_live_url || null;
-          resolvedEvidenceUrl = resolvedEvidenceUrl || g.submission_repo_url || null;
+          resolvedDemoUrl = g.submission_live_url || null;
+          resolvedEvidenceUrl = g.submission_repo_url || null;
           resolvedBriefId = g.brief_id || null;
           resolvedCohortId = g.cohort_id || null;
         }
@@ -111,6 +112,8 @@ export async function POST(req: NextRequest) {
         typeof individual_contribution === "string" && individual_contribution.trim()
           ? individual_contribution.trim()
           : null;
+
+      if (edbuild_group_id && !finalContribution) return NextResponse.json({ error: "Describe your individual contribution." }, { status: 400 });
 
       // Default visibility is strictly "private"
       const finalVisibility =
@@ -169,7 +172,9 @@ export async function POST(req: NextRequest) {
               $1::uuid, $2, $3, $4, $5, $6, $7,
               $8::uuid, TRUE, $9,
               $10, $11::jsonb, $12::text[], $13, NOW(), NOW()
-            ) RETURNING *;`,
+            ) ON CONFLICT (user_id, edbuild_group_id) WHERE edbuild_group_id IS NOT NULL
+            DO UPDATE SET individual_contribution = EXCLUDED.individual_contribution, updated_at = now()
+            RETURNING *;`,
             [
               userId,
               type,

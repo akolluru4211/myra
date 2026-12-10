@@ -101,6 +101,24 @@ function InterviewsDashboardContent() {
   const [resumeId, setResumeId] = useState("");
   const [jobDescription, setJobDescription] = useState("");
 
+  useEffect(() => {
+    const evidenceId = new URLSearchParams(window.location.search).get("evidence");
+    if (!evidenceId) return;
+    const controller = new AbortController();
+    fetch("/api/career/evidence", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        const item = data?.evidence?.find((record: { id: string }) => record.id === evidenceId);
+        if (!item?.individual_contribution || controller.signal.aborted) return;
+        const context = "Project interview practice: " + item.title + "\nMy contribution: " +
+          item.individual_contribution + "\nAsk what I built, what was difficult, and how I verified the result.";
+        setJobDescription(current => current || context);
+        setCategory("Behavioral Interview");
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   // Consent modal for Voice/Video
   const [showConsentModal, setShowConsentModal] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);

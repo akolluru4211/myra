@@ -471,7 +471,7 @@ export default function EdBuildWorkspacePage() {
           evidence_url: repoUrl.trim() || group.submission_repo_url || "",
           demo_url: liveUrl.trim() || group.submission_live_url || "",
           edbuild_group_id: group.id,
-          individual_contribution: myContribution.trim() || notes.trim() || "",
+          individual_contribution: myContribution.trim(),
           skills: skills.length > 0 ? skills : ["Team Engineering", "EdBuild"],
           visibility: "private",
         }),

@@ -442,6 +442,8 @@ export async function middleware(req: NextRequest) {
     return applySecurityHeaders(res, requestId);
   }
 
+  const hasSupabaseSession = req.cookies.getAll().some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name));
+
   // 9. API Routes Check
   if (effectivePathname.startsWith("/api")) {
     const isPublicApi = isPublicApiPath(effectivePathname);
@@ -454,7 +456,7 @@ export async function middleware(req: NextRequest) {
     const hasSessionCookie =
       req.cookies.has("edworld_session") ||
       req.cookies.has("sb-access-token") ||
-      req.cookies.has("edworld_auth");
+      req.cookies.has("edworld_auth") || hasSupabaseSession;
 
     const internalSecret = process.env.INTERNAL_SERVICE_SECRET;
     const hasInternalAuth =
@@ -493,7 +495,7 @@ export async function middleware(req: NextRequest) {
     req.cookies.get("edworld_session")?.value ||
     req.cookies.get("sb-access-token")?.value;
 
-  if (!clientAuthSession) {
+  if (!clientAuthSession && !hasSupabaseSession) {
     // Unauthenticated user attempting protected route: Redirect immediately to /login preserving query
     const loginUrl = new URL("/login", req.url);
     const fullOriginalDestination = `${originalPathname}${req.nextUrl.search}`;

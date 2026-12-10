@@ -343,7 +343,7 @@ export default function CareerEvidencePage() {
                     <span className="font-mono text-[11px]">{item.date || "No date"}</span>
                     <div className="flex items-center gap-2">
                       <Link
-                        href={`/interviews?context=project&title=${encodeURIComponent(item.title)}&contribution=${encodeURIComponent((item.individual_contribution || item.description || "").slice(0, 200))}`}
+                        href={`/interviews?evidence=${encodeURIComponent(item.id)}`}
                         className="text-[11px] font-bold text-blue-600 hover:underline"
                       >
                         Practice Interview

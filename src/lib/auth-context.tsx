@@ -116,17 +116,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [subscription, setSubscription] = useState<UserSubscription | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionCheckFailed, setSessionCheckFailed] = useState(false);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
 
   const [activeRole, setActiveRole] = useState<UserRole>("CLIENT");
 
-  // Initial session hydration from HTTP-only cookie, Supabase, or local storage
+  // Initialize from the server-verified session.
   useEffect(() => {
     let isMounted = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
 
     const checkSession = async () => {
       try {
         // 1. Check server-side HTTP-only session cookie
-        const res = await fetch("/api/auth/session", { method: "GET" });
+        const res = await fetch("/api/auth/session", { cache: "no-store", signal: controller.signal });
+        if (!res.ok && res.status !== 401 && res.status !== 403) throw new Error("Session verification unavailable");
         if (res.ok) {
           const sessionData = await res.json();
           if (sessionData.authenticated && sessionData.user && isMounted) {
@@ -134,17 +139,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const userRole: UserRole = sessionData.role || "CLIENT";
             setActiveRole(userRole);
             const isOnboarded = Boolean(sessionData.user?.onboarding_completed ?? sessionData.profile?.onboarding_completed ?? false);
+            setSessionCheckFailed(false);
             setProfile({
+              username: sessionData.profile?.username,
+              headline: sessionData.profile?.headline,
+              institution: sessionData.profile?.institution,
+              field_of_study: sessionData.profile?.field_of_study,
+              targetRole: sessionData.profile?.target_role,
+              avatar_url: sessionData.profile?.avatar_url,
               name: sessionData.user.name,
               phone: sessionData.user.phone,
               careerStage: sessionData.user.careerStage,
-              primaryGoal: "EdWorld Skills & Career OS",
+              primaryGoal: sessionData.profile?.primary_goal || "",
               onboarding_completed: isOnboarded,
               interests: [
                 { id: "swe", name: "Software Engineering", category: "Tech", selfLevel: 0, effectiveLevel: 0 },
                 { id: "behavioral", name: "Behavioral & Communication", category: "Career", selfLevel: 0, effectiveLevel: 0 },
               ],
-              isPublic: sessionData.user.ageBand === "18+",
+              isPublic: sessionData.user.ageBand === "18+" && sessionData.profile?.is_public === true,
               isMentor: false,
               mentorTags: [],
             });
@@ -153,63 +165,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
 
-        // 2. Check Supabase auth session
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user && isMounted) {
-          await syncUserData(session.user);
-          setLoading(false);
-          return;
-        }
-
-        // 3. Check cached local session fallback
-        if (typeof window !== "undefined") {
-          const cachedSession = localStorage.getItem("edworld_auth_session");
-          if (cachedSession && isMounted) {
-            try {
-              const parsedUser: AppUser = JSON.parse(cachedSession);
-              setUser(parsedUser);
-              const storedRole = localStorage.getItem(`edworld_active_role_${parsedUser.uid}`) as UserRole | null;
-              if (storedRole) setActiveRole(storedRole);
-              const cachedProfile = localStorage.getItem("edworld_user_profile");
-              if (cachedProfile) {
-                setProfile(JSON.parse(cachedProfile));
-              }
-              setLoading(false);
-              return;
-            } catch {}
-          }
-        }
-
         if (isMounted) {
           setUser(null);
           setProfile(null);
+          setSessionCheckFailed(false);
           setLoading(false);
         }
       } catch (err) {
-        console.warn("[Auth Initialization Warning]:", err);
         if (isMounted) {
+          setSessionCheckFailed(true);
           setLoading(false);
         }
+      } finally {
+        window.clearTimeout(timeout);
       }
     };
 
     checkSession();
 
-    // Listen for Supabase auth state changes
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (session?.user && isMounted) {
-        await syncUserData(session.user);
-      } else if (!session && isMounted) {
-        // If logged out externally
-        // Keep current state unless explicitly logged out
-      }
-    });
-
     return () => {
       isMounted = false;
-      authListener?.subscription?.unsubscribe();
+      controller.abort();
+      window.clearTimeout(timeout);
     };
-  }, []);
+  }, [sessionAttempt]);
 
   // Sync profile & subscription from Supabase PostgreSQL in parallel
   const syncUserData = async (supabaseUser: SupabaseUser) => {
@@ -526,35 +505,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           careerStage: userStage,
           onboardingCompleted: isOnboarded
         };
-      }
-
-      // 3. Local device registered account fallback
-      if (typeof window !== "undefined") {
-        try {
-          const registry = JSON.parse(localStorage.getItem("edworld_user_registry") || "{}");
-          const localAcc = registry[cleanEmail];
-          if (localAcc && localAcc.appUser && localAcc.userProfile) {
-            setUser(localAcc.appUser);
-            setProfile(localAcc.userProfile);
-            setActiveRole(localAcc.role || targetRole);
-
-            localStorage.setItem("edworld_auth_session", JSON.stringify(localAcc.appUser));
-            localStorage.setItem("edworld_user_profile", JSON.stringify(localAcc.userProfile));
-            localStorage.setItem(`edworld_active_role_${localAcc.appUser.uid}`, localAcc.role || targetRole);
-
-            const maxAge = 60 * 60 * 24 * 30;
-            document.cookie = `sb-access-token=${localAcc.appUser.uid}; path=/; max-age=${maxAge}; SameSite=Lax`;
-            document.cookie = `edworld_auth=true; path=/; max-age=${maxAge}; SameSite=Lax`;
-
-            const isOnboarded = Boolean(localAcc.userProfile.onboarding_completed);
-            return {
-              role: localAcc.role || targetRole,
-              redirectUrl: getRedirectForRole(localAcc.role || targetRole, localAcc.appUser.careerStage, isOnboarded),
-              careerStage: localAcc.appUser.careerStage,
-              onboardingCompleted: isOnboarded,
-            };
-          }
-        } catch {}
       }
 
       if (authError) {
@@ -1118,8 +1068,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         canCreateResume,
         canRunMockInterview,
         canApplyToJob,
-        sessionCheckFailed: false,
-        retrySessionCheck: async () => {},
+        sessionCheckFailed,
+        retrySessionCheck: async () => {
+          setSessionCheckFailed(false);
+          setLoading(true);
+          setSessionAttempt(attempt => attempt + 1);
+        },
       }}
     >
       {children}

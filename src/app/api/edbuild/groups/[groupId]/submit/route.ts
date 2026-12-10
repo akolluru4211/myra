@@ -83,7 +83,7 @@ export async function POST(
 
       // 1. Verify group & membership
       const groupRes = await client.query(
-        `SELECT * FROM public.edbuild_groups WHERE id = $1::uuid LIMIT 1;`,
+        `SELECT * FROM public.edbuild_groups WHERE id = $1::uuid FOR UPDATE;`,
         [groupId]
       );
 
@@ -108,7 +108,19 @@ export async function POST(
         );
       }
 
-      const wasAlreadySubmitted = group.status === "PENDING_REVIEW" || Boolean(group.submitted_at);
+      const wasAlreadySubmitted = Boolean(group.submitted_at);
+      if (group.status === "PENDING_REVIEW" || group.status === "APPROVED") {
+        await client.query("ROLLBACK");
+        const sameLinks = group.submission_repo_url === repoUrl && (group.submission_live_url || "") === demoUrl;
+        return NextResponse.json(
+          sameLinks ? { success: true, alreadySubmitted: true } : { error: "The submission is locked during or after review." },
+          { status: sameLinks ? 200 : 409 }
+        );
+      }
+      if (!demoUrl || (Array.isArray(group.milestones) && group.milestones.some((milestone: { completed?: boolean }) => !milestone.completed))) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ error: "Complete the milestones and add a demo link before submitting." }, { status: 409 });
+      }
 
       // 2. Update group status idempotently (safe to retry / update links without duplicating)
       await client.query(
