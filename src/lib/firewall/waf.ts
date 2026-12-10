@@ -48,16 +48,18 @@ export function getClientIp(req: NextRequest): string {
  */
 export function evaluateFirewall(req: NextRequest): FirewallResult {
   const url = req.nextUrl;
-  const rawUrl = req.url;
   const pathname = url.pathname;
   const userAgent = req.headers.get("user-agent") || "";
   const ip = getClientIp(req);
   const searchParams = url.searchParams;
 
   // Convert searchParams to Record
-  const queryObj: Record<string, string> = {};
+  const queryObj: Record<string, string> = Object.create(null);
   searchParams.forEach((val, key) => {
-    queryObj[key] = val;
+    // Recovery tokens are opaque, fixed-length hex. The reset endpoint validates them.
+    const isRecoveryToken = req.method === "GET" && pathname === "/auth/reset-password" &&
+      key === "token" && /^[a-f0-9]{64}$/.test(val) && searchParams.getAll(key).length === 1;
+    queryObj[key] = isRecoveryToken ? "[password reset token]" : val;
   });
 
   // Collect request ID
