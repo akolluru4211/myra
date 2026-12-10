@@ -74,6 +74,17 @@ export default function AdminHubPage() {
   const [myraQuestion, setMyraQuestion] = useState("");
   const [myraAnswer, setMyraAnswer] = useState<string | null>(null);
   const [myraLoading, setMyraLoading] = useState(false);
+  const [collabMetrics, setCollabMetrics] = useState<{
+    total_projects: number;
+    active_projects: number;
+    completed_projects: number;
+    total_squads: number;
+    active_squads: number;
+    total_applications: number;
+    successful_formations: number;
+    weekly_returning_teams: number;
+    repeat_feedback_exchanges: number;
+  } | null>(null);
 
   const handleAskMyraAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,6 +139,17 @@ export default function AdminHubPage() {
   useEffect(() => {
     fetchQueue();
   }, [statusFilter, typeFilter]);
+
+  useEffect(() => {
+    fetch("/api/admin/collab-metrics", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.metrics) {
+          setCollabMetrics(data.metrics);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleTakeAction = async () => {
     if (!selectedItem || !actionType) return;
@@ -320,6 +342,39 @@ export default function AdminHubPage() {
           </div>
         </div>
       </div>
+
+      {/* EdBuild & EdSquad Live Collaboration Analytics */}
+      {collabMetrics && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">EdBuild &amp; EdSquad Collaboration Analytics</h2>
+              <p className="text-xs text-slate-500">Live PostgreSQL metrics across student projects, squads, and feedback loops</p>
+            </div>
+            <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Live DB
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {[
+              { label: "Total Projects", value: collabMetrics.total_projects },
+              { label: "Active Projects", value: collabMetrics.active_projects },
+              { label: "Completed Projects", value: collabMetrics.completed_projects },
+              { label: "Total Squads", value: collabMetrics.total_squads },
+              { label: "Active Squads", value: collabMetrics.active_squads },
+              { label: "Team Applications", value: collabMetrics.total_applications },
+              { label: "Successful Formations", value: collabMetrics.successful_formations },
+              { label: "Weekly Returning Teams", value: collabMetrics.weekly_returning_teams },
+              { label: "Repeat Feedback Loops", value: collabMetrics.repeat_feedback_exchanges },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="text-xs font-medium text-slate-500">{stat.label}</div>
+                <div className="mt-1 text-2xl font-bold text-slate-900">{stat.value}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {showManageQueue && (
       <>

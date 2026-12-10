@@ -1,18 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { validateSession } from "@/lib/otp-service";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const token =
-      req.cookies.get("edworld_session")?.value ||
-      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
-      req.headers.get("x-session-token");
-
-    const auth = validateSession(token || "");
-    if (!auth.valid) {
+    const auth = await resolveAuthenticatedUser(req);
+    if (!auth) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
