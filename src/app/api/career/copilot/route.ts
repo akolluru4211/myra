@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { synthesizePersonalCareerGraph, computeSkillIntelligence, computeCareerGapAnalysis } from "@/lib/services/career-intelligence-graph";
-import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
+import { UniversalAI } from "@/lib/ai/universal-ai";
 
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
@@ -59,12 +59,9 @@ export async function POST(req: NextRequest) {
     const evidenceCitations: Array<{ title: string; source: string; url?: string }> = [];
     const actionShortcuts: Array<{ label: string; actionType: string; href: string }> = [];
 
-    // 2. Directly answer the exact question asked via MyraOrchestrator
-    const orchestration = await MyraOrchestrator.execute({
-      userId: user.id,
-      featureContext: "ask_myra",
+    // 2. Directly answer the exact question asked via UniversalAI
+    const orchestration = await UniversalAI.complete({
       prompt: `User Question: ${cleanMessage}\n\nAnswer ONLY what the user asked directly and concisely. Do not include asterisks (*).`,
-      rawQuery: cleanMessage,
       temperature: 0.35,
       maxTokens: 600,
     });
@@ -113,7 +110,7 @@ export async function POST(req: NextRequest) {
       user_id: user.id,
       feature: "career_copilot",
       analysis_type: "copilot_interaction",
-      model: orchestration.modelUsed || "claude-3-7-sonnet",
+      model: orchestration.model || "claude-3-7-sonnet",
       prompt_version: "v9.2_direct_answer",
       input_reference: { messageLength: cleanMessage.length, sessionId },
       result: { replyLength: reply.length, citationsCount: evidenceCitations.length },

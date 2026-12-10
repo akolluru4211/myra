@@ -365,23 +365,8 @@ export default function DashboardPage() {
                 Hi, {studentName}! 👋
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal max-w-2xl">
-                Ready to advance today&apos;s goals? Tapping Ask Myra opens your personal AI study copilot.
+                Ready to advance today&apos;s goals? Pick a track or jump straight into courses, events, and projects.
               </p>
-            </div>
-
-            {/* Primary Action Button: Ask Myra */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={handleOpenMyra}
-                aria-label="Ask Myra Copilot"
-                title="Ask Myra Copilot"
-                className="w-full sm:w-auto px-5 py-3 text-sm font-bold rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-emerald-600/20 transition-all hover:scale-[1.02] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-              >
-                <Sparkles className="w-4 h-4 text-white animate-pulse" />
-                <span>Ask Myra</span>
-                <span className="sr-only">Ask Myra Copilot</span>
-              </button>
             </div>
           </div>
 

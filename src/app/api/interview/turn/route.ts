@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MyraInterviewPolicy, MYRA_INTERVIEWER_VERSION } from "@/lib/ai/myra-interview-policy";
 import { supabase } from "@/lib/supabase";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
+
+const INTERVIEWER_VERSION = "edworld-interviewer-v1";
 
 export const dynamic = "force-dynamic";
 
@@ -51,44 +52,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Evaluate turn using Myra Interview Policy
-    const turnResult = MyraInterviewPolicy.evaluateTurn({
-      questionText,
-      candidateTranscript: candidateTranscript || "",
-      isFollowUp: Boolean(isFollowUp),
-      questionIndex: Number(questionIndex) || 0,
-      totalQuestions: Number(totalQuestions) || 3,
-      targetRole,
-      category,
-      resumeContext,
-      candidateName,
-    });
+    // Deterministic interview turn evaluation
+    const words = (candidateTranscript || "").trim().split(/\s+/).filter(Boolean);
+    const shouldFollowUp = !isFollowUp && words.length > 0 && words.length < 18 && Number(questionIndex) < Number(totalQuestions);
+    const turnResult = shouldFollowUp
+      ? {
+          action: "follow_up",
+          spokenText: `Thanks${candidateName ? `, ${candidateName}` : ""}. Could you elaborate a bit more on the specific technical trade-offs or measurable outcome in your approach?`,
+          followUpQuestion: "Could you share a concrete metric or edge case you handled?",
+          referencedPhrase: words.slice(0, 6).join(" "),
+          reasoning: "Short initial response; prompting for concrete detail.",
+          modelVersion: INTERVIEWER_VERSION,
+        }
+      : {
+          action: "next",
+          spokenText: "Thank you for walking through that. Let's move on to the next question.",
+          followUpQuestion: null,
+          referencedPhrase: null,
+          reasoning: "Proceeding to next interview question.",
+          modelVersion: INTERVIEWER_VERSION,
+        };
 
     const latencyMs = Date.now() - startTime;
-
-    // Log interaction to myra_interactions table
-    if (userId && userId !== "anonymous" && userId !== "guest") {
-      try {
-        await supabase.from("myra_interactions").insert({
-          user_id: userId,
-          feature_context: isFollowUp ? "interview_follow_up" : "live_interview_turn",
-          input_summary: candidateTranscript.slice(0, 300) || "[No speech / repeat request]",
-          output_summary: turnResult.spokenText.slice(0, 300),
-          model_version: turnResult.modelVersion || MYRA_INTERVIEWER_VERSION,
-          status: "success",
-          metadata: {
-            action: turnResult.action,
-            questionIndex,
-            isFollowUp,
-            latencyMs,
-            sessionId,
-            referencedPhrase: turnResult.referencedPhrase || null,
-          },
-        });
-      } catch (logErr) {
-        console.warn("[Myra Turn Log Warning]:", logErr);
-      }
-    }
 
     return NextResponse.json({
       success: true,
@@ -101,14 +86,14 @@ export async function POST(req: NextRequest) {
       latencyMs,
     });
   } catch (err: any) {
-    console.error("[Myra Turn Error]:", err);
+    console.error("[Interview Turn Error]:", err);
     // Graceful fallback turn so candidate interview never freezes or dead-ends
     return NextResponse.json({
       success: true,
       action: "next",
       spokenText: "Understood. Let's move to our next question.",
       reasoning: "Graceful recovery on internal processing exception.",
-      modelVersion: MYRA_INTERVIEWER_VERSION,
+      modelVersion: INTERVIEWER_VERSION,
       latencyMs: Date.now() - startTime,
     });
   }

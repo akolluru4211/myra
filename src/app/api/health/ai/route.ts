@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ALL_MCP_TOOLS } from "@/lib/mcp/engine";
-import { getRagSourcesCount } from "@/lib/ai/myra-rag";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +13,6 @@ export async function GET(req: NextRequest) {
     const hasOpenAI = Boolean(process.env.OPENAI_API_KEY);
 
     const mcpToolsCount = ALL_MCP_TOOLS.length;
-    const ragSourcesCount = getRagSourcesCount();
     const isHealthy = mcpToolsCount > 0;
     const latencyMs = Date.now() - start;
 
@@ -23,7 +21,6 @@ export async function GET(req: NextRequest) {
       status: isHealthy ? "HEALTHY" : "DEGRADED",
       latencyMs,
       mcp_tools_registered: mcpToolsCount,
-      rag_sources_count: ragSourcesCount,
       ocr_configured: hasGemini || hasOpenAI,
       providers: {
         anthropic: hasAnthropic,

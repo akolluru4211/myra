@@ -4,7 +4,6 @@ import { queryDb } from "@/lib/db-server";
 import { awardPoints } from "@/lib/gamification-service";
 import { analyzeSpokenLanguage, syncUserCommunicationProfile } from "@/lib/interview/language-analysis-service";
 import { UniversalAI } from "@/lib/ai/universal-ai";
-import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 
 export const dynamic = "force-dynamic";
 
@@ -240,7 +239,7 @@ export async function POST(req: NextRequest) {
           isTextFormat ? "interview_text_score" : "interview_score",
           `Question: ${questionText.slice(0, 100)}, Transcript: ${transcript.slice(0, 150)}`,
           `Overall Score: ${overallScore}/100, Structure: ${aiEvaluation.structureScore}`,
-          aiEvaluation.modelUsed || MyraOrchestrator.getModelVersion(),
+          aiEvaluation.modelUsed || "EdWorld AI",
           "success",
           JSON.stringify({ overallScore, category, sessionId, format: interviewFormat }),
         ]

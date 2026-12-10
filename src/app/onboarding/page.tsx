@@ -33,7 +33,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import CareerPathPicker from "@/components/career/CareerPathPicker";
-import MyraOnboardingAssistantCard from "@/components/onboarding/MyraOnboardingAssistantCard";
 
 interface DomainSelectionState {
   domainId: string;
@@ -628,23 +627,7 @@ export default function OnboardingPage() {
               Add your background and career goals to personalize your study plan and start your resume.
             </p>
           </div>
-          <button
-            type="button"
-            aria-expanded={showMyraCopilot}
-            onClick={() => setShowMyraCopilot(!showMyraCopilot)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50"
-          >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            {showMyraCopilot ? "Hide Myra" : "Ask Myra for help"}
-          </button>
         </header>
-
-        {/* Myra Onboarding Assistant Card */}
-        {showMyraCopilot && (
-          <div className="animate-in fade-in slide-in-from-top-3 duration-200">
-            <MyraOnboardingAssistantCard studentName={displayName} />
-          </div>
-        )}
 
         {/* Progress Bar Card */}
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">

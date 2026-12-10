@@ -109,18 +109,8 @@ export default function EdworldNavbar() {
             })}
           </nav>
 
-          {/* Right: Actions (Ask Myra, Sign In, Get Started CTA) */}
+          {/* Right: Actions (Sign In, Get Started CTA) */}
           <div className="flex items-center gap-2.5">
-            {/* Ask Myra Button */}
-            <button
-              type="button"
-              onClick={handleOpenMyra}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F5F3FF] text-[#5B47B8] border border-[#DDD6FE] text-xs font-bold hover:bg-[#EDE9FE] transition-colors min-h-[44px] cursor-pointer"
-              aria-label="Ask Myra AI"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span>Ask Myra</span>
-            </button>
 
             {/* Sign In */}
             <Link

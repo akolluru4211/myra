@@ -12,7 +12,6 @@ import { doc, setDoc } from "firebase/firestore";
 import ResumeBuilderForm from "@/components/resume/ResumeBuilderForm";
 import ResumePreview from "@/components/resume/ResumePreview";
 import JDMatchModal from "@/components/resume/JDMatchModal";
-import MyraJobMatcherModal from "@/components/resume/MyraJobMatcherModal";
 import PdfExportButton from "@/components/resume/PdfExportButton";
 import { 
   ArrowLeft, 
@@ -412,19 +411,6 @@ export default function ResumesDirectEditorPage() {
           resumeContent={resume.content}
           resumeId={resume.id}
           onAddKeyword={handleAddKeyword}
-        />
-
-        {/* Myra Smart Job Matcher Modal */}
-        <MyraJobMatcherModal
-          isOpen={isMyraJobModalOpen}
-          onClose={() => setIsMyraJobModalOpen(false)}
-          resumeSkills={[
-            ...(resume.content.skills?.technical || []),
-            ...(resume.content.skills?.tools || []),
-            ...(resume.content.skills?.soft || [])
-          ]}
-          targetRole={resume.title || "Software Engineer"}
-          targetSector={(user as any)?.targetSector || "AI & Software Engineering"}
         />
       </div>
     </AuthGuard>

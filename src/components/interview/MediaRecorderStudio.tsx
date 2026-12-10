@@ -31,7 +31,7 @@ import {
   MessageSquare,
   Maximize2
 } from "lucide-react";
-import MyraInterviewerAvatar, { MyraState } from "./MyraInterviewerAvatar";
+import TeddyInterviewerAvatar, { TeddyState } from "./TeddyInterviewerAvatar";
 import FullScreenLockdownModal from "./FullScreenLockdownModal";
 import { VoiceChoice, VOICE_PROFILES } from "@/lib/interview/voice-profiles";
 
@@ -415,7 +415,7 @@ export default function MediaRecorderStudio({
     }
   };
 
-  const getMyraState = (): MyraState => {
+  const getMyraState = (): TeddyState => {
     if (recordingState === "submitting" || recordingState === "evaluating_turn") return "thinking";
     if (recordingState === "recording") return "listening";
     if (isMyraSpeaking || recordingState === "speaking_question") return "speaking";
@@ -504,8 +504,8 @@ export default function MediaRecorderStudio({
         
         {/* LEFT TILE: Interviewer Persona Video Feed */}
         <div className={`${isScratchpadOpen ? "lg:col-span-5" : "lg:col-span-6"} min-h-[420px] transition-all duration-300`}>
-          <MyraInterviewerAvatar
-            state={getMyraState()}
+          <TeddyInterviewerAvatar
+            state={getMyraState() as TeddyState}
             questionText={activePromptText}
             isAudioMuted={isMyraVoiceMuted}
             voiceChoice={voiceChoice}

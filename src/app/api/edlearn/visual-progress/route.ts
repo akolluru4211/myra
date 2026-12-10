@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+async function resolveSessionUserId(req: NextRequest) { return (await resolveAuthenticatedUser(req))?.userId || null; }
 import { queryDb } from "@/lib/db-server";
 import { visualCourses } from "@/lib/learn/visual-courses";
 
 export async function POST(request: NextRequest) {
-  const userId = await resolveMyraUser(request);
+  const userId = await resolveSessionUserId(request);
   if (!userId) return NextResponse.json({ error: "Sign in to save your lab." }, { status: 401 });
 
   const attempt = await request.json().catch(() => null);

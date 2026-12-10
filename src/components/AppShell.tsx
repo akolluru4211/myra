@@ -14,14 +14,11 @@ import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
 import { cn } from "@/lib/utils";
 
-const MyraChatbot = dynamic(() => import("@/components/ai/MyraChatbot"), { ssr: false });
-
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [showReconsent, setShowReconsent] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [myraRequest, setMyraRequest] = useState<{ prompt?: string } | null>(null);
 
   const isLandingPage = pathname === "/";
   const isAuthPage =
@@ -36,15 +33,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isAdminPage = pathname === "/admin" || pathname?.startsWith("/admin/");
 
   useEffect(() => {
-    const requestMyra = (event: Event) => {
-      const prompt = (event as CustomEvent<{ prompt?: string }>).detail?.prompt;
-      setMyraRequest((previous) => previous ?? { prompt });
-    };
-    window.addEventListener("open-myra-copilot", requestMyra);
-    return () => window.removeEventListener("open-myra-copilot", requestMyra);
-  }, []);
-
-  useEffect(() => {
     if (user) {
       const isOutdated =
         (user.tosVersion && user.tosVersion !== CURRENT_TOS_VERSION) ||
@@ -54,15 +42,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       }
     }
   }, [user]);
-
-  useEffect(() => {
-    if (!user || pathname !== "/dashboard") return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("myra") !== "1") return;
-    url.searchParams.delete("myra");
-    window.history.replaceState(window.history.state, "", url);
-    window.dispatchEvent(new CustomEvent("open-myra-copilot"));
-  }, [pathname, user]);
 
   const handleReconsentAccept = async () => {
     setShowReconsent(false);
@@ -157,9 +136,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         isOpen={showReconsent}
         onAccept={handleReconsentAccept}
       />
-
-      {/* Floating Smart Career & Study Mentor */}
-      {myraRequest && <MyraChatbot showLauncher={false} initiallyOpen initialPrompt={myraRequest.prompt} />}
 
       {/* Global Privacy & Cookie Consent */}
       <CookieConsentBanner />

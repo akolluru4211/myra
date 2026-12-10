@@ -319,35 +319,6 @@ export default function AdminHubPage() {
             })}
           </div>
         </div>
-
-        {/* Embedded Myra Admin Assistant */}
-        <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-indigo-200/80 space-y-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#5C59E8]" />
-            <span className="text-xs font-extrabold text-slate-900">Ask Myra AI (Admin &amp; Operations Assistant)</span>
-          </div>
-          <form onSubmit={handleAskMyraAdmin} className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              value={myraQuestion}
-              onChange={(e) => setMyraQuestion(e.target.value)}
-              placeholder="Ask about pending reviews, user growth, subscriptions, or platform health..."
-              className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#5C59E8]"
-            />
-            <button
-              type="submit"
-              disabled={myraLoading || !myraQuestion.trim()}
-              className="px-4 py-2 rounded-xl bg-[#5C59E8] hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
-            >
-              {myraLoading ? "Asking Myra..." : "Ask Myra"}
-            </button>
-          </form>
-          {myraAnswer && (
-            <div className="p-3 rounded-xl bg-white border border-indigo-100 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
-              {myraAnswer}
-            </div>
-          )}
-        </div>
       </div>
 
       {showManageQueue && (

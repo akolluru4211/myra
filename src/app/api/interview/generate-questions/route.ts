@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { UniversalAI, InterviewQuestionItem } from "@/lib/ai/universal-ai";
-import { MyraOrchestrator } from "@/lib/ai/myra-orchestration";
 import { pickInterviewQuestions } from "@/lib/interview/interview-bank";
 
 export const dynamic = "force-dynamic";
@@ -231,7 +230,7 @@ export async function POST(req: NextRequest) {
           feature_context: "interview_generate",
           input_summary: `Role: ${effectiveRole}, Category: ${category}, Level: ${levelLabel}`,
           output_summary: `Generated ${formattedQuestions.length} calibrated mock questions.`,
-          model_version: aiResult.modelUsed || MyraOrchestrator.getModelVersion(),
+          model_version: aiResult.modelUsed || "EdWorld AI",
           status: "success",
           metadata: { questionCount: formattedQuestions.length, resumeConnected: aiResult.resumeConnected },
         });

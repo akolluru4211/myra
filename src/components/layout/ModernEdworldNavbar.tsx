@@ -197,19 +197,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
           </Link>
 
 
-          {/* Right: Floating Action Buttons, Myra, Notifications & Auth/Menu */}
+          {/* Right: Notifications & Auth/Menu */}
           <div className="flex items-center gap-2 shrink-0">
-            {pathname !== "/dashboard" && (
-  <button
-                type="button"
-                onClick={handleOpenMyra}
-                className={cn("min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-medium text-[#f3d58e] hover:bg-[#29251b] hover:text-[#fae3a3] lg:px-3 transition-colors", user ? "hidden lg:inline-flex" : "inline-flex")}
-                aria-label="Ask Myra AI Companion"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#e7bf61]" />
-                <span className="hidden lg:inline">Ask Myra</span>
-              </button>
-            )}
 
             {/* Real-time Role-Scoped Notifications Bell */}
             {user && <RoleScopedNotifications />}

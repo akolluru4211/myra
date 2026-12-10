@@ -63,9 +63,9 @@ const COMPETE_PILLARS = [
     id: "project-context-ai",
     vs: "Beyond ChatGPT",
     title: "Project-Context AI Guidance",
-    description: "Myra AI grounded in your resume, GitHub, LeetCode, and career goals.",
+    description: "Career guidance grounded in your resume, GitHub, LeetCode, and career goals.",
     href: "/career",
-    cta: "Ask Myra",
+    cta: "Open Copilot",
     icon: Bot,
   },
   {

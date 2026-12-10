@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
 import { visualCourses } from "@/lib/learn/visual-courses";
 import { queryDb } from "@/lib/db-server";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+async function resolveSessionUserId(req: NextRequest) { return (await resolveAuthenticatedUser(req))?.userId || null; }
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const userId = await resolveMyraUser(req);
+    const userId = await resolveSessionUserId(req);
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category");
     const search = searchParams.get("search");

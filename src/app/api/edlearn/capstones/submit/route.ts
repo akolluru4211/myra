@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
 import { getDbPool } from "@/lib/db-server";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+async function resolveSessionUserId(req: NextRequest) { return (await resolveAuthenticatedUser(req))?.userId || null; }
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Course not found" }, { status: 404 });
     }
 
-    const userId = await resolveMyraUser(req);
+    const userId = await resolveSessionUserId(req);
     if (!userId) return NextResponse.json({ success: false, error: "Sign in to submit your capstone." }, { status: 401 });
     const capstone = course.capstone;
 

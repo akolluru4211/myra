@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
 import { executeCodeSandbox, executeSqlSandbox } from "@/lib/learn/sandbox-runner";
 import { queryDb } from "@/lib/db-server";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+async function resolveSessionUserId(req: NextRequest) { return (await resolveAuthenticatedUser(req))?.userId || null; }
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
     }
 
     // If passed and user is authenticated, record progress
-    const userId = await resolveMyraUser(req);
+    const userId = await resolveSessionUserId(req);
     if (userId && execResult.success) {
       try {
         await queryDb(

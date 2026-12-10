@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
 import { queryDb } from "@/lib/db-server";
-import { resolveMyraUser } from "@/lib/ai/myra-session";
+import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+async function resolveSessionUserId(req: NextRequest) { return (await resolveAuthenticatedUser(req))?.userId || null; }
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export async function GET(
       return NextResponse.json({ success: false, error: "Course not found" }, { status: 404 });
     }
 
-    const userId = await resolveMyraUser(req);
+    const userId = await resolveSessionUserId(req);
     let progressData = null;
 
     if (userId) {
