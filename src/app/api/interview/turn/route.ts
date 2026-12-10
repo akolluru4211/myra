@@ -7,7 +7,11 @@ const INTERVIEWER_VERSION = "edworld-interviewer-v1";
 
 export const dynamic = "force-dynamic";
 
+import { requireStudioAuth } from "@/lib/studio/studio-auth";
+
 export async function POST(req: NextRequest) {
+  const auth = await requireStudioAuth(req);
+  if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
   const requestId = req.headers.get("x-request-id") || `req-${Date.now()}`;
   const log = logger.child({ request_id: requestId, route: "/api/interview/turn", service: "interview" });
   const startTime = Date.now();

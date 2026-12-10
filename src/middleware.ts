@@ -72,6 +72,7 @@ const SEGMENT_PUBLIC_PREFIXES = [
   "/certificate/",
   "/u/",
   "/portfolio/",
+  "/resumes/share/",
 ];
 
 // Exact public API endpoints
@@ -116,6 +117,7 @@ const SEGMENT_PUBLIC_API_PREFIXES = [
   "/api/interview/question-bank/",
   "/api/learn/",
   "/api/certificates/",
+  "/api/resume/share/",
 ];
 
 const RESERVED_USERNAME_ROOTS = new Set([

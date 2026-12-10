@@ -85,6 +85,20 @@ export default function AdminHubPage() {
     weekly_returning_teams: number;
     repeat_feedback_exchanges: number;
   } | null>(null);
+  const [studioMetrics, setStudioMetrics] = useState<{
+    total_interviews: number;
+    completed_interviews: number;
+    interview_completion_rate: number;
+    resumes_created: number;
+    resume_analyses: number;
+    resume_exports: number;
+    projects_documented: number;
+    published_projects: number;
+    ai_requests: number;
+    ai_failed_requests: number;
+    ai_total_cost_usd: number;
+    weekly_active_ai_users: number;
+  } | null>(null);
 
   const handleAskMyraAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,6 +160,14 @@ export default function AdminHubPage() {
       .then((data) => {
         if (data?.success && data.metrics) {
           setCollabMetrics(data.metrics);
+        }
+      })
+      .catch(() => {});
+    fetch("/api/admin/studio-metrics", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.metrics) {
+          setStudioMetrics(data.metrics);
         }
       })
       .catch(() => {});
@@ -370,6 +392,42 @@ export default function AdminHubPage() {
               <div key={stat.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                 <div className="text-xs font-medium text-slate-500">{stat.label}</div>
                 <div className="mt-1 text-2xl font-bold text-slate-900">{stat.value}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interview, Resume & Project Studio Live Analytics */}
+      {studioMetrics && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Mock Interview, ATS Resume &amp; Project Studio Analytics</h2>
+              <p className="text-xs text-slate-500">Aggregate platform usage &amp; AI cost tracking (private student documents excluded)</p>
+            </div>
+            <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Live DB
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { label: "Total Interviews", value: studioMetrics.total_interviews },
+              { label: "Completed Interviews", value: studioMetrics.completed_interviews },
+              { label: "Completion Rate", value: `${studioMetrics.interview_completion_rate}%` },
+              { label: "Resumes Created", value: studioMetrics.resumes_created },
+              { label: "ATS Analyses", value: studioMetrics.resume_analyses },
+              { label: "Resume Exports", value: studioMetrics.resume_exports },
+              { label: "Projects Documented", value: studioMetrics.projects_documented },
+              { label: "Published Projects", value: studioMetrics.published_projects },
+              { label: "AI API Requests", value: studioMetrics.ai_requests },
+              { label: "AI Failed Calls", value: studioMetrics.ai_failed_requests },
+              { label: "Est. AI Cost (USD)", value: `$${studioMetrics.ai_total_cost_usd}` },
+              { label: "Weekly Active AI Users", value: studioMetrics.weekly_active_ai_users },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="text-xs font-medium text-slate-500">{stat.label}</div>
+                <div className="mt-1 text-xl font-bold text-slate-900">{stat.value}</div>
               </div>
             ))}
           </div>

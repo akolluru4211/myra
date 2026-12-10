@@ -1,308 +1,423 @@
 "use client";
 
-import Image from "next/image";
-import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
-import { useAuth } from "@/lib/auth-context";
-import { ProjectItem } from "@/lib/types";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { 
-  ArrowLeft, 
-  ExternalLink, 
-  GitBranch, 
-  ShieldCheck, 
-  Star, 
-  Globe, 
-  Lock, 
-  Calendar, 
-  Code2, 
-  Layers, 
-  Image as ImageIcon,
-  Share2,
-  Check
-} from "lucide-react";
-
 export const dynamic = "force-dynamic";
 
-const FALLBACK_PROJECTS: Record<string, ProjectItem> = {
-  "proj-seed-1": {
-    id: "proj-seed-1",
-    userId: "demo-adult-user-123",
-    title: "High-Throughput Distributed Rate Limiter",
-    description: "Multi-region rate limiting service utilizing sliding window counters and Redis clusters with 99.99% availability.",
-    skills: ["TypeScript", "Redis", "Distributed Systems", "Docker", "Node.js"],
-    githubUrl: "https://github.com/alexrivera/distributed-rate-limiter",
-    liveUrl: "https://rate-limiter.demo.edworld.co",
-    images: [],
-    isVerified: true,
-    source: "github",
-    isPublic: true,
-    primaryLanguage: "TypeScript",
-    stars: 34,
-    readmeHtml: `<h3>Architecture & Implementation Overview</h3><p>This service implements a distributed sliding-window counter algorithm across a multi-node Redis cluster. By combining in-memory local caching with asynchronous pub-sub synchronization, the system achieves sub-millisecond evaluation latency under high request volume.</p><h4>Key Engineering Highlights</h4><ul><li>Processes up to 100,000 requests/sec per cluster shard</li><li>Zero single-points-of-failure with multi-region failover</li><li>Strict conformance to RFC 6585 Rate Limiting Headers</li></ul>`,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-};
+import React, { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import mermaid from "mermaid";
+import {
+  ArrowLeft, Save, Sparkles, Download, Globe, Award, ShieldCheck,
+  Loader2, AlertCircle, CheckCircle2, FileText
+} from "lucide-react";
+import AuthGuard from "@/components/auth/AuthGuard";
 
-export default function PublicProjectDetailPage() {
-  const params = useParams();
-  const router = useRouter();
-  const { user } = useAuth();
-  const projectId = params?.projectId as string;
+interface ProjectDoc {
+  id: string;
+  title: string;
+  project_type: string;
+  problem_statement: string;
+  objectives: string;
+  proposed_solution: string;
+  architecture_notes: string;
+  implementation_details: string;
+  results: string;
+  tech_stack: string[];
+  readme_markdown: string;
+  diagrams: { id: string; type: string; title: string; mermaidCode: string }[];
+  is_published: boolean;
+}
 
-  const [project, setProject] = useState<ProjectItem | null>(null);
-  const [loadingProject, setLoadingProject] = useState(true);
-  const [copiedLink, setCopiedLink] = useState(false);
+export default function ProjectStudioWorkspacePage() {
+  return (
+    <AuthGuard>
+      <ProjectStudioWorkspaceContent />
+    </AuthGuard>
+  );
+}
+
+function ProjectStudioWorkspaceContent() {
+  const params = useParams<{ projectId: string }>();
+  const projectId = params?.projectId;
+
+  const [tab, setTab] = useState<"overview" | "diagrams" | "evaluate" | "skills" | "export">("overview");
+  const [project, setProject] = useState<ProjectDoc | null>(null);
+  const [evaluations, setEvaluations] = useState<{ overall_score: number; disclaimer: string; suggestions: string[] }[]>([]);
+  const [evidence, setEvidence] = useState<{ id: string; title: string; evidence_type: string; verification_level: string }[]>([]);
+  const [skills, setSkills] = useState<{ id: string; skill_name: string; verification_level: string }[]>([]);
+  const [resumes, setResumes] = useState<{ id: string; title: string }[]>([]);
+  const [selectedResumeId, setSelectedResumeId] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Diagram state
+  const [diagramTitle, setDiagramTitle] = useState("System Architecture");
+  const [diagramCode, setDiagramCode] = useState("flowchart LR\n  Client --> API[Next.js API]\n  API --> DB[(PostgreSQL)]");
+  const [diagramSvg, setDiagramSvg] = useState<string>("");
+  const [diagramError, setDiagramError] = useState<string | null>(null);
+
+  // Evidence / Skill form
+  const [evTitle, setEvTitle] = useState("");
+  const [evUrl, setEvUrl] = useState("");
+  const [skillName, setSkillName] = useState("");
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const loadWorkspace = useCallback(async () => {
+    if (!projectId) return;
+    setLoading(true);
+    try {
+      const [pRes, rRes] = await Promise.all([
+        fetch(`/api/project-studio/projects/${projectId}`, { credentials: "include" }),
+        fetch("/api/resume", { credentials: "include" }),
+      ]);
+      const pJson = await pRes.json();
+      if (!pRes.ok) throw new Error(pJson.error || "Failed to load project");
+      setProject(pJson.project);
+      setEvaluations(pJson.evaluations || []);
+      setEvidence(pJson.evidence || []);
+      setSkills(pJson.skillMappings || []);
+      if (pJson.project.diagrams?.[0]) {
+        setDiagramTitle(pJson.project.diagrams[0].title);
+        setDiagramCode(pJson.project.diagrams[0].mermaidCode);
+      }
+      if (rRes.ok) {
+        const rJson = await rRes.json();
+        setResumes(rJson.resumes || []);
+        if (rJson.resumes?.[0]) setSelectedResumeId(rJson.resumes[0].id);
+      }
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to load workspace");
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId]);
 
   useEffect(() => {
-    const loadProject = async () => {
-      setLoadingProject(true);
+    loadWorkspace();
+  }, [loadWorkspace]);
 
-      // 1. Check local storage if current user is owner
-      if (user) {
-        const cached = localStorage.getItem(`edworld_${user.uid}_projects`);
-        if (cached) {
-          try {
-            const list: ProjectItem[] = JSON.parse(cached);
-            const found = list.find((p) => p.id === projectId);
-            if (found) {
-              setProject(found);
-              setLoadingProject(false);
-              return;
-            }
-          } catch (e) {}
-        }
-      }
+  useEffect(() => {
+    if (tab !== "diagrams") return;
+    mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+    mermaid
+      .render(`m-${Date.now()}`, diagramCode)
+      .then(({ svg }) => {
+        setDiagramSvg(svg);
+        setDiagramError(null);
+      })
+      .catch((err) => {
+        setDiagramError(err instanceof Error ? err.message : "Invalid Mermaid syntax");
+      });
+  }, [tab, diagramCode]);
 
-      // 2. Fetch from Firestore
-      if (db) {
-        try {
-          const docSnap = await getDoc(doc(db, "projects", projectId));
-          if (docSnap.exists()) {
-            const data = { id: docSnap.id, ...docSnap.data() } as ProjectItem;
-            setProject(data);
-            setLoadingProject(false);
-            return;
-          }
-        } catch (err) {
-          console.warn("[Firestore Public Project Load]", err);
-        }
-      }
-
-      // 3. Fallback
-      if (FALLBACK_PROJECTS[projectId]) {
-        setProject(FALLBACK_PROJECTS[projectId]);
-      }
-      setLoadingProject(false);
-    };
-
-    loadProject();
-  }, [projectId, user]);
-
-  const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
+  const handleSave = async () => {
+    if (!project) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/project-studio/projects/${projectId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          title: project.title,
+          problemStatement: project.problem_statement,
+          proposedSolution: project.proposed_solution,
+          architectureNotes: project.architecture_notes,
+          implementationDetails: project.implementation_details,
+          results: project.results,
+          readmeMarkdown: project.readme_markdown,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Save failed");
+      showToast("Project saved");
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Save failed");
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (loadingProject) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-slate-50">
-        <div className="text-center space-y-3 font-mono text-xs text-slate-500">
-          <div className="w-6 h-6 border-2 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p>Loading project showcase...</p>
-        </div>
-      </div>
-    );
-  }
+  const handleGenerateDocs = async () => {
+    setAiBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/project-studio/${projectId}/documentation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ mode: "documentation" }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "AI documentation unavailable");
+      if (project && json.generated) {
+        setProject({
+          ...project,
+          readme_markdown: json.generated.readmeMarkdown || project.readme_markdown,
+          architecture_notes: json.generated.architectureExplanation || project.architecture_notes,
+        });
+        showToast("AI documentation generated — review & click Save");
+      }
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to generate docs");
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
-  if (!project) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-slate-50">
-        <div className="max-w-md w-full p-8 border-slate-200 text-center space-y-4 border-b">
-          <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-            <Code2 className="w-7 h-7" />
-          </div>
-          <h2 className="text-xl font-black text-slate-900">Project Not Found</h2>
-          <p className="text-xs text-slate-500">
-            The project showcase you are looking for does not exist or has been removed.
-          </p>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase tracking-wider shadow-md hover:bg-slate-800"
-          >
-            <span>Back to Projects</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const handleEvaluate = async () => {
+    setAiBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/project-studio/${projectId}/evaluate`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Evaluation unavailable");
+      showToast("Evaluation complete");
+      loadWorkspace();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Evaluation failed");
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
-  // Privacy Barrier: If private and visitor is not the owner
-  const isOwner = user?.uid === project.userId;
-  if (!project.isPublic && !isOwner) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-slate-50">
-        <div className="max-w-md w-full p-8 border-slate-200 text-center space-y-4 border-b">
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center mx-auto">
-            <Lock className="w-7 h-7" />
-          </div>
-          <h2 className="text-xl font-black text-slate-900">Private Project Showcase</h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            This project has been set to private by its author and is not publicly accessible.
-          </p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase tracking-wider shadow-md hover:bg-slate-800"
-          >
-            <span>Return to Home</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const handleAddEvidence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!evTitle.trim()) return;
+    const res = await fetch(`/api/project-studio/${projectId}/skills`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ kind: "evidence", title: evTitle.trim(), url: evUrl.trim() || undefined }),
+    });
+    if (res.ok) {
+      setEvTitle("");
+      setEvUrl("");
+      loadWorkspace();
+    }
+  };
+
+  const handleAddSkill = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!skillName.trim()) return;
+    const res = await fetch(`/api/project-studio/${projectId}/skills`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ skillName: skillName.trim(), evidenceIds: evidence.map((x) => x.id) }),
+    });
+    if (res.ok) {
+      setSkillName("");
+      loadWorkspace();
+    }
+  };
+
+  const handleDownloadReport = async (format: "md" | "docx" | "pdf") => {
+    const res = await fetch(`/api/project-studio/${projectId}/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ format }),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(project?.title || "project").replace(/[^a-z0-9_-]+/gi, "_")}_report.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handlePublish = async (target: "portfolio" | "resume") => {
+    const res = await fetch(`/api/project-studio/${projectId}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ target, resumeId: selectedResumeId }),
+    });
+    if (res.ok) {
+      showToast(target === "resume" ? "Synced to ATS Resume!" : "Published to Portfolio!");
+      loadWorkspace();
+    }
+  };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Top Navigation & Share Bar */}
-        <div className="flex items-center justify-between">
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Project Studio</span>
-          </Link>
+    <div className="min-h-screen bg-white text-black rounded-2xl">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        <Link href="/projects" className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-black">
+          <ArrowLeft className="w-4 h-4" /> Back to Project Studio
+        </Link>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleCopyLink}
-              className="px-3.5 py-1.5 rounded-xl border border-slate-300 hover:bg-white text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
-            >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? "Link Copied!" : "Share Showcase"}</span>
-            </button>
-          </div>
-        </div>
+        {toast && <div className="p-3 rounded-lg bg-emerald-600 text-white text-sm font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> {toast}</div>}
+        {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
 
-        {/* Hero Card */}
-        <div className="border-slate-200 p-6 sm:p-8 space-y-6 border-b">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              {project.isVerified ? (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold font-mono">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  Verified via GitHub
-                </span>
-              ) : (
-                <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold font-mono uppercase">
-                  Manual Entry
-                </span>
-              )}
-
-              {project.primaryLanguage && (
-                <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-mono font-bold">
-                  {project.primaryLanguage}
-                </span>
-              )}
-
-              {project.stars !== undefined && project.stars > 0 && (
-                <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-mono font-bold flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                  {project.stars} Stars
-                </span>
-              )}
+        {loading || !project ? (
+          <div className="py-20 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600" /></div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <span className="text-xs font-semibold text-emerald-700">{project.project_type}</span>
+                <h1 className="text-2xl font-bold text-black">{project.title}</h1>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={handleGenerateDocs} disabled={aiBusy} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border border-emerald-600 text-emerald-700 rounded-lg hover:bg-emerald-50">
+                  <Sparkles className="w-3.5 h-3.5" /> AI Docs
+                </button>
+                <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                  <Save className="w-3.5 h-3.5" /> {saving ? "Saving..." : "Save"}
+                </button>
+              </div>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-              {project.title}
-            </h1>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-medium">
-              {project.description}
-            </p>
-          </div>
-
-          {/* Links & Actions */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-md transition-all"
-              >
-                <Globe className="w-4 h-4 text-emerald-400" />
-                <span>Open Live Deployment</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            )}
-
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
-              >
-                <GitBranch className="w-4 h-4" />
-                <span>View Source on GitHub</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            )}
-          </div>
-
-          {/* Skills Grid */}
-          <div className="space-y-2 pt-4 border-t border-slate-100">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block font-mono">
-              Technologies &amp; Architecture Tags
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {project.skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="px-3 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-mono font-bold"
+            <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+              {(
+                [
+                  { key: "overview", label: "Documentation" },
+                  { key: "diagrams", label: "Architecture & Diagrams" },
+                  { key: "evaluate", label: "Evaluation Engine" },
+                  { key: "skills", label: "Proof-of-Skill" },
+                  { key: "export", label: "Reports & Portfolio" },
+                ] as const
+              ).map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => setTab(t.key)}
+                  className={`px-3.5 py-2 rounded-lg text-sm font-medium ${tab === t.key ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
                 >
-                  {skill}
-                </span>
+                  {t.label}
+                </button>
               ))}
             </div>
-          </div>
-        </div>
 
-        {/* Screenshots Gallery (if present) */}
-        {project.images && project.images.length > 0 && (
-          <div className="border-slate-200 p-6 sm:p-8 space-y-4 border-b">
-            <h3 className="font-bold text-base text-slate-900">Project Screenshots &amp; Previews</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {project.images.map((img, idx) => (
-                <div key={idx} className="rounded-2xl border border-slate-200 overflow-hidden shadow-inner">
-                  <Image src={img} alt={`Screenshot ${idx + 1}`} width={600} height={400} unoptimized className="w-full h-auto object-cover" />
+            {tab === "overview" && (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Problem Statement</label>
+                  <textarea rows={3} value={project.problem_statement || ""} onChange={(e) => setProject({ ...project, problem_statement: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Proposed &amp; Implemented Solution</label>
+                  <textarea rows={3} value={project.proposed_solution || ""} onChange={(e) => setProject({ ...project, proposed_solution: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">README Markdown</label>
+                  <textarea rows={8} value={project.readme_markdown || ""} onChange={(e) => setProject({ ...project, readme_markdown: e.target.value })} className="w-full font-mono text-xs px-3 py-2 border border-slate-300 rounded-lg" />
+                </div>
+              </div>
+            )}
 
-        {/* Sanitized README Viewer */}
-        {project.readmeHtml && (
-          <div className="border-slate-200 p-6 sm:p-8 space-y-4 border-b">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Code2 className="w-5 h-5 text-slate-700" />
-              <h3 className="font-bold text-base text-slate-900">Project README &amp; Documentation</h3>
-            </div>
+            {tab === "diagrams" && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <input value={diagramTitle} onChange={(e) => setDiagramTitle(e.target.value)} className="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-lg" />
+                  <textarea rows={10} value={diagramCode} onChange={(e) => setDiagramCode(e.target.value)} className="w-full font-mono text-xs p-3 border border-slate-300 rounded-lg" />
+                  {diagramError && <div className="text-xs text-red-600">{diagramError}</div>}
+                </div>
+                <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 overflow-auto">
+                  <div className="text-xs font-semibold text-slate-500 mb-2">Live Mermaid Preview</div>
+                  {diagramSvg && <div dangerouslySetInnerHTML={{ __html: diagramSvg }} />}
+                </div>
+              </div>
+            )}
 
-            <div
-              className="prose prose-slate max-w-none text-xs leading-relaxed space-y-3 font-mono"
-              dangerouslySetInnerHTML={{ __html: project.readmeHtml }}
-            />
-          </div>
+            {tab === "evaluate" && (
+              <div className="space-y-4">
+                <button onClick={handleEvaluate} disabled={aiBusy} className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                  <Award className="w-4 h-4" /> Run AI Project Evaluation
+                </button>
+                {evaluations.map((ev, i) => (
+                  <div key={i} className="border border-slate-200 rounded-xl p-5 space-y-2">
+                    <div className="text-xl font-bold text-emerald-700">Score: {ev.overall_score}/100</div>
+                    <p className="text-xs text-slate-500">{ev.disclaimer}</p>
+                    <ul className="list-disc pl-5 text-sm text-slate-700">
+                      {(ev.suggestions || []).map((s, si) => <li key={si}>{s}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === "skills" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="border border-slate-200 rounded-xl p-5 space-y-3">
+                  <h3 className="font-bold text-black text-sm">Add Project Evidence</h3>
+                  <form onSubmit={handleAddEvidence} className="space-y-2">
+                    <input value={evTitle} onChange={(e) => setEvTitle(e.target.value)} placeholder="e.g. Unit test suite pass screenshot" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                    <input type="url" value={evUrl} onChange={(e) => setEvUrl(e.target.value)} placeholder="https://..." className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                    <button type="submit" className="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white">Add Evidence</button>
+                  </form>
+                  <div className="space-y-1.5 pt-2">
+                    {evidence.map((e) => (
+                      <div key={e.id} className="p-2 rounded bg-slate-50 border border-slate-200 text-xs flex justify-between">
+                        <span>{e.title}</span>
+                        <span className="text-emerald-700 font-semibold">{e.verification_level}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border border-slate-200 rounded-xl p-5 space-y-3">
+                  <h3 className="font-bold text-black text-sm flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-emerald-600" /> Proof-of-Skill Mappings</h3>
+                  <form onSubmit={handleAddSkill} className="flex gap-2">
+                    <input value={skillName} onChange={(e) => setSkillName(e.target.value)} placeholder="e.g. Network Security" className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+                    <button type="submit" className="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white">Map Skill</button>
+                  </form>
+                  <div className="space-y-1.5 pt-2">
+                    {skills.map((s) => (
+                      <div key={s.id} className="p-2 rounded bg-slate-50 border border-slate-200 text-xs flex justify-between">
+                        <span className="font-semibold">{s.skill_name}</span>
+                        <span className="text-slate-600">{s.verification_level}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === "export" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="border border-slate-200 rounded-xl p-5 space-y-3">
+                  <h3 className="font-bold text-black text-sm flex items-center gap-1.5"><FileText className="w-4 h-4 text-emerald-600" /> Export Project Report</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => handleDownloadReport("pdf")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> PDF</button>
+                    <button onClick={() => handleDownloadReport("docx")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> DOCX</button>
+                    <button onClick={() => handleDownloadReport("md")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> Markdown</button>
+                  </div>
+                </div>
+
+                <div className="border border-slate-200 rounded-xl p-5 space-y-3">
+                  <h3 className="font-bold text-black text-sm flex items-center gap-1.5"><Globe className="w-4 h-4 text-emerald-600" /> Portfolio &amp; ATS Resume Sync</h3>
+                  <button onClick={() => handlePublish("portfolio")} className="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                    Publish to Portfolio
+                  </button>
+                  {resumes.length > 0 && (
+                    <div className="flex gap-2 pt-2">
+                      <select value={selectedResumeId} onChange={(e) => setSelectedResumeId(e.target.value)} className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                        {resumes.map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
+                      </select>
+                      <button onClick={() => handlePublish("resume")} className="px-3 py-1.5 text-xs font-semibold border border-emerald-600 text-emerald-700 rounded-lg hover:bg-emerald-50">
+                        Sync to Resume
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

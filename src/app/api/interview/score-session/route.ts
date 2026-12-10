@@ -16,11 +16,15 @@ export interface InlineAnnotation {
   endIndex?: number;
 }
 
+import { requireStudioAuth } from "@/lib/studio/studio-auth";
+
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStudioAuth(req);
+    if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     const body = await req.json();
     const {
-      userId,
       category = "Software Engineering",
       difficultyLevel = 0,
       questions = [],
@@ -30,9 +34,10 @@ export async function POST(req: NextRequest) {
       resumeContext = "",
       fullscreenExitEvents = [],
     } = body;
+    const userId = auth.userId;
 
-    if (!userId || !transcript) {
-      return NextResponse.json({ error: "userId and transcript are required." }, { status: 400 });
+    if (!transcript) {
+      return NextResponse.json({ error: "transcript is required." }, { status: 400 });
     }
 
     const isTextFormat = body.format === "text" || body.mode === "text";

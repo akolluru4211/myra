@@ -34,19 +34,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please provide a valid GitHub repository owner and name or URL." }, { status: 400 });
     }
 
-    // Default fallback project data
+    // Default project metadata (no fabricated metrics)
     let repoDetails = {
       name: targetName,
       owner: targetOwner,
       title: targetName.replace(/[-_]/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
-      description: `Verified open-source project imported from GitHub repository ${targetOwner}/${targetName}.`,
-      language: "TypeScript",
-      stars: 12,
-      topics: ["full-stack", "api", "clean-architecture"],
+      description: "",
+      language: "",
+      stars: 0,
+      topics: [] as string[],
       githubUrl: `https://github.com/${targetOwner}/${targetName}`,
-      isVerified: true,
-      readmeSummary: "Production-ready repository with modular architecture, robust error boundaries, and comprehensive unit test coverage.",
-      license: "MIT",
+      isVerified: false,
+      readmeSummary: "",
+      license: "",
     };
 
     // If raw data provided from GitHub MCP server

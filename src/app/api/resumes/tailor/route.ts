@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { UniversalAI } from "@/lib/ai/universal-ai";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
+import { requireStudioAuth } from "@/lib/studio/studio-auth";
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireStudioAuth(req);
+    if (!auth) {
+      return NextResponse.json({ error: "UNAUTHORIZED", message: "Authentication required." }, { status: 401 });
+    }
     const ip = getClientIp(req);
     const limiter = rateLimit("resume_tailor_" + ip, { limit: 15, windowMs: 60 * 1000 });
     if (!limiter.allowed) {

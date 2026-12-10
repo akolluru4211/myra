@@ -1,0 +1,109 @@
+import { NextRequest, NextResponse } from "next/server";
+import { queryDb } from "@/lib/db-server";
+import { rateLimit } from "@/lib/rate-limiter";
+import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
+import { isValidUuid, requireStudioAuth, sanitizeText, wrapUntrustedInput } from "@/lib/studio/studio-auth";
+
+export const dynamic = "force-dynamic";
+
+interface AnswerEval {
+  score: number;
+  strengths: string[];
+  improvements: string[];
+  shouldFollowUp: boolean;
+  followUpReason: string;
+  briefReaction: string;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const auth = await requireStudioAuth(req);
+    if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+
+    const rl = rateLimit(`interview-ans:${auth.userId}`, { limit: 25, windowMs: 60_000 });
+    if (!rl.allowed) return NextResponse.json({ success: false, error: "Rate limit exceeded" }, { status: 429 });
+
+    const body = await req.json().catch(() => ({}));
+    const sessionId = body.sessionId;
+    if (!isValidUuid(sessionId)) {
+      return NextResponse.json({ success: false, error: "Invalid sessionId" }, { status: 400 });
+    }
+
+    const questionIndex = Math.max(0, Number(body.questionIndex ?? 0));
+    const questionText = sanitizeText(body.questionText || "", 2000);
+    const answerText = sanitizeText(body.answerText || "", 10000);
+    const isFollowUp = Boolean(body.isFollowUp);
+    const durationSeconds = Math.max(0, Number(body.durationSeconds ?? 0));
+
+    if (!questionText || !answerText) {
+      return NextResponse.json({ success: false, error: "questionText and answerText are required" }, { status: 400 });
+    }
+
+    const { rows: sessRows } = await queryDb<{ id: string; target_role: string; category: string }>(
+      `SELECT id, target_role, category FROM public.interview_sessions WHERE id = $1::uuid AND user_id = $2::uuid LIMIT 1`,
+      [sessionId, auth.userId]
+    );
+    const session = sessRows[0];
+    if (!session) return NextResponse.json({ success: false, error: "Session not found" }, { status: 404 });
+
+    await queryDb(
+      `INSERT INTO public.interview_transcripts (session_id, user_id, speaker, content, timestamp_ms)
+       VALUES ($1::uuid, $2::uuid, 'candidate', $3, $4)`,
+      [sessionId, auth.userId, answerText, Date.now()]
+    );
+
+    const { data: evalData, model } = await runStudioAIJson<AnswerEval>({
+      userId: auth.userId,
+      module: "interview",
+      operation: "evaluate_answer",
+      promptVersion: PROMPT_VERSIONS.INTERVIEW_EVALUATE,
+      systemPrompt: `Evaluate a candidate's interview response objectively for ${session.target_role} (${session.category}).
+Return strict JSON:
+{
+  "score": 0-100,
+  "strengths": ["string"],
+  "improvements": ["string"],
+  "shouldFollowUp": boolean,
+  "followUpReason": "string",
+  "briefReaction": "string"
+}`,
+      prompt: `${wrapUntrustedInput("question", questionText, 2000)}
+${wrapUntrustedInput("candidate_answer", answerText, 8000)}
+Is Follow-Up: ${isFollowUp}`,
+      temperature: 0.3,
+      maxTokens: 900,
+    });
+
+    const clampedScore = Math.min(100, Math.max(0, Math.round(Number(evalData.score) || 0)));
+
+    const { rows: ansRows } = await queryDb(
+      `INSERT INTO public.interview_answers
+       (session_id, user_id, question_index, question_text, answer_text, is_follow_up, duration_seconds, ai_feedback, score)
+       VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8::jsonb, $9)
+       RETURNING *`,
+      [
+        sessionId,
+        auth.userId,
+        questionIndex,
+        questionText,
+        answerText,
+        isFollowUp,
+        durationSeconds,
+        JSON.stringify({ ...evalData, model }),
+        clampedScore,
+      ]
+    );
+
+    return NextResponse.json({
+      success: true,
+      answer: ansRows[0],
+      evaluation: { ...evalData, score: clampedScore, model },
+    });
+  } catch (err) {
+    if (err instanceof StudioAIUnavailableError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: 503 });
+    }
+    console.error("[Interview Answer Error]:", err);
+    return NextResponse.json({ success: false, error: "Failed to evaluate answer" }, { status: 500 });
+  }
+}

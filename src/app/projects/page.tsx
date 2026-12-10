@@ -2,497 +2,362 @@
 
 export const dynamic = "force-dynamic";
 
-import React, { useState, useMemo } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { 
-  Search, 
-  Filter, 
-  X, 
-  Sparkles, 
-  Clock, 
-  Layers, 
-  ShieldCheck, 
-  ArrowRight, 
-  Check, 
-  RotateCcw,
-  Code2,
-  ExternalLink,
-  ChevronRight,
-  Users,
-  Award,
-  Building2
+import { useRouter } from "next/navigation";
+import {
+  FolderKanban, Plus, Github, ArrowRight, Globe, Loader2,
+  AlertCircle, CheckCircle2, Layers
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
-import { useAuth } from "@/lib/auth-context";
-import { 
-  PROBLEM_STATEMENTS_DATA,
-  PROBLEM_DOMAINS,
-  ProblemStatement, 
-  ProblemDomain, 
-  ProblemDifficulty 
-} from "@/lib/projects/problem-statements-data";
-import ProblemStatementDetailModal from "@/components/project/ProblemStatementDetailModal";
 
-const ALL_DOMAINS = ["All", ...PROBLEM_DOMAINS] as const;
+interface ProjectDoc {
+  id: string;
+  title: string;
+  project_type: string;
+  problem_statement: string;
+  tech_stack: string[];
+  github_url: string | null;
+  demo_url: string | null;
+  is_published: boolean;
+  updated_at: string;
+  author_name?: string;
+}
 
-const ALL_DIFFICULTIES: ("All" | ProblemDifficulty)[] = [
-  "All",
-  "Beginner",
-  "Intermediate",
-  "Advanced",
-  "Industry Grade",
+const PROJECT_TYPES = [
+  "Academic Project",
+  "Mini Project",
+  "Major Project",
+  "Hackathon Project",
+  "Personal Project",
+  "Startup Prototype",
+  "Research Project",
+  "Open Source",
 ];
 
 export default function ProjectStudioPage() {
-  const { user, profile } = useAuth();
+  return (
+    <AuthGuard>
+      <ProjectStudioContent />
+    </AuthGuard>
+  );
+}
 
-  // Search & Filter state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDomain, setSelectedDomain] = useState<"All" | ProblemDomain>("All");
-  const [selectedDifficulty, setSelectedDifficulty] = useState<"All" | ProblemDifficulty>("All");
-  const [selectedTech, setSelectedTech] = useState<string>("All");
-  const [sponsorOnly, setSponsorOnly] = useState<boolean>(false);
+function ProjectStudioContent() {
+  const router = useRouter();
+  const [tab, setTab] = useState<"my" | "published" | "create" | "import">("my");
+  const [myProjects, setMyProjects] = useState<ProjectDoc[]>([]);
+  const [publishedProjects, setPublishedProjects] = useState<ProjectDoc[]>([]);
+  const [edbuildProjects, setEdbuildProjects] = useState<{ id: string; name: string; category: string }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
 
-  // Modal inspection state
-  const [activeProblem, setActiveProblem] = useState<ProblemStatement | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // Create form
+  const [title, setTitle] = useState("");
+  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
+  const [problemStatement, setProblemStatement] = useState("");
+  const [proposedSolution, setProposedSolution] = useState("");
+  const [techStackText, setTechStackText] = useState("");
+  const [githubUrl, setGithubUrl] = useState("");
+  const [creating, setCreating] = useState(false);
 
-  // Extract all unique tech stack tools across problems
-  const availableTechStacks = useMemo(() => {
-    const set = new Set<string>();
-    PROBLEM_STATEMENTS_DATA.forEach((p) => p.techStack.forEach((t) => set.add(t)));
-    return ["All", ...Array.from(set).sort()];
+  // Import forms
+  const [importRepoUrl, setImportRepoUrl] = useState("");
+  const [importingGh, setImportingGh] = useState(false);
+  const [selectedEdBuildId, setSelectedEdBuildId] = useState("");
+  const [importingEb, setImportingEb] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [myRes, pubRes, ebRes] = await Promise.all([
+        fetch("/api/project-studio/projects?scope=my", { credentials: "include" }),
+        fetch("/api/project-studio/projects?scope=published", { credentials: "include" }),
+        fetch("/api/edbuild/projects?scope=my", { credentials: "include" }),
+      ]);
+      const myJson = await myRes.json();
+      if (!myRes.ok) throw new Error(myJson.error || "Failed to load projects");
+      setMyProjects(myJson.projects || []);
+      if (pubRes.ok) {
+        const pubJson = await pubRes.json();
+        setPublishedProjects(pubJson.projects || []);
+      }
+      if (ebRes.ok) {
+        const ebJson = await ebRes.json();
+        setEdbuildProjects(ebJson.projects || []);
+      }
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Could not load Project Studio");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  // Filtered problems list
-  const filteredProblems = useMemo(() => {
-    return PROBLEM_STATEMENTS_DATA.filter((problem) => {
-      // 1. Search query match
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesTitle = problem.title.toLowerCase().includes(query);
-        const matchesSummary = problem.summary.toLowerCase().includes(query);
-        const matchesStatement = problem.problemStatement.toLowerCase().includes(query);
-        const matchesTech = problem.techStack.some((t) => t.toLowerCase().includes(query));
-        const matchesIndustry = problem.industryRelevance.toLowerCase().includes(query);
-        const matchesSponsor = problem.companySponsor?.name.toLowerCase().includes(query) || problem.companySponsor?.hiringTrack.toLowerCase().includes(query);
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
-        const matchesSolution = [problem.domain, problem.starterArchitecture, ...(problem.acceptanceCriteria ?? [])]
-          .some(value => value.toLowerCase().includes(query));
-
-        if (!matchesTitle && !matchesSummary && !matchesStatement && !matchesTech && !matchesIndustry && !matchesSponsor && !matchesSolution) {
-          return false;
-        }
-      }
-
-      // 2. Domain filter
-      if (selectedDomain !== "All" && problem.domain !== selectedDomain) {
-        return false;
-      }
-
-      // 3. Difficulty filter
-      if (selectedDifficulty !== "All" && problem.difficulty !== selectedDifficulty) {
-        return false;
-      }
-
-      // 4. Tech stack filter
-      if (selectedTech !== "All" && !problem.techStack.includes(selectedTech)) {
-        return false;
-      }
-
-      // 5. Sponsored filter
-      if (sponsorOnly && !problem.companySponsor) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [searchQuery, selectedDomain, selectedDifficulty, selectedTech, sponsorOnly]);
-
-  const hasActiveFilters = searchQuery.trim() !== "" || selectedDomain !== "All" || selectedDifficulty !== "All" || selectedTech !== "All" || sponsorOnly;
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setSelectedDomain("All");
-    setSelectedDifficulty("All");
-    setSelectedTech("All");
-    setSponsorOnly(false);
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setCreating(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/project-studio/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          title: title.trim(),
+          projectType,
+          problemStatement: problemStatement.trim(),
+          proposedSolution: proposedSolution.trim(),
+          techStack: techStackText.split(",").map((s) => s.trim()).filter(Boolean),
+          githubUrl: githubUrl.trim() || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Create failed");
+      router.push(`/projects/${json.project.id}`);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Create failed");
+      setCreating(false);
+    }
   };
 
-  const handleOpenProblem = (problem: ProblemStatement) => {
-    setActiveProblem(problem);
-    setIsModalOpen(true);
+  const handleImportGithub = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importRepoUrl.trim()) return;
+    setImportingGh(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/project-studio/import/github", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ repoUrl: importRepoUrl.trim(), createDocument: true }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "GitHub import failed");
+      showToast("GitHub repository imported!");
+      router.push(`/projects/${json.project.id}`);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "GitHub import failed");
+    } finally {
+      setImportingGh(false);
+    }
   };
 
-  const handleOpenMyra = (customPrompt?: string) => {
-    if (typeof window !== "undefined") {
-      const prompt = customPrompt || "Can you recommend the highest-yield real-world engineering problem statement for my current academic level and target career role?";
-      window.dispatchEvent(new CustomEvent("open-myra-copilot", { detail: { prompt } }));
+  const handleImportEdBuild = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEdBuildId) return;
+    setImportingEb(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/project-studio/import/edbuild", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ edbuildProjectId: selectedEdBuildId }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "EdBuild import failed");
+      showToast("EdBuild project imported!");
+      router.push(`/projects/${json.project.id}`);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "EdBuild import failed");
+    } finally {
+      setImportingEb(false);
     }
   };
 
   return (
-    <AuthGuard>
-      <div className="min-h-screen text-slate-100 font-sans pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 animate-in fade-in duration-200">
-          
-          {/* 1. HEADER */}
-          <section className="edworld-blue-card tactile-chassis  border border-white/10 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xl rounded-2xl">
-            <div className="space-y-1.5 max-w-3xl">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Project studio
-              </h1>
-              <p className="text-sm leading-relaxed text-slate-700">
-                Find an engineering brief and build a capstone for your portfolio.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleOpenMyra()}
-                className="liquid-btn-primary text-xs font-semibold py-2.5 px-4 shadow-sm inline-flex items-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Ask Myra for a project</span>
-              </button>
-            </div>
-          </section>
-
-          {/* 2. TOP SEARCH & FILTER BAR */}
-          <section className="space-y-4 border-b border-border pb-5">
-            
-            {/* Primary Search Input */}
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                aria-label="Search project briefs" placeholder="Search by topic or technology"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-[#0F1422] border border-white/15 text-white placeholder-slate-500 rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button" aria-label="Clear project search" onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-
-            {/* Quick Domain Pills & Sponsored Filter Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-              <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto py-1">
-                {ALL_DOMAINS.map((domain) => {
-                  const isActive = selectedDomain === domain;
-                  return (
-                    <button
-                      key={domain}
-                      type="button"
-                      onClick={() => setSelectedDomain(domain)}
-                      className={`text-xs font-medium px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/25"
-                          : "bg-[#0F1422] text-slate-300 hover:text-white hover:bg-white/10 border-white/10"
-                      }`}
-                    >
-                      {domain}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setSponsorOnly(!sponsorOnly)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-xl border transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
-                  sponsorOnly
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-xs"
-                    : "bg-[#0F1422] text-slate-300 hover:text-white hover:bg-white/10 border-white/10"
-                }`}
-              >
-                <Award className={`w-3.5 h-3.5 ${sponsorOnly ? "text-amber-400" : "text-slate-400"}`} />
-                <span>Sponsored Challenges Only</span>
-                {sponsorOnly && <Check className="w-3.5 h-3.5 text-amber-400" />}
-              </button>
-            </div>
-
-            {/* Filter Dropdowns and Buttons Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-              
-              {/* Domain Filter */}
-              <div>
-                <label className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider block mb-1">
-                  Domain / Category
-                </label>
-                <select
-                  value={selectedDomain}
-                  onChange={(e) => setSelectedDomain(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs cursor-pointer bg-[#0F1422] border border-white/15 text-white rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
-                >
-                  {ALL_DOMAINS.map((domain) => (
-                    <option key={domain} value={domain} className="bg-[#0C101A] text-white">
-                      {domain === "All" ? "All Domains" : domain}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Difficulty Filter */}
-              <div>
-                <label className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider block mb-1">
-                  Difficulty Level
-                </label>
-                <select
-                  value={selectedDifficulty}
-                  onChange={(e) => setSelectedDifficulty(e.target.value as any)}
-                  className="w-full px-3 py-2 text-xs cursor-pointer bg-[#0F1422] border border-white/15 text-white rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
-                >
-                  {ALL_DIFFICULTIES.map((diff) => (
-                    <option key={diff} value={diff} className="bg-[#0C101A] text-white">
-                      {diff === "All" ? "All Difficulties" : diff}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Tech Stack Filter */}
-              <div>
-                <label className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider block mb-1">
-                  Specific Technology
-                </label>
-                <select
-                  value={selectedTech}
-                  onChange={(e) => setSelectedTech(e.target.value)}
-                  className="w-full px-3 py-2 text-xs cursor-pointer bg-[#0F1422] border border-white/15 text-white rounded-xl focus:outline-hidden focus:border-cyan-400 transition-colors"
-                >
-                  {availableTechStacks.map((tech) => (
-                    <option key={tech} value={tech} className="bg-[#0C101A] text-white">
-                      {tech === "All" ? "All Technologies" : tech}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Reset Action */}
-              <div className="flex items-end">
-                <button
-                  disabled={!hasActiveFilters}
-                  onClick={handleResetFilters}
-                  className={`w-full py-2 px-3 text-xs font-semibold rounded-xl border transition-colors inline-flex items-center justify-center gap-1.5 ${
-                    hasActiveFilters
-                      ? "liquid-btn-secondary cursor-pointer"
-                      : "bg-[#0F1422] text-slate-500 border-white/5 cursor-not-allowed"
-                  }`}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset All Filters</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Results Count and Active Filter Pills */}
-            <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-              <div className="text-slate-300">
-                Showing <strong className="text-white font-bold">{filteredProblems.length}</strong> of{" "}
-                {PROBLEM_STATEMENTS_DATA.length} problem statements
-              </div>
-
-              {hasActiveFilters && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {selectedDomain !== "All" && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F1422] border border-white/10 text-slate-200 text-xs font-medium">
-                      Domain: {selectedDomain}
-                      <button onClick={() => setSelectedDomain("All")} className="hover:text-red-400 cursor-pointer">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  )}
-                  {selectedDifficulty !== "All" && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F1422] border border-white/10 text-slate-200 text-xs font-medium">
-                      Level: {selectedDifficulty}
-                      <button onClick={() => setSelectedDifficulty("All")} className="hover:text-red-400 cursor-pointer">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  )}
-                  {selectedTech !== "All" && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F1422] border border-white/10 text-slate-200 text-xs font-medium">
-                      Tech: {selectedTech}
-                      <button onClick={() => setSelectedTech("All")} className="hover:text-red-400 cursor-pointer">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  )}
-                  {sponsorOnly && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-                      Sponsored Only
-                      <button onClick={() => setSponsorOnly(false)} className="hover:text-red-400 cursor-pointer">
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* 3. PROBLEM STATEMENTS GRID */}
-          <section className="space-y-4">
-            {filteredProblems.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5">
-                {filteredProblems.map((problem) => {
-                  const difficultyBadge = {
-                    Beginner: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-                    Intermediate: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-                    Advanced: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-                    "Industry Grade": "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
-                  }[problem.difficulty] || "bg-white/10 text-slate-200 border-white/10";
-
-                  return (
-                    <div
-                      key={problem.id}
-                      className="tactile-chassis bg-[#0C101A] hover:bg-[#0F1424] border border-white/10 hover:border-white/20 p-6 transition-all flex flex-col justify-between space-y-4 group rounded-2xl shadow-md"
-                    >
-                      {/* Card Header Tags */}
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#0F1422] border border-white/10 text-slate-300">
-                              {problem.domain}
-                            </span>
-                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${difficultyBadge}`}>
-                              {problem.difficulty}
-                            </span>
-                          </div>
-
-                          <span className="text-xs text-slate-300 flex items-center gap-1 font-medium">
-                            <Clock className="w-3.5 h-3.5 text-slate-400" />
-                            {problem.timeEstimate}
-                          </span>
-                        </div>
-
-                        {/* Company Sponsor Callout */}
-                        {problem.companySponsor && (
-                          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-200">
-                            <Award className="w-4 h-4 text-blue-400 shrink-0" />
-                            <span className="font-bold text-white">{problem.companySponsor.name}</span>
-                            <span className="text-slate-400">&bull;</span>
-                            <span className="text-slate-300 truncate">{problem.companySponsor.hiringTrack}</span>
-                          </div>
-                        )}
-
-                        {/* Title */}
-                        <h2 className="text-base sm:text-lg font-bold text-white font-display leading-snug tracking-tight group-hover:text-cyan-300 transition-colors">
-                          {problem.title}
-                        </h2>
-
-                        {/* Summary */}
-                        <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">
-                          {problem.summary}
-                        </p>
-                      </div>
-
-                      {/* Functional Snippets */}
-                      <div className="pt-3 border-t border-white/10 space-y-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
-                          Key Deliverable Highlights:
-                        </span>
-                        <ul className="space-y-1">
-                          {problem.functionalRequirements.slice(0, 2).map((req, rIdx) => (
-                            <li key={rIdx} className="text-xs text-slate-300 flex items-start gap-1.5 line-clamp-1">
-                              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                              <span className="truncate">{req}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      {/* Tech Stack Pills */}
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {problem.techStack.map((tech, tIdx) => (
-                          <span
-                            key={tIdx}
-                            className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0F1422] border border-white/10 text-slate-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Action Buttons */}
-                      <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-                        <Link
-                          href={`/edbuild?problemId=${problem.id}&create=true`}
-                          className="liquid-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold cursor-pointer"
-                        >
-                          <Users className="w-3.5 h-3.5 text-blue-400" />
-                          <span>Build in EdBuild</span>
-                        </Link>
-
-                        <button
-                          onClick={() => handleOpenProblem(problem)}
-                          className="liquid-btn-primary text-xs font-semibold py-2 px-4 inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
-                        >
-                          <span>View Problem</span>
-                          <ArrowRight className="w-3.5 h-3.5 text-white" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              /* Empty Search State */
-              <div className="tactile-chassis bg-[#0C101A] border border-white/10 rounded-2xl p-10 text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 text-slate-400 flex items-center justify-center mx-auto">
-                  <Search className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold text-white font-display">
-                  No problem statements matched your search
-                </h3>
-                <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
-                  We could not find any problem statements matching &quot;{searchQuery}&quot; with the selected domain and difficulty filters.
-                </p>
-                <button
-                  onClick={handleResetFilters}
-                  className="mt-2 liquid-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Clear All Filters</span>
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* 4. FOOTER GUIDANCE BANNER */}
-          <section className="border-t border-border py-4 text-sm text-[var(--text-muted)] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-slate-300">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>All problem statements are calibrated to real-world production engineering architectures.</span>
-            </div>
-            <Link
-              href="/dashboard"
-              className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
-            >
-              <span>Back to Dashboard</span>
-              <ChevronRight className="w-4 h-4" />
+    <div className="min-h-screen bg-white text-black rounded-2xl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <h1 className="text-2xl font-bold text-black">Project Studio</h1>
+            <p className="text-sm text-slate-600 mt-0.5">
+              Document projects, generate Mermaid diagrams, map Proof-of-Skill evidence, and publish to your portfolio &amp; resume.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/edbuild" className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50">
+              EdBuild Workspace
             </Link>
-          </section>
-
+            <Link href="/resumes" className="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50">
+              ATS Resume Studio
+            </Link>
+            <button
+              onClick={() => setTab("create")}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
+            >
+              <Plus className="w-4 h-4" /> New Project
+            </button>
+          </div>
         </div>
 
-        {/* 5. INTERACTIVE PROBLEM STATEMENT DETAIL MODAL */}
-        <ProblemStatementDetailModal
-          key={isModalOpen ? activeProblem?.id : "closed"}
-          problem={activeProblem}
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onOpenMyraWithPrompt={(prompt) => handleOpenMyra(prompt)}
-        />
+        {toast && <div className="p-3 rounded-lg bg-emerald-600 text-white text-sm font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> {toast}</div>}
+        {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
+
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          {(
+            [
+              { key: "my", label: `My Projects (${myProjects.length})` },
+              { key: "published", label: `Published Showcase (${publishedProjects.length})` },
+              { key: "import", label: "Import from EdBuild / GitHub" },
+              { key: "create", label: "Create Project" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={`px-3.5 py-2 rounded-lg text-sm font-medium ${tab === t.key ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "my" && (
+          loading ? (
+            <div className="py-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-emerald-600" /></div>
+          ) : myProjects.length === 0 ? (
+            <div className="p-12 text-center border border-dashed border-slate-300 rounded-xl">
+              <FolderKanban className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+              <p className="font-semibold text-black">No documented projects yet</p>
+              <p className="text-xs text-slate-500 mt-1">Create a project or import from EdBuild or GitHub.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {myProjects.map((p) => (
+                <div key={p.id} className="border border-slate-200 rounded-xl p-5 flex flex-col justify-between hover:border-emerald-500 transition-colors">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700">{p.project_type}</span>
+                      {p.is_published && <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1"><Globe className="w-3 h-3" /> Published</span>}
+                    </div>
+                    <Link href={`/projects/${p.id}`} className="block mt-2 text-lg font-bold text-black hover:text-emerald-700">
+                      {p.title}
+                    </Link>
+                    <p className="text-xs text-slate-600 mt-1 line-clamp-2">{p.problem_statement || "No problem statement yet."}</p>
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {(p.tech_stack || []).slice(0, 4).map((s) => (
+                        <span key={s} className="px-2 py-0.5 text-[11px] bg-slate-100 text-slate-700 rounded">{s}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-100">
+                    <Link href={`/projects/${p.id}`} className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1 hover:underline">
+                      Open Studio <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {tab === "published" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {publishedProjects.length === 0 ? (
+              <p className="text-sm text-slate-500">No published projects yet.</p>
+            ) : (
+              publishedProjects.map((p) => (
+                <div key={p.id} className="border border-slate-200 rounded-xl p-5">
+                  <div className="text-xs text-emerald-700 font-semibold">{p.project_type}</div>
+                  <Link href={`/projects/${p.id}`} className="block mt-1 text-lg font-bold text-black hover:text-emerald-700">
+                    {p.title}
+                  </Link>
+                  <p className="text-xs text-slate-600 mt-1 line-clamp-2">{p.problem_statement}</p>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {tab === "import" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleImportEdBuild} className="border border-slate-200 rounded-xl p-6 space-y-4">
+              <h2 className="font-bold text-black flex items-center gap-2">
+                <Layers className="w-4 h-4 text-emerald-600" /> Import from EdBuild
+              </h2>
+              <p className="text-xs text-slate-600">Reuse your active EdBuild project record and team contributions.</p>
+              <select value={selectedEdBuildId} onChange={(e) => setSelectedEdBuildId(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                <option value="">Select an EdBuild project...</option>
+                {edbuildProjects.map((e) => <option key={e.id} value={e.id}>{e.name} ({e.category})</option>)}
+              </select>
+              <button type="submit" disabled={!selectedEdBuildId || importingEb} className="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">
+                {importingEb ? "Importing..." : "Import EdBuild Project"}
+              </button>
+            </form>
+
+            <form onSubmit={handleImportGithub} className="border border-slate-200 rounded-xl p-6 space-y-4">
+              <h2 className="font-bold text-black flex items-center gap-2">
+                <Github className="w-4 h-4 text-emerald-600" /> Import from GitHub
+              </h2>
+              <p className="text-xs text-slate-600">Fetches real repository metadata, languages, and README from GitHub.</p>
+              <input
+                required
+                type="url"
+                value={importRepoUrl}
+                onChange={(e) => setImportRepoUrl(e.target.value)}
+                placeholder="https://github.com/owner/repo"
+                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              />
+              <button type="submit" disabled={importingGh} className="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">
+                {importingGh ? "Fetching Repo..." : "Import GitHub Repo"}
+              </button>
+            </form>
+          </div>
+        )}
+
+        {tab === "create" && (
+          <form onSubmit={handleCreate} className="max-w-2xl border border-slate-200 rounded-xl p-6 space-y-4">
+            <h2 className="font-bold text-black text-lg">Create Project Documentation</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Project Title *</label>
+                <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                <select value={projectType} onChange={(e) => setProjectType(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                  {PROJECT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Problem Statement</label>
+              <textarea rows={2} value={problemStatement} onChange={(e) => setProblemStatement(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Proposed Solution</label>
+              <textarea rows={2} value={proposedSolution} onChange={(e) => setProposedSolution(e.target.value)} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Tech Stack (comma-separated)</label>
+                <input value={techStackText} onChange={(e) => setTechStackText(e.target.value)} placeholder="Next.js, PostgreSQL" className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">GitHub URL (optional)</label>
+                <input type="url" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} placeholder="https://github.com/..." className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <button type="submit" disabled={creating} className="px-5 py-2.5 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">
+              {creating ? "Creating..." : "Create Project Studio"}
+            </button>
+          </form>
+        )}
       </div>
-    </AuthGuard>
+    </div>
   );
 }
