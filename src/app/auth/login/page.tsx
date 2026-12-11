@@ -5,7 +5,6 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, translateAuthError } from "@/lib/auth-context";
-import { supabase } from "@/lib/supabase";
 import { resolvePostSignInDestination, validateRedirectDestination } from "@/lib/auth/redirect-validator";
 import { 
   ArrowRight, 
@@ -83,32 +82,9 @@ function LoginForm() {
     setError(null);
     setIsProfileErrorRetryable(false);
 
-    try {
-      const callbackUrl = new URL("/auth/callback", window.location.origin);
-      if (validatedRedirect) {
-        callbackUrl.searchParams.set("next", validatedRedirect);
-      }
-
-      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: callbackUrl.toString(),
-          skipBrowserRedirect: true,
-        },
-      });
-
-      if (oauthError) {
-        throw oauthError;
-      }
-
-      if (!data?.url) throw new Error("Could not start Google sign-in. Please try again.");
-      window.location.replace(data.url);
-    } catch (err: any) {
-      console.error("[Google OAuth Error]:", err);
-      setError(translateAuthError(err));
-      googleAttempt.current = false;
-      setGoogleLoading(false);
-    }
+    const startUrl = new URL("/auth/google", window.location.origin);
+    if (validatedRedirect) startUrl.searchParams.set("next", validatedRedirect);
+    window.location.assign(startUrl);
   };
 
   // Handle send OTP

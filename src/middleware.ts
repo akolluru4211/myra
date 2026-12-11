@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { evaluateFirewall } from "@/lib/firewall/waf";
 import { verifyPreviewToken } from "@/lib/auth/preview-token";
+import { googleFlowCookie } from "@/lib/auth/oauth-request";
 import { validateSession } from "@/lib/auth/session-validator";
 
 // Subdomain to Sector Map (Main App handles Career track; Junior/Explorer deployed standalone)
@@ -261,6 +262,23 @@ export async function middleware(req: NextRequest) {
         headers: { "Content-Type": "text/html" },
       });
       return applySecurityHeaders(blockedRes, requestId);
+    }
+  }
+
+  // Supabase can return to the configured Site URL when a callback URL is not allowed.
+  if (req.method === "GET" && originalPathname === "/" && req.cookies.has(googleFlowCookie)) {
+    const source = req.nextUrl.searchParams;
+    if (source.has("code") || source.has("error_code")) {
+      const callback = req.nextUrl.clone();
+      callback.pathname = "/auth/callback";
+      callback.search = "";
+      for (const key of ["code", "error", "error_code"]) {
+        const value = source.get(key);
+        if (value) callback.searchParams.set(key, value);
+      }
+      const response = NextResponse.redirect(callback);
+      response.headers.set("Cache-Control", "no-store");
+      return applySecurityHeaders(response, requestId);
     }
   }
 

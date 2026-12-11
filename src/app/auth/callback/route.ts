@@ -1,29 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { googleFlowCookie, googleNextCookie, resolvePublicOrigin } from "@/lib/auth/oauth-request";
 import { needsOAuthRestart } from "@/lib/auth/oauth-recovery";
 import { sendSignupWelcomeEmail } from "@/lib/email-service";
 import { resolvePostSignInDestination, validateRedirectDestination } from "@/lib/auth/redirect-validator";
 
 export const dynamic = "force-dynamic";
-
-function resolvePublicOrigin(req: NextRequest): string {
-  const requestUrl = new URL(req.url);
-  const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const hostHeader = req.headers.get("host")?.split(",")[0]?.trim();
-  const effectiveHost = forwardedHost || hostHeader;
-
-  if (effectiveHost && !effectiveHost.includes("0.0.0.0")) {
-    const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-    const isLocalHost =
-      effectiveHost.startsWith("localhost") ||
-      effectiveHost.startsWith("127.0.0.1") ||
-      effectiveHost.includes(".localhost");
-    const proto = forwardedProto || (isLocalHost ? "http" : "https");
-    return `${proto}://${effectiveHost}`;
-  }
-
-  return requestUrl.origin;
-}
 
 export async function GET(req: NextRequest) {
   const requestUrl = new URL(req.url);
@@ -32,7 +14,8 @@ export async function GET(req: NextRequest) {
   const oauthError = requestUrl.searchParams.get("error");
   const oauthErrorDescription = requestUrl.searchParams.get("error_description");
   const rawNextParam = requestUrl.searchParams.get("next") || requestUrl.searchParams.get("redirectUrl");
-  const nextParam = validateRedirectDestination(rawNextParam);
+  const flowId = req.cookies.get(googleFlowCookie)?.value;
+  const nextParam = validateRedirectDestination(flowId ? req.cookies.get(googleNextCookie)?.value : rawNextParam);
   const origin = resolvePublicOrigin(req);
 
   // Surface provider/Supabase OAuth errors directly if returned on callback
@@ -74,7 +57,7 @@ export async function GET(req: NextRequest) {
       });
 
       // 1. Exchange PKCE authorization code using request cookies (code_verifier)
-      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
       if (error) {
         console.error("[OAuth Callback Exchange Error]:", error.message);
         const loginUrl = new URL("/auth/login", origin);
@@ -98,17 +81,13 @@ export async function GET(req: NextRequest) {
 
         if (profileFetchError) {
           console.error("[OAuth Profile Fetch Error]:", profileFetchError.message);
-          const loginUrl = new URL("/auth/login", origin);
-          loginUrl.searchParams.set("error", "Unable to load student profile. Please retry.");
-          if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
-          return NextResponse.redirect(loginUrl);
         }
 
         let onboardingCompleted = existingProfile?.onboarding_completed;
         const userRole = existingProfile?.role || "CLIENT";
         const careerStage = existingProfile?.career_stage || "STUDENT";
 
-        if (!existingProfile) {
+        if (!existingProfile && !profileFetchError) {
           // Initialize new profile for Google user
           try {
             await supabase.from("profiles").upsert({
@@ -143,12 +122,15 @@ export async function GET(req: NextRequest) {
         // 3. Centralized Landing Decision
         const { destination } = resolvePostSignInDestination({
           role: userRole,
-          onboardingCompleted: onboardingCompleted ?? false,
+          onboardingCompleted: profileFetchError ? undefined : onboardingCompleted ?? false,
           requestedDestination: nextParam,
           careerStage,
         });
 
         const response = NextResponse.redirect(new URL(destination, origin));
+        response.headers.set("Cache-Control", "no-store");
+        response.cookies.delete(googleFlowCookie);
+        response.cookies.delete(googleNextCookie);
 
         // 4. Attach Supabase SSR auth cookies + Edworld session cookies to redirect response
         for (const { name, value, options } of pendingCookies) {

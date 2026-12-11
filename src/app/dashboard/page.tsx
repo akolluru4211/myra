@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Sparkles,
   Mail,
@@ -311,40 +312,49 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <section aria-label="Recommended next step" className="mb-5 grid gap-3 border-b border-line pb-4 sm:grid-cols-[1fr_auto] sm:items-end">
-        <div className="min-w-0">
-          <label htmlFor="dashboard-goal" className="block text-xs font-semibold text-ink-muted">Current goal</label>
-          <select id="dashboard-goal" value={currentGoal} onChange={event => {
-            const goal = event.currentTarget.value as "build" | "learn" | "apply";
-            setDashboardGoal(goal);
-            if (user?.uid) localStorage.setItem("edworld_dashboard_goal_" + user.uid, goal);
-          }} className="mt-1 min-h-10 w-full rounded-lg border border-line px-3 sm:w-auto">
-            <option value="build">Build a project</option>
-            <option value="learn">Learn a skill</option>
-            <option value="apply">Prepare to apply</option>
-          </select>
-          <p className="mt-2 break-words text-sm text-foreground">{nextStep.detail}</p>
-        </div>
-        <Link href={nextStep.href} className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
-          {nextStep.label}<ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      </section>
-      {/* MOBILE-ONLY VIEW: Growth Analytics + QR Networking Scanner */}
-      <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <div>
-            <p className="text-[11px] font-mono uppercase tracking-wider text-[#c2a878]">Mobile Growth &amp; Connect</p>
-            <h1 className="text-xl font-black text-[#fae3a3] [text-shadow:var(--gold-text-glow)]">
+      <section aria-labelledby="dashboard-heading" className="mb-6 border-b border-[#e7bf61]/25 pb-5 sm:pb-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-6">
+          <div className="min-w-0">
+            <h1 id="dashboard-heading" className="break-words text-2xl font-bold tracking-tight text-[#fae3a3] sm:text-3xl lg:text-4xl">
               Hi, {studentName}
             </h1>
+            <p className="mt-1 text-sm leading-relaxed text-[#c2a878] sm:text-base">Pick a goal and take your next step.</p>
+            <button type="button" onClick={handleOpenMyra} className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#f3d58e] hover:underline">
+              <Sparkles className="size-4" aria-hidden="true" /> Ask Myra
+            </button>
           </div>
-          <Link
-            href="/profile#connect-qr"
-            className="px-3.5 py-2 rounded-xl bg-[#151515] border border-[#e7bf61]/40 text-[#fae3a3] text-xs font-bold shrink-0"
-          >
-            My QR Pass
+          <Image
+            src="/images/myra-dashboard.jpg"
+            alt=""
+            width={480}
+            height={480}
+            unoptimized
+            className="h-auto w-20 rounded-xl sm:w-28 lg:w-36"
+          />
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div className="min-w-0">
+            <label htmlFor="dashboard-goal" className="block text-sm font-medium text-[#f3d58e]">Current goal</label>
+            <select id="dashboard-goal" value={currentGoal} onChange={event => {
+              const goal = event.currentTarget.value as "build" | "learn" | "apply";
+              setDashboardGoal(goal);
+              if (user?.uid) localStorage.setItem("edworld_dashboard_goal_" + user.uid, goal);
+            }} className="mt-1 min-h-11 w-full max-w-full rounded-lg border border-[#e7bf61]/40 bg-[#151515] px-3 text-sm text-[#fae3a3] sm:w-auto">
+              <option value="build">Build a project</option>
+              <option value="learn">Learn a skill</option>
+              <option value="apply">Prepare to apply</option>
+            </select>
+            <p className="mt-2 break-words text-sm leading-relaxed text-[#c2a878]">{nextStep.detail}</p>
+          </div>
+          <Link href={nextStep.href} className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-sm font-semibold">
+            {nextStep.label}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>
+      </section>
+      <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
+        <Link href="/profile#connect-qr" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#fae3a3] hover:underline">
+          My QR Pass
+        </Link>
 
         {/* Mobile Quick Buttons: Courses & Events */}
         <div className="grid grid-cols-2 gap-3">
@@ -415,21 +425,9 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* 1. TOP FRIENDLY HERO HEADLINE & PRIMARY ACTION */}
-        <section className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-display text-slate-900 tracking-tight break-words">
-                Hi, {studentName}! 👋
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal max-w-2xl">
-                Ready to advance today&apos;s goals? Pick a track or jump straight into courses, events, and projects.
-              </p>
-            </div>
-          </div>
-
+        <section aria-label="Dashboard goals" className="space-y-4">
           {/* THREE CLEAR STARTING POINTS + ACTIVE PROJECT CARD */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* 1. Build a project */}
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-blue-300 transition-colors">
               <div className="space-y-2.5">
