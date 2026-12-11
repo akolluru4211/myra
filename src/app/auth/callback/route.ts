@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { needsOAuthRestart } from "@/lib/auth/oauth-recovery";
 import { sendSignupWelcomeEmail } from "@/lib/email-service";
 import { resolvePostSignInDestination, validateRedirectDestination } from "@/lib/auth/redirect-validator";
 
@@ -27,6 +28,7 @@ function resolvePublicOrigin(req: NextRequest): string {
 export async function GET(req: NextRequest) {
   const requestUrl = new URL(req.url);
   const code = requestUrl.searchParams.get("code");
+  const oauthErrorCode = requestUrl.searchParams.get("error_code");
   const oauthError = requestUrl.searchParams.get("error");
   const oauthErrorDescription = requestUrl.searchParams.get("error_description");
   const rawNextParam = requestUrl.searchParams.get("next") || requestUrl.searchParams.get("redirectUrl");
@@ -34,10 +36,11 @@ export async function GET(req: NextRequest) {
   const origin = resolvePublicOrigin(req);
 
   // Surface provider/Supabase OAuth errors directly if returned on callback
-  if (oauthError) {
+  if (oauthError || needsOAuthRestart(oauthErrorCode)) {
     console.error("[OAuth Callback Provider Error]:", oauthError, oauthErrorDescription);
     const loginUrl = new URL("/auth/login", origin);
-    loginUrl.searchParams.set("error", oauthErrorDescription || oauthError);
+    if (needsOAuthRestart(oauthErrorCode)) loginUrl.searchParams.set("error_code", oauthErrorCode!);
+    else loginUrl.searchParams.set("error", "Google sign-in couldn’t be completed. Please try again.");
     if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
     return NextResponse.redirect(loginUrl);
   }
@@ -75,7 +78,8 @@ export async function GET(req: NextRequest) {
       if (error) {
         console.error("[OAuth Callback Exchange Error]:", error.message);
         const loginUrl = new URL("/auth/login", origin);
-        loginUrl.searchParams.set("error", error.message);
+        if (needsOAuthRestart(error.code)) loginUrl.searchParams.set("error_code", error.code!);
+        else loginUrl.searchParams.set("error", "Google sign-in couldn’t be completed. Please try again.");
         if (nextParam) loginUrl.searchParams.set("redirectUrl", nextParam);
         return NextResponse.redirect(loginUrl);
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import { needsOAuthRestart, oauthRestartMessage } from "@/lib/auth/oauth-recovery";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -43,9 +44,10 @@ function LoginForm() {
 
   // Common state
   const [loading, setLoading] = useState(false);
+  const googleAttempt = useRef(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
-  const [error, setError] = useState<string | null>(searchParams?.get("error") || null);
+  const [error, setError] = useState<string | null>(needsOAuthRestart(searchParams?.get("error_code")) ? oauthRestartMessage : searchParams?.get("error") || null);
   const [isProfileErrorRetryable, setIsProfileErrorRetryable] = useState(false);
 
   // Retrieve sanitized explicit redirect parameter (preserves query & fragment)
@@ -75,7 +77,8 @@ function LoginForm() {
 
   // Handle Google OAuth Sign-in
   const handleGoogleSignIn = async () => {
-    if (loading || googleLoading) return;
+    if (loading || googleAttempt.current) return;
+    googleAttempt.current = true;
     setGoogleLoading(true);
     setError(null);
     setIsProfileErrorRetryable(false);
@@ -99,10 +102,11 @@ function LoginForm() {
       }
 
       if (!data?.url) throw new Error("Could not start Google sign-in. Please try again.");
-      window.location.assign(data.url);
+      window.location.replace(data.url);
     } catch (err: any) {
       console.error("[Google OAuth Error]:", err);
       setError(translateAuthError(err));
+      googleAttempt.current = false;
       setGoogleLoading(false);
     }
   };

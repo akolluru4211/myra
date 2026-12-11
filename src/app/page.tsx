@@ -2,6 +2,7 @@
 
 import React, { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { needsOAuthRestart } from "@/lib/auth/oauth-recovery";
 import { useAuth } from "@/lib/auth-context";
 import { resolvePostSignInDestination } from "@/lib/auth/redirect-validator";
 import SignupPage from "@/app/auth/signup/page";
@@ -12,10 +13,11 @@ function DirectAuthEntry() {
   const searchParams = useSearchParams();
   const { user, profile, loading } = useAuth();
   const mode = searchParams?.get("mode");
+  const restartOAuth = needsOAuthRestart(searchParams?.get("error_code"));
 
   // If already authenticated, route directly into the user's EdWorld workspace
   useEffect(() => {
-    if (!loading && user) {
+    if (!restartOAuth && !loading && user) {
       const { destination } = resolvePostSignInDestination({
         role: user.role || "CLIENT",
         onboardingCompleted: profile?.onboarding_completed,
@@ -23,9 +25,9 @@ function DirectAuthEntry() {
       });
       router.replace(destination);
     }
-  }, [loading, user, profile, router]);
+  }, [loading, user, profile, router, restartOAuth]);
 
-  if (mode === "login" || mode === "signin") {
+  if (restartOAuth || mode === "login" || mode === "signin") {
     return <LoginPage />;
   }
 
