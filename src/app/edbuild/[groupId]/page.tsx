@@ -148,7 +148,8 @@ export default function EdBuildWorkspacePage() {
 
   const params = useParams();
   const router = useRouter();
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
+  const userId = user?.uid;
   const groupId = (params?.groupId as string) || "";
 
   const [group, setGroup] = useState<GroupData | null>(null);
@@ -298,7 +299,7 @@ export default function EdBuildWorkspacePage() {
 
   const isLeader = user?.uid === group?.leader_id || members.some((m) => m.user_id === user?.uid && m.role === "LEADER");
 
-  const isMember = Boolean(user?.uid && (user.uid === group?.leader_id || members.some((m) => m.user_id === user.uid)));
+  const isMember = Boolean(user?.uid && (user.uid === group?.leader_id || members.some((m) => m.user_id === userId)));
 
   // Restore preserved submission & contribution draft on mount
   useEffect(() => {
@@ -311,7 +312,7 @@ export default function EdBuildWorkspacePage() {
         if (draft.liveUrl && !liveUrl) setLiveUrl(draft.liveUrl);
         if (draft.notes && !notes) setNotes(draft.notes);
         if (draft.myContribution && !myContribution) setMyContribution(draft.myContribution);
-        if (draft.mySkillsText && !mySkillsText) setMySkillsText(draft.mySkillsText);
+        if (draft.mySkillsText) setMySkillsText(draft.mySkillsText);
       }
     } catch {}
   }, [groupId]);
@@ -327,10 +328,11 @@ export default function EdBuildWorkspacePage() {
     } catch {}
   }, [groupId, repoUrl, liveUrl, notes, myContribution, mySkillsText]);
 
-  const loadGroupDetails = async () => {
+  const loadGroupDetails = async (signal?: AbortSignal) => {
     try {
-      const res = await fetch(`/api/edbuild/groups/${groupId}`);
+      const res = await fetch(`/api/edbuild/groups/${groupId}`, { cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000) });
       const data = await res.json();
+      if (signal?.aborted) return;
       if (res.ok && data.success) {
         setGroupLoadError(null);
         setGroup(data.group);
@@ -341,32 +343,42 @@ export default function EdBuildWorkspacePage() {
         if (data.group.submission_repo_url) setRepoUrl((prev) => prev || data.group.submission_repo_url);
         if (data.group.submission_live_url) setLiveUrl((prev) => prev || data.group.submission_live_url);
         if (data.group.submission_notes && !data.group.submission_notes.startsWith("Admin Feedback:")) setNotes((prev) => prev || data.group.submission_notes);
-        if (user?.uid && Array.isArray(data.members)) {
+        if (userId && Array.isArray(data.members)) {
           const me = data.members.find((m: GroupMember) => m.user_id === user.uid);
-          if (me?.individual_contribution && !myContribution) {
-            setMyContribution(me.individual_contribution);
+          if (me?.individual_contribution) {
+            setMyContribution((previous) => previous || me.individual_contribution || "");
           }
           if (Array.isArray(me?.contribution_skills) && me.contribution_skills.length > 0 && !mySkillsText) {
-            setMySkillsText(me.contribution_skills.join(", "));
+            setMySkillsText((previous) => previous || me.contribution_skills!.join(", "));
           }
         }
-      } else if (res.status === 404 || res.status === 403) {
-        setGroupLoadError(data.error || "This team workspace could not be found or is private.");
+      } else {
+        if (res.status === 401 || res.status === 403 || res.status === 404) setGroup(null);
+        setGroupLoadError(res.status === 401 ? "Your session expired. Sign in again to open this workspace."
+          : res.status === 403 || res.status === 404 ? "This team workspace is private or no longer available."
+          : "We couldn’t load the workspace. Try again.");
       }
-    } catch (err) {
-      console.warn("Failed to load group details:", err);
+    } catch {
+      if (!signal?.aborted) setGroupLoadError("The workspace didn’t respond. Try again.");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (groupId) {
-      loadGroupDetails();
-      const interval = setInterval(loadGroupDetails, 5000); // Poll for live chat updates
-      return () => clearInterval(interval);
-    }
-  }, [groupId]);
+    if (!groupId || !userId || authLoading) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      if (document.visibilityState === "visible" || !timer) await loadGroupDetails(controller.signal);
+      if (!controller.signal.aborted) timer = setTimeout(refresh, 10000);
+    };
+    void refresh();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [groupId, userId, authLoading]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -583,7 +595,9 @@ export default function EdBuildWorkspacePage() {
         </header>
 
         {/* Main Workspace Grid */}
-        {!loading && (groupLoadError || !group) ? (
+        {loading ? (
+          <p role="status" className="py-12 text-center text-sm text-ink-muted">Loading workspace…</p>
+        ) : !group ? (
           <div className="bg-[#0C101A] border border-white/10 rounded-3xl p-8 text-center max-w-xl mx-auto space-y-4">
             <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
             <h2 className="text-xl font-bold text-white">Team Workspace Unavailable</h2>
@@ -591,6 +605,8 @@ export default function EdBuildWorkspacePage() {
               {groupLoadError || "We couldn't find this team. You can join an existing open squad or start a new team from a project brief."}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button type="button" onClick={() => { setLoading(true); void loadGroupDetails(); }} className="btn-primary px-4 py-2">Try again</button>
+              <Link href={`/login?reauth=1&redirectUrl=${encodeURIComponent(`/edbuild/${groupId}`)}`} className="px-4 py-2 text-brand">Sign in again</Link>
               <Link
                 href="/edbuild"
                 className="px-4 py-2.5 rounded-xl bg-white text-slate-950 text-xs font-bold hover:bg-slate-200 transition-colors"

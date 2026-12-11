@@ -26,8 +26,8 @@ export default function AuthGuard({
 
     // 1. Not Authenticated
     if (requireAuth && !user) {
-      const redirectUrl = pathname ? `?redirectUrl=${encodeURIComponent(pathname)}` : "";
-      return `/auth/login${redirectUrl}`;
+      const redirectUrl = pathname ? `&redirectUrl=${encodeURIComponent(pathname)}` : "";
+      return `/login?reauth=1${redirectUrl}`;
     }
 
     // 2. Role-Based Access Control (RBAC) Verification
