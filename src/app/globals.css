@@ -705,8 +705,8 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%) !important;
-  color: #FFFFFF !important;
+  background: var(--gold-button) !important;
+  color: var(--brand-ink) !important;
   font-weight: 700;
   border-radius: 9999px;
   padding: 0.55rem 1.25rem;
@@ -767,7 +767,7 @@ textarea {
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
   border-radius: 9999px;
-  color: #E2E8F0 !important;
+  color: var(--brand) !important;
 }
 
 /* ========================================================================= */
@@ -779,24 +779,24 @@ textarea {
 .tactile-chassis .text-slate-900,
 .tactile-chassis .text-[#111827],
 .tactile-chassis .text-black {
-  color: #FFFFFF !important;
+  color: var(--theme-heading) !important;
 }
 
 .liquid-glass-card .text-slate-600,
 .liquid-glass-card .text-[#6B7280],
 .tactile-chassis .text-slate-600,
 .tactile-chassis .text-[#6B7280] {
-  color: #CBD5E1 !important;
+  color: var(--text-muted) !important;
 }
 
 .liquid-glass-card .text-slate-500,
 .tactile-chassis .text-slate-500 {
-  color: #94A3B8 !important;
+  color: var(--text-muted) !important;
 }
 
 /* Crisp Solid Form Inputs */
 .liquid-input {
-  background: #FFFFFF !important;
+  background: var(--card) !important;
   backdrop-filter: none !important;
   border: 1px solid #E2E8F0 !important;
   box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.03) !important;
