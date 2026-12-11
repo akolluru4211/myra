@@ -1,5 +1,6 @@
 "use client";
 
+import { requestVerifiedSession } from "@/lib/auth/session-request";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { User as SupabaseUser } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
@@ -125,44 +126,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     let isMounted = true;
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 15000);
 
     const checkSession = async () => {
       try {
-        // 1. Check server-side HTTP-only session cookie
-        const res = await fetch("/api/auth/session", { cache: "no-store", signal: controller.signal });
-        if (!res.ok && res.status !== 401 && res.status !== 403) throw new Error("Session verification unavailable");
-        if (res.ok) {
-          const sessionData = await res.json();
-          if (sessionData.authenticated && sessionData.user && isMounted) {
-            setUser(sessionData.user);
-            const userRole: UserRole = sessionData.role || "CLIENT";
-            setActiveRole(userRole);
-            const isOnboarded = Boolean(sessionData.user?.onboarding_completed ?? sessionData.profile?.onboarding_completed ?? false);
-            setSessionCheckFailed(false);
-            setProfile({
-              username: sessionData.profile?.username,
-              headline: sessionData.profile?.headline,
-              institution: sessionData.profile?.institution,
-              field_of_study: sessionData.profile?.field_of_study,
-              targetRole: sessionData.profile?.target_role,
-              avatar_url: sessionData.profile?.avatar_url,
-              name: sessionData.user.name,
-              phone: sessionData.user.phone,
-              careerStage: sessionData.user.careerStage,
-              primaryGoal: sessionData.profile?.primary_goal || "",
-              onboarding_completed: isOnboarded,
-              interests: [
-                { id: "swe", name: "Software Engineering", category: "Tech", selfLevel: 0, effectiveLevel: 0 },
-                { id: "behavioral", name: "Behavioral & Communication", category: "Career", selfLevel: 0, effectiveLevel: 0 },
-              ],
-              isPublic: sessionData.user.ageBand === "18+" && sessionData.profile?.is_public === true,
-              isMentor: false,
-              mentorTags: [],
-            });
-            setLoading(false);
-            return;
-          }
+        const sessionData = await requestVerifiedSession(controller.signal);
+        if (isMounted && sessionData?.authenticated && sessionData.user) {
+          setUser(sessionData.user);
+          const userRole: UserRole = sessionData.role || "CLIENT";
+          setActiveRole(userRole);
+          const isOnboarded = Boolean(sessionData.user?.onboarding_completed ?? sessionData.profile?.onboarding_completed ?? false);
+          setSessionCheckFailed(false);
+          setProfile({
+            username: sessionData.profile?.username,
+            headline: sessionData.profile?.headline,
+            institution: sessionData.profile?.institution,
+            field_of_study: sessionData.profile?.field_of_study,
+            targetRole: sessionData.profile?.target_role,
+            avatar_url: sessionData.profile?.avatar_url,
+            name: sessionData.user.name,
+            phone: sessionData.user.phone,
+            careerStage: sessionData.user.careerStage,
+            primaryGoal: sessionData.profile?.primary_goal || "",
+            onboarding_completed: isOnboarded,
+            interests: [
+              { id: "swe", name: "Software Engineering", category: "Tech", selfLevel: 0, effectiveLevel: 0 },
+              { id: "behavioral", name: "Behavioral & Communication", category: "Career", selfLevel: 0, effectiveLevel: 0 },
+            ],
+            isPublic: sessionData.user.ageBand === "18+" && sessionData.profile?.is_public === true,
+            isMentor: false,
+            mentorTags: [],
+          });
+          setLoading(false);
+          return;
         }
 
         if (isMounted) {
@@ -176,8 +171,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setSessionCheckFailed(true);
           setLoading(false);
         }
-      } finally {
-        window.clearTimeout(timeout);
       }
     };
 
@@ -186,7 +179,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       isMounted = false;
       controller.abort();
-      window.clearTimeout(timeout);
     };
   }, [sessionAttempt]);
 
