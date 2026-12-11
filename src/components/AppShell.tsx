@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Standalone Clean rendering for Authentication Pages
   if (isAuthPage) {
     return (
-      <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative overflow-hidden selection:bg-[#2563EB] selection:text-white">
+      <div className="min-h-screen w-full bg-white text-black font-sans antialiased relative overflow-hidden selection:bg-brand selection:text-[#17120a]">
         <div className="relative z-10 has-[[data-page-loading]]:z-auto w-full max-w-full overflow-x-hidden min-h-screen flex flex-col">
           {children}
         </div>
@@ -73,7 +73,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // Dedicated standalone rendering for Admin Operations Portal (No student navbar, footer, or chatbot)
   if (isAdminPage) {
     return (
-      <div className="min-h-screen w-full bg-white text-black font-sans antialiased selection:bg-[#2563EB] selection:text-white relative">
+      <div className="min-h-screen w-full bg-white text-black font-sans antialiased selection:bg-brand selection:text-[#17120a] relative">
         {children}
         <AegisClientShield />
       </div>
@@ -95,14 +95,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "student-workspace min-h-screen flex flex-col font-sans antialiased selection:bg-[#2563EB] selection:text-white relative overflow-x-clip",
+        "student-workspace min-h-screen flex flex-col font-sans antialiased selection:bg-brand selection:text-[#17120a] relative overflow-x-clip",
         sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-20",
         "bg-background text-foreground"
       )}
     >
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-[#2563EB] focus:text-white focus:rounded-xl focus:shadow-md focus:font-bold focus:text-xs"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-brand focus:text-[#17120a] focus:rounded-xl focus:shadow-md focus:font-bold focus:text-xs"
       >
         Skip to main content
       </a>
