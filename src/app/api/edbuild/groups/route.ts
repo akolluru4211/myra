@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        publicGroups: publicGroupsRes.rows.map(({ leader_email, leader_phone, join_key, cohort_join_code, ...group }) => group),
+        publicGroups: publicGroupsRes.rows.map(({ leader_email, leader_phone, join_key, cohort_join_code, reviewer_feedback, review_checks, submission_notes, ...group }) => group),
         myGroups,
       });
     } finally {

@@ -122,12 +122,12 @@ function InterviewResultsContent() {
                   <h1 className="text-2xl font-bold text-black">Interview Practice Report</h1>
                   <p className="text-xs text-slate-500 mt-1">{report.disclaimer}</p>
                 </div>
-                <div className="text-3xl font-bold text-emerald-600">{report.overall_score}%</div>
+                <div className="text-3xl font-bold text-emerald-600">{report.summary?.startsWith("Practice only —") ? "Unscored" : `${report.overall_score}%`}</div>
               </div>
               <p className="mt-4 text-sm text-slate-700">{report.summary}</p>
 
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {Object.entries(report.rubric_scores || {}).map(([k, v]) => (
+                {!report.summary?.startsWith("Practice only —") && Object.entries(report.rubric_scores || {}).map(([k, v]) => (
                   v !== null && (
                     <div key={k} className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                       <div className="text-xs text-slate-500 capitalize">{k.replace(/([A-Z])/g, " $1")}</div>

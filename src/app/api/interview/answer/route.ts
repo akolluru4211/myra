@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
+import { PRACTICE_MODEL } from "@/lib/interview/practice-fallback";
 import { rateLimit } from "@/lib/rate-limiter";
 import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
 import { isValidUuid, requireStudioAuth, sanitizeText, wrapUntrustedInput } from "@/lib/studio/studio-auth";
@@ -46,12 +47,6 @@ export async function POST(req: NextRequest) {
     const session = sessRows[0];
     if (!session) return NextResponse.json({ success: false, error: "Session not found" }, { status: 404 });
 
-    await queryDb(
-      `INSERT INTO public.interview_transcripts (session_id, user_id, speaker, content, timestamp_ms)
-       VALUES ($1::uuid, $2::uuid, 'candidate', $3, $4)`,
-      [sessionId, auth.userId, answerText, Date.now()]
-    );
-
     const { data: evalData, model } = await runStudioAIJson<AnswerEval>({
       userId: auth.userId,
       module: "interview",
@@ -72,9 +67,19 @@ ${wrapUntrustedInput("candidate_answer", answerText, 8000)}
 Is Follow-Up: ${isFollowUp}`,
       temperature: 0.3,
       maxTokens: 900,
+    }).catch((error: unknown) => {
+      if (!(error instanceof StudioAIUnavailableError)) throw error;
+      return {
+        model: PRACTICE_MODEL,
+        data: {
+          score: null, strengths: [], improvements: ["Check that you explained your own action, the trade-off, and the outcome."],
+          shouldFollowUp: false, followUpReason: "",
+          briefReaction: "Answer saved. Use the practice checklist to review it while AI scoring is unavailable.",
+        },
+      };
     });
 
-    const clampedScore = Math.min(100, Math.max(0, Math.round(Number(evalData.score) || 0)));
+    const clampedScore = evalData.score === null ? null : Math.min(100, Math.max(0, Math.round(Number(evalData.score) || 0)));
 
     const { rows: ansRows } = await queryDb(
       `INSERT INTO public.interview_answers
@@ -92,6 +97,12 @@ Is Follow-Up: ${isFollowUp}`,
         JSON.stringify({ ...evalData, model }),
         clampedScore,
       ]
+    );
+
+    await queryDb(
+      `INSERT INTO public.interview_transcripts (session_id, user_id, speaker, content, timestamp_ms)
+       VALUES ($1::uuid, $2::uuid, 'candidate', $3, $4)`,
+      [sessionId, auth.userId, answerText, Date.now()]
     );
 
     return NextResponse.json({

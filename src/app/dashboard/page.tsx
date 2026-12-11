@@ -65,6 +65,8 @@ export default function DashboardPage() {
 
   const [loadingTask, setLoadingTask] = useState<boolean>(true);
   const [taskError, setTaskError] = useState<string | null>(null);
+  const [dashboardGoal, setDashboardGoal] = useState<"build" | "learn" | "apply" | null>(null);
+  const [courseStep, setCourseStep] = useState<{ label: string; href: string; detail: string } | null>(null);
   const [activeProject, setActiveProject] = useState<{
     id: string;
     name: string;
@@ -95,7 +97,18 @@ export default function DashboardPage() {
         Promise.all([
           fetch("/api/edbuild/groups").then((r) => (r.ok ? r.json() : null)).catch(() => null),
           fetch(`/api/career/evidence?userId=${user.uid}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([edbuildData, evidenceData]) => {
+          fetch("/api/edlearn/catalog").then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch("/api/career/applications").then(r => r.ok ? r.json() : null).catch(() => null),
+        ]).then(([edbuildData, evidenceData, catalog, applications]) => {
+          const course = catalog?.progressAvailable && Array.isArray(catalog.courses)
+            ? catalog.courses.find((item: { progress: { completedLessons: number; totalLessons: number; currentLessonId?: string } }) =>
+              item.progress.completedLessons > 0 && item.progress.completedLessons < item.progress.totalLessons && item.progress.currentLessonId)
+            : null;
+          setCourseStep(course ? {
+            label: "Continue lesson",
+            href: "/learn/" + encodeURIComponent(course.slug) + "/" + encodeURIComponent(course.progress.currentLessonId),
+            detail: course.title,
+          } : null);
           if (edbuildData?.success && Array.isArray(edbuildData.myGroups) && edbuildData.myGroups.length > 0) {
             const g = edbuildData.myGroups.find((group: { status: string }) => group.status !== "APPROVED") || edbuildData.myGroups[0];
             const milestones = Array.isArray(g.milestones) ? g.milestones : [];
@@ -105,7 +118,7 @@ export default function DashboardPage() {
               id: g.id,
               name: g.name,
               status: g.status,
-              nextMilestone: nextMs ? nextMs.title : g.status === "PENDING_REVIEW" ? "Awaiting Mentor Review" : g.status === "APPROVED" ? "Completed & Approved" : "Submit Repository & Demo",
+              nextMilestone: g.status === "REJECTED" ? "Address reviewer feedback and resubmit" : nextMs ? nextMs.title : g.status === "PENDING_REVIEW" ? "Awaiting Mentor Review" : g.status === "APPROVED" ? "Completed & Approved" : "Submit Repository & Demo",
               completedMilestones: doneCount,
               totalMilestones: milestones.length,
             });
@@ -114,7 +127,20 @@ export default function DashboardPage() {
           }
 
           const evCount = Array.isArray(evidenceData?.evidence) ? evidenceData.evidence.length : 0;
-          if (evCount === 0) {
+          const datedActions = Array.isArray(applications?.applications)
+            ? applications.applications.filter((item: { status?: string; next_action_date?: string }) =>
+                item.next_action_date && Number.isFinite(Date.parse(item.next_action_date)) &&
+                !["accepted", "offer", "rejected", "withdrawn", "closed"].includes(item.status || ""))
+              .sort((a: { next_action_date: string }, b: { next_action_date: string }) => Date.parse(a.next_action_date) - Date.parse(b.next_action_date))
+            : [];
+          if (datedActions[0]) {
+            const next = datedActions[0];
+            setApplyNextStep({
+              label: next.next_action_label || "Follow up on application",
+              href: "/career/applications",
+              detail: [next.job_title, next.company_name, String(next.next_action_date).slice(0, 10)].filter(Boolean).join(" · "),
+            });
+          } else if (evCount === 0) {
             setApplyNextStep({
               label: "Add Project Evidence",
               href: "/career/evidence",
@@ -256,6 +282,11 @@ export default function DashboardPage() {
     resolveNextActivity();
   }, [user?.uid]);
 
+  useEffect(() => {
+    const saved = user?.uid ? localStorage.getItem("edworld_dashboard_goal_" + user.uid) : null;
+    setDashboardGoal(saved === "build" || saved === "learn" || saved === "apply" ? saved : null);
+  }, [user?.uid]);
+
   const handleOpenMyra = () => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("open-myra-copilot"));
@@ -269,8 +300,35 @@ export default function DashboardPage() {
   const cgpaBadge = rawCgpa ? `${rawCgpa} CGPA` : null;
   const isOnboardingDone = localData.completed === true || profile?.onboarding_completed === true;
 
+  const currentGoal = dashboardGoal ?? (activeProject && activeProject.status !== "APPROVED" ? "build" : "learn");
+  const nextStep = currentGoal === "build"
+    ? activeProject && activeProject.status !== "APPROVED"
+      ? { label: "Open project", href: "/edbuild/" + activeProject.id, detail: activeProject.name + " · " + (activeProject.nextMilestone || "Review milestones") }
+      : { label: "Choose a project brief", href: "/edbuild/teams", detail: "Find a brief and start or join a team." }
+    : currentGoal === "apply" ? applyNextStep : courseStep ?? (nextTask && nextTask.source !== "empty"
+      ? { label: nextTask.actionLabel, href: nextTask.actionHref, detail: nextTask.title }
+      : { label: "Browse courses", href: "/learn", detail: "Choose a course to start learning." });
+
   return (
     <AuthGuard>
+      <section aria-label="Recommended next step" className="mb-5 grid gap-3 border-b border-line pb-4 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="min-w-0">
+          <label htmlFor="dashboard-goal" className="block text-xs font-semibold text-ink-muted">Current goal</label>
+          <select id="dashboard-goal" value={currentGoal} onChange={event => {
+            const goal = event.currentTarget.value as "build" | "learn" | "apply";
+            setDashboardGoal(goal);
+            if (user?.uid) localStorage.setItem("edworld_dashboard_goal_" + user.uid, goal);
+          }} className="mt-1 min-h-10 w-full rounded-lg border border-line px-3 sm:w-auto">
+            <option value="build">Build a project</option>
+            <option value="learn">Learn a skill</option>
+            <option value="apply">Prepare to apply</option>
+          </select>
+          <p className="mt-2 break-words text-sm text-foreground">{nextStep.detail}</p>
+        </div>
+        <Link href={nextStep.href} className="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
+          {nextStep.label}<ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </section>
       {/* MOBILE-ONLY VIEW: Growth Analytics + QR Networking Scanner */}
       <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
         <div className="flex items-center justify-between gap-3 pt-1">

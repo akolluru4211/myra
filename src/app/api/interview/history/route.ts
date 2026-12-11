@@ -16,7 +16,8 @@ export async function GET(req: NextRequest) {
     const [sessionsRes, statsRes, roadmapsRes] = await Promise.all([
       queryDb(
         `SELECT s.id, s.category, s.target_role, s.experience_level, s.mode, s.duration_minutes,
-                s.persona, s.status, s.overall_score, s.created_at, s.completed_at,
+                s.persona, s.status, CASE WHEN s.metrics @> '{"practice_unscored":true}'::jsonb THEN NULL ELSE s.overall_score END AS overall_score,
+                s.created_at, s.completed_at,
                 (SELECT count(*)::int FROM public.interview_answers a WHERE a.session_id = s.id) AS answer_count
          FROM public.interview_sessions s
          WHERE s.user_id = $1::uuid
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
         `SELECT
            count(*)::int AS total_sessions,
            count(*) FILTER (WHERE status = 'completed')::int AS completed_sessions,
-           COALESCE(ROUND(AVG(overall_score) FILTER (WHERE overall_score IS NOT NULL), 1), 0) AS avg_score
+           COALESCE(ROUND(AVG(overall_score) FILTER (WHERE status = 'completed' AND NOT COALESCE(metrics @> '{"practice_unscored":true}'::jsonb, false)), 1), 0) AS avg_score
          FROM public.interview_sessions
          WHERE user_id = $1::uuid`,
         [auth.userId]

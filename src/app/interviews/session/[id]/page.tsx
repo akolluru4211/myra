@@ -51,7 +51,8 @@ function InterviewSessionRoomContent() {
   const [currentQuestion, setCurrentQuestion] = useState<QuestionData | null>(null);
   const [transcript, setTranscript] = useState<{ speaker: string; content: string }[]>([]);
   const [answerText, setAnswerText] = useState("");
-  const [lastFeedback, setLastFeedback] = useState<{ score: number; briefReaction: string; shouldFollowUp: boolean } | null>(null);
+  const [curatedQuestion, setCuratedQuestion] = useState(false);
+  const [lastFeedback, setLastFeedback] = useState<{ score: number | null; briefReaction: string; shouldFollowUp: boolean } | null>(null);
 
   // Coding workspace state
   const [language, setLanguage] = useState("python");
@@ -138,7 +139,8 @@ function InterviewSessionRoomContent() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to generate question");
       setCurrentQuestion(json.question);
-      setTranscript((prev) => [...prev, { speaker: "ai_interviewer", content: json.question.text }]);
+      setCuratedQuestion(json.model === "curated-practice");
+      if (!json.alreadyGenerated) setTranscript((prev) => [...prev, { speaker: "ai_interviewer", content: json.question.text }]);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Could not generate question");
     } finally {
@@ -373,10 +375,12 @@ function InterviewSessionRoomContent() {
                 </div>
               </form>
 
+              {curatedQuestion && <p role="status" className="text-xs text-ink-muted">Curated practice question</p>}
               {lastFeedback && (
                 <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm">
-                  <div className="font-bold text-emerald-900">Instant Feedback · Score: {lastFeedback.score}% (Practice)</div>
+                  <div className="font-bold text-emerald-900">{lastFeedback.score === null ? "Practice checklist · Unscored" : `Instant feedback · Score: ${lastFeedback.score}%`}</div>
                   <p className="text-slate-700 mt-1">{lastFeedback.briefReaction}</p>
+                  {lastFeedback.score === null && <p className="mt-1">Describe your action, one trade-off, and the result you observed.</p>}
                 </div>
               )}
             </div>

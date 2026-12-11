@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
+import { getPracticeQuestion, PRACTICE_MODEL } from "@/lib/interview/practice-fallback";
 import { rateLimit } from "@/lib/rate-limiter";
 import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
 import { isValidUuid, requireStudioAuth, wrapUntrustedInput } from "@/lib/studio/studio-auth";
@@ -60,7 +61,13 @@ export async function POST(req: NextRequest) {
       [sessionId]
     );
 
-    const nextIndex = prevAnswers.length;
+    const previousQuestions = Array.isArray(session.questions) ? session.questions : [];
+    const nextIndex = previousQuestions.length;
+    const existingQuestion = previousQuestions.at(-1);
+    if (existingQuestion && !prevAnswers.some(answer => answer.question_index === existingQuestion.index) &&
+        session.mode !== "coding") {
+      return NextResponse.json({ success: true, question: existingQuestion, model: existingQuestion.modelUsed, alreadyGenerated: true });
+    }
     const avgPrevScore = prevAnswers.length
       ? prevAnswers.reduce((s, a) => s + Number(a.score ?? 70), 0) / prevAnswers.length
       : null;
@@ -98,7 +105,13 @@ ${prevAnswers.length ? wrapUntrustedInput("previous_qa", JSON.stringify(prevAnsw
       prompt,
       temperature: 0.5,
       maxTokens: 1200,
+    }).catch((error: unknown) => {
+      if (!(error instanceof StudioAIUnavailableError)) throw error;
+      const practice = getPracticeQuestion(session.category, session.job_description || "", previousQuestions.map((question: { text: string }) => question.text), session.mode);
+      return { data: practice, model: PRACTICE_MODEL };
     });
+
+    if (!data) return NextResponse.json({ error: "You’ve completed the available practice questions. End the session to review your answers." }, { status: 409 });
 
     const newQ = {
       index: nextIndex,
@@ -107,7 +120,7 @@ ${prevAnswers.length ? wrapUntrustedInput("previous_qa", JSON.stringify(prevAnsw
       difficultyLevel: data.difficultyLevel ?? session.difficulty_level,
       focusArea: data.focusArea || session.target_role,
       keyPoints: Array.isArray(data.keyPoints) ? data.keyPoints : [],
-      codingPrompt: data.codingPrompt || null,
+      codingPrompt: "codingPrompt" in data ? data.codingPrompt || null : null,
       modelUsed: model,
     };
 

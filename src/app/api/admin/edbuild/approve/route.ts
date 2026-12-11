@@ -58,7 +58,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Missing groupId" }, { status: 400 });
     }
 
-    const normalizedFeedback = (reviewerFeedback || adminNotes || "").trim() || null;
+    const rawFeedback = typeof reviewerFeedback === "string" ? reviewerFeedback : adminNotes;
+    const normalizedFeedback = typeof rawFeedback === "string" ? rawFeedback.trim().slice(0, 4000) || null : null;
     const normalizedChecks = reviewChecks && typeof reviewChecks === "object"
       ? {
           demo_works: Boolean(reviewChecks.demo_works),
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
 
       // 1. Fetch group
       const groupRes = await client.query(
-        `SELECT * FROM public.edbuild_groups WHERE id = $1::uuid LIMIT 1;`,
+        `SELECT * FROM public.edbuild_groups WHERE id = $1::uuid FOR UPDATE;`,
         [groupId]
       );
 
@@ -86,10 +87,34 @@ export async function POST(req: NextRequest) {
       }
 
       const group = groupRes.rows[0];
+      const expectedStatus = decision === "reject" ? "REJECTED" : decision === "accept" ? "APPROVED" : null;
+      if (expectedStatus === group.status) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ success: true, status: group.status, alreadyReviewed: true });
+      }
+      if (!["review", "reject", "accept"].includes(decision) || group.status !== "PENDING_REVIEW") {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ success: false, error: "Only pending submissions can be reviewed." }, { status: 409 });
+      }
 
       const reviewerUuid = clearance.reviewerId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clearance.reviewerId)
         ? clearance.reviewerId
         : null;
+
+      const feedback = normalizedFeedback || (decision === "reject" ? "Submission requires revision." : decision === "accept" ? "Approved by EdWorld Reviewer" : null);
+      if (decision === "review" && group.reviewed_at &&
+        (!group.submitted_at || new Date(group.reviewed_at) >= new Date(group.submitted_at)) &&
+        (!normalizedFeedback || normalizedFeedback === group.reviewer_feedback) &&
+        (!normalizedChecks || Object.entries(normalizedChecks).every(([key, value]) => group.review_checks?.[key] === value))) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ success: true, status: group.status, reviewed: true, alreadyReviewed: true });
+      }
+
+      const event = decision === "reject" ? "revision_requested" : decision === "accept" ? "approved" : "reviewed";
+      await client.query(
+        "INSERT INTO public.edbuild_review_history (group_id, event, feedback) VALUES ($1::uuid, $2, $3)",
+        [groupId, event, feedback]
+      );
 
       if (decision === "review") {
         await client.query(
@@ -98,6 +123,7 @@ export async function POST(req: NextRequest) {
                reviewer_feedback = COALESCE($2, reviewer_feedback),
                reviewed_by = COALESCE($3::uuid, reviewed_by),
                reviewed_at = NOW(),
+
                updated_at = NOW()
            WHERE id = $4::uuid;`,
           [normalizedChecks ? JSON.stringify(normalizedChecks) : null, normalizedFeedback, reviewerUuid, groupId]
@@ -118,19 +144,18 @@ export async function POST(req: NextRequest) {
 
       if (decision === "reject") {
         await client.query(
-          `UPDATE public.edbuild_groups 
+          `UPDATE public.edbuild_groups
            SET status = 'REJECTED',
-               submission_notes = $1,
+               reviewer_feedback = COALESCE($1, reviewer_feedback),
                review_checks = COALESCE($2::jsonb, review_checks),
-               reviewer_feedback = COALESCE($3, reviewer_feedback),
-               reviewed_by = COALESCE($4::uuid, reviewed_by),
+               submission_notes = CASE WHEN submission_notes LIKE 'Admin Feedback:%' THEN NULL ELSE submission_notes END,
+               reviewed_by = COALESCE($3::uuid, reviewed_by),
                reviewed_at = NOW(),
-               updated_at = NOW() 
-           WHERE id = $5::uuid;`,
+               updated_at = NOW()
+           WHERE id = $4::uuid;`,
           [
-            adminNotes ? `Admin Feedback: ${adminNotes}` : "Submission requires revision.",
+            normalizedFeedback || "Submission requires revision.",
             normalizedChecks ? JSON.stringify(normalizedChecks) : null,
-            normalizedFeedback,
             reviewerUuid,
             groupId,
           ]
@@ -162,14 +187,14 @@ export async function POST(req: NextRequest) {
 
       // 2. Decision is ACCEPT: Mark status = APPROVED & save structured review checks
       await client.query(
-        `UPDATE public.edbuild_groups 
+        `UPDATE public.edbuild_groups
          SET status = 'APPROVED',
              approved_at = NOW(),
              review_checks = COALESCE($1::jsonb, review_checks),
              reviewer_feedback = COALESCE($2, reviewer_feedback),
              reviewed_by = COALESCE($3::uuid, reviewed_by),
              reviewed_at = NOW(),
-             updated_at = NOW() 
+             updated_at = NOW()
          WHERE id = $4::uuid;`,
         [
           normalizedChecks ? JSON.stringify(normalizedChecks) : null,

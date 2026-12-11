@@ -96,6 +96,7 @@ interface GroupData {
   submission_repo_url?: string;
   submission_live_url?: string;
   submission_notes?: string;
+  review_history?: { event: string; at: string; feedback?: string; notes?: string }[];
   submitted_at?: string;
 }
 
@@ -339,7 +340,7 @@ export default function EdBuildWorkspacePage() {
         setMyEvidence(data.myEvidence || null);
         if (data.group.submission_repo_url) setRepoUrl((prev) => prev || data.group.submission_repo_url);
         if (data.group.submission_live_url) setLiveUrl((prev) => prev || data.group.submission_live_url);
-        if (data.group.submission_notes) setNotes((prev) => prev || data.group.submission_notes);
+        if (data.group.submission_notes && !data.group.submission_notes.startsWith("Admin Feedback:")) setNotes((prev) => prev || data.group.submission_notes);
         if (user?.uid && Array.isArray(data.members)) {
           const me = data.members.find((m: GroupMember) => m.user_id === user.uid);
           if (me?.individual_contribution && !myContribution) {
@@ -1277,15 +1278,7 @@ export default function EdBuildWorkspacePage() {
                         Demo: {group.submission_live_url}
                       </a>
                     )}
-                    {isMember && (
-                      <button
-                        type="button"
-                        onClick={() => setGroup((prev) => (prev ? { ...prev, status: "IN_PROGRESS" } : prev))}
-                        className="mt-2 text-[11px] font-bold text-amber-200 underline cursor-pointer"
-                      >
-                        Update / Fix Demo or Repo Link
-                      </button>
-                    )}
+
                   </div>
                 ) : isMember ? (
                   /* Team Member / Leader Submission Form (Draft Preserved) */
@@ -1294,6 +1287,13 @@ export default function EdBuildWorkspacePage() {
                       Submit your team&apos;s repository/artifact link and working demo link. Your draft is saved automatically if anything needs fixing.
                     </p>
 
+                    {group?.status === "REJECTED" && (
+                      <div className="rounded-lg border border-line bg-brand-50 p-3 text-sm">
+                        <p className="font-semibold text-brand">Revisions requested</p>
+                        <p className="mt-1 whitespace-pre-wrap break-words">{group.reviewer_feedback || "Review the notes below before resubmitting."}</p>
+                        <p className="mt-2 text-xs">Address the feedback, verify both links, and describe what changed in your summary.</p>
+                      </div>
+                    )}
                     {submitError && (
                       <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-200 flex items-start gap-2">
                         <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
@@ -1337,10 +1337,10 @@ export default function EdBuildWorkspacePage() {
 
                     <button
                       type="submit"
-                      disabled={isSubmittingProject || !repoUrl.trim()}
+                      disabled={isSubmittingProject || !repoUrl.trim() || !liveUrl.trim()}
                       className="w-full py-2 px-3 rounded-lg bg-white hover:bg-slate-200 text-slate-950 text-xs font-bold transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                     >
-                      {isSubmittingProject ? "Submitting for Review..." : "Submit Project for Review"}
+                      {isSubmittingProject ? "Submitting for Review..." : group?.status === "REJECTED" ? "Resubmit for review" : "Submit Project for Review"}
                     </button>
                   </form>
                 ) : (
@@ -1471,6 +1471,20 @@ export default function EdBuildWorkspacePage() {
                   </form>
 
                   {/* Verified Reviewer Feedback (shown ONLY when reviewer actually provided it) */}
+                  {!!group?.review_history?.length && (
+                    <details className="rounded-xl border border-line p-3 text-sm">
+                      <summary className="cursor-pointer font-semibold text-brand">Review history</summary>
+                      <ol className="mt-3 space-y-3">
+                        {group.review_history.map((entry, index) => (
+                          <li key={`${entry.at}-${index}`} className="border-t border-line pt-2">
+                            <p className="font-medium capitalize">{entry.event.replaceAll("_", " ")}</p>
+                            <time className="text-xs text-ink-muted" dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time>
+                            {(entry.feedback || entry.notes) && <p className="mt-1 whitespace-pre-wrap break-words text-xs">{entry.feedback || entry.notes}</p>}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
                   {(group?.reviewer_feedback || group?.review_checks) && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">

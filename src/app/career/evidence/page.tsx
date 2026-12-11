@@ -298,12 +298,10 @@ export default function CareerEvidencePage() {
                   )}
 
                   {(item.reviewer_feedback || item.review_checks) && (
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700 block">
-                        Reviewer Feedback
-                      </span>
+                    <div className="rounded-xl border border-line bg-brand-50 px-3 py-2.5">
+                      <p className="text-[11px] font-semibold text-brand">Reviewer feedback</p>
                       {item.reviewer_feedback && (
-                        <p className="text-xs text-emerald-900 line-clamp-2">{item.reviewer_feedback}</p>
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">{item.reviewer_feedback}</p>
                       )}
                     </div>
                   )}
@@ -402,7 +400,7 @@ export default function CareerEvidencePage() {
               {previewItem.reviewer_feedback && (
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Verified Reviewer Feedback</span>
-                  <p className="text-xs text-emerald-100">{previewItem.reviewer_feedback}</p>
+                  <p className="whitespace-pre-wrap break-words text-xs text-foreground">{previewItem.reviewer_feedback}</p>
                 </div>
               )}
               <div className="flex items-center justify-end gap-2 pt-2">

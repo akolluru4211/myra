@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
         )
       : null;
 
+    const unscoredPractice = answers.length > 0 && !scoredAnswers.length && codingAccuracy === null;
     let reportPayload = {
       overallScore: codingAccuracy !== null && scoredAnswers.length === 0 ? codingAccuracy : avgAnswerScore,
       rubricScores: {
@@ -71,12 +72,13 @@ export async function POST(req: NextRequest) {
         .slice(0, 5),
       recommendedResources: [] as { title: string; topic: string }[],
       summary:
+        unscoredPractice ? `Practice only — ${answers.length} answers saved without AI scoring.` :
         answers.length === 0 && codeSubs.length === 0
           ? "Session ended before any answers or code submissions were recorded."
           : `Completed ${answers.length} Q&A responses and ${codeSubs.length} code submissions.`,
     };
 
-    if (answers.length > 0) {
+    if (answers.length > 0 && !unscoredPractice) {
       try {
         const { data } = await runStudioAIJson<typeof reportPayload>({
           userId: auth.userId,
@@ -134,9 +136,10 @@ export async function POST(req: NextRequest) {
 
     await queryDb(
       `UPDATE public.interview_sessions
-       SET status = 'completed', overall_score = $1, completed_at = NOW(), updated_at = NOW()
+       SET status = 'completed', overall_score = $1, completed_at = NOW(), updated_at = NOW(),
+           metrics = COALESCE(metrics, '{}'::jsonb) || jsonb_build_object('practice_unscored', $3::boolean)
        WHERE id = $2::uuid`,
-      [reportPayload.overallScore, sessionId]
+      [reportPayload.overallScore, sessionId, unscoredPractice]
     );
 
     return NextResponse.json({ success: true, report: repRows[0] });

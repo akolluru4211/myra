@@ -1392,6 +1392,32 @@ body :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="
 body :is(input, textarea)::placeholder { color: var(--text-muted); }
 body :focus-visible { outline-color: var(--brand); }
 
+/* Older screens still reference literal colors. Keep their contrast tied to the page theme. */
+body :is([class~="text-[#13141B]"], [class~="text-[#181920]"],
+  [class~="text-[#0F172A]"], [class~="text-[#0f172a]"]) {
+  color: var(--theme-copy) !important;
+}
+
+body :is([class~="text-[#5E6573]"], [class~="text-[#6B7280]"],
+  [class~="text-[#767E94]"], [class~="text-[#8E95A5]"]) {
+  color: var(--text-muted) !important;
+}
+
+body :is([class~="text-[#3D3BF3]"], [class~="text-[#5C59E8]"],
+  [class~="text-[#5856FF]"], [class~="text-[#5C38FF]"], [class~="text-[#D7FC51]"],
+  [class~="text-[#00C48C]"], [class~="text-[#1E40AF]"], [class~="text-[#FF6B00]"]) {
+  color: var(--theme-heading) !important;
+}
+
+body :is([class~="border-[#E5E7EB]"], [class~="border-[#E8ECF2]"],
+  [class~="border-[#EBECEF]"], [class~="border-[#13141B]"], [class~="border-[#2563EB]"]) {
+  border-color: var(--border);
+}
+
+body :is([class~="bg-[#E8F8F0]"], [class*="bg-[#EDE8FD]/"]) {
+  background-color: var(--brand-wash);
+}
+
 html body ::selection {
   background: var(--brand);
   color: var(--brand-ink);

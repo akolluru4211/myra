@@ -108,9 +108,14 @@ export async function GET(
       });
 
       // Redact private reviewer feedback for non-members/non-reviewers
-      const sanitizedGroup = isMember || isReviewer
-        ? group
-        : { ...group, reviewer_feedback: null, review_checks: null };
+      const canReadReview = isMember || isReviewer;
+      const reviewHistory = canReadReview ? await client.query(
+        "SELECT event, at, feedback, notes FROM public.edbuild_review_history WHERE group_id = $1::uuid ORDER BY at DESC, id DESC LIMIT 50",
+        [groupId]
+      ) : null;
+      const sanitizedGroup = canReadReview
+        ? { ...group, review_history: reviewHistory?.rows ?? [] }
+        : { ...group, reviewer_feedback: null, review_checks: null, review_history: [] };
 
       // 3. Fetch messages
       const messagesRes = await client.query(
@@ -138,7 +143,7 @@ export async function GET(
         success: true,
         group: sanitizedGroup,
         members: sanitizedMembers,
-        messages: messagesRes.rows,
+        messages: isMember || isReviewer ? messagesRes.rows : messagesRes.rows.filter((message) => message.message_type !== "system"),
         certificates: certsRes.rows,
         myEvidence,
       });

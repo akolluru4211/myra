@@ -50,8 +50,9 @@ export async function POST(
     }
 
     const userId = authUserId;
-    const repoUrl = (submission_repo_url || "").trim();
-    const demoUrl = (submission_live_url || "").trim();
+    const repoUrl = typeof submission_repo_url === "string" ? submission_repo_url.trim() : "";
+    const demoUrl = typeof submission_live_url === "string" ? submission_live_url.trim() : "";
+    const notes = typeof submission_notes === "string" ? submission_notes.trim().slice(0, 4000) : "";
 
     if (!repoUrl || !isValidHttpUrl(repoUrl)) {
       return NextResponse.json(
@@ -69,7 +70,7 @@ export async function POST(
         {
           success: false,
           code: "INVALID_DEMO_URL",
-          error: "Your demo link looks invalid. Enter a full https:// URL (or clear it to fix later) — your draft has been preserved.",
+          error: "Your demo link looks invalid. Enter a full https:// URL — your draft has been preserved.",
         },
         { status: 400 }
       );
@@ -129,15 +130,20 @@ export async function POST(
              submission_repo_url = $1,
              submission_live_url = $2,
              submission_notes = $3,
-             submitted_at = COALESCE(submitted_at, NOW()),
+             submitted_at = NOW(),
              updated_at = NOW()
          WHERE id = $4::uuid;`,
         [
           repoUrl,
           demoUrl || null,
-          (submission_notes || "").trim() || null,
+          notes || null,
           groupId,
         ]
+      );
+
+      await client.query(
+        "INSERT INTO public.edbuild_review_history (group_id, event, notes) VALUES ($1::uuid, $2, $3)",
+        [groupId, group.status === "REJECTED" ? "resubmitted" : "submitted", notes || null]
       );
 
       // 3. Only post system message once on initial submission (prevents duplicate messages on retry)
@@ -167,9 +173,9 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        alreadySubmitted: wasAlreadySubmitted,
+        alreadySubmitted: false,
         message: wasAlreadySubmitted
-          ? "Submission links updated without creating duplicate records."
+          ? "Revised project submitted for review."
           : "Project successfully submitted for review!",
       });
     } catch (e: any) {

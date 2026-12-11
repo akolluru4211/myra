@@ -46,6 +46,7 @@ interface EdbuildGroup {
   submission_link?: string;
   submission_demo_url?: string;
   submission_notes?: string;
+  reviewer_feedback?: string | null;
   submitted_at?: string;
   created_at: string;
   members: Member[];
@@ -686,7 +687,7 @@ export default function AdminEdbuildPage() {
                 </div>
 
                 {/* Submission Links & Notes */}
-                {(group.submission_link || group.submission_demo_url || group.submission_notes) && (
+                {(group.submission_link || group.submission_demo_url || group.submission_notes || group.reviewer_feedback) && (
                   <div className="p-3.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] space-y-2">
                     <div className="flex items-center gap-4 flex-wrap">
                       {group.submission_link && (
@@ -723,7 +724,13 @@ export default function AdminEdbuildPage() {
                       )}
                     </div>
 
-                    {group.submission_notes && (
+                    {group.reviewer_feedback && (
+                      <div className="rounded-lg border border-line bg-brand-50 p-3 text-xs">
+                        <p className="font-semibold text-brand">Reviewer feedback</p>
+                        <p className="mt-1 whitespace-pre-wrap break-words">{group.reviewer_feedback}</p>
+                      </div>
+                    )}
+                    {group.submission_notes && !group.submission_notes.startsWith("Admin Feedback:") && (
                       <div className="text-xs text-[#111827] pt-1 border-t border-[#E5E7EB]/60">
                         <span className="font-semibold text-[#6B7280] block text-[11px] uppercase tracking-wider mb-0.5">
                           Student Submission Notes:
