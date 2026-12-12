@@ -27,6 +27,8 @@ import {
 import Input from "@/components/ui/Input";
 import AuthGuard from "@/components/auth/AuthGuard";
 
+const listingsPerPage = 24;
+
 export default function JobBoardPage({ internshipsOnly = false }: { internshipsOnly?: boolean }) {
   const { user, profile, isEmployer } = useAuth();
   const [approvedJobs, setApprovedJobs] = useState<JobListing[]>([]);
@@ -72,6 +74,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   const [databaseUnavailable, setDatabaseUnavailable] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
 
   // 1. Load active resume content for match calibration
   useEffect(() => {
@@ -222,6 +225,15 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
         return dateB - dateA;
       });
   }, [scoredJobs, searchTerm, selectedType, selectedCategory, selectedSource, minMatchThreshold, sortByMatch, isAdult, internshipsOnly]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredJobs.length / listingsPerPage));
+  const currentPage = Math.min(page, pageCount);
+  const firstListing = (currentPage - 1) * listingsPerPage;
+  const visibleJobs = filteredJobs.slice(firstListing, firstListing + listingsPerPage);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, selectedType, selectedCategory, selectedSource, minMatchThreshold, sortByMatch, internshipsOnly]);
 
   // Helper for source badge UI
   const renderSourceBadge = (job: JobListing) => {
@@ -497,7 +509,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
             </div>
           ) : filteredJobs.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
-              {filteredJobs.map((job) => {
+              {visibleJobs.map((job) => {
                 const score = job.matchScore || 70;
                 const matchAnalysis = job.matchAnalysis;
 
@@ -616,7 +628,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                             </span>
                           </a>
                         )}
-                        {!job.id.startsWith("greenhouse-") && <Link
+                        {!job.id.startsWith("greenhouse-") && !job.id.startsWith("unstop-") && <Link
                           href={`/jobs/${job.id}`}
                           className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20 cursor-pointer"
                         >
@@ -652,6 +664,13 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                 Clear filters
               </button>
             </div>
+          )}
+          {pageCount > 1 && (
+            <nav aria-label="Listing pages" className="flex flex-wrap items-center justify-center gap-3 py-5 text-sm">
+              <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
+              <span aria-live="polite">Page {currentPage} of {pageCount}</span>
+              <button type="button" className="min-h-11 px-3 disabled:opacity-40" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button>
+            </nav>
           )}
         </div>
       </AuthGuard>
