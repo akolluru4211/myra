@@ -61,6 +61,7 @@ export class UniversalAI {
       : undefined;
 
     const compatibleProviders = [
+      { label: "OpenAI", key: process.env.OPENAI_API_KEY?.trim(), url: "https://api.openai.com/v1/chat/completions", model: process.env.OPENAI_MODEL || "gpt-4o-mini" },
       { label: "Vercel AI Gateway", key: options.gatewayToken, url: "https://ai-gateway.vercel.sh/v1/chat/completions", model: process.env.AI_GATEWAY_MODEL || "openai/gpt-4.1-mini" },
       { label: "OpenRouter", key: process.env.OPENROUTER_API_KEY?.trim(), url: "https://openrouter.ai/api/v1/chat/completions", model: process.env.OPENROUTER_MODEL || "openai/gpt-4.1-mini" },
     ];
@@ -152,43 +153,6 @@ export class UniversalAI {
         }
       } catch (err) {
         console.warn("[Gemini AI Completion Fallback Triggered]", err instanceof Error ? err.name : "request failed");
-      }
-    }
-
-    // 3. Try OpenAI
-    const openaiKey = process.env.OPENAI_API_KEY;
-    if (openaiKey && openaiKey.trim().length > 0) {
-      try {
-        const openaiModel = process.env.OPENAI_MODEL || "gpt-4o-mini";
-        const messages: Array<{ role: "system" | "user"; content: string }> = [];
-        if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
-        messages.push({ role: "user", content: prompt });
-
-        const res = await fetch("https://api.openai.com/v1/chat/completions", {
-          method: "POST",
-          signal: providerSignal(),
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${openaiKey.trim()}`,
-          },
-          body: JSON.stringify({
-            model: openaiModel,
-            temperature,
-            max_tokens: maxTokens,
-            messages,
-            response_format: responseFormat === "json" ? { type: "json_object" } : undefined,
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          const text = data.choices?.[0]?.message?.content || "";
-          if (text) {
-            return { text, model: `OpenAI (${openaiModel})` };
-          }
-        }
-      } catch (err) {
-        console.warn("[OpenAI Completion Fallback Triggered]", err instanceof Error ? err.name : "request failed");
       }
     }
 
