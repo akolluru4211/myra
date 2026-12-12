@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { JobListing, JobType, JobSourceType, ResumeContent } from "@/lib/types";
+import { getOpenUnstopRoles } from "@/lib/data/opportunities";
 import { supabase } from "@/lib/supabase";
 import { calculateJobMatch, JobMatchAnalysis } from "@/lib/services/job-match-scorer";
 import { 
@@ -28,7 +29,35 @@ import AuthGuard from "@/components/auth/AuthGuard";
 
 export default function JobBoardPage({ internshipsOnly = false }: { internshipsOnly?: boolean }) {
   const { user, profile, isEmployer } = useAuth();
-  const [jobs, setJobs] = useState<JobListing[]>([]);
+  const [approvedJobs, setApprovedJobs] = useState<JobListing[]>([]);
+  const [liveJobs, setLiveJobs] = useState<JobListing[]>([]);
+  const studentId = user?.uid;
+  const jobs = useMemo(() => {
+    const curated: JobListing[] = getOpenUnstopRoles().map((role) => ({
+      id: role.id,
+      title: role.title,
+      company: role.organization,
+      description: role.summary || "See the listing for application requirements.",
+      location: role.location,
+      type: role.employmentType === "internship" ? "internship" : "full-time",
+      skillsRequired: [],
+      postedBy: role.organization,
+      applicationDeadline: role.deadline,
+      createdAt: "",
+      isActive: true,
+      moderationStatus: "approved",
+      sourceType: "aggregated_api",
+      sourceName: role.source,
+      externalUrl: role.url,
+    }));
+    const seen = new Set<string>();
+    return [...approvedJobs, ...curated, ...liveJobs].filter((job) => {
+      const key = job.externalUrl || job.id;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [approvedJobs, liveJobs]);
   const [activeResume, setActiveResume] = useState<ResumeContent | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState<string>("all");
@@ -36,7 +65,9 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [minMatchThreshold, setMinMatchThreshold] = useState<number>(0);
   const [sortByMatch, setSortByMatch] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+  const [approvedLoading, setApprovedLoading] = useState(true);
+  const [liveLoading, setLiveLoading] = useState(true);
+  const isLoading = approvedLoading || liveLoading;
   const [feedNotice, setFeedNotice] = useState("");
   const [databaseUnavailable, setDatabaseUnavailable] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -59,12 +90,14 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
 
   // Load live employer openings alongside approved EdWorld listings.
   useEffect(() => {
+    if (!studentId) return;
     let cancelled = false;
     const loadJobs = async () => {
-      setIsLoading(true);
+      setApprovedLoading(true);
+      setLiveLoading(true);
       setFeedNotice("");
       setDatabaseUnavailable(false);
-      const employerJobs = fetch("/api/jobs/employer-feeds", { signal: AbortSignal.timeout(12000) })
+      void fetch("/api/jobs/employer-feeds", { signal: AbortSignal.timeout(12000) })
         .then(async (response): Promise<JobListing[]> => {
           if (!response.ok) throw new Error("Employer feeds unavailable");
           const { jobs, unavailableEmployers } = await response.json();
@@ -76,6 +109,12 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
         .catch(() => {
           if (!cancelled) setFeedNotice("Live employer openings are temporarily unavailable.");
           return [];
+        })
+        .then((openings) => {
+          if (!cancelled) setLiveJobs(openings);
+        })
+        .finally(() => {
+          if (!cancelled) setLiveLoading(false);
         });
       try {
         const { data, error } = await supabase
@@ -112,27 +151,21 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
             isStale: j.is_stale ?? false,
             expiresAt: j.expires_at,
           }));
-          const live = await employerJobs;
-          if (cancelled) return;
-          const urls = new Set(live.map((job) => job.externalUrl));
-          setJobs([...live, ...mapped.filter((job) => !urls.has(job.externalUrl))]);
-          setIsLoading(false);
-          return;
+          if (!cancelled) setApprovedJobs(mapped);
+        } else if (!cancelled) {
+          setApprovedJobs([]);
         }
       } catch (err) {
         console.warn("Failed to load jobs from Supabase:", err);
         if (!cancelled) setDatabaseUnavailable(true);
+      } finally {
+        if (!cancelled) setApprovedLoading(false);
       }
-
-      const live = await employerJobs;
-      if (cancelled) return;
-      setJobs(live);
-      setIsLoading(false);
     };
 
     loadJobs();
     return () => { cancelled = true; };
-  }, [loadAttempt]);
+  }, [loadAttempt, studentId]);
 
   const isAdult = user ? user.ageBand === "18+" : true;
 
@@ -448,7 +481,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
               <button type="button" disabled={isLoading} onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="font-semibold text-blue-800 hover:underline disabled:opacity-50">Retry listings</button>
             </div>
           )}
-          {isLoading ? (
+          {isLoading && filteredJobs.length === 0 ? (
             <div role="status" aria-label="Loading listings" className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} aria-hidden="true" className="min-h-56 space-y-4 rounded-2xl border border-blue-100 bg-white p-4 motion-safe:animate-pulse sm:p-5">
