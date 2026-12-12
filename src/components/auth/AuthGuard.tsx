@@ -26,7 +26,8 @@ export default function AuthGuard({
 
     // 1. Not Authenticated
     if (requireAuth && !user) {
-      const redirectUrl = pathname ? `&redirectUrl=${encodeURIComponent(pathname)}` : "";
+      const currentPath = pathname && typeof window !== "undefined" ? pathname + window.location.search : "";
+      const redirectUrl = currentPath ? `&redirectUrl=${encodeURIComponent(currentPath)}` : "";
       return `/login?reauth=1${redirectUrl}`;
     }
 
@@ -65,8 +66,8 @@ export default function AuthGuard({
     return (
       <main className="grid min-h-[50vh] place-items-center p-6 text-center">
         <div>
-          <p role="alert" className="text-slate-700">We couldn’t verify your session. Try again in a moment.</p>
-          <button onClick={retrySessionCheck} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 font-medium text-white">
+          <p role="alert" className="text-[#f3d58e]">We couldn’t verify your session. Try again in a moment.</p>
+          <button onClick={retrySessionCheck} className="mt-4 rounded-lg min-h-11 bg-[#e7bf61] px-4 py-2 font-semibold text-[#151515]">
             Retry
           </button>
         </div>

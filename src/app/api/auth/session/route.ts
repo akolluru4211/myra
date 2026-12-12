@@ -11,41 +11,45 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ authenticated: false, error: "RATE_LIMIT_EXCEEDED" }, { status: 429 });
     }
 
-    const token = 
-      req.cookies.get("edworld_session")?.value ||
-      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
+    const explicitToken = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
       req.headers.get("x-session-token");
-
-    let valid = false;
+    const legacyToken = req.cookies.get("edworld_session")?.value;
+    let sessionUnavailable = false;
     let userId: string | undefined;
     let role: string | undefined;
 
-    if (token) {
-      const res = validateSession(token);
-      valid = res.valid;
-      userId = res.userId;
-      role = res.role;
+    // A browser session can refresh even when its copied access token has expired.
+    try {
+      const supabase = createServerSupabase();
+      const { data: { user }, error } = await supabase.auth.getUser();
+      userId = user?.id;
+      sessionUnavailable = Boolean(error && (
+        error.name === "AuthRetryableFetchError" || (error.status ?? 0) >= 500
+      ));
+      if (!userId && explicitToken && !explicitToken.startsWith("edw_") && explicitToken.split(".").length === 3) {
+        const result = await supabase.auth.getUser(explicitToken);
+        userId = result.data.user?.id;
+      }
+    } catch {
+      sessionUnavailable = true;
     }
 
-    // Fallback: Verify active Supabase SSR / OAuth JWT session if custom session token wasn't matched
-    if (!valid || !userId) {
-      try {
-        const supabaseServer = createServerSupabase();
-        const { data: { user: sbUser } } = await supabaseServer.auth.getUser(
-          token && token.includes(".") ? token : undefined
-        );
-        if (sbUser?.id) {
-          valid = true;
-          userId = sbUser.id;
-          role = undefined;
+    if (!userId) {
+      for (const token of [explicitToken, legacyToken]) {
+        if (!token) continue;
+        const session = validateSession(token);
+        if (session.valid && session.userId) {
+          userId = session.userId;
+          role = session.role;
+          break;
         }
-      } catch {
-        // Ignore SSR fallback error
       }
     }
 
-    if (!valid || !userId) {
-      return NextResponse.json({ authenticated: false }, { status: 401 });
+    if (!userId) {
+      return sessionUnavailable
+        ? NextResponse.json({ authenticated: false, error: "SESSION_UNAVAILABLE" }, { status: 503 })
+        : NextResponse.json({ authenticated: false }, { status: 401 });
     }
 
     const { rows: [profile] } = await queryDb("SELECT * FROM public.profiles WHERE id::text = $1", [userId]);

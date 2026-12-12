@@ -29,36 +29,36 @@ export async function resolveAuthenticatedUser(
   let role: string = "CLIENT";
   let authMethod: AuthenticatedServerUser["authMethod"] = "supabase_ssr";
 
-  const token =
-    req.cookies.get("edworld_session")?.value ||
-    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
+  const explicitToken = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
     req.headers.get("x-session-token");
+  const legacyToken = req.cookies.get("edworld_session")?.value;
 
-  // 1. Check Supabase SSR / OAuth session
+  // Refresh the browser session through its Supabase cookies before trying token-only auth.
   try {
     const supabaseServer = createServerSupabase();
-    const {
-      data: { user },
-    } = await supabaseServer.auth.getUser(
-      token && token.includes(".") && !token.startsWith("edw_tok_") ? token : undefined
-    );
+    let { data: { user } } = await supabaseServer.auth.getUser();
+    if (!user && explicitToken && !explicitToken.startsWith("edw_") && explicitToken.split(".").length === 3) {
+      ({ data: { user } } = await supabaseServer.auth.getUser(explicitToken));
+    }
     if (user?.id) {
       userId = user.id;
       email = user.email;
       role = (user.user_metadata?.role as string) || "CLIENT";
-      authMethod = "supabase_ssr";
     }
   } catch {
-    // Ignore SSR lookup errors and fall back to EdWorld token validation
+    // A separately verified EdWorld token can still authenticate the request.
   }
 
-  // 2. Fallback to EdWorld stateless / OTP / login token
-  if (!userId && token) {
-    const sess = validateSession(token);
-    if (sess.valid && sess.userId) {
-      userId = sess.userId;
-      role = sess.role || "CLIENT";
-      authMethod = "stateless_token";
+  if (!userId) {
+    for (const token of [explicitToken, legacyToken]) {
+      if (!token) continue;
+      const session = validateSession(token);
+      if (session.valid && session.userId) {
+        userId = session.userId;
+        role = session.role || "CLIENT";
+        authMethod = "stateless_token";
+        break;
+      }
     }
   }
 
