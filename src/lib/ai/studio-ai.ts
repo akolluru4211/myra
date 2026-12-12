@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { queryDb } from "@/lib/db-server";
 import { UniversalAI } from "@/lib/ai/universal-ai";
 
@@ -18,12 +19,14 @@ export class StudioAIUnavailableError extends Error {
   }
 }
 
-export function hasConfiguredAIProvider(): boolean {
+export function hasConfiguredAIProvider(gatewayToken?: string): boolean {
   const keys = [
     process.env.ANTHROPIC_API_KEY,
     process.env.GEMINI_API_KEY,
     process.env.OPENAI_API_KEY,
     process.env.OPENROUTER_API_KEY,
+    process.env.GOOGLE_API_KEY,
+    gatewayToken,
   ];
   return keys.some((k) => typeof k === "string" && k.trim().length > 0);
 }
@@ -82,11 +85,16 @@ export async function runStudioAIJson<T>(options: {
   prompt: string;
   temperature?: number;
   maxTokens?: number;
+  validate?: (data: unknown) => data is T;
 }): Promise<{ data: T; model: string }> {
   const start = Date.now();
   const inputTokens = estimateTokens(options.systemPrompt + options.prompt);
 
-  if (!hasConfiguredAIProvider()) {
+  const gatewayToken = process.env.AI_GATEWAY_API_KEY?.trim() ||
+    (process.env.VERCEL === "1" ? headers().get("x-vercel-oidc-token") : null) ||
+    process.env.VERCEL_OIDC_TOKEN?.trim() || undefined;
+
+  if (!hasConfiguredAIProvider(gatewayToken)) {
     await logAiUsage({
       userId: options.userId,
       module: options.module,
@@ -100,7 +108,7 @@ export async function runStudioAIJson<T>(options: {
       latencyMs: Date.now() - start,
     });
     throw new StudioAIUnavailableError(
-      "No AI provider key configured (GEMINI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, or OPENROUTER_API_KEY)."
+      "No direct AI provider or Vercel AI Gateway credential is configured."
     );
   }
 
@@ -114,7 +122,8 @@ export async function runStudioAIJson<T>(options: {
         maxTokens: options.maxTokens ?? 2000,
         responseFormat: "json",
         allowLocalFallback: false,
-        providerTimeoutMs: 25000,
+        providerTimeoutMs: 12000,
+        gatewayToken,
       });
 
       const cleaned = res.text
@@ -125,6 +134,7 @@ export async function runStudioAIJson<T>(options: {
         .trim();
 
       const parsed = JSON.parse(cleaned) as T;
+      if (options.validate && !options.validate(parsed)) throw new Error("AI response failed validation.");
       const outputTokens = estimateTokens(res.text);
 
       await logAiUsage({
@@ -158,7 +168,5 @@ export async function runStudioAIJson<T>(options: {
     latencyMs: Date.now() - start,
   });
 
-  throw new StudioAIUnavailableError(
-    lastError instanceof Error ? lastError.message : "AI provider request failed."
-  );
+  throw new StudioAIUnavailableError();
 }

@@ -13,6 +13,7 @@ export interface AICompletionOptions {
   responseFormat?: "json" | "text";
   allowLocalFallback?: boolean;
   providerTimeoutMs?: number;
+  gatewayToken?: string;
 }
 
 export interface InterviewQuestionItem {
@@ -59,6 +60,41 @@ export class UniversalAI {
       ? AbortSignal.timeout(options.providerTimeoutMs)
       : undefined;
 
+    const compatibleProviders = [
+      { label: "Vercel AI Gateway", key: options.gatewayToken, url: "https://ai-gateway.vercel.sh/v1/chat/completions", model: process.env.AI_GATEWAY_MODEL || "openai/gpt-4.1-mini" },
+      { label: "OpenRouter", key: process.env.OPENROUTER_API_KEY?.trim(), url: "https://openrouter.ai/api/v1/chat/completions", model: process.env.OPENROUTER_MODEL || "openai/gpt-4.1-mini" },
+    ];
+
+    for (const provider of compatibleProviders) {
+      if (!provider.key) continue;
+      try {
+        const response = await fetch(provider.url, {
+          method: "POST",
+          signal: providerSignal(),
+          headers: { Authorization: `Bearer ${provider.key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: provider.model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: prompt },
+            ],
+            temperature,
+            max_tokens: maxTokens,
+            response_format: responseFormat === "json" ? { type: "json_object" } : undefined,
+          }),
+        });
+        if (!response.ok) {
+          console.warn("[AI provider HTTP status]", provider.label, response.status);
+          continue;
+        }
+        const data = await response.json();
+        const text = data.choices?.[0]?.message?.content;
+        if (typeof text === "string" && text.trim()) return { text, model: `${provider.label} (${provider.model})` };
+      } catch {
+        console.warn("[AI provider request failed]", provider.label);
+      }
+    }
+
     // 1. Try Anthropic Claude AI
     const anthropicKey = process.env.ANTHROPIC_API_KEY;
     if (anthropicKey && anthropicKey.trim().length > 0) {
@@ -89,7 +125,7 @@ export class UniversalAI {
           }
         }
       } catch (err) {
-        console.warn("[Claude AI Completion Fallback Triggered]:", err);
+        console.warn("[Claude AI Completion Fallback Triggered]", err instanceof Error ? err.name : "request failed");
       }
     }
 
@@ -115,7 +151,7 @@ export class UniversalAI {
           return { text: response.text, model: `Gemini (${geminiModel})` };
         }
       } catch (err) {
-        console.warn("[Gemini AI Completion Fallback Triggered]:", err);
+        console.warn("[Gemini AI Completion Fallback Triggered]", err instanceof Error ? err.name : "request failed");
       }
     }
 
@@ -152,7 +188,7 @@ export class UniversalAI {
           }
         }
       } catch (err) {
-        console.warn("[OpenAI Completion Fallback Triggered]:", err);
+        console.warn("[OpenAI Completion Fallback Triggered]", err instanceof Error ? err.name : "request failed");
       }
     }
 

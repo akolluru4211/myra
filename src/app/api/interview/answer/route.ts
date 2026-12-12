@@ -16,6 +16,17 @@ interface AnswerEval {
   briefReaction: string;
 }
 
+function isAnswerEvaluation(value: unknown): value is AnswerEval {
+  if (!value || typeof value !== "object") return false;
+  const result = value as Partial<AnswerEval>;
+  return typeof result.score === "number" && Number.isFinite(result.score) &&
+    result.score >= 0 && result.score <= 100 &&
+    Array.isArray(result.strengths) && result.strengths.every(item => typeof item === "string") &&
+    Array.isArray(result.improvements) && result.improvements.every(item => typeof item === "string") &&
+    typeof result.shouldFollowUp === "boolean" && typeof result.followUpReason === "string" &&
+    typeof result.briefReaction === "string" && Boolean(result.briefReaction.trim());
+}
+
 export async function POST(req: NextRequest) {
   try {
     const auth = await requireStudioAuth(req);
@@ -47,12 +58,14 @@ export async function POST(req: NextRequest) {
     const session = sessRows[0];
     if (!session) return NextResponse.json({ success: false, error: "Session not found" }, { status: 404 });
 
+    const project = readProjectPracticeContext(session.job_description || "");
     const { data: evalData, model } = await runStudioAIJson<AnswerEval>({
       userId: auth.userId,
       module: "interview",
       operation: "evaluate_answer",
       promptVersion: PROMPT_VERSIONS.INTERVIEW_EVALUATE,
       systemPrompt: `Evaluate a candidate's interview response objectively for ${session.target_role} (${session.category}).
+${project ? "For this EdBuild answer, name the project and address the recorded individual contribution in the feedback. Score the student's answer on specificity, personal ownership, verification, and outcome. Treat the recorded contribution as context, not proof of claims that the answer does not support." : ""}
 Return strict JSON:
 {
   "score": 0-100,
@@ -64,12 +77,13 @@ Return strict JSON:
 }`,
       prompt: `${wrapUntrustedInput("question", questionText, 2000)}
 ${wrapUntrustedInput("candidate_answer", answerText, 8000)}
+${project ? wrapUntrustedInput("edbuild_project_context", JSON.stringify(project), 600) : ""}
 Is Follow-Up: ${isFollowUp}`,
       temperature: 0.3,
       maxTokens: 900,
+      validate: isAnswerEvaluation,
     }).catch((error: unknown) => {
       if (!(error instanceof StudioAIUnavailableError)) throw error;
-      const project = readProjectPracticeContext(session.job_description || "");
       const contribution = project?.contribution
         ? `Your recorded contribution was “${project.contribution}”`
         : "";
