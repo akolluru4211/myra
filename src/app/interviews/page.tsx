@@ -100,9 +100,23 @@ function InterviewsDashboardContent() {
   const [persona, setPersona] = useState(PERSONAS[0]);
   const [resumeId, setResumeId] = useState("");
   const [jobDescription, setJobDescription] = useState("");
+  const [projectTitle, setProjectTitle] = useState("");
 
   useEffect(() => {
-    const evidenceId = new URLSearchParams(window.location.search).get("evidence");
+    const params = new URLSearchParams(window.location.search);
+    const title = params.get("title")?.trim().replace(/\s+/g, " ").slice(0, 160);
+    if (params.get("context") === "project" && title) {
+      const contribution = params.get("contribution")?.trim().slice(0, 200);
+      setProjectTitle(title);
+      setJobDescription(current => current || [
+        "Project interview practice: " + title,
+        contribution ? "My contribution: " + contribution : "",
+        "Ask what I built, what was difficult, and how I verified the result.",
+      ].filter(Boolean).join("\n"));
+      setCategory("Behavioral Interview");
+      return;
+    }
+    const evidenceId = params.get("evidence");
     if (!evidenceId) return;
     const controller = new AbortController();
     fetch("/api/career/evidence", { signal: controller.signal })
@@ -112,6 +126,7 @@ function InterviewsDashboardContent() {
         if (!item?.individual_contribution || controller.signal.aborted) return;
         const context = "Project interview practice: " + item.title + "\nMy contribution: " +
           item.individual_contribution + "\nAsk what I built, what was difficult, and how I verified the result.";
+        setProjectTitle(item.title);
         setJobDescription(current => current || context);
         setCategory("Behavioral Interview");
       })
@@ -289,6 +304,7 @@ function InterviewsDashboardContent() {
           <form onSubmit={handleStartClick} className="lg:col-span-2 border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold text-black">Configure Mock Interview</h2>
+                {projectTitle && <p className="mt-1 break-words text-sm text-ink-muted">Practicing: {projectTitle}</p>}
               <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
                 AI Simulation (Practice Only)
               </span>

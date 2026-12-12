@@ -9,6 +9,7 @@ import {
   FolderKanban, Plus, Github, ArrowRight, Globe, Loader2,
   AlertCircle, CheckCircle2, Layers
 } from "lucide-react";
+import ProblemStudio from "@/components/project/ProblemStudio";
 import AuthGuard from "@/components/auth/AuthGuard";
 
 interface ProjectDoc {
@@ -45,7 +46,7 @@ export default function ProjectStudioPage() {
 
 function ProjectStudioContent() {
   const router = useRouter();
-  const [tab, setTab] = useState<"my" | "published" | "create" | "import">("my");
+  const [tab, setTab] = useState<"problems" | "my" | "published" | "create" | "import">("problems");
   const [myProjects, setMyProjects] = useState<ProjectDoc[]>([]);
   const [publishedProjects, setPublishedProjects] = useState<ProjectDoc[]>([]);
   const [edbuildProjects, setEdbuildProjects] = useState<{ id: string; name: string; category: string }[]>([]);
@@ -205,11 +206,12 @@ function ProjectStudioContent() {
         </div>
 
         {toast && <div className="p-3 rounded-lg bg-emerald-600 text-white text-sm font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> {toast}</div>}
-        {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
+        {error && tab !== "problems" && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
 
         <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           {(
             [
+              { key: "problems", label: "Problem Studio" },
               { key: "my", label: `My Projects (${myProjects.length})` },
               { key: "published", label: `Published Showcase (${publishedProjects.length})` },
               { key: "import", label: "Import from EdBuild / GitHub" },
@@ -225,6 +227,8 @@ function ProjectStudioContent() {
             </button>
           ))}
         </div>
+
+        {tab === "problems" && <ProblemStudio />}
 
         {tab === "my" && (
           loading ? (

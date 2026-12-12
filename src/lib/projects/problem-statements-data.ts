@@ -1,3 +1,4 @@
+import { WORLD_PROJECT_BRIEFS } from "./world-project-briefs";
 import { STUDENT_PROJECT_BRIEFS } from "./student-project-briefs";
 
 export type ProblemDifficulty = "Beginner" | "Intermediate" | "Advanced" | "Industry Grade";
@@ -13,6 +14,10 @@ export const PROBLEM_DOMAINS = [
   "Robotics & Control",
   "Energy & Sustainability",
   "Civil & Environmental",
+  "Food & Agriculture",
+  "Public Health",
+  "Education & Access",
+  "Cities & Public Services",
 ] as const;
 export type ProblemDomain = (typeof PROBLEM_DOMAINS)[number];
 
@@ -38,6 +43,7 @@ export interface ProblemStatement {
   starterArchitecture: string;
   deliverables: string[];
   acceptanceCriteria?: string[];
+  scalingChallenge?: string;
   suggestedRoadmap: {
     phase: string;
     description: string;
@@ -47,6 +53,7 @@ export interface ProblemStatement {
 
 export const PROBLEM_STATEMENTS_DATA: ProblemStatement[] = [
   ...STUDENT_PROJECT_BRIEFS,
+  ...WORLD_PROJECT_BRIEFS,
   {
     id: "ps-distributed-rate-limiter",
     title: "High-Throughput Distributed Rate Limiter",

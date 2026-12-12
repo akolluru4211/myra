@@ -1551,12 +1551,12 @@ export default function EdBuildWorkspacePage() {
                       >
                         Preview &amp; Publish Evidence
                       </Link>
-                      <Link
+                      <a
                         href={`/interviews?context=project&title=${encodeURIComponent(group?.name || "")}&contribution=${encodeURIComponent((myContribution || "").slice(0, 200))}`}
                         className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-cyan-300"
                       >
                         Practice Explaining
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </div>
