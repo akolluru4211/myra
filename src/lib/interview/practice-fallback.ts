@@ -1,3 +1,10 @@
+export function readProjectPracticeContext(context: string) {
+  const title = context.match(/^Project interview practice:[ \t]*([^\r\n]+)/i)?.[1].trim().slice(0, 160);
+  if (!title) return null;
+  const contribution = context.match(/^My contribution:[ \t]*([^\r\n]+)/im)?.[1].trim().slice(0, 240);
+  return { title, contribution };
+}
+
 const projectQuestions = [
   ["What did you build, who was it for, and which part did you personally own?", "Project ownership"],
   ["Describe the hardest decision you made on the project. What alternatives did you consider?", "Trade-offs"],
@@ -34,16 +41,21 @@ export function getPracticeQuestion(category: string, context: string, previous:
       codingPrompt: { ...exercise, starterCode: {} },
     } : null;
   }
-  const candidates = /^Project interview practice:/i.test(context) ? projectQuestions
-    : /system design/i.test(category) ? designQuestions : generalQuestions;
-  const next = candidates.find(([text]) => !previous.includes(text))
-    ?? generalQuestions.find(([text]) => !previous.includes(text));
+  const project = readProjectPracticeContext(context);
+  const isDesign = /system design/i.test(category);
+  const candidates = project ? projectQuestions.map(([question, focusArea]) => {
+    const subject = project.contribution
+      ? `For “${project.title}”, you recorded this contribution: “${project.contribution}”.`
+      : `For “${project.title}”.`;
+    return [`${subject} ${question}`, focusArea];
+  }) : isDesign ? [...designQuestions, ...generalQuestions] : generalQuestions;
+  const next = candidates.find(([text]) => !previous.includes(text));
   if (!next) return null;
   const [questionText, focusArea] = next;
   return {
     questionText,
     focusArea,
-    questionType: candidates === projectQuestions ? "project_deep_dive" : candidates === designQuestions ? "system_design" : "behavioral",
+    questionType: project ? "project_deep_dive" : isDesign ? "system_design" : "behavioral",
     difficultyLevel: 0,
     keyPoints: [],
   };

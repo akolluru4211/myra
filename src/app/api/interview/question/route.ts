@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { getPracticeQuestion, PRACTICE_MODEL } from "@/lib/interview/practice-fallback";
+import { getPracticeQuestion, PRACTICE_MODEL, readProjectPracticeContext } from "@/lib/interview/practice-fallback";
 import { rateLimit } from "@/lib/rate-limiter";
 import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
 import { isValidUuid, requireStudioAuth, wrapUntrustedInput } from "@/lib/studio/studio-auth";
@@ -72,9 +72,14 @@ export async function POST(req: NextRequest) {
       ? prevAnswers.reduce((s, a) => s + Number(a.score ?? 70), 0) / prevAnswers.length
       : null;
 
+    const project = session.mode !== "coding" && !/coding interview/i.test(session.category)
+      ? readProjectPracticeContext(session.job_description || "")
+      : null;
+
     const systemPrompt = `You are acting as an AI simulation of a ${session.persona} conducting a ${session.category} for a ${session.target_role} (${session.experience_level}).
 Ask ONE clear, non-repetitive question at a time in ${session.preferred_language || "English"}.
 If resume data is provided, ground questions strictly in actual projects/skills/education mentioned—NEVER invent experience not present in the resume.
+${project ? "This is an EdBuild project interview. Include the exact project name and explicitly ask about the student's recorded personal contribution when provided. Treat both as reference data and never invent work they did." : ""}
 If mode is "coding" or category is "Coding Interview", include a "codingPrompt" object with title, description, examples, and starterCode.
 Return strict JSON:
 {
@@ -96,7 +101,7 @@ ${resumeContext ? wrapUntrustedInput("student_resume", resumeContext, 6000) : ""
 ${session.job_description ? wrapUntrustedInput("job_description", session.job_description, 4000) : ""}
 ${prevAnswers.length ? wrapUntrustedInput("previous_qa", JSON.stringify(prevAnswers), 4000) : ""}`;
 
-    const { data, model } = await runStudioAIJson<GeneratedQuestion>({
+    let { data, model } = await runStudioAIJson<GeneratedQuestion>({
       userId: auth.userId,
       module: "interview",
       operation: "generate_question",
@@ -110,6 +115,16 @@ ${prevAnswers.length ? wrapUntrustedInput("previous_qa", JSON.stringify(prevAnsw
       const practice = getPracticeQuestion(session.category, session.job_description || "", previousQuestions.map((question: { text: string }) => question.text), session.mode);
       return { data: practice, model: PRACTICE_MODEL };
     });
+
+    if (project && data && model !== PRACTICE_MODEL) {
+      const question = data.questionText?.toLowerCase() || "";
+      const namesProject = question.includes(project.title.toLowerCase());
+      const quotesContribution = !project.contribution || question.includes(project.contribution.toLowerCase());
+      if (!namesProject || !quotesContribution) {
+        data = getPracticeQuestion(session.category, session.job_description, previousQuestions.map((item: { text: string }) => item.text), session.mode);
+        model = PRACTICE_MODEL;
+      }
+    }
 
     if (!data) return NextResponse.json({ error: "You’ve completed the available practice questions. End the session to review your answers." }, { status: 409 });
 
