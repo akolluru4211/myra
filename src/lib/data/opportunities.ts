@@ -24,6 +24,16 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "forgehacks-december-2026",
+    title: "ForgeHacks December 2026",
+    organization: "ForgeHacks",
+    location: "Online",
+    url: "https://forgehacks-december-2026.devpost.com/",
+    deadline: "2026-12-19T17:00:00Z",
+    summary: "Register before the December 19 kickoff to build an AI project addressing a real problem. Submit by December 27 at noon Eastern time.",
+    teamSize: "1–4 students",
+  },
+  {
     id: "unstop-1806122",
     title: "DeFy’27",
     organization: "VIT Chennai",
@@ -32,17 +42,6 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     deadline: "2026-12-15T23:59:00+05:30",
     source: "Unstop",
     summary: "Pitch a Web3 project online. Shortlisted teams build their prototypes during a 24-hour campus final.",
-  },
-  {
-    id: "unstop-1836910",
-    title: "Protocol-03 National Level Hackathon",
-    organization: "Code Variant",
-    location: "Online",
-    url: "https://unstop.com/hackathons/protocol-03-code-variant-1836910",
-    deadline: "2026-12-12T23:59:00+05:30",
-    source: "Unstop",
-    summary: "Submit an open-innovation proposal before the deadline. Shortlisted teams will build a prototype on December 19.",
-    teamSize: "1–4 participants",
   },
   {
     id: "unstop-1827472",
@@ -74,18 +73,6 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     source: "Unstop",
     summary: "Submit an idea online for a chance to attend the January 15–16 finale at IIT Delhi.",
     eligibility: "Undergraduate and postgraduate students in India",
-  },
-  {
-    id: "unstop-1806016",
-    title: "Incursion 2027",
-    organization: "Dr. D. Y. Patil Institute of Technology",
-    location: "Hybrid · India",
-    url: "https://unstop.com/hackathons/incursion-2027-24-hour-national-level-hackathon-dr-dy-patil-institute-of-technology-1806016",
-    deadline: "2026-12-12T22:00:00+05:30",
-    source: "Unstop",
-    summary: "Online selection rounds lead to a 24-hour finale. Registration is free. Finalists should check the event page for the confirmation fee.",
-    eligibility: "Undergraduate and postgraduate students",
-    teamSize: "2–4 participants",
   },
   {
     id: "unstop-1814814",
@@ -168,17 +155,6 @@ const listedRoles: (Opportunity & { deadline: string })[] = [
     source: "Unstop",
     employmentType: "job",
     summary: "Part-time entry-level role covering customer outreach, lead follow-up, and marketing support.",
-  },
-  {
-    id: "unstop-1809347",
-    title: "Data Analytics Internship",
-    organization: "Vortizo AI",
-    location: "Remote",
-    url: "https://unstop.com/internships/data-analytics-internship-vortizo-ai-1809347",
-    deadline: "2026-12-12T21:29:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    summary: "Six-month internship focused on data validation, analysis, dashboards, and reporting.",
   },
   {
     id: "unstop-1816035",
