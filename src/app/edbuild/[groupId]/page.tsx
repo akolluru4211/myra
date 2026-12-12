@@ -671,9 +671,23 @@ export default function EdBuildWorkspacePage() {
               <span>&bull;</span>
               <span>Team Leader: <strong className="text-white">{group?.leader_name}</strong></span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white font-display">
-              {group?.name || "Loading Workspace..."}
-            </h1>
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h1 className="min-w-0 break-words text-xl font-bold text-white font-display sm:text-2xl">
+                {group?.name || "Loading Workspace..."}
+              </h1>
+              {group?.name && (
+                <a
+                  href={`/interviews?${new URLSearchParams({
+                    context: "project",
+                    title: group.name,
+                    contribution: (myContribution || "").slice(0, 200),
+                  }).toString()}`}
+                  className="btn-primary inline-flex min-h-11 w-full shrink-0 scroll-m-24 touch-manipulation items-center justify-center rounded-lg px-4 text-sm font-semibold sm:w-auto"
+                >
+                  Practice Explaining
+                </a>
+              )}
+            </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
               {group?.problem_statement}
             </p>
@@ -1551,12 +1565,6 @@ export default function EdBuildWorkspacePage() {
                       >
                         Preview &amp; Publish Evidence
                       </Link>
-                      <a
-                        href={`/interviews?context=project&title=${encodeURIComponent(group?.name || "")}&contribution=${encodeURIComponent((myContribution || "").slice(0, 200))}`}
-                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-cyan-300"
-                      >
-                        Practice Explaining
-                      </a>
                     </div>
                   </div>
                 </div>

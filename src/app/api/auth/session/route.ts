@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
       req.headers.get("x-session-token");
     const legacyToken = req.cookies.get("edworld_session")?.value;
     let sessionUnavailable = false;
+    let verifiedBrowserSession = false;
     let userId: string | undefined;
     let role: string | undefined;
 
@@ -23,6 +24,7 @@ export async function GET(req: NextRequest) {
       const supabase = createServerSupabase();
       const { data: { user }, error } = await supabase.auth.getUser();
       userId = user?.id;
+      verifiedBrowserSession = Boolean(userId);
       sessionUnavailable = Boolean(error && (
         error.name === "AuthRetryableFetchError" || (error.status ?? 0) >= 500
       ));
@@ -59,6 +61,26 @@ export async function GET(req: NextRequest) {
 
     if (profile?.is_suspended) {
       return NextResponse.json({ authenticated: false, error: "ACCOUNT_SUSPENDED" }, { status: 403 });
+    }
+
+    if (req.nextUrl.searchParams.get("diagnostics") === "1") {
+      // Inspect the original sign-in token only after independently authenticating the request.
+      // The decoded claim is diagnostic and never grants access.
+      let originalAccessTokenExpired: boolean | null = null;
+      if (verifiedBrowserSession && legacyToken?.split(".").length === 3) {
+        try {
+          const payload = JSON.parse(Buffer.from(legacyToken.split(".")[1], "base64url").toString("utf8"));
+          if (payload.sub === userId && Number.isFinite(payload.exp)) {
+            originalAccessTokenExpired = payload.exp <= Math.floor(Date.now() / 1000);
+          }
+        } catch {
+          // Older session formats do not provide expiry diagnostics.
+        }
+      }
+      return NextResponse.json(
+        { authenticated: true, verifiedBrowserSession, originalAccessTokenExpired },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
     const isOnboardingDone = Boolean(profile?.onboarding_completed);
