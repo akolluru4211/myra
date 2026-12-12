@@ -52,7 +52,7 @@ function InterviewSessionRoomContent() {
   const [transcript, setTranscript] = useState<{ speaker: string; content: string }[]>([]);
   const [answerText, setAnswerText] = useState("");
   const [curatedQuestion, setCuratedQuestion] = useState(false);
-  const [lastFeedback, setLastFeedback] = useState<{ score: number | null; briefReaction: string; shouldFollowUp: boolean } | null>(null);
+  const [lastFeedback, setLastFeedback] = useState<{ score: number | null; briefReaction: string; improvements?: string[]; shouldFollowUp: boolean } | null>(null);
 
   // Coding workspace state
   const [language, setLanguage] = useState("python");
@@ -380,7 +380,9 @@ function InterviewSessionRoomContent() {
                 <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm">
                   <div className="font-bold text-emerald-900">{lastFeedback.score === null ? "Practice checklist · Unscored" : `Instant feedback · Score: ${lastFeedback.score}%`}</div>
                   <p className="text-slate-700 mt-1">{lastFeedback.briefReaction}</p>
-                  {lastFeedback.score === null && <p className="mt-1">Describe your action, one trade-off, and the result you observed.</p>}
+                  {lastFeedback.score === null && lastFeedback.improvements?.map((item) => (
+                    <p key={item} className="mt-1">{item}</p>
+                  ))}
                 </div>
               )}
             </div>

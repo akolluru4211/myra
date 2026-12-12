@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { PRACTICE_MODEL } from "@/lib/interview/practice-fallback";
+import { PRACTICE_MODEL, readProjectPracticeContext } from "@/lib/interview/practice-fallback";
 import { rateLimit } from "@/lib/rate-limiter";
 import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
 import { isValidUuid, requireStudioAuth, sanitizeText, wrapUntrustedInput } from "@/lib/studio/studio-auth";
@@ -40,8 +40,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "questionText and answerText are required" }, { status: 400 });
     }
 
-    const { rows: sessRows } = await queryDb<{ id: string; target_role: string; category: string }>(
-      `SELECT id, target_role, category FROM public.interview_sessions WHERE id = $1::uuid AND user_id = $2::uuid LIMIT 1`,
+    const { rows: sessRows } = await queryDb<{ id: string; target_role: string; category: string; job_description: string | null }>(
+      `SELECT id, target_role, category, job_description FROM public.interview_sessions WHERE id = $1::uuid AND user_id = $2::uuid LIMIT 1`,
       [sessionId, auth.userId]
     );
     const session = sessRows[0];
@@ -69,12 +69,21 @@ Is Follow-Up: ${isFollowUp}`,
       maxTokens: 900,
     }).catch((error: unknown) => {
       if (!(error instanceof StudioAIUnavailableError)) throw error;
+      const project = readProjectPracticeContext(session.job_description || "");
+      const contribution = project?.contribution
+        ? `Your recorded contribution was “${project.contribution}”`
+        : "";
       return {
         model: PRACTICE_MODEL,
         data: {
-          score: null, strengths: [], improvements: ["Check that you explained your own action, the trade-off, and the outcome."],
+          score: null, strengths: [],
+          improvements: [project
+            ? `For ${project.title}, explain what you personally did, one trade-off or obstacle, and how you verified the result.`
+            : "Explain what you personally did, one trade-off, and the result you observed."],
           shouldFollowUp: false, followUpReason: "",
-          briefReaction: "Answer saved. Use the practice checklist to review it while AI scoring is unavailable.",
+          briefReaction: project
+            ? [`Answer saved for ${project.title}.`, contribution, "AI scoring is unavailable."].filter(Boolean).join(" ")
+            : "Answer saved. Use the practice checklist to review it while AI scoring is unavailable.",
         },
       };
     });

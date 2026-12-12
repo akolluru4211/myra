@@ -38,6 +38,7 @@ function InterviewResultsContent() {
   const params = useParams<{ sessionId: string }>();
   const sessionId = params?.sessionId;
 
+  const [project, setProject] = useState<{ title: string; contribution?: string } | null>(null);
   const [report, setReport] = useState<ReportData | null>(null);
   const [roadmap, setRoadmap] = useState<RoadmapData | null>(null);
   const [horizonDays, setHorizonDays] = useState(7);
@@ -53,6 +54,7 @@ function InterviewResultsContent() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Failed to load report");
       setReport(json.report);
+      setProject(json.project ?? null);
       setRoadmap(json.roadmap);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Unable to load report");
@@ -125,6 +127,14 @@ function InterviewResultsContent() {
                 <div className="text-3xl font-bold text-emerald-600">{report.summary?.startsWith("Practice only —") ? "Unscored" : `${report.overall_score}%`}</div>
               </div>
               <p className="mt-4 text-sm text-slate-700">{report.summary}</p>
+              {project && (
+                <section aria-label="EdBuild project context" className="mt-4 space-y-2 break-words border-t border-slate-200 pt-4 text-sm">
+                  <h2 className="font-semibold">{project.title}</h2>
+                  {project.contribution && (
+                    <p><span className="font-semibold">Your recorded contribution</span><br />{project.contribution}</p>
+                  )}
+                </section>
+              )}
 
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {!report.summary?.startsWith("Practice only —") && Object.entries(report.rubric_scores || {}).map(([k, v]) => (
