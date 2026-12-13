@@ -267,7 +267,8 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
         html: "<p>Body</p>",
       });
 
-      assert.equal(res.success, true);
+      assert.equal(res.success, false);
+      assert.equal(res.error, "Invalid API domain");
       assert.equal(res.isMock, false);
       assert.equal(res.id, undefined);
     });
@@ -294,7 +295,8 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
         html: "<p>Body</p>",
       });
 
-      assert.equal(res.success, true);
+      assert.equal(res.success, false);
+      assert.equal(res.error, "ETIMEDOUT: Connection to api.resend.com timed out");
       assert.equal(res.id, undefined);
     });
   });
@@ -1038,6 +1040,8 @@ describe("Centralized Email & Notification Routing Service (src/lib/email-servic
 
       assert.equal(res.success, true);
       assert.ok(emailPayload);
+      assert.ok(emailPayload.html.includes("&lt;b&gt;world&lt;/b&gt;"));
+      assert.ok(!emailPayload.html.includes("<img src=x"));
       assert.deepEqual(emailPayload.to, ["office@edworld.co.in"]);
     });
 

@@ -85,7 +85,10 @@ export class UniversalAI {
           }),
         });
         if (!response.ok) {
-          console.warn("[AI provider HTTP status]", provider.label, response.status);
+          const body = await response.json().catch(() => null);
+          const code = body?.error?.code ?? body?.error?.type;
+          const knownCodes = ["insufficient_quota", "rate_limit_exceeded", "invalid_api_key", "model_not_found", "insufficient_credits", "forbidden"];
+          console.warn("[AI provider HTTP status]", provider.label, response.status, knownCodes.includes(code) ? code : "unclassified");
           continue;
         }
         const data = await response.json();

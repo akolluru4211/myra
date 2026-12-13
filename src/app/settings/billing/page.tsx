@@ -117,7 +117,7 @@ export default function BillingPage() {
         amount: orderData.amount,
         currency: orderData.currency,
         name: "EdWorld Co.",
-        description: `${targetPlan === "premium" ? "Executive Premium" : "Career Pro"} (${billingCycle === "yearly" ? "Annual" : "Monthly"})`,
+        description: `${targetPlan === "premium" ? "Plus" : "Career Pro"} (${billingCycle === "yearly" ? "Annual" : "Monthly"})`,
         order_id: orderData.order_id || orderData.orderId,
         handler: async function (response: any) {
           try {
@@ -135,15 +135,7 @@ export default function BillingPage() {
             const verifyData = await verifyRes.json().catch(() => ({}));
             if (verifyRes.ok && verifyData.success) {
               await loadBillingStatus();
-              const expiryNote = verifyData?.expiry?.expiryDayLabel
-                ? ` Active until ${verifyData.expiry.expiryDayLabel}.`
-                : "";
-              setActionSuccess(
-                `Payment verified! Successfully activated EdWorld Co. ${
-                  targetPlan === "premium" ? "Executive Premium" : "Career Pro"
-                }.${expiryNote}`
-              );
-              setTimeout(() => setActionSuccess(null), 6000);
+              setActionSuccess("Payment received. Your plan activates after bank settlement is confirmed. Please avoid paying twice.");
             } else {
               setActionError(verifyData.error || "Payment signature verification failed. Please contact support if charged.");
             }
@@ -222,7 +214,7 @@ export default function BillingPage() {
   });
 
   const proPrice = billingCycle === "monthly" ? "₹49" : "₹490";
-  const premiumPrice = billingCycle === "monthly" ? "₹99" : "₹990";
+  const premiumPrice = billingCycle === "monthly" ? "₹199" : "₹1,990";
   const periodLabel = billingCycle === "monthly" ? "/ month" : "/ year";
 
   return (
@@ -323,7 +315,7 @@ export default function BillingPage() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a]">
-                  {isPremium ? "Executive Premium" : "Career Pro"} Active
+                  {isPremium ? "Plus" : "Career Pro"} Active
                 </span>
                 {expirySummary.daysRemaining !== null && (
                   <span
@@ -427,7 +419,7 @@ export default function BillingPage() {
           <SubscriptionCard
             variant="premium"
             badge="BEST VALUE"
-            title="Executive Premium"
+            title="Plus"
             price={premiumPrice}
             period={periodLabel}
             description="Complete AI career intelligence: Copilot guidance, skill graphs, LinkedIn branding, and mentor connect."
@@ -438,7 +430,7 @@ export default function BillingPage() {
               "1:1 Network Direct Messaging & Mentor Connect",
               "Multidimensional Career Readiness Benchmarking",
             ]}
-            buttonText={`Upgrade to Premium (${premiumPrice})`}
+            buttonText={`Upgrade to Plus (${premiumPrice})`}
             isActive={isPremium}
             isLoading={isProcessing}
             currentPeriodEnd={isPremium ? subscription?.currentPeriodEnd : undefined}
@@ -459,7 +451,7 @@ export default function BillingPage() {
               <div>
                 <h2 className="text-sm font-extrabold text-[#fae3a3] flex items-center gap-2">
                   <Layers className="w-4 h-4 text-[#e7bf61]" />
-                  <span>Your Unlocked {isPremium ? "Executive Premium" : "Career Pro"} Workspace</span>
+                  <span>Your Unlocked {isPremium ? "Plus" : "Career Pro"} Workspace</span>
                 </h2>
                 <p className="text-xs text-[#c2a878]">
                   Launch any feature included in your active subscription directly:
@@ -509,7 +501,7 @@ export default function BillingPage() {
                   <th className="py-3 px-6">Capability</th>
                   <th className="py-3 px-4">Starter (₹0)</th>
                   <th className="py-3 px-4 text-[#e7bf61]">Career Pro ({proPrice})</th>
-                  <th className="py-3 px-4 text-[#fae3a3]">Executive Premium ({premiumPrice})</th>
+                  <th className="py-3 px-4 text-[#fae3a3]">Plus ({premiumPrice})</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#39352c]/60">

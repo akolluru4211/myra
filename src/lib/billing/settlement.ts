@@ -29,7 +29,9 @@ export async function capturedPayment(paymentId: string, orderId: string, userId
     payment.id !== paymentId || order.id !== orderId || payment.order_id !== orderId ||
     payment.status !== "captured" || Number(payment.amount_refunded) !== 0 ||
     payment.currency !== "INR" || order.currency !== "INR") return null;
-  const amount = priceInPaise(plan, cycle);
+  const amount = plan === "premium" && !order.notes?.priceVersion
+    ? 9900 * (cycle === "yearly" ? 10 : 1)
+    : priceInPaise(plan, cycle);
   if (Number(payment.amount) !== amount || Number(order.amount) !== amount) return null;
   return { owner, plan, cycle, amount };
 }

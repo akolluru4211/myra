@@ -49,20 +49,17 @@ describe("Onboarding Save Flow & Security Hardening", () => {
     );
   });
 
-  it("3. Makes profile save authoritative and does not mark onboarding complete on skip", () => {
-    // handleSkipToDashboard must NOT mark onboarding_completed: true in localStorage or updateUserProfile
-    const skipMatch = onboardingSource.match(/const handleSkipToDashboard = \(\) => {([\s\S]*?)};/);
-    assert(skipMatch, "handleSkipToDashboard function must exist");
-    const skipBody = skipMatch[1];
-
-    assert(
-      !skipBody.includes("onboarding_completed: true"),
-      "handleSkipToDashboard must not mark onboarding_completed as true"
-    );
-    assert(
-      !skipBody.includes("updateUserProfile"),
-      "handleSkipToDashboard must not call updateUserProfile to complete onboarding"
-    );
+  it("3. Completes onboarding only on validated final submission before redirecting", () => {
+    assert.equal(onboardingSource.match(/onboarding_completed:\s*true/g)?.length, 1);
+    const submit = onboardingSource.slice(onboardingSource.indexOf("const handleFinalSubmit"));
+    const validated = submit.indexOf("if (Object.keys(newErrors).length > 0)");
+    const completion = submit.indexOf("onboarding_completed: true");
+    const save = submit.indexOf("await updateUserProfile(profilePayload);");
+    const clear = submit.indexOf("localStorage.removeItem(draftKey)");
+    const redirect = submit.indexOf("router.push(targetUrl)");
+    assert(validated >= 0 && validated < completion && completion < save);
+    assert.match(submit.slice(validated, completion), /return;/);
+    assert(save < clear && clear < redirect, "Save must precede draft cleanup and redirect");
   });
 
   it("4. Prevents duplicate submissions and requires authoritative server save", () => {

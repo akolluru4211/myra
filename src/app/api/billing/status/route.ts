@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
         await client.query(
           `UPDATE public.subscriptions
            SET plan = 'free', status = 'canceled', updated_at = NOW()
-           WHERE user_id = $1::uuid`,
+           WHERE user_id = $1::uuid AND current_period_end <= now() AND status = 'active'`,
           [authUser.userId]
         );
       }
@@ -55,9 +55,17 @@ export async function GET(req: NextRequest) {
       let paymentHistory: any[] = [];
       try {
         const histRes = await client.query(
-          `SELECT id, order_id, payment_id, amount_inr, plan, status, created_at
-           FROM public.payment_history
-           WHERE user_id = $1::uuid
+          `SELECT payment_id AS id, order_id, payment_id, amount_paise / 100.0 AS amount_inr, plan,
+                  CASE WHEN refunded_at IS NOT NULL THEN 'refunded'
+                       WHEN confirmed_at IS NULL THEN 'pending settlement' ELSE 'success' END AS status,
+                  captured_at AS created_at
+           FROM public.billing_settlement_queue WHERE user_id = $1::uuid
+           UNION ALL
+           SELECT id::text, order_id, payment_id, amount_inr, plan, status, created_at
+           FROM public.payment_history h
+           WHERE h.user_id = $1::uuid AND NOT EXISTS (
+             SELECT 1 FROM public.billing_settlement_queue q WHERE q.payment_id = h.payment_id
+           )
            ORDER BY created_at DESC
            LIMIT 25`,
           [authUser.userId]
@@ -90,7 +98,7 @@ export async function GET(req: NextRequest) {
   } catch (err: any) {
     console.error("[GET /api/billing/status Error]:", err);
     return NextResponse.json(
-      { error: err?.message || "Failed to load subscription status" },
+      { error: "Failed to load subscription status" },
       { status: 500 }
     );
   }

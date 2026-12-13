@@ -1,3 +1,4 @@
+import { recordCapturedPayment, orderIdPattern, paymentIdPattern } from "@/lib/billing/settlement";
 import { NextRequest, NextResponse } from "next/server";
 import * as crypto from "crypto";
 import { getDbPool } from "@/lib/db-server";
@@ -30,65 +31,23 @@ export async function POST(req: NextRequest) {
 
     const payload = JSON.parse(rawBody || "{}");
     const event = payload.event;
-    const pool = getDbPool();
-    const client = await pool.connect();
-
+    if (event === "payment.captured" || event === "order.paid" || event === "subscription.charged") {
+      const payment = payload.payload?.payment?.entity;
+      if (!paymentIdPattern.test(payment?.id) || !orderIdPattern.test(payment?.order_id)) {
+        return NextResponse.json({ received: true, ignored: true });
+      }
+      const captured = await recordCapturedPayment(payment.id, payment.order_id);
+      return NextResponse.json({ received: true, queued: Boolean(captured) });
+    }
+    const client = await getDbPool().connect();
     try {
-      if (event === "payment.captured" || event === "order.paid" || event === "subscription.charged") {
-        const payment = payload.payload?.payment?.entity;
-        const userId = payment?.notes?.userId;
-        const plan = payment?.notes?.plan === "premium" ? "premium" : "pro";
-        const cycle = payment?.notes?.cycle === "yearly" ? "yearly" : "monthly";
-        const periodDays = cycle === "yearly" ? 365 : 30;
-        const currentPeriodEnd = new Date(Date.now() + periodDays * 24 * 3600 * 1000).toISOString();
-
-        if (userId) {
+      if (event === "refund.processed") {
+        const paymentId = payload.payload?.refund?.entity?.payment_id;
+        if (paymentIdPattern.test(paymentId)) {
           await client.query(
-            `INSERT INTO public.subscriptions (
-               user_id, plan, status, razorpay_order_id, razorpay_payment_id,
-               current_period_end, cancel_at_period_end, created_at, updated_at
-             )
-             VALUES ($1::uuid, $2, 'active', $3, $4, $5::timestamptz, false, NOW(), NOW())
-             ON CONFLICT (user_id) DO UPDATE SET
-               plan = EXCLUDED.plan,
-               status = 'active',
-               razorpay_order_id = COALESCE(EXCLUDED.razorpay_order_id, public.subscriptions.razorpay_order_id),
-               razorpay_payment_id = EXCLUDED.razorpay_payment_id,
-               current_period_end = EXCLUDED.current_period_end,
-               cancel_at_period_end = false,
-               updated_at = NOW()`,
-            [userId, plan, payment?.order_id || null, payment?.id || null, currentPeriodEnd]
+            "UPDATE public.billing_settlement_queue SET refunded_at = COALESCE(refunded_at, now()) WHERE payment_id = $1",
+            [paymentId]
           );
-
-          if (payment?.id) {
-            const existingPay = await client.query(
-              `SELECT id FROM public.payment_history WHERE payment_id = $1 LIMIT 1`,
-              [payment.id]
-            );
-            if (existingPay.rowCount === 0) {
-              const amountInr = payment.amount ? Math.round(Number(payment.amount) / 100) : plan === "premium" ? 99 : 49;
-              await client.query(
-                `INSERT INTO public.payment_history (
-                   user_id, order_id, payment_id, amount_inr, plan, status, created_at
-                 )
-                 VALUES ($1::uuid, $2, $3, $4, $5, 'success', NOW())`,
-                [userId, payment.order_id || null, payment.id, amountInr, plan]
-              );
-            }
-          }
-        }
-      } else if (event === "payment.failed") {
-        const payment = payload.payload?.payment?.entity;
-        const userId = payment?.notes?.userId;
-        if (userId) {
-          const gracePeriodEnd = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString();
-          await client.query(
-            `UPDATE public.subscriptions
-             SET status = 'past_due', updated_at = NOW()
-             WHERE user_id = $1::uuid`,
-            [userId]
-          );
-          void gracePeriodEnd;
         }
       } else if (event === "subscription.cancelled" || event === "subscription.halted") {
         const subEntity = payload.payload?.subscription?.entity;
@@ -147,8 +106,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ received: true });
-  } catch (error: any) {
-    console.error("[Razorpay Webhook Error]:", error);
-    return NextResponse.json({ error: error.message || "Webhook processing failed" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 503 });
   }
 }

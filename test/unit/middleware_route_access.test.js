@@ -52,6 +52,9 @@ function createMiddlewareInstance(options = {}) {
         evaluateFirewall: () => ({ blocked: false, threatType: null }),
       };
     }
+    if (moduleName === "@/lib/auth/oauth-request") {
+      return require(path.join(rootDir, "src/lib/auth/oauth-request.ts"));
+    }
     if (moduleName === "@/lib/auth/preview-token") {
       return previewTokenModule;
     }
@@ -86,8 +89,8 @@ describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
     const resPublic = await mw.middleware(reqPublic);
     assert.equal(resPublic.status, 200);
 
-    // Similarly named private route should be blocked / redirected to login
-    const reqPrivate = new NextRequest(new URL("https://edworldco.in/about-internal-dashboard"));
+    // Single segments can be portfolio handles. A nested private path must still require login.
+    const reqPrivate = new NextRequest(new URL("https://edworldco.in/about-internal-dashboard/settings"));
     const resPrivate = await mw.middleware(reqPrivate);
     assert.equal(resPrivate.status, 307);
     assert.ok(resPrivate.headers.get("location").includes("/login?redirectUrl="));
@@ -198,6 +201,7 @@ describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
 
   it("allows hydration on recovery and learning routes without relaxing script policy", async () => {
     const mw = createMiddlewareInstance({ env: { NODE_ENV: "production", COMING_SOON_MODE: "false" } });
+    const seenNonces = new Set();
     for (const url of [
       "https://www.edworld.co.in/auth/forgot-password",
       "https://www.edworld.co.in/auth/reset-password",
@@ -209,7 +213,10 @@ describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
       const policy = response.headers.get("content-security-policy");
       assert.match(policy, /script-src 'self' 'nonce-[^']+'/);
       assert.equal(response.headers.get("x-middleware-request-content-security-policy"), policy);
-      assert.doesNotMatch(policy, /script-src[^;]*unsafe-inline/);
+      assert.doesNotMatch(policy, /script-src[^;]*unsafe-(inline|eval)/);
+      const nonce = policy.match(/'nonce-([^']+)'/)[1];
+      assert.ok(!seenNonces.has(nonce), "Each response must have a fresh nonce");
+      seenNonces.add(nonce);
     }
     const catalog = await mw.middleware(new NextRequest("https://www.edworld.co.in/api/edlearn/catalog"));
     assert.equal(catalog.status, 200);

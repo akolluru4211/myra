@@ -1,46 +1,27 @@
 import { UniversalAI } from "@/lib/ai/universal-ai";
-import { supabase } from "@/lib/supabase";
+import { getDbPool, queryDb } from "@/lib/db-server";
+import { TARGET_ROLE_OPTIONS, type CareerRoadmapData, type RoadmapMilestone } from "./roadmap-types";
 
-export interface RoadmapMilestone {
-  id: string;
-  horizon: "1_year" | "3_year" | "5_year";
-  monthIndex: number;
-  monthRangeLabel: string;
-  title: string;
-  description: string;
-  skillTags: string[];
-  recommendedResource?: {
-    title: string;
-    href: string;
-  };
-  isCompleted: boolean;
-  completedAt?: string;
-}
-
-export interface CareerRoadmapData {
-  id: string;
+export async function generateCareerRoadmap(params: {
   userId: string;
   targetRole: string;
-  currentLevel: string;
-  summary: string;
-  milestones: RoadmapMilestone[];
-  generatedAt: string;
-}
+  currentLevel?: string;
+  academicYear?: string;
+}): Promise<CareerRoadmapData> {
+  const { userId, targetRole, currentLevel = "Foundational", academicYear = "3rd Year" } = params;
 
-export const TARGET_ROLE_OPTIONS = [
-  "Cloud Native DevOps & Platform Engineer",
-  "Full-Stack Web Architect (TypeScript/Next.js/Postgres)",
-  "Backend & Distributed Systems Engineer (Go/Java)",
-  "AI & Large Language Model Application Engineer",
-  "Data Engineer & Real-Time Analytics Specialist",
-  "Cybersecurity & Cloud Security Engineer",
-  "Product Engineering & Technical Founder Track"
-];
+  let summary = "Start with the requirements for " + targetRole + ", build evidence of your skills, and revisit your plan as you gain experience.";
+  let rawMilestones: Omit<RoadmapMilestone, "id" | "isCompleted">[] = [
+    { horizon: "1_year", monthIndex: 1, monthRangeLabel: "Month 1", title: "Map the requirements", description: "Compare three role descriptions or program requirements for " + targetRole + " and identify two skills to work on first.", skillTags: ["Planning"] },
+    { horizon: "1_year", monthIndex: 3, monthRangeLabel: "Month 3", title: "Complete a practice project", description: "Choose a small assignment, case study, or supervised project that demonstrates one priority skill. Record the outcome and feedback.", skillTags: ["Practice"] },
+    { horizon: "1_year", monthIndex: 6, monthRangeLabel: "Month 6", title: "Get feedback", description: "Ask a mentor or instructor to review your work and identify the next skill gap.", skillTags: ["Reflection"] },
+    { horizon: "3_year", monthIndex: 18, monthRangeLabel: "Month 18", title: "Apply your skills", description: "Pursue a placement, supervised role, research project, or other field-appropriate experience.", skillTags: ["Experience"] },
+    { horizon: "5_year", monthIndex: 42, monthRangeLabel: "Month 42", title: "Choose a specialization", description: "Review your strongest work and identify an area to deepen through further study or greater responsibility.", skillTags: ["Career growth"] },
+  ];
 
-const CURATED_DEFAULT_ROADMAPS: Record<string, { summary: string; milestones: Omit<RoadmapMilestone, "id" | "isCompleted">[] }> = {
-  "default": {
-    summary: "A battle-tested engineering blueprint calibrated to bridge academic curriculum gaps and build production-grade proof of competence for high-tier tech hiring.",
-    milestones: [
+  // Preserve the detailed engineering track without assigning it to other disciplines.
+  if (TARGET_ROLE_OPTIONS.includes(targetRole)) {
+    rawMilestones = [
       // 1-Year Horizon
       {
         horizon: "1_year",
@@ -67,7 +48,7 @@ const CURATED_DEFAULT_ROADMAPS: Record<string, { summary: string; milestones: Om
         title: "First Flagship Engineering Project",
         description: "Build an end-to-end full-stack application featuring authentication, background queues, and rate-limiting.",
         skillTags: ["Full-Stack", "Redis Queues", "Next.js", "Docker"],
-        recommendedResource: { title: "Project Studio Briefs", href: "/projectstudio" }
+        recommendedResource: { title: "Project Studio Briefs", href: "/projects" }
       },
       {
         horizon: "1_year",
@@ -120,10 +101,10 @@ const CURATED_DEFAULT_ROADMAPS: Record<string, { summary: string; milestones: Om
         horizon: "3_year",
         monthIndex: 30,
         monthRangeLabel: "Year 3",
-        title: "SDE-1 Conversion & High Compensation Tier",
+        title: "Own a product feature",
         description: "Transition from intern to core product contributor, driving feature specs from design document to release.",
         skillTags: ["RFC Writing", "Cross-Functional Comms", "System Scaling"],
-        recommendedResource: { title: "Career Readiness", href: "/career/readiness" }
+        recommendedResource: { title: "Interview practice", href: "/interviews" }
       },
 
       // 5-Year Horizon
@@ -140,29 +121,17 @@ const CURATED_DEFAULT_ROADMAPS: Record<string, { summary: string; milestones: Om
         horizon: "5_year",
         monthIndex: 54,
         monthRangeLabel: "Year 5",
-        title: "Staff/Lead Engineer & Engineering Mentorship",
+        title: "Mentor another developer",
         description: "Influence tech strategy across multiple squads, mentor junior hires, and contribute to major open source initiatives.",
         skillTags: ["Technical Strategy", "Mentorship", "Platform Governance"],
         recommendedResource: { title: "Member Directory", href: "/network" }
       }
-    ]
+    ];
   }
-};
-
-export async function generateCareerRoadmap(params: {
-  userId: string;
-  targetRole: string;
-  currentLevel?: string;
-  academicYear?: string;
-}): Promise<CareerRoadmapData> {
-  const { userId, targetRole, currentLevel = "Foundational", academicYear = "3rd Year" } = params;
-
-  let summary = CURATED_DEFAULT_ROADMAPS.default.summary;
-  let rawMilestones = CURATED_DEFAULT_ROADMAPS.default.milestones;
 
   // Attempt dynamic AI roadmap tailoring
   try {
-    const prompt = `You are a Principal Software Architect and Career Strategist.
+    const prompt = `You are a student career advisor across academic and professional fields. Use the student’s field, and do not invent achievements, credentials, or prerequisites.
 Create a tailored 1-year, 3-year, and 5-year career progression blueprint for a student aiming for:
 Target Role: "${targetRole}"
 Current Status: ${academicYear}, Level: ${currentLevel}.
@@ -201,134 +170,77 @@ Include at least 6 milestones for 1_year, 3 milestones for 3_year, and 2 milesto
         description: m.description,
         skillTags: m.skillTags || ["Engineering"],
         recommendedResource: { title: "Explore Module", href: "/career" }
-      }));
+      })).sort((a: RoadmapMilestone, b: RoadmapMilestone) => a.monthIndex - b.monthIndex);
     }
   } catch (err) {
     console.warn("[Career Roadmap AI generation fallback]:", err);
   }
 
-  // Persist to Supabase
-  let roadmapId = "local_roadmap_" + Date.now();
-  try {
-    const { data: insertedRoadmap, error: roadmapErr } = await supabase
-      .from("career_roadmaps")
-      .insert({
-        user_id: userId,
-        target_role: targetRole,
-        current_level: currentLevel,
-        timeline_json: { summary }
-      })
-      .select("id")
-      .single();
-
-    if (!roadmapErr && insertedRoadmap) {
-      roadmapId = insertedRoadmap.id;
-
-      // Insert milestones
-      const milestonesToInsert = rawMilestones.map((m) => ({
-        user_id: userId,
-        roadmap_id: roadmapId,
-        horizon: m.horizon,
-        month_index: m.monthIndex,
-        title: m.title,
-        description: m.description,
-        skill_tags: m.skillTags,
-        is_completed: false
-      }));
-
-      await supabase.from("career_roadmap_milestones").insert(milestonesToInsert);
-    }
-  } catch (dbErr) {
-    console.warn("[Career Roadmap DB Insert Warning]:", dbErr);
-  }
-
-  const resultMilestones: RoadmapMilestone[] = rawMilestones.map((m, idx) => ({
-    id: `m_${idx + 1}`,
-    ...m,
-    isCompleted: false
+  const stages = rawMilestones.map(({ monthRangeLabel, recommendedResource }) => ({
+    monthRangeLabel,
+    recommendedResource,
   }));
-
-  return {
-    id: roadmapId,
-    userId,
-    targetRole,
-    currentLevel,
-    summary,
-    milestones: resultMilestones,
-    generatedAt: new Date().toISOString()
-  };
+  const client = await getDbPool().connect();
+  try {
+    await client.query("BEGIN");
+    const { rows: [saved] } = await client.query<{ id: string; created_at: Date }>(
+      "INSERT INTO public.career_roadmaps (user_id, target_role, current_level, timeline_json) VALUES ($1,$2,$3,$4) RETURNING id, created_at",
+      [userId, targetRole, currentLevel, JSON.stringify({ summary, stages })]
+    );
+    const milestones: RoadmapMilestone[] = [];
+    for (const milestone of rawMilestones) {
+      const { rows: [row] } = await client.query<{ id: string }>(
+        "INSERT INTO public.career_roadmap_milestones (user_id, roadmap_id, horizon, month_index, title, description, skill_tags) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+        [userId, saved.id, milestone.horizon, milestone.monthIndex, milestone.title, milestone.description, milestone.skillTags]
+      );
+      milestones.push({ ...milestone, id: row.id, isCompleted: false });
+    }
+    await client.query("COMMIT");
+    return { id: saved.id, userId, targetRole, currentLevel, summary, milestones, generatedAt: new Date(saved.created_at).toISOString() };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function getActiveCareerRoadmap(userId: string): Promise<CareerRoadmapData | null> {
-  try {
-    const { data: roadmap, error } = await supabase
-      .from("career_roadmaps")
-      .select("*")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+  const { rows: [roadmap] } = await queryDb<{
+    id: string; target_role: string; current_level: string; timeline_json: { summary?: string; stages?: Pick<RoadmapMilestone, "monthRangeLabel" | "recommendedResource">[] }; created_at: Date;
+  }>(
+    "SELECT id, target_role, current_level, timeline_json, created_at FROM public.career_roadmaps WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1",
+    [userId]
+  );
+  if (!roadmap) return null;
 
-    if (error || !roadmap) {
-      return null;
-    }
-
-    const { data: milestoneRows } = await supabase
-      .from("career_roadmap_milestones")
-      .select("*")
-      .eq("roadmap_id", roadmap.id)
-      .order("month_index", { ascending: true });
-
-    const milestones: RoadmapMilestone[] = (milestoneRows || []).map((row) => ({
-      id: row.id,
-      horizon: row.horizon,
-      monthIndex: row.month_index,
-      monthRangeLabel: `Month ${row.month_index}`,
-      title: row.title,
-      description: row.description || "",
-      skillTags: row.skill_tags || [],
-      isCompleted: row.is_completed ?? false,
-      completedAt: row.completed_at
-    }));
-
-    return {
-      id: roadmap.id,
-      userId: roadmap.user_id,
-      targetRole: roadmap.target_role,
-      currentLevel: roadmap.current_level,
-      summary: roadmap.timeline_json?.summary || "",
-      milestones,
-      generatedAt: roadmap.created_at
-    };
-  } catch (err) {
-    console.error("[getActiveCareerRoadmap Error]:", err);
-    return null;
-  }
+  const { rows } = await queryDb<{
+    id: string; horizon: RoadmapMilestone["horizon"]; month_index: number; title: string;
+    description: string | null; skill_tags: string[] | null; is_completed: boolean; completed_at: Date | null;
+  }>(
+    "SELECT id, horizon, month_index, title, description, skill_tags, is_completed, completed_at FROM public.career_roadmap_milestones WHERE roadmap_id = $1 AND user_id = $2 ORDER BY month_index, id",
+    [roadmap.id, userId]
+  );
+  return {
+    id: roadmap.id, userId, targetRole: roadmap.target_role, currentLevel: roadmap.current_level,
+    summary: roadmap.timeline_json?.summary || "", generatedAt: new Date(roadmap.created_at).toISOString(),
+    milestones: rows.map((row, index) => ({
+      id: row.id, horizon: row.horizon, monthIndex: row.month_index,
+      monthRangeLabel: roadmap.timeline_json?.stages?.[index]?.monthRangeLabel || "Month " + row.month_index,
+      recommendedResource: roadmap.timeline_json?.stages?.[index]?.recommendedResource,
+      title: row.title, description: row.description || "", skillTags: row.skill_tags || [],
+      isCompleted: row.is_completed, completedAt: row.completed_at ? new Date(row.completed_at).toISOString() : undefined,
+    })),
+  };
 }
 
-export async function toggleRoadmapMilestone(params: {
-  milestoneId: string;
-  isCompleted: boolean;
-  userId: string;
+export async function toggleRoadmapMilestone({ milestoneId, isCompleted, userId }: {
+  milestoneId: string; isCompleted: boolean; userId: string;
 }): Promise<boolean> {
-  const { milestoneId, isCompleted, userId } = params;
-
-  try {
-    const { error } = await supabase
-      .from("career_roadmap_milestones")
-      .update({
-        is_completed: isCompleted,
-        completed_at: isCompleted ? new Date().toISOString() : null
-      })
-      .eq("id", milestoneId);
-
-    if (error) {
-      console.warn("[toggleRoadmapMilestone DB Error]:", error);
-      return false;
-    }
-    return true;
-  } catch (err) {
-    console.error("[toggleRoadmapMilestone Exception]:", err);
-    return false;
-  }
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(milestoneId)) return false;
+  const { rows } = await queryDb(
+    "UPDATE public.career_roadmap_milestones SET is_completed = $1, completed_at = CASE WHEN $1 THEN now() ELSE NULL END WHERE id = $2 AND user_id = $3 RETURNING id",
+    [isCompleted, milestoneId, userId]
+  );
+  return rows.length === 1;
 }

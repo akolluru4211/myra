@@ -53,6 +53,7 @@ function createMiddlewareInstance(options = {}) {
   const moduleContext = {
     exports: moduleExports,
     require: (mod) => {
+      if (mod === "@/lib/auth/oauth-request") return require(path.join(rootDir, "src/lib/auth/oauth-request.ts"));
       if (mod === "next/server") return nextServer;
       if (mod === "@/lib/firewall/waf" || mod.includes("waf")) {
         return { evaluateFirewall: defaultWafEvaluator };

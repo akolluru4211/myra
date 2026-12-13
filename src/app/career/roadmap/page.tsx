@@ -26,7 +26,7 @@ import {
   CareerRoadmapData, 
   RoadmapMilestone, 
   TARGET_ROLE_OPTIONS 
-} from "@/lib/career/roadmap-generator";
+} from "@/lib/career/roadmap-types";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +39,15 @@ export default function CareerRoadmapPage() {
   const [filterMode, setFilterMode] = useState<"all" | "pending" | "completed">("all");
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  const [roadmapError, setRoadmapError] = useState("");
   const [targetRolesList, setTargetRolesList] = useState<string[]>(TARGET_ROLE_OPTIONS);
 
   // Load existing roadmap on mount
   useEffect(() => {
     const fetchRoadmap = async () => {
       try {
-        const userId = user?.uid || "guest";
-        const res = await fetch(`/api/career/roadmap?userId=${userId}`);
+        if (!user?.uid) return;
+        const res = await fetch("/api/career/roadmap");
         const data = await res.json();
         if (data.success) {
           if (data.roadmap) {
@@ -69,6 +70,7 @@ export default function CareerRoadmapPage() {
 
   const handleGenerate = async (roleToUse?: string) => {
     const targetRole = roleToUse || selectedRole;
+    setRoadmapError("");
     setGenerating(true);
 
     try {
@@ -76,19 +78,19 @@ export default function CareerRoadmapPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user?.uid || "guest",
           targetRole,
-          currentLevel: profile?.interests?.[0]?.effectiveLevel || 1,
-          academicYear: (profile as any)?.academicYear || "Pre-Final Year B.Tech",
+          currentLevel: profile?.interests?.[0]?.effectiveLevel ? String(profile.interests[0].effectiveLevel) : "Foundational",
+          academicYear: (profile as any)?.academicYear || "Not specified",
         }),
       });
 
       const data = await res.json();
-      if (data.success && data.roadmap) {
+      if (!res.ok || !data.success) throw new Error(data.error || "Roadmap generation failed.");
+      if (data.roadmap) {
         setRoadmap(data.roadmap);
       }
     } catch (err) {
-      console.error("Failed to synthesize roadmap:", err);
+      setRoadmapError(err instanceof Error ? err.message : "Roadmap generation failed.");
     } finally {
       setGenerating(false);
     }
@@ -106,17 +108,18 @@ export default function CareerRoadmapPage() {
     setRoadmap({ ...roadmap, milestones: updatedMilestones });
 
     try {
-      await fetch("/api/career/roadmap/progress", {
+      const response = await fetch("/api/career/roadmap", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: user?.uid || "guest",
           milestoneId,
           isCompleted: nextStatus,
         }),
       });
+      if (!response.ok || !(await response.json()).success) throw new Error("Milestone update failed");
     } catch (err) {
-      console.warn("Failed to persist milestone toggle:", err);
+      setRoadmap((current) => current && ({ ...current, milestones: current.milestones.map((item) => item.id === milestoneId ? { ...item, isCompleted: currentStatus } : item) }));
+      setRoadmapError("Couldn’t save that milestone. Try again.");
     }
   };
 
@@ -177,27 +180,28 @@ export default function CareerRoadmapPage() {
                 <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                   AI Career Roadmap
                 </h1>
+            {roadmapError && <p role="alert" className="text-sm">{roadmapError}</p>}
                 <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mt-1 leading-relaxed">
-                  Synthesize an actionable 1-year, 3-year, and 5-year technical blueprint from your academic standing and target company aspirations. Track milestones month-by-month.
+                  Choose a goal in your field and build a roadmap you can update as you make progress.
                 </p>
               </div>
 
               {/* Target Track Selector Form */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                <select
-                  value={selectedRole}
-                  onChange={(e) => setSelectedRole(e.target.value)}
-                  className="liquid-input px-3.5 py-2 text-xs font-medium cursor-pointer"
-                >
-                  {targetRolesList.map((role) => (
-                    <option key={role} value={role}>{role}</option>
-                  ))}
-                </select>
+                <div className="min-w-0">
+                  <label htmlFor="roadmap-role" className="block text-sm font-medium">Career goal</label>
+                  <input id="roadmap-role" list="roadmap-role-options" maxLength={100} value={selectedRole}
+                    onChange={(event) => setSelectedRole(event.target.value)}
+                    className="w-full rounded-md border border-border px-3 py-2 text-sm" />
+                  <datalist id="roadmap-role-options">
+                    {targetRolesList.map((role) => <option key={role} value={role} />)}
+                  </datalist>
+                </div>
 
                 <button
                   type="button"
                   onClick={() => handleGenerate()}
-                  disabled={generating}
+                  disabled={generating || !selectedRole.trim()}
                   className="liquid-btn-primary px-4 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
                 >
                   {generating ? (

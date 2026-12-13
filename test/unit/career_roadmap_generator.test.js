@@ -15,44 +15,66 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const Module = require("node:module");
 const ts = require("typescript");
+const { randomUUID } = require("node:crypto");
+const { TARGET_ROLE_OPTIONS } = require("../../src/lib/career/roadmap-types.ts");
 
-// Register on-the-fly TypeScript compilation hook for authentic source execution
-if (!require.extensions[".ts"]) {
-  require.extensions[".ts"] = function (module, filename) {
-    const content = fs.readFileSync(filename, "utf8");
-    const compiled = ts.transpileModule(content, {
-      compilerOptions: {
-        module: ts.ModuleKind.CommonJS,
-        target: ts.ScriptTarget.ES2022,
-        esModuleInterop: true,
-      },
-    }).outputText;
-    module._compile(compiled, filename);
-  };
+// Exercise the real generator with isolated persistence and an unavailable model.
+const plans = new Map();
+const milestones = new Map();
+async function query(sql, values = []) {
+  if (["BEGIN", "COMMIT", "ROLLBACK"].includes(sql)) return { rows: [] };
+  if (sql.startsWith("INSERT INTO public.career_roadmaps ")) {
+    const [user_id, target_role, current_level, timeline] = values;
+    const plan = { id: randomUUID(), created_at: new Date(), user_id, target_role, current_level, timeline_json: JSON.parse(timeline) };
+    plans.set(user_id, plan);
+    return { rows: [plan] };
+  }
+  if (sql.startsWith("INSERT INTO public.career_roadmap_milestones ")) {
+    const [user_id, roadmap_id, horizon, month_index, title, description, skill_tags] = values;
+    assert.equal(plans.get(user_id).id, roadmap_id);
+    const row = { id: randomUUID(), user_id, roadmap_id, horizon, month_index, title, description, skill_tags, is_completed: false };
+    milestones.set(row.id, row);
+    return { rows: [row] };
+  }
+  if (sql.startsWith("UPDATE public.career_roadmap_milestones")) {
+    assert.match(sql, /WHERE id = \$2 AND user_id = \$3/);
+    const [completed, id, user] = values;
+    const row = milestones.get(id);
+    if (!row || row.user_id !== user) return { rows: [] };
+    row.is_completed = completed;
+    row.completed_at = completed ? new Date() : null;
+    return { rows: [row] };
+  }
+  if (sql.includes("FROM public.career_roadmaps ")) {
+    assert.match(sql, /WHERE user_id = \$1/);
+    return { rows: plans.has(values[0]) ? [plans.get(values[0])] : [] };
+  }
+  assert.match(sql, /FROM public.career_roadmap_milestones WHERE roadmap_id = \$1 AND user_id = \$2/);
+  return { rows: [...milestones.values()].filter(row => row.roadmap_id === values[0] && row.user_id === values[1]) };
 }
 
-// Intercept '@/lib/...' alias to point to 'src/lib/...'
-const origResolve = Module._resolveFilename;
-if (!Module.__tsPathAliasHooked) {
-  Module._resolveFilename = function (request, parent, isMain, options) {
-    if (request.startsWith("@/")) {
-      const mapped = path.resolve(process.cwd(), "src", request.slice(2));
-      return origResolve.call(this, mapped, parent, isMain, options);
-    }
-    return origResolve.call(this, request, parent, isMain, options);
+function loadGenerator() {
+  const source = fs.readFileSync(path.resolve(__dirname, "../../src/lib/career/roadmap-generator.ts"), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const dependencies = {
+    "./roadmap-types": { TARGET_ROLE_OPTIONS },
+    "@/lib/ai/universal-ai": { UniversalAI: { complete: async () => ({ text: "{}" }) } },
+    "@/lib/db-server": {
+      getDbPool: () => ({ connect: async () => ({ query, release() {} }) }),
+      queryDb: query,
+    },
   };
-  Module.__tsPathAliasHooked = true;
+  const exports = {};
+  new Function("exports", "require", outputText)(exports, id => {
+    assert.ok(Object.hasOwn(dependencies, id), "Unexpected dependency: " + id);
+    return dependencies[id];
+  });
+  return exports;
 }
-
-// Authentically load the target module
-const {
-  TARGET_ROLE_OPTIONS,
-  generateCareerRoadmap,
-  getActiveCareerRoadmap,
-  toggleRoadmapMilestone,
-} = require("../../src/lib/career/roadmap-generator.ts");
+const { generateCareerRoadmap, getActiveCareerRoadmap, toggleRoadmapMilestone } = loadGenerator();
 
 describe("Career Roadmap Generator Unit Tests (src/lib/career/roadmap-generator.ts)", () => {
   // --------------------------------------------------------------------------
@@ -298,7 +320,7 @@ describe("Career Roadmap Generator Unit Tests (src/lib/career/roadmap-generator.
       });
 
       assert.strictEqual(roadmap.currentLevel, "Foundational", "Default currentLevel must be 'Foundational'");
-      assert.ok(roadmap.summary.includes("battle-tested engineering blueprint"), "Summary must reflect curated default");
+      assert.ok(roadmap.summary.includes(TARGET_ROLE_OPTIONS[0]), "Summary must name the selected role");
     });
 
     it("should verify recommendedResource links map to valid internal platform modules", async () => {
@@ -385,12 +407,17 @@ describe("Career Roadmap Generator Unit Tests (src/lib/career/roadmap-generator.
     });
 
     it("should safely handle toggling isCompleted between true and false states", async () => {
-      const id = "00000000-0000-0000-0000-111111111111";
-      const resTrue = await toggleRoadmapMilestone({ milestoneId: id, isCompleted: true, userId: "u1" });
-      const resFalse = await toggleRoadmapMilestone({ milestoneId: id, isCompleted: false, userId: "u1" });
-
-      assert.strictEqual(typeof resTrue, "boolean");
-      assert.strictEqual(typeof resFalse, "boolean");
+      const plan = await generateCareerRoadmap({ userId: "u1", targetRole: TARGET_ROLE_OPTIONS[0] });
+      const milestoneId = plan.milestones[0].id;
+      assert.equal(await toggleRoadmapMilestone({ milestoneId, isCompleted: true, userId: "u2" }), false);
+      for (const isCompleted of [true, false]) {
+        assert.equal(await toggleRoadmapMilestone({ milestoneId, isCompleted, userId: "u1" }), true);
+        const saved = await getActiveCareerRoadmap("u1");
+        assert.equal(saved.milestones[0].isCompleted, isCompleted);
+        assert.equal(Boolean(saved.milestones[0].completedAt), isCompleted);
+        assert.equal(saved.milestones[0].monthRangeLabel, plan.milestones[0].monthRangeLabel);
+        assert.deepEqual(saved.milestones[0].recommendedResource, plan.milestones[0].recommendedResource);
+      }
     });
   });
 

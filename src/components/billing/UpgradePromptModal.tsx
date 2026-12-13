@@ -50,7 +50,7 @@ export default function UpgradePromptModal({
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {description ||
-              `The Free plan includes 1 ATS resume and 2 mock interviews per month. Upgrade to Pro (₹49/mo) or Premium (₹99/mo) for unlimited access and verified job applications.`}
+              `The Free plan includes 1 ATS resume and 2 mock interviews per month. Upgrade to Pro (₹49/mo) or Plus (₹199/mo) for unlimited access and verified job applications.`}
           </p>
         </div>
 

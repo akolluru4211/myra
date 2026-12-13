@@ -2,12 +2,12 @@
  * Centralized Email & Notification Routing Service
  * Integrates Resend SDK & MCP capabilities for transactional dispatches,
  * subscriber audience management, and newsletter broadcasts.
- * All alerts, safety reports, and contact inquiries are routed to edworld.eden@gmail.com.
+ * All alerts, safety reports, and contact inquiries are routed to office@edworld.co.in.
  */
 
 import { Resend } from "resend";
 
-export const OFFICE_REPLY_TO = "edworld.eden@gmail.com";
+export const OFFICE_REPLY_TO = "office@edworld.co.in";
 
 export function isAuthenticationEmailConfigured(): boolean {
   const key = process.env.RESEND_API_KEY;
@@ -15,6 +15,7 @@ export function isAuthenticationEmailConfigured(): boolean {
 }
 import { supabase } from "./supabase.ts";
 import { 
+  escapeHtml,
   renderBrandedEmailHtml, 
   renderConnectionRequestReceivedEmail, 
   renderConnectionAcceptedEmail,
@@ -31,9 +32,9 @@ import {
 } from "./email-templates.ts";
 import { getUserAlertPreferences } from "./alerts/multi-channel-service.ts";
 
-export const PRIMARY_ADMIN_EMAIL = "edworld.eden@gmail.com";
-export const SUPPORT_EMAIL = "edworld.eden@gmail.com";
-export const GRIEVANCE_EMAIL = "edworld.eden@gmail.com";
+export const PRIMARY_ADMIN_EMAIL = OFFICE_REPLY_TO;
+export const SUPPORT_EMAIL = OFFICE_REPLY_TO;
+export const GRIEVANCE_EMAIL = OFFICE_REPLY_TO;
 export const SENDER_NAME = "EdWorld Co.";
 export const DEFAULT_FROM_EMAIL = process.env.RESEND_FROM_EMAIL || "EdWorld Co. <notifications@edworld.co.in>";
 export const CERTIFICATE_FROM_EMAIL = process.env.RESEND_CERTIFICATE_FROM_EMAIL || "EdWorld Certifications <certificate@edworld.co.in>";
@@ -75,7 +76,7 @@ export interface NewsletterSubscriber {
 
 /**
  * Dispatches an email notification via Resend SDK.
- * Always ensures PRIMARY_ADMIN_EMAIL (edworld.eden@gmail.com) receives a copy or direct delivery.
+ * Always ensures PRIMARY_ADMIN_EMAIL (office@edworld.co.in) receives a copy or direct delivery.
  */
 export async function sendEmailNotification(payload: EmailDispatchPayload): Promise<{ success: boolean; id?: string; error?: string; isMock?: boolean }> {
   try {
@@ -99,6 +100,7 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
         const fromAddress = payload.from || DEFAULT_FROM_EMAIL;
         const { data, error } = await resend.emails.send({
           from: fromAddress,
+          replyTo: OFFICE_REPLY_TO,
           to: recipients,
           bcc: bccList.length > 0 ? bccList : undefined,
           subject: payload.subject,
@@ -340,7 +342,7 @@ export async function getNewsletterSubscribers(limit = 100): Promise<NewsletterS
 }
 
 /**
- * Forwards user contact submissions directly to edworld.eden@gmail.com
+ * Forwards user contact submissions directly to office@edworld.co.in
  */
 export async function forwardContactInquiry(inquiry: {
   name: string;
@@ -355,12 +357,12 @@ export async function forwardContactInquiry(inquiry: {
     category: "contact",
     html: `
       <h2>New Contact Inquiry on EdWorld Co.</h2>
-      <p><strong>From:</strong> ${inquiry.name} (&lt;${inquiry.email}&gt;)</p>
-      <p><strong>Category:</strong> ${inquiry.category}</p>
+      <p><strong>From:</strong> ${escapeHtml(inquiry.name)} (&lt;${escapeHtml(inquiry.email)}&gt;)</p>
+      <p><strong>Category:</strong> ${escapeHtml(inquiry.category)}</p>
       <p><strong>Received At:</strong> ${new Date().toUTCString()}</p>
       <hr />
       <h3>Message:</h3>
-      <p style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${inquiry.message}</p>
+      <p style="white-space: pre-wrap; font-size: 14px; line-height: 1.6;">${escapeHtml(inquiry.message)}</p>
       <hr />
       <p style="font-size: 11px; color: #888;">This inquiry was dispatched directly to ${PRIMARY_ADMIN_EMAIL}.</p>
     `,
@@ -369,7 +371,7 @@ export async function forwardContactInquiry(inquiry: {
 }
 
 /**
- * Forwards safety & content reports directly to edworld.eden@gmail.com
+ * Forwards safety & content reports directly to office@edworld.co.in
  */
 export async function forwardSafetyReport(report: {
   reporterId?: string;
@@ -384,11 +386,11 @@ export async function forwardSafetyReport(report: {
     category: "report",
     html: `
       <h2>Safety & Moderation Report Lodged</h2>
-      <p><strong>Category:</strong> ${report.category}</p>
-      <p><strong>Target ID:</strong> ${report.targetId}</p>
-      <p><strong>Reporter ID:</strong> ${report.reporterId || "Anonymous"}</p>
-      <p><strong>Reason:</strong> ${report.reason}</p>
-      ${report.details ? `<p><strong>Details:</strong> ${report.details}</p>` : ""}
+      <p><strong>Category:</strong> ${escapeHtml(report.category)}</p>
+      <p><strong>Target ID:</strong> ${escapeHtml(report.targetId)}</p>
+      <p><strong>Reporter ID:</strong> ${escapeHtml(report.reporterId || "Anonymous")}</p>
+      <p><strong>Reason:</strong> ${escapeHtml(report.reason)}</p>
+      ${report.details ? `<p><strong>Details:</strong> ${escapeHtml(report.details)}</p>` : ""}
       <p><strong>Timestamp:</strong> ${new Date().toUTCString()}</p>
       <hr />
       <p style="font-size: 11px; color: #888;">Dispatched to ${PRIMARY_ADMIN_EMAIL} for compliance review.</p>

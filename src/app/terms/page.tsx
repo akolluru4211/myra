@@ -71,7 +71,7 @@ export default function TermsOfServicePage() {
             3. Subscriptions, Payments &amp; Transparent Pricing
           </h2>
           <p>
-            EdWorld Co. offers a free foundational starter tier as well as optional premium tiers (Career Pro at ₹49/month and Executive Premium at ₹99/month).
+            EdWorld Co. offers a free foundational starter tier as well as optional premium tiers (Career Pro at ₹49/month and Plus at ₹199/month).
           </p>
           <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs sm:text-sm text-[#5E6573]">
             <li><strong>All-Inclusive Pricing:</strong> All listed prices are denominated in Indian Rupees (INR - ₹) and are inclusive of applicable Goods and Services Tax (GST). There are zero hidden processing surcharges.</li>

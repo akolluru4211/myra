@@ -131,6 +131,9 @@ function createMiddlewareInstance(options = {}) {
     if (id === "@/lib/firewall/waf" || id === "./src/lib/firewall/waf") {
       return { evaluateFirewall: activeWafEvaluator };
     }
+    if (id === "@/lib/auth/oauth-request") {
+      return require(path.join(rootDir, "src/lib/auth/oauth-request.ts"));
+    }
     if (id === "@/lib/auth/preview-token" || id === "./src/lib/auth/preview-token") {
       const previewTokenSource = fs.readFileSync(path.join(rootDir, "src/lib/auth/preview-token.ts"), "utf8");
       const transpiledPreview = ts.transpileModule(previewTokenSource, {

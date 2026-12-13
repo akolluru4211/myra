@@ -1,0 +1,58 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+
+function load(file, dependencies = {}) {
+  const code = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  const exports = {};
+  const env = { RAZORPAY_KEY_ID: "rzp_live_fixture", RAZORPAY_KEY_SECRET: "fixture" };
+  new Function("exports", "require", "process", code)(exports, id => {
+    assert.ok(id in dependencies, id);
+    return dependencies[id];
+  }, { env });
+  return exports;
+}
+
+const plans = load("src/lib/billing/plans.ts");
+test("Checkout prices in paise include ten-month annual plans", () => {
+  assert.equal(plans.priceInPaise("premium", "monthly"), 19900);
+  assert.equal(plans.priceInPaise("premium", "yearly"), 199000);
+  assert.equal(plans.priceInPaise("pro", "monthly"), 4900);
+  assert.equal(plans.priceInPaise("pro", "yearly"), 49000);
+});
+
+test("Settlement checks provider ownership, capture, refund, price version and currency", async () => {
+  const order = { id: "order_1", notes: { userId: "student", plan: "premium", cycle: "monthly", priceVersion: "2" }, amount: 19900, currency: "INR" };
+  const payment = { id: "pay_1", order_id: order.id, status: "captured", amount_refunded: 0, amount: 19900, currency: "INR" };
+  const gateway = { orders: { fetch: async () => order }, payments: { fetch: async () => payment } };
+  const { capturedPayment } = load("src/lib/billing/settlement.ts", {
+    "./plans": plans, razorpay: { default: class { constructor() { return gateway; } } }, "@/lib/db-server": {}
+  });
+  const verify = (user = "student") => capturedPayment(payment.id, order.id, user);
+  assert.equal((await verify()).amount, 19900);
+  assert.equal(await verify("other"), null);
+  for (const [field, value] of Object.entries({ status: "authorized", amount_refunded: 1, currency: "USD", order_id: "order_2", amount: 100 })) {
+    const original = payment[field];
+    payment[field] = value;
+    assert.equal(await verify(), null, field);
+    payment[field] = original;
+  }
+  payment.amount = order.amount = 9900;
+  assert.equal(await verify(), null);
+  delete order.notes.priceVersion;
+  assert.equal((await verify()).amount, 9900);
+});
+
+test("Offline project feedback measures answer evidence and identifies its source", () => {
+  const { evaluateProjectPractice } = load("src/lib/interview/practice-fallback.ts");
+  const project = { title: "Campus Map", contribution: "Verified milestone controls" };
+  const empty = evaluateProjectPractice(project, "I don't know");
+  assert.equal(empty.score, 0);
+  assert.equal(empty.improvements.length, 4);
+  const detailed = evaluateProjectPractice(project, "I tested milestone controls and confirmed the settings persisted.");
+  assert.equal(detailed.score, 100);
+  assert.match(detailed.briefReaction, /Campus Map.*Verified milestone controls.*keyword checklist/);
+});

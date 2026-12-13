@@ -7,7 +7,7 @@ import path from "node:path";
  * Unit & Integration Test Suite for Student Tool Flows Audit & Fixes:
  * 1. Practice: /learn, /dsa, /daily - topic opening, answer submission, feedback & progress
  * 2. Interviews: /interviews, /interviews/[category], /interviews/results/[sessionId] - permissions, session completion, results
- * 3. Resumes: /resumes - load/create, edit, autosave confirmation, persistence across reopening
+ * 3. Resumes: /resumes - load/create, edit, save confirmation, persistence across reopening
  * 4. Jobs: /jobs, /jobs/[id], /student-record?tab=applications - filters, details, apply modal, application status
  * 5. Networking: /network - discover members, send request, accept request, open direct messages
  * 6. Projects & EdBuild: /projects, /edbuild, /edbuild/[groupId] - discover problem, create/join group, member actions
@@ -22,6 +22,10 @@ test("Student Tool Flows Audit & Journey Integrity", async (t) => {
   const dsaPageSrc = fs.readFileSync(path.resolve("src/app/dsa/page.tsx"), "utf8");
   const dsaDetailSrc = fs.readFileSync(path.resolve("src/app/dsa/[slug]/page.tsx"), "utf8");
   const resumePageSrc = fs.readFileSync(path.resolve("src/app/resumes/page.tsx"), "utf8");
+  const resumeApi = fs.readFileSync("src/app/api/resume/route.ts", "utf8");
+  const resumeEditor = fs.readFileSync("src/app/resumes/[id]/page.tsx", "utf8");
+  const jobBoard = fs.readFileSync("src/components/jobs/JobBoardPage.tsx", "utf8");
+  const teams = fs.readFileSync("src/app/edbuild/teams/page.tsx", "utf8");
   const jobsPageSrc = fs.readFileSync(path.resolve("src/app/jobs/page.tsx"), "utf8");
   const jobDetailSrc = fs.readFileSync(path.resolve("src/app/jobs/[id]/page.tsx"), "utf8");
   const applyModalSrc = fs.readFileSync(path.resolve("src/components/jobs/ApplyModal.tsx"), "utf8");
@@ -61,15 +65,16 @@ test("Student Tool Flows Audit & Journey Integrity", async (t) => {
     assert.ok(interviewCategorySrc.includes("/interviews/results/"), "Navigates to results view upon completion");
   });
 
-  await t.test("Resumes Flow: user-scoped storage, autosave status, and persistence across reopen", () => {
-    assert.ok(resumePageSrc.includes("edworld_${user.uid}_resumes"), "Scoped local cache prevents cross-user resume collision");
-    assert.ok(resumePageSrc.includes("supabase.from(\"resumes\").upsert"), "Persists resume changes authoritatively to Supabase");
-    assert.ok(resumePageSrc.includes("setSavedStatus"), "Visual saving indicator gives clear feedback to student");
+  await t.test("Resumes Flow: user-scoped storage, save status, and persistence across reopen", () => {
+    assert.ok(resumePageSrc.includes('fetch("/api/resume", { credentials: "include" })'));
+    assert.match(resumeApi, /await requireStudioAuth\(req\)[\s\S]*?WHERE user_id = \$1::uuid[\s\S]*?\[auth.userId\]/);
+    assert.ok(resumeEditor.includes('fetch(`/api/resume/${resumeId}`, { credentials: "include" })'));
+    assert.match(resumeEditor, /const handleSave[\s\S]*?if \(!res.ok\) throw[\s\S]*?showToast\(`Saved/);
   });
 
   await t.test("Jobs Flow: filtered search, detailed listing, apply modal snapshot, application status", () => {
-    assert.ok(jobsPageSrc.includes("filteredJobs"), "Jobs directory filters by search keywords, category, and source");
-    assert.ok(jobsPageSrc.includes("/student-record?tab=applications"), "My Applications links to authoritative student record application tab");
+    assert.ok(jobsPageSrc.includes("<JobBoardPage") && jobBoard.includes("filteredJobs"), "Jobs directory filters by search keywords, category, and source");
+    assert.ok(jobBoard.includes("/profile/applied"), "My Applications links to application history");
     assert.ok(applyModalSrc.includes("userAppKey"), "ApplyModal scopes application history per user");
     assert.ok(applyModalSrc.includes("isDuplicate"), "ApplyModal guards against duplicate submissions");
     assert.ok(applyModalSrc.includes("resumeSnapshot"), "ApplyModal attaches immutable resume snapshot to application");
@@ -83,16 +88,17 @@ test("Student Tool Flows Audit & Journey Integrity", async (t) => {
   });
 
   await t.test("Projects & EdBuild Flow: discover problems, create group, private join key, group workspace", () => {
-    assert.ok(edbuildPageSrc.includes("handleCreateGroup"), "EdBuild supports creating project squads");
-    assert.ok(edbuildPageSrc.includes("handleJoinByKey"), "EdBuild supports private join-by-key flow");
-    assert.ok(edbuildPageSrc.includes("handleJoinPublicGroup"), "EdBuild supports 1-click public squad joining");
+    assert.ok(edbuildPageSrc.includes('href="/edbuild/teams"'));
+    assert.ok(teams.includes("handleCreateGroup"), "EdBuild supports creating project squads");
+    assert.ok(teams.includes("handleJoinByKey"), "EdBuild supports private join-by-key flow");
+    assert.ok(teams.includes("handleJoinPublicGroup"), "EdBuild supports 1-click public squad joining");
     assert.ok(edbuildDetailSrc.includes("EdBuildWorkspacePage"), "Dedicated group workspace is available with chat and deliverables");
   });
 
   await t.test("Student Record Flow: tab persistence via search params and vault entries", () => {
     assert.ok(studentRecordSrc.includes("useSearchParams"), "Student record reads tab parameter from URL");
     assert.ok(studentRecordSrc.includes("initialTab"), "Defaults to requested tab, preserving navigation deep links");
-    assert.ok(studentRecordSrc.includes("/api/edmail/records/marks"), "Authoritative marks endpoint");
+    assert.ok(studentRecordSrc.includes("/api/student-record/certificates"), "Authoritative certificates endpoint");
     assert.ok(studentRecordSrc.includes("/api/student-record/applications"), "Authoritative applications tracking");
   });
 

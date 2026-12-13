@@ -78,7 +78,16 @@ export async function POST(req: NextRequest) {
           : `Completed ${answers.length} Q&A responses and ${codeSubs.length} code submissions.`,
     };
 
-    if (answers.length > 0 && !unscoredPractice) {
+    const checklist = answers.filter(answer => answer.ai_feedback?.model === "project-checklist");
+    if (checklist.length) {
+      reportPayload.summary = [
+        "Includes local checklist coverage for " + checklist.length + " answers. Each check counts for 25%.",
+        checklist[0].ai_feedback.briefReaction,
+        ...reportPayload.areasOfImprovement,
+      ].join(" ");
+      // The checklist measures coverage only. It cannot infer technical proficiency.
+      reportPayload.rubricScores = Object.create(null);
+    } else if (answers.length > 0 && !unscoredPractice) {
       try {
         const { data } = await runStudioAIJson<typeof reportPayload>({
           userId: auth.userId,
@@ -100,7 +109,7 @@ export async function POST(req: NextRequest) {
           temperature: 0.25,
           maxTokens: 1600,
         });
-        reportPayload = { ...reportPayload, ...data };
+        reportPayload = { ...reportPayload, ...data, overallScore: reportPayload.overallScore };
       } catch {
         // Keep deterministic factual breakdown from recorded answers
       }

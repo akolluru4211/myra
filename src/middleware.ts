@@ -101,6 +101,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/ai/myra",
   "/api/ai/ocr",
   "/api/learn",
+  "/api/edlearn/catalog",
   "/api/certificates",
   "/api/feature-flags",
   "/api/edmail/check-username",
@@ -173,7 +174,23 @@ function isPublicApiPath(path: string): boolean {
 }
 
 // Apply hardened security, anti-AI-scraping & data protection headers to responses
-function applySecurityHeaders(res: NextResponse, requestId: string): NextResponse {
+function securityPolicy(nonce?: string): string {
+  const scripts = nonce ? `'nonce-${nonce}'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}` : "";
+  return `default-src 'self'; script-src 'self' ${scripts} https://checkout.razorpay.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src 'self' https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com;`;
+}
+
+function renderPage(req: NextRequest, requestId: string, rewriteUrl?: URL, gated = false) {
+  // Next extracts the nonce from the forwarded CSP when rendering its hydration scripts.
+  const policy = securityPolicy(btoa(crypto.randomUUID()));
+  const headers = new Headers(req.headers);
+  headers.set("Content-Security-Policy", policy);
+  if (gated) headers.set("x-coming-soon-gated", "true");
+  const options = { request: { headers } };
+  const response = rewriteUrl ? NextResponse.rewrite(rewriteUrl, options) : NextResponse.next(options);
+  return applySecurityHeaders(response, requestId, policy);
+}
+
+function applySecurityHeaders(res: NextResponse, requestId: string, policy = securityPolicy()): NextResponse {
   res.headers.set("x-request-id", requestId);
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("X-Content-Type-Options", "nosniff");
@@ -184,10 +201,7 @@ function applySecurityHeaders(res: NextResponse, requestId: string): NextRespons
   res.headers.set("X-Permitted-Cross-Domain-Policies", "none");
   res.headers.set("X-Robots-Tag", "noai, noimageai");
   res.headers.set("X-Sentinel-Shield", "active");
-  res.headers.set(
-    "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://accounts.google.com https://api.razorpay.com https://lumberjack.razorpay.com; frame-src 'self' https://accounts.google.com https://api.razorpay.com https://checkout.razorpay.com;"
-  );
+  res.headers.set("Content-Security-Policy", policy);
   return res;
 }
 
@@ -406,10 +420,7 @@ export async function middleware(req: NextRequest) {
 
   if (isComingSoonActive && !isAuthorizedPreview && !isGateExemptRoute) {
     if (originalPathname === "/" && !subdomainRewriteTarget) {
-      const reqHeaders = new Headers(req.headers);
-      reqHeaders.set("x-coming-soon-gated", "true");
-      const res = NextResponse.next({ request: { headers: reqHeaders } });
-      return applySecurityHeaders(res, requestId);
+      return renderPage(req, requestId, undefined, true);
     }
 
     const gateRedirectUrl = new URL("/?coming_soon=true", req.url);
@@ -424,16 +435,14 @@ export async function middleware(req: NextRequest) {
     // Preserve query parameters on rewrites
     const rewriteUrl = new URL(subdomainRewriteTarget, req.url);
     rewriteUrl.search = req.nextUrl.search;
-    const res = NextResponse.rewrite(rewriteUrl);
-    return applySecurityHeaders(res, requestId);
+    return renderPage(req, requestId, rewriteUrl);
   }
 
   // ---------------------------------------------------------------------------
   // 7. Route Normalization & Legacy Recovery Redirects
   // ---------------------------------------------------------------------------
   if (originalPathname === "/") {
-    const res = NextResponse.next();
-    return applySecurityHeaders(res, requestId);
+    return renderPage(req, requestId);
   }
 
   // Temporary recovery redirects for legacy /u/ destinations (preserve query string)
@@ -456,8 +465,7 @@ export async function middleware(req: NextRequest) {
   const isPublicPage = isPublicPagePath(effectivePathname);
 
   if (isPublicPage) {
-    const res = NextResponse.next();
-    return applySecurityHeaders(res, requestId);
+    return renderPage(req, requestId);
   }
 
   const hasSupabaseSession = req.cookies.getAll().some(({ name }) => /^sb-.+-auth-token(?:\.\d+)?$/.test(name));
@@ -521,8 +529,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const response = NextResponse.next();
-  return applySecurityHeaders(response, requestId);
+  return renderPage(req, requestId);
 }
 
 export const config = {

@@ -32,7 +32,7 @@ export function computeSubscriptionExpirySummary(params: {
   const { plan, status, activatedAt, currentPeriodEnd, nowMs = Date.now() } = params;
   const normalizedPlan = (plan || "free").toLowerCase();
   const isPaidPlan = normalizedPlan === "pro" || normalizedPlan === "premium";
-  const planTitle = normalizedPlan === "premium" ? "Executive Premium" : "Career Pro";
+  const planTitle = normalizedPlan === "premium" ? "Plus" : "Career Pro";
   const activatedDateLabel = formatSubscriptionDateLabel(activatedAt);
   const expiryDayLabel = formatSubscriptionDateLabel(currentPeriodEnd);
 

@@ -85,10 +85,10 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         "dashboard/page.tsx must dispatch CustomEvent 'open-myra-copilot'"
       );
 
-      // 2. Assert binding to Ask Myra Copilot UI button
+      // 2. Assert binding to Ask Myra UI button
       assert(
-        dashboardSrc.includes("handleOpenMyra") && dashboardSrc.includes("Ask Myra Copilot"),
-        "dashboard/page.tsx must bind handleOpenMyra to 'Ask Myra Copilot' button"
+        /onClick=\{handleOpenMyra\}[^>]*>\s*<Sparkles[^>]*\/> Ask Myra/.test(dashboardSrc),
+        "dashboard/page.tsx must bind handleOpenMyra to 'Ask Myra' button"
       );
     });
 
@@ -596,7 +596,6 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
   describe("Tier 1 - Area 5: Profile & Activity Heatmap", () => {
     const profileSource = readProjectFile("src/app/profile/page.tsx");
     const digitalIdSource = readProjectFile("src/components/ui/EdworldDigitalIdCard.tsx");
-    const tailwindConfig = readProjectFile("tailwind.config.ts");
 
     it("T1.A5.1: Debounced username validation requires minimum 3 characters and queries check API", () => {
       assert(profileSource.includes("clean.length < 3"), "Profile page must enforce username length >= 3");
@@ -633,23 +632,14 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       assert(profileSource.includes("return Math.min(score, 100);"), "Profile strength must clamp final score to 100");
     });
 
-    it("T1.A5.5: 52-week activity heatmap periwinkle scale maps contribution intensity correctly", () => {
-      assert(tailwindConfig.includes('light: "#EEF0FD"'), "tailwind.config.ts must define periwinkle.light as #EEF0FD");
-      assert(tailwindConfig.includes('DEFAULT: "#5C59E8"'), "tailwind.config.ts must define periwinkle.DEFAULT as #5C59E8");
-      
-      // Validates the defined 5-level periwinkle ramp
-      const heatmapScale = [
-        { maxCount: 0, hex: "#EEF0FD", level: 0 },
-        { maxCount: 3, hex: "#C7D2FE", level: 1 },
-        { maxCount: 6, hex: "#818CF8", level: 2 },
-        { maxCount: 9, hex: "#6366F1", level: 3 },
-        { maxCount: Infinity, hex: "#5C59E8", level: 4 },
-      ];
-      assert.strictEqual(heatmapScale[0].hex, "#EEF0FD");
-      assert.strictEqual(heatmapScale[1].hex, "#C7D2FE");
-      assert.strictEqual(heatmapScale[2].hex, "#818CF8");
-      assert.strictEqual(heatmapScale[3].hex, "#6366F1");
-      assert.strictEqual(heatmapScale[4].hex, "#5C59E8");
+    it("T1.A5.5: 52-week activity heatmap assigns five contribution levels", () => {
+      const heatmap = readProjectFile("src/components/profile/ActivityHeatmap.tsx");
+      assert.ok(heatmap.includes("const totalDays = 52 * 7;"));
+      for (const [level, upper] of [0, 2, 5, 9].entries()) {
+        assert.ok(heatmap.includes("if (count <= " + upper + ") return " + level + ";"));
+      }
+      assert.ok(heatmap.includes("return 4;"));
+      assert.ok(heatmap.includes("PERIWINKLE_SCALE[level]"));
     });
   });
 
@@ -658,15 +648,15 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
   // ---------------------------------------------------------------------------
 
   describe("Tier 1 - Area 6: AI Mock Interviews Studio", () => {
-    const interviewsSource = readProjectFile("src/app/interviews/page.tsx");
+    const interviewsSource = readProjectFile("src/app/interviews/[category]/page.tsx");
     const studioSource = readProjectFile("src/components/interview/MediaRecorderStudio.tsx");
     const preflightSource = readProjectFile("src/components/interview/PreFlightAudioCheckModal.tsx");
 
     it("T1.A6.1: Under-18 mock interview gating prevents minors from entering studio", () => {
       assert(interviewsSource.includes('const isMinorUser = user ? user.ageBand !== "18+" : false;'), "Interviews page must compute isMinorUser based on ageBand !== '18+'");
       assert(interviewsSource.includes("if (!user || isMinorUser) {"), "Interviews page must block session fetch for minors");
-      assert(interviewsSource.includes("Under-18 Minor Gating Screen"), "Interviews page must provide Under-18 Minor Gating Screen");
-      assert(interviewsSource.includes('<Lock className="w-7 h-7" />'), "Interviews page must render safety lock icon for minor users");
+      assert(interviewsSource.includes("if (isMinorUser)"), "Interview studio must render its minor restriction");
+      assert(interviewsSource.includes('<Lock className="w-6 h-6" />'), "Interviews page must render safety lock icon for minor users");
     });
 
     it("T1.A6.2: 46 distinct industry sectors are cataloged in 1000-question repository", () => {
@@ -729,36 +719,42 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     const resumesPageSource = readProjectFile("src/app/resumes/page.tsx");
     const resumeIdPageSource = readProjectFile("src/app/resumes/[id]/page.tsx");
 
-    it("T1.A7.1: Junior 13-15 age gate blocks full ATS studio access", () => {
-      assert(resumesPageSource.includes('const isJuniorTrack = user?.ageBand === "13-15";'), "Resumes page must define isJuniorTrack on ageBand === '13-15'");
-      assert(resumesPageSource.includes("Junior track (13–15)"), "Resumes page must display Junior track message");
-      assert(resumeIdPageSource.includes('const isJuniorTrack = user?.ageBand === "13-15";'), "Resume [id] page must enforce junior gate");
+    const resumeApi = readProjectFile("src/app/api/resume/[id]/route.ts");
+    it("T1.A7.1: resume creation requires an authenticated student", () => {
+      const create = readProjectFile("src/app/api/resume/create/route.ts");
+      assert.ok(create.includes("const auth = await requireStudioAuth(req)"));
+      assert.ok(create.includes('if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 })'));
+      assert.ok(create.includes("[auth.userId, title, targetRole, templateId,"));
     });
 
-    it("T1.A7.2: Debounced autosave triggers at 1000ms with triple-layer persistence", () => {
-      assert(resumesPageSource.includes("saveTimeoutRef.current = setTimeout(async () => {"), "Resumes page must use setTimeout for autosave");
-      assert(resumesPageSource.includes("}, 1000);"), "Resumes page must use 1000ms debounce interval");
-      assert(resumesPageSource.includes('supabase.from("resumes").upsert'), "Resumes page must persist to Supabase relational table");
-      assert(resumesPageSource.includes('setDoc(doc(db, "resumes", resume.id)'), "Resumes page must persist to Firestore");
-      assert(resumeIdPageSource.includes("}, 1000);"), "Resume [id] page must use 1000ms debounce interval");
+    it("T1.A7.2: Save submits the draft and change note, with version history", () => {
+      assert.ok(resumeIdPageSource.includes("onClick={() => handleSave()} disabled={saving}"));
+      assert.ok(resumeIdPageSource.includes('method: "PATCH"'));
+      assert.ok(resumeIdPageSource.includes("JSON.stringify({ title, targetRole, templateId, content, changeNote: note })"));
+      assert.ok(resumeIdPageSource.includes('if (!res.ok) throw new Error(json.error || "Save failed")'));
+      assert.ok(resumeApi.includes("INSERT INTO public.resume_versions (resume_id, user_id, version_number"));
     });
 
-    it("T1.A7.3: Template switching engine transitions active layout across presets", () => {
-      assert(resumesPageSource.includes("const handleTemplateChange = (tmpl: ResumeTemplateId) => {"), "Resumes page must define handleTemplateChange");
-      assert(resumesPageSource.includes("setActiveTemplate(tmpl);"), "Resumes page handleTemplateChange must update activeTemplate");
-      assert(resumesPageSource.includes("const updated = { ...resume, templateId: tmpl };"), "Resumes page handleTemplateChange must update resume model templateId");
+    it("T1.A7.3: template selection is sent to the resume creation API", () => {
+      assert.ok(resumesPageSource.includes("onClick={() => setTemplateId(t.id)}"));
+      assert.ok(resumesPageSource.includes("onChange={(e) => setTemplateId(e.target.value)}"));
+      assert.match(resumesPageSource, /fetch\("\/api\/resume\/create"[\s\S]*?JSON.stringify\(\{[^}]*?title:[\s\S]*?targetRole,\s+templateId,/);
     });
 
-    it("T1.A7.4: User-scoped local storage key adheres strictly to edworld_${user.uid}_resumes contract", () => {
-      assert(resumeIdPageSource.includes("localStorage.getItem(`edworld_${user.uid}_resumes`)"), "Resume [id] page line 60 must read authentic key edworld_${user.uid}_resumes");
-      assert(resumeIdPageSource.includes("localStorage.setItem(`edworld_${user.uid}_resumes`, JSON.stringify(list))"), "Resume [id] page line 133 must persist to authentic key edworld_${user.uid}_resumes");
-      assert(resumesPageSource.includes("localStorage.getItem(`edworld_${user.uid}_resumes`)"), "Resumes page must read user-scoped key");
+    it("T1.A7.4: resume reads, updates, and deletions enforce ownership", () => {
+      for (const row of ["resume", "existing"]) {
+        assert.ok(resumeApi.includes('if (' + row + '.user_id !== auth.userId) return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 })'));
+      }
+      assert.ok(resumeApi.includes("DELETE FROM public.resumes WHERE id = $1::uuid AND user_id = $2::uuid"));
     });
 
-    it("T1.A7.5: JD matcher keyword addition prevents duplicate insertion case-insensitively", () => {
-      assert(resumesPageSource.includes("const handleAddKeyword = (kw: string) => {"), "Resumes page must define handleAddKeyword");
-      assert(resumesPageSource.includes("currentTech.some((s) => s.toLowerCase() === kw.toLowerCase())"), "Resumes page must reject duplicate keywords case-insensitively");
-      assert(resumesPageSource.includes("technical: [...currentTech, kw]"), "Resumes page must append keyword to technical skills array");
+    it("T1.A7.5: live JD matcher deduplicates mixed-case keywords", () => {
+      const { matchResumeToJD } = require("../../src/lib/resume/ats-analyzer.ts");
+      const result = matchResumeToJD({ skills: ["Python"] }, "Python PYTHON sql SQL");
+      assert.deepEqual(result.matchingSkills, ["python"]);
+      assert.deepEqual(result.missingKeywords, ["sql"]);
+      assert.equal(result.matchScore, 50);
+      assert.ok(resumeIdPageSource.includes('fetch("/api/resume/job-match"'));
     });
   });
 
@@ -767,14 +763,14 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
   // ---------------------------------------------------------------------------
 
   describe("Tier 1 - Area 8: Job Board", () => {
-    const jobsSource = readProjectFile("src/app/jobs/page.tsx");
+    const jobsSource = readProjectFile("src/components/jobs/JobBoardPage.tsx");
     const applyModalSource = readProjectFile("src/components/jobs/ApplyModal.tsx");
     const matchScorerSource = readProjectFile("src/lib/services/job-match-scorer.ts");
 
     it("T1.A8.1: Minor full-time job gate restricts under-18 users strictly to internships", () => {
       assert(jobsSource.includes('const isAdult = user ? user.ageBand === "18+" : true;'), "Job Board must check user ageBand === '18+'");
-      assert(jobsSource.includes('const isVisible = isAdult ? true : job.type === "internship";'), "Job Board must restrict non-adults exclusively to internships");
-      assert(jobsSource.includes("Job placement board is for verified adults (18+)"), "Job Board must display adult placement gate for minors");
+      assert(jobsSource.includes('(isAdult || job.type === "internship")'), "Job Board must restrict non-adults exclusively to internships");
+      assert(jobsSource.includes("This job board is for adults 18+"), "Job Board must display adult placement gate for minors");
     });
 
     it("T1.A8.2: Authoritative match scoring engine computes 3-tier score clamped between 25 and 98", () => {
@@ -976,30 +972,15 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     const curvyDockSource = readProjectFile("src/components/layout/CurvySideDock.tsx");
     const migrationSource = readProjectFile("supabase/migrations/20261110000000_daily_habit_loop_and_gamification.sql");
     const leaderboardRoute = readProjectFile("src/app/api/gamification/leaderboard/route.ts");
-    const jobsSource = readProjectFile("src/app/jobs/page.tsx");
+    const jobsSource = readProjectFile("src/components/jobs/JobBoardPage.tsx");
     const applyModalSource = readProjectFile("src/components/jobs/ApplyModal.tsx");
     const profileSource = readProjectFile("src/app/profile/page.tsx");
     const digitalIdSource = readProjectFile("src/components/ui/EdworldDigitalIdCard.tsx");
 
     it("T3.1: Curvy side dock navigation transitions to dashboard and scoped routes with layout offset", () => {
-      // 1. Assert AppShell mounts CurvySideDock with desktop fixed class
-      assert(
-        appShellSource.includes("<CurvySideDock") &&
-        appShellSource.includes("!isLandingPage && <CurvySideDock />"),
-        "AppShell.tsx must mount CurvySideDock on non-landing pages"
-      );
-
-      // 2. Assert lg:pl-28 margin offset prevents workspace content collision with 80px dock
-      assert(
-        appShellSource.includes("lg:pl-28"),
-        "AppShell.tsx must provide lg:pl-28 padding to clear the 80px floating dock"
-      );
-
-      // 3. Assert CurvySideDock styling defines fixed left dock on desktop
-      assert(
-        curvyDockSource.includes("hidden lg:flex fixed left-4 top-4 bottom-4 z-40"),
-        "CurvySideDock.tsx must apply fixed left dock styling for desktop viewports"
-      );
+      assert.ok(appShellSource.includes("<CurvySideDock expanded={sidebarOpen}"));
+      assert.ok(appShellSource.includes('sidebarOpen ? "lg:pl-60 xl:pl-[17rem]" : "lg:pl-20"'));
+      assert.ok(curvyDockSource.includes("hidden lg:flex fixed inset-y-0 left-0"));
 
       // 4. Assert CurvySideDock links to all primary workspace routes
       assert(curvyDockSource.includes('href="/dashboard"'), "CurvySideDock.tsx must declare link to /dashboard");
@@ -1081,7 +1062,7 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       // 1. Assert profile passes username to EdworldDigitalIdCard
       assert(
         profileSource.includes("<EdworldDigitalIdCard") &&
-        profileSource.includes("username={profile?.username || user?.uid}"),
+        profileSource.includes("username={username || (profile as any)?.username}"),
         "profile/page.tsx must pass username prop to EdworldDigitalIdCard"
       );
 
@@ -1106,9 +1087,8 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     const matchScorerSource = readProjectFile("src/lib/services/job-match-scorer.ts");
     const applyModalSource = readProjectFile("src/components/jobs/ApplyModal.tsx");
     const leaderboardRoute = readProjectFile("src/app/api/gamification/leaderboard/route.ts");
-    const interviewsSource = readProjectFile("src/app/interviews/page.tsx");
-    const resumesPageSource = readProjectFile("src/app/resumes/page.tsx");
-    const jobsSource = readProjectFile("src/app/jobs/page.tsx");
+    const interviewsSource = readProjectFile("src/app/interviews/[category]/page.tsx");
+    const jobsSource = readProjectFile("src/components/jobs/JobBoardPage.tsx");
     const digitalIdSource = readProjectFile("src/components/ui/EdworldDigitalIdCard.tsx");
     const preflightSource = readProjectFile("src/components/interview/PreFlightAudioCheckModal.tsx");
     const studioSource = readProjectFile("src/components/interview/MediaRecorderStudio.tsx");
@@ -1141,12 +1121,10 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         "Daily challenge must define 5-task structure"
       );
 
-      // 4. Updates ATS resume with user-scoped key
-      assert(
-        resumesSource.includes("localStorage.getItem(`edworld_${user.uid}_resumes`)") &&
-        resumesSource.includes("localStorage.setItem(`edworld_${user.uid}_resumes`"),
-        "Senior student resume must persist under authentic user-scoped storage key"
-      );
+      // The authenticated resume API now stores drafts and version history.
+      assert.ok(resumesSource.includes('fetch(`/api/resume/${resumeId}`, { credentials: "include" })'));
+      assert.ok(resumesSource.includes('method: "PATCH"'));
+      assert.ok(resumesSource.includes('fetch(`/api/resume/${resumeId}/versions`, { credentials: "include" })'));
 
       // 5. Job match scorer evaluates skill overlap and role alignment
       assert(
@@ -1175,22 +1153,20 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       // 2. Mock interview studio blocks minor candidates
       assert(
         interviewsSource.includes('const isMinorUser = user ? user.ageBand !== "18+" : false;') &&
-        interviewsSource.includes("Under-18 Minor Gating Screen") &&
-        interviewsSource.includes('<Lock className="w-7 h-7" />'),
+        interviewsSource.includes("if (isMinorUser)") &&
+        interviewsSource.includes('<Lock className="w-6 h-6" />'),
         "Interviews studio must lock access for users under 18"
       );
 
-      // 3. ATS resume maker gates 13-15 junior track
-      assert(
-        resumesPageSource.includes('const isJuniorTrack = user?.ageBand === "13-15";') &&
-        resumesPageSource.includes("Junior track (13–15)"),
-        "ATS resume maker must restrict junior track students"
-      );
+      // Profile visibility and mentor enrollment are restricted to adults.
+      const auth = readProjectFile("src/lib/auth-context.tsx");
+      assert.ok(auth.includes('updatePayload.is_public = data.isPublic && user.ageBand === "18+"'));
+      assert.ok(auth.includes('updatePayload.is_mentor = data.isMentor && user.ageBand === "18+"'));
 
       // 4. Job board restricts non-adults exclusively to internships
       assert(
         jobsSource.includes('const isAdult = user ? user.ageBand === "18+" : true;') &&
-        jobsSource.includes('const isVisible = isAdult ? true : job.type === "internship";'),
+        jobsSource.includes('(isAdult || job.type === "internship")'),
         "Job board must hide full-time positions from non-adult students"
       );
 
@@ -1241,30 +1217,11 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     });
 
     it("T4.4: Scenario 4: Visual Design System Consistency Sweep", () => {
-      // 1. Canvas and accent design tokens in tailwind.config.ts / tailwind.config.js
-      assert(
-        (tailwindSource.includes('DEFAULT: "#F4F5FA"') || tailwindSource.includes('DEFAULT: "#FFFFFF"')) &&
-        (tailwindSource.includes('DEFAULT: "#5C59E8"') || tailwindSource.includes('DEFAULT: "#2563EB"')),
-        "tailwind.config must define canvas and primary color tokens"
-      );
-
-      // 2. Global shell layout enforces clean canvas background
-      assert(
-        appShellSource.includes("bg-[#F4F5FA] text-slate-900") ||
-        appShellSource.includes("bg-white text-black") ||
-        appShellSource.includes("bg-canvas"),
-        "AppShell.tsx must enforce light canvas background"
-      );
-
-      // Desktop navigation identifies the current destination.
-      assert(curvyDockSource.includes('aria-current={active ? "page" : undefined}'));
-
-      // 4. The shared workspace uses the modern navbar
-      assert(
-        navbarSource.includes("ModernEdworldNavbar") ||
-        navbarSource.includes("bg-white/80"),
-        "ModernEdworldNavbar.tsx must adhere to elevated light shell design"
-      );
+      assert.ok(tailwindSource.includes('canvas: { DEFAULT: "#0a0a0a"'));
+      assert.ok(tailwindSource.includes('500: "#e7bf61"'));
+      assert.ok(appShellSource.includes("bg-background text-foreground"));
+      assert.ok(curvyDockSource.includes('aria-current={active ? "page" : undefined}'));
+      assert.ok(navbarSource.includes("student-app-header"));
     });
 
     it("T4.5: Scenario 5: Cross-Page Myra Copilot Workflow", () => {
@@ -1274,7 +1231,7 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         "ModernEdworldNavbar.tsx must support dispatching open-myra-copilot"
       );
 
-      // 2. Dashboard dispatches open-myra-copilot on Ask Myra Copilot button
+      // 2. Dashboard dispatches open-myra-copilot on Ask Myra button
       assert(
         dashboardSource.includes('window.dispatchEvent(new CustomEvent("open-myra-copilot"))'),
         "dashboard/page.tsx must dispatch open-myra-copilot on button click"

@@ -60,3 +60,34 @@ export function getPracticeQuestion(category: string, context: string, previous:
     keyPoints: [],
   };
 }
+
+export function evaluateProjectPractice(project: { title: string; contribution?: string }, answer: string) {
+  const words = (text: string) => new Set(text.toLowerCase().match(new RegExp("[\\p{L}\\p{N}]{4,}", "gu")) ?? []);
+  const reference = words(project.contribution || project.title);
+  const ignored = words("project contribution team that this with from have were what about also");
+  const matches = Array.from(words(answer)).filter(word => reference.has(word) && !ignored.has(word));
+  const checks = [
+    { met: matches.length >= 2, strength: "You included project details.", tip: "Name the specific feature or deliverable you worked on." },
+    { met: /\bI (?:personally )?(?:\w+ed|built|wrote|led|ran|made|chose|owned|set up|drew)\b/i.test(answer),
+      strength: "You described your own action.", tip: "Describe one action you personally took." },
+    { met: /\b(?:tested|verified|checked|compared|measured|validated|reopened|confirmed|ran tests)\b/i.test(answer),
+      strength: "You mentioned verification.", tip: "Explain how you checked that your change worked." },
+    { met: /\b(?:reduced|improved|increased|decreased|passed|persisted|stayed visible|resulted in|as a result|enabled|resolved)\b/i.test(answer),
+      strength: "You stated an outcome.", tip: "Give a before-and-after result or an observable outcome." },
+  ];
+  const strengths = checks.filter(check => check.met).map(check => check.strength);
+  const improvements = checks.filter(check => !check.met).map(check => check.tip);
+  return {
+    score: strengths.length * 25,
+    strengths,
+    improvements,
+    shouldFollowUp: false,
+    followUpReason: "",
+    briefReaction: [
+      project.title,
+      project.contribution && "Recorded contribution — " + project.contribution,
+      "Local keyword checklist · " + strengths.length + " of 4 signals detected. AI review unavailable.",
+      ...strengths,
+    ].filter(Boolean).join(" "),
+  };
+}

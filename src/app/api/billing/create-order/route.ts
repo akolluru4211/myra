@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
-import { createClient } from "@/lib/supabase/server";
+import { queryDb } from "@/lib/db-server";
+import { priceInPaise } from "@/lib/billing/plans";
+import { liveCheckoutConfigured } from "@/lib/billing/settlement";
 import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 
 export async function POST(req: NextRequest) {
@@ -9,17 +11,9 @@ export async function POST(req: NextRequest) {
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const supabase = createClient();
     const user = { id: authUser.userId };
-
-    // Server-Side Age-Band Enforcement: Career Track (18+) Only
-    const { data: userProfile } = await supabase
-      .from("users")
-      .select("id, age_band")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (userProfile && userProfile.age_band !== "18+") {
+    const { rows } = await queryDb("SELECT age_band FROM public.profiles WHERE id = $1::uuid", [user.id]);
+    if (rows[0]?.age_band !== "18+") {
       return NextResponse.json(
         { error: "Monetization and paid subscriptions are restricted to 18+ Career Track accounts per minor safety policies." },
         { status: 403 }
@@ -27,32 +21,24 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const cycle = body.cycle || "monthly";
-    const plan = (body.plan || "pro").toLowerCase();
-
-    // Server-derived plan pricing (paise) unless an explicit valid amount (>= 100 paise) is provided
-    let amount = 4900;
-    if (body.amount !== undefined) {
-      const parsedAmount = Number(body.amount);
-      if (!Number.isInteger(parsedAmount) || parsedAmount < 100) {
-        return NextResponse.json(
-          { error: "Invalid amount. Minimum order amount is 100 paise (₹1)." },
-          { status: 400 }
-        );
-      }
-      amount = parsedAmount;
-    } else if (plan === "premium") {
-      amount = cycle === "yearly" ? 99000 : 9900;
-    } else {
-      amount = cycle === "yearly" ? 49000 : 4900;
+    const { plan, cycle } = body ?? {};
+    if ((plan !== "premium" && plan !== "pro") || (cycle !== "monthly" && cycle !== "yearly") ||
+        body.amount !== undefined || body.currency !== undefined) {
+      return NextResponse.json({ error: "Select a valid plan and billing period." }, { status: 400 });
     }
-
-    const currency = typeof body.currency === "string" && body.currency.trim() ? body.currency.trim().toUpperCase() : "INR";
-    const receipt =
-      typeof body.receipt === "string" && body.receipt.trim()
-        ? body.receipt.trim().slice(0, 40)
-        : `rcpt_${user.id.substring(0, 8)}_${Date.now()}`;
-
+    if (!liveCheckoutConfigured()) {
+      return NextResponse.json({ error: "Checkout is temporarily unavailable." }, { status: 503 });
+    }
+    const pending = await queryDb(
+      "SELECT payment_id FROM public.billing_settlement_queue WHERE user_id = $1::uuid AND confirmed_at IS NULL AND refunded_at IS NULL LIMIT 1",
+      [user.id]
+    );
+    if (pending.rows.length) {
+      return NextResponse.json({ error: "A payment is awaiting bank settlement. Check your billing history before paying again." }, { status: 409 });
+    }
+    const amount = priceInPaise(plan, cycle);
+    const currency = "INR";
+    const receipt = crypto.randomUUID();
     const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
     const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
@@ -69,31 +55,10 @@ export async function POST(req: NextRequest) {
       key_secret: keySecret,
     });
 
-    let order;
-    try {
-      order = await razorpay.orders.create({
-        amount,
-        currency,
-        receipt,
-        notes: {
-          userId: user.id,
-          plan,
-          cycle,
-        },
-      });
-    } catch (rzpErr: any) {
-      console.error("[Razorpay SDK create order error]:", rzpErr);
-      const isAuthFailure = rzpErr?.statusCode === 401 || rzpErr?.error?.description === "Authentication failed";
-      return NextResponse.json(
-        {
-          error: isAuthFailure
-            ? "Razorpay API authentication failed. Please verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET."
-            : rzpErr?.error?.description || rzpErr?.message || "Failed to create Razorpay order",
-        },
-        { status: 500 }
-      );
-    }
-
+    const order = await razorpay.orders.create({
+      amount, currency, receipt,
+      notes: { userId: user.id, plan, cycle, priceVersion: "2" },
+    });
     return NextResponse.json({
       success: true,
       order_id: order.id,
@@ -102,8 +67,7 @@ export async function POST(req: NextRequest) {
       currency: order.currency,
       keyId,
     });
-  } catch (error: any) {
-    console.error("[Create Order Error]:", error);
-    return NextResponse.json({ error: error.message || "Failed to create order" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Could not create the checkout order." }, { status: 503 });
   }
 }

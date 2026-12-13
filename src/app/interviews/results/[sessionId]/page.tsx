@@ -122,7 +122,7 @@ function InterviewResultsContent() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-bold text-black">Interview Practice Report</h1>
-                  <p className="text-xs text-slate-500 mt-1">{report.disclaimer}</p>
+                  <p className="text-xs text-slate-500 mt-1">{report.summary?.startsWith("Includes local checklist") ? "Practice checklist · keyword coverage only" : report.disclaimer}</p>
                 </div>
                 <div className="text-3xl font-bold text-emerald-600">{report.summary?.startsWith("Practice only —") ? "Unscored" : `${report.overall_score}%`}</div>
               </div>

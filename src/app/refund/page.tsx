@@ -33,7 +33,7 @@ export default function RefundPolicyPage() {
             <span>1. 7-Day Cooling-Off Period &amp; Money-Back Guarantee</span>
           </h2>
           <p>
-            At EdWorld Co., we want every learner and job seeker to be fully confident in our tools. When you upgrade to a paid tier (such as <strong>Career Pro at ₹49/month</strong> or <strong>Executive Premium at ₹99/month</strong>), your initial subscription purchase is covered by our <strong>7-Day Money-Back Guarantee</strong>.
+            At EdWorld Co., we want every learner and job seeker to be fully confident in our tools. When you upgrade to a paid tier (such as <strong>Career Pro at ₹49/month</strong> or <strong>Plus at ₹199/month</strong>), your initial subscription purchase is covered by our <strong>7-Day Money-Back Guarantee</strong>.
           </p>
           <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-[#13141B] space-y-2">
             <div className="font-bold text-emerald-900 text-xs sm:text-sm">Eligibility for 100% Refund:</div>

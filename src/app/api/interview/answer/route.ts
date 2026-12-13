@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { PRACTICE_MODEL, readProjectPracticeContext } from "@/lib/interview/practice-fallback";
+import { evaluateProjectPractice, PRACTICE_MODEL, readProjectPracticeContext } from "@/lib/interview/practice-fallback";
 import { rateLimit } from "@/lib/rate-limiter";
 import { PROMPT_VERSIONS, runStudioAIJson, StudioAIUnavailableError } from "@/lib/ai/studio-ai";
 import { isValidUuid, requireStudioAuth, sanitizeText, wrapUntrustedInput } from "@/lib/studio/studio-auth";
@@ -84,20 +84,16 @@ Is Follow-Up: ${isFollowUp}`,
       validate: isAnswerEvaluation,
     }).catch((error: unknown) => {
       if (!(error instanceof StudioAIUnavailableError)) throw error;
-      const contribution = project?.contribution
-        ? `Your recorded contribution was “${project.contribution}”`
-        : "";
+      if (project) {
+        return { model: "project-checklist", data: evaluateProjectPractice(project, answerText) };
+      }
       return {
         model: PRACTICE_MODEL,
         data: {
           score: null, strengths: [],
-          improvements: [project
-            ? `For ${project.title}, explain what you personally did, one trade-off or obstacle, and how you verified the result.`
-            : "Explain what you personally did, one trade-off, and the result you observed."],
+          improvements: ["Explain what you personally did, one trade-off, and the result you observed."],
           shouldFollowUp: false, followUpReason: "",
-          briefReaction: project
-            ? [`Answer saved for ${project.title}.`, contribution, "AI scoring is unavailable."].filter(Boolean).join(" ")
-            : "Answer saved. Use the practice checklist to review it while AI scoring is unavailable.",
+          briefReaction: "Answer saved. Use the practice checklist to review it while AI scoring is unavailable.",
         },
       };
     });
