@@ -24,6 +24,15 @@ export const hackathonDirectories = [
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "twilio-voice-ai-2027",
+    title: "Twilio Voice AI Hackathon",
+    organization: "Twilio",
+    location: "Online",
+    url: "https://twilio.devpost.com/",
+    deadline: "2027-01-25T17:00:00-08:00",
+    summary: "Build a voice agent that helps callers complete a real task using Twilio.",
+  },
+  {
     id: "forgehacks-december-2026",
     title: "ForgeHacks December 2026",
     organization: "ForgeHacks",
@@ -134,6 +143,28 @@ const hackathons: (Opportunity & { deadline: string })[] = [
 ];
 
 const listedRoles: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-1843388",
+    title: "MERN Stack Developer",
+    organization: "Training Basket",
+    location: "Noida, India",
+    url: "https://unstop.com/jobs/mern-stack-developer-training-basket-1843388",
+    deadline: "2026-12-18T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "job",
+    summary: "Develop and maintain web applications and troubleshoot bugs with the engineering team.",
+  },
+  {
+    id: "unstop-1858549",
+    title: "DevOps Internship",
+    organization: "GigsForMe",
+    location: "Location unspecified",
+    url: "https://unstop.com/internships/devops-internship-gigsforme-1858549",
+    deadline: "2026-12-26T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    summary: "Automate deployments and help maintain cloud infrastructure for a freelance marketplace.",
+  },
   {
     id: "unstop-1844905",
     title: "CRM/ERP Support Internship",
