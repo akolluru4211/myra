@@ -1,5 +1,6 @@
 "use client";
 
+import { skillLabels } from "@/lib/skill-labels";
 import { useRef, useState } from "react";
 import { Check, Copy, Download, GraduationCap, ShieldCheck } from "lucide-react";
 
@@ -11,7 +12,7 @@ interface EdworldDigitalIdCardProps {
   email?: string;
   avatarUrl?: string;
   careerStage?: string;
-  skills?: string[];
+  skills?: unknown[];
   shareUrl?: string;
   college?: string;
   degree?: string;
@@ -55,7 +56,7 @@ export default function EdworldDigitalIdCard({
     (value): value is string => typeof value === "string" && Boolean(value.trim()),
   );
   const initial = (name.trim() || "E").charAt(0).toUpperCase();
-  const topSkills = skills.filter(Boolean).slice(0, 4);
+  const topSkills = skillLabels(skills).slice(0, 4);
   const resolvedShareUrl =
     shareUrl ||
     (username

@@ -3,6 +3,16 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
 
+const labels = {};
+new Function("exports", ts.transpileModule(fs.readFileSync("src/lib/skill-labels.ts", "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText)(labels);
+
+test("Student IDs support legacy and structured skills without rendering raw objects", () => {
+  assert.deepEqual(labels.skillLabels([" SQL ", { name: "SQL" }, { id: "js", name: "JavaScript", effectiveLevel: 2 }, null, {}, { id: "CSS" }]), ["SQL", "JavaScript", "CSS"]);
+  assert.deepEqual(labels.skillLabels(null), []);
+});
+
 const source = fs.readFileSync("src/app/api/profile/public/[username]/route.ts", "utf8");
 const code = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -17,6 +27,7 @@ async function lookup(profile, viewer = null) {
     order() { return { data: [] }; },
   };
   const modules = {
+    "@/lib/skill-labels": labels,
     "@/lib/supabase/server": { createClient: () => supabase },
     "@/lib/otp-service": {},
     "@/lib/api-response": {

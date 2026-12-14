@@ -1,3 +1,4 @@
+import { skillLabels } from "@/lib/skill-labels";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { queryDb } from "@/lib/db-server";
@@ -93,7 +94,7 @@ export async function GET(
               description: fields.description !== false ? p.description : "",
               githubUrl: fields.github_url !== false ? publishedLink(p.github_url) : null,
               liveUrl: fields.live_url !== false ? publishedLink(p.live_url) : null,
-              tags: fields.tech_stack !== false ? (p.tech_stack || []) : [],
+              tags: fields.tech_stack !== false ? skillLabels(p.tech_stack) : [],
               isStudentRecord: true,
               created_at: p.created_at,
             };
@@ -117,7 +118,7 @@ export async function GET(
               description: e.description,
               githubUrl: publishedLink(e.evidence_url),
               liveUrl: publishedLink(e.demo_url),
-              tags: e.skills || [],
+              tags: skillLabels(e.skills),
               individualContribution: e.individual_contribution || null,
               isSelfReported: e.is_self_reported !== false,
               reviewerFeedback: e.reviewer_feedback || null,
@@ -168,7 +169,7 @@ export async function GET(
       headline: profile.headline || "",
       bio: profile.bio || "",
       avatarUrl: profile.avatar_url || null,
-      skills: Array.isArray(profile.skills) ? profile.skills : Array.isArray(profile.interests) ? profile.interests : [],
+      skills: skillLabels(Array.isArray(profile.skills) ? profile.skills : profile.interests),
       role: profile.role || profile.career_stage || "MEMBER",
       careerStage: profile.career_stage || "PROFESSIONAL",
       college: profile.college || profile.institution || profile.grade_level || null,

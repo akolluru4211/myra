@@ -1,5 +1,6 @@
 "use client";
 
+import { skillLabels } from "@/lib/skill-labels";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -308,7 +309,7 @@ export default function CareerEvidencePage() {
 
                   {item.skills && item.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {item.skills.map((s, idx) => (
+                      {skillLabels(item.skills).map((s, idx) => (
                         <span key={idx} className="text-[10px] font-bold text-[#5C38FF] bg-[#EDE8FD]/60 px-2 py-0.5 rounded-md">
                           {s}
                         </span>
