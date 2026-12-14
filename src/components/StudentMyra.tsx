@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth-context";
 type Turn = { question: string; text: string; mode: string; action?: { href: string; label: string } };
 
 export default function StudentMyra() {
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -50,10 +50,12 @@ export default function StudentMyra() {
     setDraft("");
     setError("");
     try {
+      let goal = null;
+      try { if (user?.uid) goal = localStorage.getItem("edworld_dashboard_goal_" + user.uid); } catch {}
       const response = await fetch("/api/ai/myra", {
         method: "POST", signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, role: profile?.targetRole, ai,
+        body: JSON.stringify({ question, goal, role: profile?.targetRole, ai,
           history: ai ? JSON.stringify(turns.filter(t => t.mode === "Myra AI").slice(-3)) : "" })
       });
       const data = await response.json().catch(() => null);
@@ -82,9 +84,9 @@ export default function StudentMyra() {
     <div role="log" ref={log} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
       {!turns.length && !busy && <>
         <h2 className="text-xl font-semibold">What’s next{profile?.targetRole ? " for " + profile.targetRole : ""}?</h2>
-        {["Plan my study session", "Practise a project interview", "Improve my résumé", "Find job matches"].map((label,i) =>
+        {["Plan my next step", "Plan my study session", "Practise a project interview", "Improve my résumé", "Find job matches"].map((label,i) =>
           <button key={label} className="flex w-full items-center gap-3 text-left hover:underline" onClick={() => { setDraft(label); input.current?.focus(); }}>
-            {i < 2 && <Image src={"/images/edworld-" + (i ? "interview" : "coding") + "-practice.webp"} width={48} height={48} alt="" className="rounded-lg" />}
+            {i > 0 && i < 3 && <Image src={"/images/edworld-" + (i === 2 ? "interview" : "coding") + "-practice.webp"} width={48} height={48} alt="" className="rounded-lg" />}
             {label}
           </button>)}
       </>}

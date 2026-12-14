@@ -81,3 +81,22 @@ test("Zero runnable tests do not award a perfect interview score", async () => {
   assert.equal(report.score,0);
   assert.match(report.summary,/Practice only/);
 });
+
+test("Myra uses the selected goal and the signed-in student's project in guide mode", async () => {
+  const { POST } = load("src/app/api/ai/myra/route.ts", {
+    "next/server": { NextResponse: { json: data => data } },
+    "@/lib/auth/server-auth": { resolveAuthenticatedUser: async () => ({ userId: "student-a" }) },
+    "@/lib/rate-limiter": { rateLimit: () => ({ allowed: true }) },
+    "@/lib/ai/universal-ai": {},
+    "@/lib/db-server": { getDbPool: () => ({ query: async ({ values, text }) => ({
+      rows: values[0] === "student-a" && text.includes("career_evidence") ? [{ id: "proof-1", title: "Study planner" }] : []
+    }) }) }
+  });
+  const ask = (goal, question = "Plan my next step") => POST({ json: async () => ({ goal, question }) });
+  assert.equal((await ask("learn")).action.href, "/learn");
+  assert.equal((await ask("apply")).action.href, "/resumes");
+  assert.equal((await ask("learn", "Help me get unstuck on my build goal: submit")).action.href, "/edbuild/teams");
+  const practice = await ask("apply", "Practise a project interview");
+  assert.match(practice.text, /Study planner/);
+  assert.equal(practice.action.href, "/interviews?evidence=proof-1");
+});

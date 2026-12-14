@@ -22,6 +22,13 @@ export default function ContactPage() {
   const [message, setMessage] = useState("");
   const [consentAgreed, setConsentAgreed] = useState(false);
 
+  React.useEffect(() => {
+    const goal = new URLSearchParams(window.location.search).get("feedback");
+    if (goal && ["learn", "build", "apply"].includes(goal)) {
+      setMessage("Dashboard feedback (" + goal + ")\nWhat I tried: \nWhat helped: \nWhat was confusing: ");
+    }
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;

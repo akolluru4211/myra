@@ -4,6 +4,7 @@ export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import DailyReview from "@/components/dashboard/DailyReview";
 import Image from "next/image";
 import {
   Sparkles,
@@ -127,6 +128,7 @@ export default function DashboardPage() {
             setActiveProject(null);
           }
 
+          const proof = Array.isArray(evidenceData?.evidence) && evidenceData.evidence.find((item: { id: string; edbuild_group_id?: string; individual_contribution?: string }) => item.id && item.edbuild_group_id && item.individual_contribution?.trim());
           const evCount = Array.isArray(evidenceData?.evidence) ? evidenceData.evidence.length : 0;
           const datedActions = Array.isArray(applications?.applications)
             ? applications.applications.filter((item: { status?: string; next_action_date?: string }) =>
@@ -150,7 +152,7 @@ export default function DashboardPage() {
           } else {
             setApplyNextStep({
               label: "Practice Project Interview",
-              href: "/interviews",
+              href: proof ? "/interviews?evidence=" + encodeURIComponent(proof.id) : "/interviews",
               detail: `${evCount} evidence item${evCount > 1 ? "s" : ""} saved — tailor a résumé or practice explaining your work.`,
             });
           }
@@ -284,7 +286,8 @@ export default function DashboardPage() {
   }, [user?.uid]);
 
   useEffect(() => {
-    const saved = user?.uid ? localStorage.getItem("edworld_dashboard_goal_" + user.uid) : null;
+    let saved = null;
+    try { saved = user?.uid ? localStorage.getItem("edworld_dashboard_goal_" + user.uid) : null; } catch {}
     setDashboardGoal(saved === "build" || saved === "learn" || saved === "apply" ? saved : null);
   }, [user?.uid]);
 
@@ -337,7 +340,7 @@ export default function DashboardPage() {
             <select id="dashboard-goal" value={currentGoal} onChange={event => {
               const goal = event.currentTarget.value as "build" | "learn" | "apply";
               setDashboardGoal(goal);
-              if (user?.uid) localStorage.setItem("edworld_dashboard_goal_" + user.uid, goal);
+              try { if (user?.uid) localStorage.setItem("edworld_dashboard_goal_" + user.uid, goal); } catch {}
             }} className="mt-1 min-h-11 w-full max-w-full rounded-lg border border-[#e7bf61]/40 bg-[#151515] px-3 text-sm text-[#fae3a3] sm:w-auto">
               <option value="build">Build a project</option>
               <option value="learn">Learn a skill</option>
@@ -349,6 +352,7 @@ export default function DashboardPage() {
             {nextStep.label}<ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>
+        {user?.uid && <DailyReview key={user.uid} uid={user.uid} goal={currentGoal} step={nextStep} />}
       </section>
       <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
         <nav aria-label="Quick links" className="flex flex-wrap items-center justify-between gap-2">

@@ -338,12 +338,14 @@ export default function CareerEvidencePage() {
                       Preview Portfolio Card
                     </button>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="font-mono text-[11px]">{item.date || "No date"}</span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                      <Link href="/resumes" className="py-3 hover:underline">Open résumés</Link>
+                      <Link href="/jobs" className="py-3 hover:underline">Find jobs</Link>
                       <Link
                         href={`/interviews?evidence=${encodeURIComponent(item.id)}`}
-                        className="text-[11px] font-bold text-blue-600 hover:underline"
+                        className="py-3 font-semibold hover:underline"
                       >
                         Practice Interview
                       </Link>

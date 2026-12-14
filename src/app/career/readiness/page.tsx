@@ -39,27 +39,31 @@ export default function CareerReadinessPage() {
   const [gapAnalysis, setGapAnalysis] = useState<CareerGapAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchReadiness = async (roleToFetch: string) => {
-    try {
-      setLoading(true);
-      const res = await fetch(`/api/career/readiness?role=${encodeURIComponent(roleToFetch)}`);
-      if (res.ok) {
-        const data = await res.json();
-        setReadiness(data.readiness);
-        setGapAnalysis(data.gapAnalysis);
-      }
-    } catch (e) {
-      console.error("Failed to load readiness:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [retry, setRetry] = useState(0);
+  const [changed, setChanged] = useState(false);
+  useEffect(() => {
+    if (!changed && profile?.targetRole && TARGET_ROLES.includes(profile.targetRole)) setSelectedRole(profile.targetRole);
+  }, [profile?.targetRole, changed]);
 
   useEffect(() => {
-    if (user) {
-      fetchReadiness(selectedRole);
-    }
-  }, [user, selectedRole]);
+    const controller = new AbortController();
+    let current = true;
+    setLoading(true);
+    setReadiness(null);
+    setGapAnalysis(null);
+    const timer = setTimeout(() => controller.abort(), 15000);
+    fetch("/api/career/readiness?role=" + encodeURIComponent(selectedRole), { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        if (current && data?.readiness) {
+          setReadiness(data.readiness);
+          setGapAnalysis(data.gapAnalysis);
+        }
+      })
+      .catch(() => {})
+      .finally(() => { clearTimeout(timer); if (current) setLoading(false); });
+    return () => { current = false; clearTimeout(timer); controller.abort(); };
+  }, [user?.uid, selectedRole, retry]);
 
   return (
     <div className="min-h-screen bg-[#F4F6FB] py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#D7FC51] selection:text-black">
@@ -70,13 +74,13 @@ export default function CareerReadinessPage() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E0FAF6] text-[#00D2B4] text-xs font-bold font-mono">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>MULTIDIMENSIONAL READINESS ENGINE</span>
+              <span>CAREER REPORT</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black font-display text-[#13141B] tracking-tight">
-              Career Readiness & Gap Analysis
+              Skills to practise
             </h1>
             <p className="text-xs sm:text-sm text-[#5E6573]">
-              Evidence-based status across 9 professional dimensions with zero fake scores or arbitrary percentages.
+              Compare your saved work with a role. Missing evidence means we need more information.
             </p>
           </div>
 
@@ -85,7 +89,7 @@ export default function CareerReadinessPage() {
             <label className="text-xs font-bold text-[#8E95A5] whitespace-nowrap">Target Role:</label>
             <select
               value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
+              aria-label="Target role" style={{ minWidth: 0, maxWidth: "100%" }} onChange={(e) => { setChanged(true); setSelectedRole(e.target.value); }}
               className="px-3.5 py-2 rounded-2xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs font-bold text-[#13141B] focus:outline-none"
             >
               {TARGET_ROLES.map(role => (
@@ -95,10 +99,10 @@ export default function CareerReadinessPage() {
           </div>
         </div>
 
-        {loading || !readiness ? (
+        {!loading && !readiness ? <div role="alert">Couldn’t load your report. <button className="min-h-11 underline" onClick={() => setRetry(n => n + 1)}>Try again</button></div> : !readiness ? (
           <div className="p-16 border-[#E8ECF2] text-center space-y-3 border-b">
             <Loader2 className="w-8 h-8 text-[#7B57FF] animate-spin mx-auto" />
-            <p className="text-xs text-[#5E6573] font-bold">Evaluating multi-source evidence & readiness dimensions...</p>
+            <p className="text-xs text-[#5E6573] font-bold">Checking your evidence…</p>
           </div>
         ) : (
           <div className="space-y-6">
@@ -229,10 +233,11 @@ export default function CareerReadinessPage() {
                         <p className="text-[11px] text-[#5E6573]">{gap.gapReason}</p>
                       </div>
 
-                      <div className="shrink-0">
-                        <span className="text-[11px] font-bold text-[#7B57FF] bg-white px-3 py-1.5 rounded-xl border border-[#E8ECF2] block text-center">
-                          Action: {gap.recommendedAction.slice(0, 38)}...
-                        </span>
+                      <div className="min-w-0 sm:max-w-[45%]">
+                        <p className="text-sm">{gap.recommendedAction}</p>
+                        <Link className="inline-flex items-center min-h-11 text-sm underline" href={gap.currentState === "insufficient_evidence" ? "/edbuild/teams" : "/interviews"}>
+                          {gap.currentState === "insufficient_evidence" ? "Build a project" : "Practise an interview"}
+                        </Link>
                       </div>
                     </div>
                   ))}
