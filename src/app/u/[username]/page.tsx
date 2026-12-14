@@ -31,7 +31,7 @@ export default function PublicProfileViewPage() {
   const params = useParams();
   const router = useRouter();
   const { user, profile: authProfile } = useAuth();
-  const usernameParam = decodeURIComponent((params?.username as string) || "").trim();
+  const usernameParam = ((params?.username as string) || "").trim();
 
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -43,84 +43,35 @@ export default function PublicProfileViewPage() {
   useEffect(() => {
     if (!usernameParam) return;
 
+    const controller = new AbortController();
     const fetchProfile = async () => {
+      setProfile(null);
       setLoading(true);
       setErrorStatus(null);
       setErrorMessage("");
 
       try {
-        const res = await fetch(`/api/profile/public/${encodeURIComponent(usernameParam)}`);
+        const res = await fetch(`/api/profile/public/${encodeURIComponent(usernameParam)}`, { signal: controller.signal, cache: "no-store" });
         const json = await res.json();
 
+        if (controller.signal.aborted) return;
         if (res.ok && json.success && json.data) {
           setProfile(json.data);
         } else {
-          // Self-healing: if logged-in user matches usernameParam, recover and auto-publish
-          const isMatchingLoggedInUser = user && (
-            user.name?.toLowerCase().replace(/\s+/g, "_") === usernameParam.toLowerCase() ||
-            user.name?.toLowerCase() === usernameParam.toLowerCase() ||
-            user.uid === usernameParam ||
-            (authProfile as any)?.username?.toLowerCase() === usernameParam.toLowerCase() ||
-            user.email?.toLowerCase().startsWith(usernameParam.toLowerCase() + "@")
-          );
-
-          if (isMatchingLoggedInUser) {
-            setProfile({
-              id: user.uid,
-              userId: user.uid,
-              name: user.name || (authProfile as any)?.name || "Software Engineer",
-              username: (authProfile as any)?.username || usernameParam,
-              headline: (authProfile as any)?.headline || "Full Stack Software Engineer & Platform Builder",
-              bio: (authProfile as any)?.bio || "",
-              avatarUrl: (authProfile as any)?.avatar_url || null,
-              skills: (authProfile as any)?.skills || (authProfile as any)?.interests || [],
-              role: user.role || "MEMBER",
-              careerStage: user.careerStage || "PROFESSIONAL",
-              college: (authProfile as any)?.college || (authProfile as any)?.grade_level || null,
-              degree: (authProfile as any)?.degree || null,
-              branch: (authProfile as any)?.branch || null,
-              graduationYear: (authProfile as any)?.graduation_year || null,
-              company: (authProfile as any)?.company || null,
-              jobTitle: (authProfile as any)?.job_title || (authProfile as any)?.target_role || null,
-              location: (authProfile as any)?.location || null,
-              githubUrl: (authProfile as any)?.github_url || null,
-              linkedinUrl: (authProfile as any)?.linkedin_url || null,
-              leetcodeUrl: (authProfile as any)?.leetcode_url || null,
-              portfolioUrl: (authProfile as any)?.portfolio_url || null,
-              isPublic: true,
-              isMentor: Boolean((authProfile as any)?.is_mentor),
-              mentorTags: (authProfile as any)?.mentor_tags || [],
-              ageBand: user.ageBand || "18+",
-              isOwner: true,
-              projects: [],
-              certifications: []
-            });
-
-            // Automatically self-heal database profile in the background
-            fetch("/api/profile/update", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                username: (authProfile as any)?.username || usernameParam,
-                isPublic: true,
-                name: user.name
-              })
-            }).catch(() => {});
-          } else {
-            setErrorStatus(res.status);
-            setErrorMessage(json.error?.message || "User profile not found.");
-          }
+          setErrorStatus(res.status);
+          setErrorMessage(json.error?.message || "Profile unavailable.");
         }
       } catch (err: any) {
-        console.error("Profile fetch error:", err);
+        if (controller.signal.aborted) return;
         setErrorStatus(500);
         setErrorMessage("Failed to load profile. Please try again.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
     fetchProfile();
+    return () => controller.abort();
   }, [usernameParam, user, authProfile]);
 
   const handleCopyLink = () => {
@@ -140,7 +91,7 @@ export default function PublicProfileViewPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           isPublic: true,
-          username: (authProfile as any)?.username || usernameParam
+          username: profile.username
         })
       });
       if (res.ok) {
@@ -185,7 +136,7 @@ export default function PublicProfileViewPage() {
               <button
                 type="button"
                 onClick={handleMakePublic}
-                disabled={isUpdatingPublic}
+                disabled={isUpdatingPublic || profile.ageBand !== "18+"}
                 className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {isUpdatingPublic ? "Publishing..." : "Make Profile Public"}
@@ -272,7 +223,7 @@ export default function PublicProfileViewPage() {
                     {displayName}
                   </h1>
                   <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-black text-[10px] font-bold border border-neutral-200 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-black" /> Verified Member
+                    <ShieldCheck className="w-3.5 h-3.5 text-black" /> Member
                   </span>
                 </div>
 
@@ -446,9 +397,9 @@ export default function PublicProfileViewPage() {
 
                   <div className="space-y-3 pt-2 border-t border-stone-100">
                     <div className="flex items-center gap-2">
-                      {proj.live_url && (
+                      {proj.liveUrl && (
                         <a
-                          href={proj.live_url}
+                          href={proj.liveUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="px-3 py-1.5 rounded-xl bg-stone-900 text-white font-bold text-xs flex items-center gap-1 hover:bg-stone-800 transition-colors shadow-xs"
@@ -457,9 +408,9 @@ export default function PublicProfileViewPage() {
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       )}
-                      {proj.github_url && (
+                      {proj.githubUrl && (
                         <a
-                          href={proj.github_url}
+                          href={proj.githubUrl}
                           target="_blank"
                           rel="noreferrer"
                           className="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs flex items-center gap-1 transition-colors"

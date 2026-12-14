@@ -91,21 +91,7 @@ export default async function LegacyUsernameCatchAllRoute({ params }: LegacyUser
       [username]
     );
 
-    let resolvedHandle = profileRows[0]?.username || profileRows[0]?.id || null;
-
-    if (!resolvedHandle && !isUuid) {
-      const { rows: userRows } = await queryDb(
-        `SELECT id, email, name FROM public.users
-         WHERE LOWER(SPLIT_PART(email, '@', 1)) = LOWER($1)
-            OR LOWER(REPLACE(COALESCE(name, ''), ' ', '_')) = LOWER($1)
-         LIMIT 1`,
-        [username]
-      );
-      if (userRows[0]) {
-        resolvedHandle = username;
-      }
-    }
-
+    const resolvedHandle = profileRows[0]?.username || profileRows[0]?.id || null;
     if (resolvedHandle) {
       permanentRedirect(`/u/${encodeURIComponent(resolvedHandle)}/portfolio`);
     }

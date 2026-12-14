@@ -5,7 +5,6 @@ export const dynamic = "force-dynamic";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
 import { 
   FolderGit2, 
   ExternalLink, 
@@ -25,45 +24,35 @@ import { QrCodeView } from "@/components/ui/QrCodeView";
 
 export default function StudentPortfolioViewPage() {
   const params = useParams();
-  const { user, profile: authProfile } = useAuth();
-  const usernameParam = decodeURIComponent((params?.username as string) || "").trim();
+  const usernameParam = ((params?.username as string) || "").trim();
 
   const [profile, setProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (!usernameParam) return;
-
-    const fetchProfile = async () => {
-      setLoading(true);
+    const controller = new AbortController();
+    const { signal } = controller;
+    setProfile(null);
+    setFailed(false);
+    setLoading(true);
+    async function load() {
       try {
-        const res = await fetch(`/api/profile/public/${encodeURIComponent(usernameParam)}`);
-        const json = await res.json();
-        if (res.ok && json.success && json.data) {
-          setProfile(json.data);
-        } else if (user) {
-          // Self-healing fallback for logged-in user
-          setProfile({
-            id: user.uid,
-            name: user.name || "Student",
-            username: (authProfile as any)?.username || usernameParam,
-            headline: (authProfile as any)?.headline || "Software Engineer & Builder",
-            githubUrl: (authProfile as any)?.github_url || null,
-            portfolioUrl: (authProfile as any)?.portfolio_url || null,
-            skills: (authProfile as any)?.skills || [],
-            projects: []
-          });
-        }
-      } catch (err) {
-        console.error("Portfolio fetch error:", err);
+        const response = await fetch("/api/profile/public/" + encodeURIComponent(usernameParam), { signal, cache: "no-store" });
+        if (response.status === 404) return;
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.data) throw new Error("Portfolio unavailable");
+        if (!signal.aborted) setProfile(result.data);
+      } catch {
+        if (!signal.aborted) setFailed(true);
       } finally {
-        setLoading(false);
+        if (!signal.aborted) setLoading(false);
       }
-    };
-
-    fetchProfile();
-  }, [usernameParam, user, authProfile]);
+    }
+    load();
+    return () => controller.abort();
+  }, [usernameParam]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -84,6 +73,14 @@ export default function StudentPortfolioViewPage() {
       </div>
     );
   }
+
+  if (!profile) return (
+    <section className="mx-auto max-w-xl px-5 py-12 text-center" role="status">
+      <h1 className="text-xl font-semibold">{failed ? "Couldn’t load this portfolio" : "This portfolio is private or unavailable"}</h1>
+      {failed && <button className="mt-4 underline" onClick={() => window.location.reload()}>Try again</button>}
+      <Link href="/" className="block mt-4 underline">Return home</Link>
+    </section>
+  );
 
   return (
     <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto font-sans space-y-8">
@@ -110,6 +107,7 @@ export default function StudentPortfolioViewPage() {
             <span>Public Profile</span>
           </Link>
           <button
+            disabled={!profile.isPublic}
             onClick={handleCopyLink}
             className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
@@ -124,11 +122,11 @@ export default function StudentPortfolioViewPage() {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400">
-              Verified Proof-of-Work
+              Student portfolio
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
               <ShieldCheck className="w-3 h-3" />
-              <span>EdWorld Verified</span>
+              <span>{profile.isPublic ? "Public" : "Private preview"}</span>
             </span>
           </div>
 
@@ -136,7 +134,7 @@ export default function StudentPortfolioViewPage() {
             {profile?.name || usernameParam}
           </h1>
           <p className="text-sm text-slate-300 max-w-xl font-normal leading-relaxed">
-            {profile?.headline || "Engineering Student & Technology Builder"}
+            {profile.headline}
           </p>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -167,15 +165,16 @@ export default function StudentPortfolioViewPage() {
           </div>
         </div>
 
-        {/* QR Code Card */}
+        {profile.isPublic && (
         <div className="edworld-blue-card p-4 rounded-2xl  border border-white/10 flex flex-col items-center justify-center gap-2 shrink-0 self-start md:self-auto">
           <div className="p-2 rounded-xl bg-white shadow-sm">
             <QrCodeView value={portfolioUrl} size={84} fgColor="#0A0A0A" bgColor="#FFFFFF" includeMargin={false} />
           </div>
           <span className="text-[10px] font-mono text-slate-400 font-semibold tracking-wider uppercase">
-            Scan to Verify
+            Scan to open
           </span>
         </div>
+        )}
       </div>
 
       {/* Featured Projects Grid */}
@@ -209,7 +208,7 @@ export default function StudentPortfolioViewPage() {
                       {proj.title}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono">
-                      {proj.isStudentRecord ? "Portfolio Evidence" : "Verified"}
+                      {proj.reviewerFeedback ? "Reviewed" : "Student project"}
                     </span>
                   </div>
                   {proj.description && (
@@ -228,7 +227,7 @@ export default function StudentPortfolioViewPage() {
                   {proj.reviewerFeedback && (
                     <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
-                        Verified Reviewer Feedback
+                        Reviewer feedback
                       </span>
                       <p className="text-xs text-emerald-100 leading-relaxed">{proj.reviewerFeedback}</p>
                     </div>
@@ -280,7 +279,7 @@ export default function StudentPortfolioViewPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold font-display text-white flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-400" />
-              <span>Verified Credentials &amp; Certifications ({profile.certifications.length})</span>
+              <span>Credentials &amp; Certifications ({profile.certifications.length})</span>
             </h2>
             <span className="text-xs text-slate-400 font-mono">Academic &amp; Professional Proof</span>
           </div>

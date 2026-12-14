@@ -4,13 +4,23 @@ import { queryDb } from "@/lib/db-server";
 import { validateSession } from "@/lib/otp-service";
 import { apiSuccess, apiError } from "@/lib/api-response";
 
+function publishedLink(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export const dynamic = "force-dynamic";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { username: string } }
 ) {
-  const usernameParam = decodeURIComponent(params.username || "").trim();
+  const usernameParam = (params.username || "").trim();
   const requestId = req.headers.get("x-request-id") || undefined;
 
   if (!usernameParam) {
@@ -40,94 +50,12 @@ export async function GET(
       }
     }
 
-    let profile: any = null;
+    const { rows } = await queryDb(
+      "SELECT * FROM public.profiles WHERE lower(username) = lower($1) OR id::text = lower($1) ORDER BY (id::text = lower($1)) DESC LIMIT 1",
+      [usernameParam]
+    );
+    const profile = rows[0];
 
-    // 2. Primary lookup: Call SECURITY DEFINER RPC to bypass RLS and match username, name, or id
-    try {
-      const { data: rpcData, error: rpcError } = await supabase.rpc("get_public_profile", {
-        p_identifier: usernameParam,
-      });
-
-      if (!rpcError && rpcData && rpcData.found) {
-        profile = rpcData;
-      }
-    } catch (rpcErr) {
-      console.warn("[Public Profile RPC Notice]:", rpcErr);
-    }
-
-    // 3. Resilient Fallbacks via Postgres queryDb (avoids UUID cast errors and anon RLS blocks)
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usernameParam);
-    if (!profile) {
-      const { rows: directRows } = await queryDb(
-        isUuid
-          ? `SELECT * FROM public.profiles WHERE id = $1::uuid LIMIT 1`
-          : `SELECT * FROM public.profiles
-             WHERE LOWER(username) = LOWER($1)
-                OR LOWER(name) = LOWER($1)
-                OR LOWER(display_name) = LOWER($1)
-                OR LOWER(SPLIT_PART(COALESCE(email, ''), '@', 1)) = LOWER($1)
-             LIMIT 1`,
-        [usernameParam]
-      );
-      if (directRows[0]) {
-        profile = directRows[0];
-      }
-    }
-
-    // Fallback: Check users table safely (only cast id to uuid when valid UUID)
-    if (!profile) {
-      const { rows: userRows } = await queryDb(
-        isUuid
-          ? `SELECT * FROM public.users WHERE id = $1::uuid LIMIT 1`
-          : `SELECT * FROM public.users
-             WHERE LOWER(SPLIT_PART(COALESCE(email, ''), '@', 1)) = LOWER($1)
-                OR LOWER(name) = LOWER($1)
-                OR LOWER(REPLACE(COALESCE(name, ''), ' ', '_')) = LOWER($1)
-             LIMIT 1`,
-        [usernameParam]
-      );
-      const userRecord = userRows[0];
-
-      if (userRecord) {
-        profile = {
-          id: userRecord.id,
-          user_id: userRecord.id,
-          name: userRecord.name || "Software Engineer",
-          email: userRecord.email,
-          username: usernameParam,
-          career_stage: userRecord.career_stage || "PROFESSIONAL",
-          headline: "Software Engineer & Builder",
-          is_public: true,
-          age_band: userRecord.age_band || "18+",
-          created_at: userRecord.created_at || new Date().toISOString()
-        };
-      }
-    }
-
-    // Fallback: Match by name prefix if handle has a suffix (e.g. adarsh from adarsh_2026)
-    if (!profile && (usernameParam.includes("_") || usernameParam.includes("-"))) {
-      const namePrefix = usernameParam.split(/[_-]/)[0];
-      if (namePrefix.length >= 3) {
-        const { data: prefixProfile } = await supabase
-          .from("profiles")
-          .select("*")
-          .or(`name.ilike.${namePrefix} %,email.ilike.${namePrefix}%`)
-          .limit(1)
-          .maybeSingle();
-
-        if (prefixProfile) {
-          profile = prefixProfile;
-          if (!prefixProfile.username) {
-            profile.username = usernameParam;
-            Promise.resolve(
-              supabase.from("profiles").update({ username: usernameParam }).eq("id", prefixProfile.id)
-            ).catch(() => {});
-          }
-        }
-      }
-    }
-
-    // If still no profile found
     if (!profile) {
       return apiError(
         "RESOURCE_NOT_FOUND",
@@ -139,27 +67,16 @@ export async function GET(
     }
 
     const targetUserId = profile.id || profile.user_id;
-    const isOwner = Boolean(
-      (currentUser && (currentUser.id === targetUserId || currentUser.email === profile.email)) ||
-      (sessionUserId && (sessionUserId === targetUserId || sessionUserId === profile.id || sessionUserId === profile.user_id))
-    );
+    const isOwner = currentUser?.id === targetUserId || sessionUserId === targetUserId;
 
     if (!isOwner && (profile.is_public !== true || profile.age_band !== "18+")) {
       return apiError("RESOURCE_NOT_FOUND", "Public profile not found.", 404, {}, requestId);
     }
 
-    // 5. Fetch verified public projects & student record published projects
+    // Include only records the owner published.
     let projects: any[] = [];
     if (targetUserId) {
       try {
-        const { data: pData } = await supabase
-          .from("projects")
-          .select("*")
-          .eq("user_id", targetUserId)
-          .order("created_at", { ascending: false });
-        if (pData) projects = pData;
-
-        // Also fetch published projects from student_projects
         const { data: srProjects } = await supabase
           .from("student_projects")
           .select("id, title, description, github_url, live_url, tech_stack, is_published, published_fields, created_at")
@@ -174,8 +91,8 @@ export async function GET(
               id: p.id,
               title: p.title,
               description: fields.description !== false ? p.description : "",
-              githubUrl: fields.github_url !== false ? p.github_url : null,
-              liveUrl: fields.live_url !== false ? p.live_url : null,
+              githubUrl: fields.github_url !== false ? publishedLink(p.github_url) : null,
+              liveUrl: fields.live_url !== false ? publishedLink(p.live_url) : null,
               tags: fields.tech_stack !== false ? (p.tech_stack || []) : [],
               isStudentRecord: true,
               created_at: p.created_at,
@@ -185,23 +102,21 @@ export async function GET(
         }
 
         // Also fetch Career Evidence explicitly published to 'portfolio' (respecting profile visibility & 18+ rules)
-        const allowPortfolioEvidence =
-          (profile.is_public !== false && (profile.age_band || "18+") === "18+") || isOwner;
-        if (allowPortfolioEvidence) {
-          const { data: evProjects } = await supabase
-            .from("career_evidence")
-            .select("id, title, description, evidence_url, demo_url, skills, individual_contribution, is_self_reported, reviewer_feedback, review_checks, created_at")
-            .eq("user_id", targetUserId)
-            .eq("visibility", "portfolio")
-            .order("created_at", { ascending: false });
-
+        {
+          const { rows: evProjects } = await queryDb(
+            `SELECT id, title, description, evidence_url, demo_url, skills, individual_contribution,
+                    is_self_reported, reviewer_feedback, review_checks, created_at
+             FROM public.career_evidence
+             WHERE user_id = $1::uuid AND visibility = 'portfolio' ORDER BY created_at DESC`,
+            [targetUserId]
+          );
           if (evProjects && evProjects.length > 0) {
             const formattedEv = evProjects.map((e: any) => ({
               id: e.id,
               title: e.title,
               description: e.description,
-              githubUrl: e.evidence_url || null,
-              liveUrl: e.demo_url || null,
+              githubUrl: publishedLink(e.evidence_url),
+              liveUrl: publishedLink(e.demo_url),
               tags: e.skills || [],
               individualContribution: e.individual_contribution || null,
               isSelfReported: e.is_self_reported !== false,
@@ -213,21 +128,14 @@ export async function GET(
             projects = [...projects, ...formattedEv];
           }
         }
-      } catch (_) {}
+      } catch { throw new Error("Published items unavailable"); }
     }
 
-    // 6. Fetch verified certifications & student record published certificates
+    // Include only published certificates.
     let certs: any[] = [];
     if (targetUserId) {
       try {
-        const { data: cData } = await supabase
-          .from("certifications")
-          .select("*")
-          .eq("user_id", targetUserId)
-          .order("created_at", { ascending: false });
-        if (cData) certs = cData;
-
-        // Also fetch published certificates from student_certificates
+        // Published certificates only. from student_certificates
         const { data: srCerts } = await supabase
           .from("student_certificates")
           .select("id, title, issuer, issue_date, credential_id, verification_url, is_verified, is_published, created_at")
@@ -242,39 +150,22 @@ export async function GET(
             issuer: c.issuer,
             issueDate: c.issue_date,
             credentialId: c.credential_id,
-            verificationUrl: c.verification_url,
+            verificationUrl: publishedLink(c.verification_url),
             isVerified: c.is_verified,
             isStudentRecord: true,
             created_at: c.created_at,
           }));
           certs = [...certs, ...formattedCerts];
         }
-      } catch (_) {}
-    }
-
-    // 7. Enrich from Postgres profiles so avatar_url and institution are always authoritative
-    if (targetUserId) {
-      try {
-        const { rows: extraRows } = await queryDb(
-          `SELECT avatar_url, institution, headline, username FROM public.profiles WHERE id = $1::uuid LIMIT 1`,
-          [targetUserId]
-        );
-        if (extraRows[0]) {
-          profile.avatar_url = extraRows[0].avatar_url || profile.avatar_url || null;
-          profile.institution = extraRows[0].institution || profile.institution || null;
-          profile.college = extraRows[0].institution || profile.college || null;
-          profile.headline = extraRows[0].headline || profile.headline || null;
-          profile.username = extraRows[0].username || profile.username || null;
-        }
-      } catch {}
+      } catch { throw new Error("Published items unavailable"); }
     }
 
     const sanitizedProfile = {
       id: targetUserId,
       userId: targetUserId,
-      name: profile.name || profile.display_name || "Software Engineer",
+      name: profile.name || profile.display_name || usernameParam,
       username: profile.username || usernameParam,
-      headline: profile.headline || "Full Stack Software Engineer & Platform Builder",
+      headline: profile.headline || "",
       bio: profile.bio || "",
       avatarUrl: profile.avatar_url || null,
       skills: Array.isArray(profile.skills) ? profile.skills : Array.isArray(profile.interests) ? profile.interests : [],
@@ -290,22 +181,24 @@ export async function GET(
       githubUrl: profile.github_url || null,
       linkedinUrl: profile.linkedin_url || null,
       leetcodeUrl: profile.leetcode_url || null,
-      portfolioUrl: profile.portfolio_url || `https://edworld.co.in/${profile.username || usernameParam}`,
-      isPublic: true,
+      portfolioUrl: profile.portfolio_url || null,
+      isPublic: profile.is_public === true && profile.age_band === "18+",
       isMentor: Boolean(profile.is_mentor),
       mentorTags: profile.mentor_tags || [],
-      ageBand: profile.age_band || "18+",
+      ageBand: profile.age_band || null,
       isOwner: Boolean(isOwner),
-      projects: projects.length > 0 ? projects : (profile.projects || []),
-      certifications: certs.length > 0 ? certs : (profile.certifications || [])
+      projects,
+      certifications: certs
     };
 
-    return apiSuccess(sanitizedProfile, 200, requestId);
+    const response = apiSuccess(sanitizedProfile, 200, requestId);
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   } catch (error: any) {
     console.error("[Public Profile API Error]:", error);
     return apiError(
       "INTERNAL_SERVER_ERROR",
-      error?.message || "Failed to load public profile data.",
+      "Failed to load public profile data.",
       500,
       undefined,
       requestId
