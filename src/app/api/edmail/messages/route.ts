@@ -27,8 +27,9 @@ export async function GET(req: NextRequest) {
       .eq("user_id", userId)
       .maybeSingle();
 
-    if (boxErr || !mailbox) {
-      return NextResponse.json({ messages: [], unreadCounts: {} });
+    if (boxErr) return NextResponse.json({error:"Mailbox unavailable"}, {status:503});
+    if (!mailbox) {
+      return NextResponse.json({ success:true, messages: [], unreadCounts: {} });
     }
 
     // 2. Build query
@@ -50,7 +51,7 @@ export async function GET(req: NextRequest) {
 
     const { data: messages, error: msgErr } = await query;
     if (msgErr) {
-      return NextResponse.json({ error: msgErr.message }, { status: 500 });
+      return NextResponse.json({ error: "Could not load mail" }, { status: 500 });
     }
 
     let filtered = messages || [];
@@ -67,7 +68,7 @@ export async function GET(req: NextRequest) {
     // Calculate unread counts by folder
     const { data: unreadData } = await edMailDb()
       .from("edmail_messages")
-      .select("folder, count")
+      .select("folder")
       .eq("mailbox_id", mailbox.id)
       .eq("is_read", false);
 

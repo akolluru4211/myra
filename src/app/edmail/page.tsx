@@ -166,7 +166,11 @@ export default function EdMailWebmailPage() {
   }, [mailboxStatus, profileUsername]);
 
   // 2. Fetch Messages
+  const requestId = React.useRef(0);
+  const [mailError,setMailError] = useState(false);
   const fetchMessages = async () => {
+    const id = ++requestId.current;
+    setMailError(false);
     if (mailboxStatus !== "ready") return;
     setLoadingMessages(true);
     try {
@@ -176,14 +180,16 @@ export default function EdMailWebmailPage() {
 
       const res = await fetch(url);
       const data = await res.json();
-      if (data.success) {
+      if (requestId.current !== id) return;
+      if (!res.ok || !data.success) throw new Error("Mail unavailable");
+      {
         setMessages(data.messages || []);
         if (data.unreadCounts) setUnreadCounts(data.unreadCounts);
       }
     } catch (e) {
-      console.warn("Failed to load messages", e);
+      if (requestId.current === id) {setMessages([]);setMailError(true);}
     } finally {
-      setLoadingMessages(false);
+      if (requestId.current === id) setLoadingMessages(false);
     }
   };
 
@@ -967,6 +973,8 @@ export default function EdMailWebmailPage() {
                           <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-[#2563EB]" />
                           <span className="text-xs">Loading mail...</span>
                         </div>
+                      ) : mailError ? (
+                        <p role="alert" className="p-4">Couldn’t load this folder. <button className="underline" onClick={fetchMessages}>Retry</button></p>
                       ) : messages.length === 0 ? (
                         <div className="p-8 text-center space-y-2">
                           <Inbox className="w-8 h-8 text-slate-300 mx-auto" />
