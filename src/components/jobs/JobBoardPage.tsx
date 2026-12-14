@@ -50,7 +50,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [minMatchThreshold, setMinMatchThreshold] = useState<number>(0);
-  const [sortByMatch, setSortByMatch] = useState(true);
+  const [sortByMatch, setSortByMatch] = useState(false);
   const [approvedLoading, setApprovedLoading] = useState(true);
   const [liveLoading, setLiveLoading] = useState(true);
   const isLoading = approvedLoading || liveLoading;
@@ -159,6 +159,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   // 3. Compute authoritative match scores using shared JobMatchScorer
   const scoredJobs = useMemo(() => {
     return jobs.map((job) => {
+      if (!job.skillsRequired.length) return { ...job, matchScore: undefined, matchAnalysis: undefined };
       const match = calculateJobMatch(
         {
           id: job.id,
@@ -515,7 +516,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                         </div>
 
                         {/* Match Score Badge */}
-                        <div className="text-right shrink-0">
+                        {matchAnalysis && <div className="text-right shrink-0">
                           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                             score >= 80
                               ? "bg-[#EFF6FF] text-[#1E40AF] border-blue-200"
@@ -527,7 +528,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                             <span className="tabular-nums font-mono">{score}%</span>
                             <span>match</span>
                           </span>
-                        </div>
+                        </div>}
                       </div>
 
                       {/* Source Provenance Badge */}
@@ -564,7 +565,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                       )}
 
                       {/* Skills Tags */}
-                      <div className="flex flex-wrap gap-1.5 pt-1">
+                      <div className="flex flex-wrap gap-1.5 pt-1 empty:hidden">
                         {job.skillsRequired.slice(0, 3).map((skill, i) => (
                           <span
                             key={i}
