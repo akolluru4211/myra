@@ -15,16 +15,19 @@ function load(file, deps) {
 }
 
 for (const [band, pending, configured, expected] of [
-  [null, false, true, 'profile'],
-  ['16-18', false, true, 'restricted'],
+  [undefined, false, true, 'profile'],
+  [null, false, true, 'ready'],
+  ['13-15', false, true, 'ready'],
+  ['suspended', false, true, 'restricted'],
+  ['16-18', false, true, 'ready'],
   ['18+', true, true, 'pending'],
   ['18+', false, false, 'disabled'],
   ['18+', false, true, 'ready']
 ]) {
-  test('checkout state ' + expected, async () => {
+  test('checkout state ' + expected + ' ' + band, async () => {
     const client = {
       async query(sql) {
-        if (sql.includes('SELECT age_band')) return { rows: band ? [{age_band: band}] : [] };
+        if (sql.includes('FROM public.profiles')) return { rows: band === undefined ? [] : [{age_band: band, suspended:band === 'suspended'}] };
         return { rows: pending && sql.includes('SELECT 1 FROM public.billing_settlement_queue WHERE') ? [{}] : [] };
       },
       release() {}
@@ -104,7 +107,7 @@ test('EdThon free entry skips checkout and paid entry reuses its personal link',
   }}).outputText;
   const modules = {
     '@/lib/db-server': {queryDb:async sql => {
-      if (sql.includes('select e.title')) return {rows:[{title:'QA',price_paise:amount,age_band:'18+',deadline:Date.now()}]};
+      if (sql.includes('select e.title')) return {rows:[{title:'QA',price_paise:amount,age_band:null,deadline:Date.now()}]};
       if (sql.startsWith('insert')) return {rows:[{id:'entry',amount,registered_at:!amount,link_id:linkId}]};
       linkId='plink_X';
     }},

@@ -55,12 +55,12 @@ export async function GET(req: NextRequest) {
       }
 
       const profile = await client.query(
-        "SELECT age_band FROM public.profiles WHERE id = $1::uuid",
+        "SELECT coalesce((to_jsonb(p)->>'is_suspended')::boolean,false) AS suspended FROM public.profiles p WHERE p.id = $1::uuid",
         [authUser.userId]
       );
-      const ageBand = profile.rows[0]?.age_band;
-      let checkoutState = !ageBand ? "profile" : ageBand !== "18+" ? "restricted" : "disabled";
-      if (ageBand === "18+" && liveCheckoutConfigured()) {
+      const account = profile.rows[0];
+      let checkoutState = !account ? "profile" : account.suspended ? "restricted" : "disabled";
+      if (account && !account.suspended && liveCheckoutConfigured()) {
         // A pending payment can fall outside the 25 most recent transactions.
         try {
           const pending = await client.query(

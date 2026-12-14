@@ -11,20 +11,18 @@ export const dynamic = "force-dynamic";
 const messages = {
   registered: "You're registered.",
   closed: "Registration is closed.",
-  restricted: "Paid entry requires an account confirmed as 18 or older.",
   pending: "Payment is being verified. Check again before paying.",
   error: "Registration is temporarily unavailable. Please try again.",
 };
 
 async function checkout(userId: string, eventId: string) {
-  const {rows:[event]} = await queryDb(`select e.title,e.price_paise,p.age_band,
+  const {rows:[event]} = await queryDb(`select e.title,e.price_paise,
     extract(epoch from (e.event_date + 1)::timestamp at time zone 'Asia/Kolkata')::bigint as deadline
     from public.edthon_events e join public.profiles p on p.id=$1
     where e.id=$2 and e.is_visible and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
     and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false`, [userId,eventId]);
   if (!event) return "closed";
   const amount = event.price_paise;
-  if (amount && event.age_band !== "18+") return "restricted";
   if (amount && (!liveCheckoutConfigured() || amount < 100)) return "error";
   const {rows:[entry]} = await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,registered_at)
     values ($1,$2,$3,case when $3::integer=0 then now() end)

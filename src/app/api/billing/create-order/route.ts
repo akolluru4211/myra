@@ -12,10 +12,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const user = { id: authUser.userId };
-    const { rows } = await queryDb("SELECT age_band FROM public.profiles WHERE id = $1::uuid", [user.id]);
-    if (rows[0]?.age_band !== "18+") {
+    const { rows } = await queryDb("SELECT coalesce((to_jsonb(p)->>'is_suspended')::boolean,false) AS suspended FROM public.profiles p WHERE p.id = $1::uuid", [user.id]);
+    if (!rows[0] || rows[0].suspended) {
       return NextResponse.json(
-        { error: "Monetization and paid subscriptions are restricted to 18+ Career Track accounts per minor safety policies." },
+        { error: "Checkout requires an active student profile." },
         { status: 403 }
       );
     }

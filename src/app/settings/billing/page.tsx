@@ -346,8 +346,8 @@ export default function BillingPage() {
           <div role="status" className="flex flex-wrap items-center gap-3 border-y border-[var(--border)] py-3 text-sm">
             {checkout === "loading" ? "Checking checkout availability…" :
               checkout === "pending" ? "Payment received. Your plan will start after bank settlement is confirmed. You don’t need to pay again." :
-              checkout === "profile" ? "We couldn’t confirm your age from your profile. Contact support before upgrading." :
-              checkout === "restricted" ? "Paid plans are available only to accounts confirmed as 18 or older." :
+              checkout === "profile" ? "Complete your student profile before upgrading." :
+              checkout === "restricted" ? "Checkout is unavailable while this account is suspended." :
               checkout === "disabled" ? "Paid upgrades are temporarily unavailable. Your current plan is unchanged." :
               "We couldn’t check billing status."}
             {(checkout === "restricted" || checkout === "profile") ? <a className="underline" href="/contact">Contact support</a> : checkout !== "loading" && <button className="min-h-11 underline" onClick={loadBillingStatus}>Check again</button>}
