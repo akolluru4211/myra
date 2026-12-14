@@ -1486,3 +1486,35 @@ dialog.student-myra {
     padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   }
 }
+
+/* Phone typography and touch targets for student screens. */
+@media (max-width: 767px) {
+  .student-workspace {
+    --gold-text-glow: none;
+    --text-muted: #d9bc7d;
+  }
+  .student-main :is(p, li, label, button, a, select, input, textarea).text-sm,
+  .student-main :is(p, li).text-xs,
+  .student-menu-sheet input {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .student-main :is(.text-xs, [class~="text-[11px]"], [class~="text-[10px]"], [class~="text-[9px]"]):not(svg, [class*="size-"]),
+  .student-menu-scroll :is(.text-xs, [class~="text-[11px]"]),
+  .student-myra :is(small, label) {
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+  .student-main :is(button, a.flex, a.inline-flex):not([class*="size-"], [class*="absolute"], [class*="h-6"], [class*="h-7"]),
+  .student-app-header button {
+    min-height: 44px;
+  }
+  .student-main :is(h1,h2,h3) { letter-spacing: -.02em; line-height: 1.25; }
+  .student-main :is(button,a) { white-space: normal; overflow-wrap: break-word; }
+  .student-main :is(button,a) > svg { flex-shrink: 0; }
+  .student-main :is(button, a, select, input, textarea) { min-inline-size: 0; }
+  .student-app-header { padding-inline: .75rem; }
+  .student-menu-sheet { padding-bottom: env(safe-area-inset-bottom); }
+  .student-menu-scroll { min-height: 0; }
+  .student-main > section[aria-labelledby="dashboard-heading"] { margin-top: 1rem; }
+}

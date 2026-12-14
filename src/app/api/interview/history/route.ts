@@ -10,13 +10,17 @@ export async function GET(req: NextRequest) {
     if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
+    const scoreEligible = `s.status = 'completed'
+      AND NOT COALESCE(s.metrics @> '{"practice_unscored":true}'::jsonb, false)
+      AND NOT EXISTS (SELECT 1 FROM public.interview_answers a
+        WHERE a.session_id = s.id AND a.ai_feedback->>'model' = 'project-checklist')`;
     const limit = Math.min(50, Math.max(1, Number(searchParams.get("limit") || 20)));
     const offset = Math.max(0, Number(searchParams.get("offset") || 0));
 
     const [sessionsRes, statsRes, roadmapsRes] = await Promise.all([
       queryDb(
         `SELECT s.id, s.category, s.target_role, s.experience_level, s.mode, s.duration_minutes,
-                s.persona, s.status, CASE WHEN s.metrics @> '{"practice_unscored":true}'::jsonb THEN NULL ELSE s.overall_score END AS overall_score,
+                s.persona, s.status, CASE WHEN ${scoreEligible} THEN s.overall_score END AS overall_score,
                 s.created_at, s.completed_at,
                 (SELECT count(*)::int FROM public.interview_answers a WHERE a.session_id = s.id) AS answer_count
          FROM public.interview_sessions s
@@ -29,8 +33,8 @@ export async function GET(req: NextRequest) {
         `SELECT
            count(*)::int AS total_sessions,
            count(*) FILTER (WHERE status = 'completed')::int AS completed_sessions,
-           COALESCE(ROUND(AVG(overall_score) FILTER (WHERE status = 'completed' AND NOT COALESCE(metrics @> '{"practice_unscored":true}'::jsonb, false)), 1), 0) AS avg_score
-         FROM public.interview_sessions
+           ROUND(AVG(s.overall_score) FILTER (WHERE ${scoreEligible}), 1) AS avg_score
+         FROM public.interview_sessions s
          WHERE user_id = $1::uuid`,
         [auth.userId]
       ),

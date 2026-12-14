@@ -82,7 +82,7 @@ export default function InterviewsDashboardPage() {
 function InterviewsDashboardContent() {
   const router = useRouter();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
-  const [analytics, setAnalytics] = useState({ total_sessions: 0, completed_sessions: 0, avg_score: 0 });
+  const [analytics, setAnalytics] = useState({ total_sessions: 0, completed_sessions: 0, avg_score: null as number | null });
   const [roadmaps, setRoadmaps] = useState<RoadmapSummary[]>([]);
   const [resumes, setResumes] = useState<{ id: string; title: string; target_role: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,7 +150,7 @@ function InterviewsDashboardContent() {
       const histJson = await histRes.json();
       if (!histRes.ok) throw new Error(histJson.error || "Failed to load interview history");
       setSessions(histJson.sessions || []);
-      setAnalytics(histJson.analytics || { total_sessions: 0, completed_sessions: 0, avg_score: 0 });
+      setAnalytics(histJson.analytics || { total_sessions: 0, completed_sessions: 0, avg_score: null as number | null });
       setRoadmaps(histJson.roadmaps || []);
       if (resListRes.ok) {
         const resJson = await resListRes.json();
@@ -259,9 +259,9 @@ function InterviewsDashboardContent() {
           </div>
           <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
             <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-              <BarChart3 className="w-3.5 h-3.5 text-emerald-600" /> Avg Practice Score
+              <BarChart3 className="w-3.5 h-3.5 text-emerald-600" /> Average scored interview
             </div>
-            <div className="text-2xl font-bold text-black mt-1">{analytics.avg_score || 0}%</div>
+            <div className="text-2xl font-bold text-black mt-1">{analytics.avg_score == null ? "—" : Number(analytics.avg_score) + "%"}</div>
           </div>
         </div>
 
@@ -446,7 +446,7 @@ function InterviewsDashboardContent() {
                           {s.target_role} · {s.mode}
                         </Link>
                         <div className="text-xs text-slate-500">
-                          {s.status} {s.overall_score !== null ? `· ${s.overall_score}%` : ""}
+                          {s.status} {s.status === "completed" && s.overall_score != null ? `· ${s.overall_score}%` : ""}
                         </div>
                       </div>
                       <button onClick={() => handleDeleteSession(s.id)} className="p-1 text-slate-400 hover:text-red-600" title="Delete session">

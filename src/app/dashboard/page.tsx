@@ -312,13 +312,12 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <section aria-labelledby="dashboard-heading" className="mb-6 border-b border-[#e7bf61]/25 pb-5 sm:pb-6">
+      <section aria-labelledby="dashboard-heading" className="mt-4 mb-4 border-b border-[#e7bf61]/25 pb-5 sm:pb-6">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-6">
           <div className="min-w-0">
             <h1 id="dashboard-heading" className="break-words text-2xl font-bold tracking-tight text-[#fae3a3] sm:text-3xl lg:text-4xl">
               Hi, {studentName}
             </h1>
-            <p className="mt-1 text-sm leading-relaxed text-[#c2a878] sm:text-base">Pick a goal and take your next step.</p>
             <button type="button" onClick={handleOpenMyra} className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#f3d58e] hover:underline">
               <Sparkles className="size-4" aria-hidden="true" /> Ask Myra
             </button>
@@ -352,48 +351,24 @@ export default function DashboardPage() {
         </div>
       </section>
       <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
-        <Link href="/profile#connect-qr" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#fae3a3] hover:underline">
-          My QR Pass
-        </Link>
-
-        {/* Mobile Quick Buttons: Courses & Events */}
-        <div className="grid grid-cols-2 gap-3">
-          <Link
-            href="/learn"
-            className="rounded-2xl border border-[#e7bf61]/40 bg-[#151515] hover:bg-[#1f1b13] px-4 py-3 flex items-center justify-between text-xs font-extrabold text-[#fae3a3]"
-          >
-            <span className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-[#e7bf61]" />
-              <span>Courses</span>
-            </span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#e7bf61]" />
-          </Link>
-          <Link
-            href="/events"
-            className="rounded-2xl border border-[#e7bf61]/40 bg-[#151515] hover:bg-[#1f1b13] px-4 py-3 flex items-center justify-between text-xs font-extrabold text-[#fae3a3]"
-          >
-            <span className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#e7bf61]" />
-              <span>Events</span>
-            </span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#e7bf61]" />
-          </Link>
-        </div>
-
-        {/* Growth Analytics */}
+        <nav aria-label="Quick links" className="flex flex-wrap items-center justify-between gap-2">
+          {[
+            ["/learn", "Courses"], ["/events", "Events"], ["/profile#connect-qr", "My QR pass"]
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold">
+              {label}<ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
         <section aria-label="Growth Analytics" className="space-y-4">
           <StudentProgressWidget onOpenMyra={handleOpenMyra} />
         </section>
 
-        {/* Networking QR Scanner */}
-        <section aria-label="Networking QR Scanner">
+        <MobileGrowthHub />
+        <details className="border-t border-[var(--border)] pt-3">
+          <summary className="min-h-11 cursor-pointer text-base font-semibold">Scan a student QR code</summary>
           <QrConnectScanner />
-        </section>
-
-        {/* Learning Courses, Applied Jobs, Registered Teams/Events & Payment Check */}
-        <section aria-label="Courses, Applications, Registrations and Payment">
-          <MobileGrowthHub />
-        </section>
+        </details>
       </div>
 
       {/* DESKTOP VIEW */}

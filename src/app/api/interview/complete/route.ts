@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     ]);
 
     const answers = ansRes.rows;
-    const codeSubs = codeRes.rows;
+    const codeSubs = codeRes.rows.filter(c => c.total_tests > 0);
 
     const scoredAnswers = answers.filter((a) => a.score !== null);
     const avgAnswerScore = scoredAnswers.length
@@ -45,12 +45,12 @@ export async function POST(req: NextRequest) {
       : 0;
     const codingAccuracy = codeSubs.length
       ? Math.round(
-          (codeSubs.reduce((s, c) => s + (c.total_tests > 0 ? (c.passed_tests / c.total_tests) * 100 : 100), 0)) /
+          (codeSubs.reduce((s, c) => s + (c.passed_tests / c.total_tests) * 100, 0)) /
             codeSubs.length
         )
       : null;
 
-    const unscoredPractice = answers.length > 0 && !scoredAnswers.length && codingAccuracy === null;
+    const unscoredPractice = !scoredAnswers.length && codingAccuracy === null;
     let reportPayload = {
       overallScore: codingAccuracy !== null && scoredAnswers.length === 0 ? codingAccuracy : avgAnswerScore,
       rubricScores: {
@@ -81,11 +81,12 @@ export async function POST(req: NextRequest) {
     const checklist = answers.filter(answer => answer.ai_feedback?.model === "project-checklist");
     if (checklist.length) {
       reportPayload.summary = [
-        "Includes local checklist coverage for " + checklist.length + " answers. Each check counts for 25%.",
+        "Includes local checklist coverage for " + checklist.length + (checklist.length === 1 ? " answer." : " answers.") + " Each check counts for 25%.",
         checklist[0].ai_feedback.briefReaction,
         ...reportPayload.areasOfImprovement,
       ].join(" ");
       // The checklist measures coverage only. It cannot infer technical proficiency.
+      reportPayload.strongAnswers = [];
       reportPayload.rubricScores = Object.create(null);
     } else if (answers.length > 0 && !unscoredPractice) {
       try {

@@ -152,6 +152,8 @@ export async function runStudioAIJson<T>(options: {
       return { data: parsed, model: res.model };
     } catch (err) {
       lastError = err;
+      // All configured providers were already tried. Only retry malformed output.
+      if (err instanceof Error && err.message === "No configured AI provider completed the request.") break;
     }
   }
 

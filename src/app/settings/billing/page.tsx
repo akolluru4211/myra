@@ -41,6 +41,7 @@ const COMPARISON_ROWS = [
 export default function BillingPage() {
   const { user, subscription, isPro, isPremium, refreshSubscription, downgradeToFree } = useAuth();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [checkout, setCheckout] = useState<"loading" | "ready" | "disabled" | "error">("loading");
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -48,11 +49,13 @@ export default function BillingPage() {
 
   const loadBillingStatus = async () => {
     if (!user) return;
+    setCheckout("loading");
     try {
       const res = await fetch("/api/billing/status", { credentials: "include" });
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data?.success) {
+          setCheckout(data.checkoutAvailable === true ? "ready" : "disabled");
           if (Array.isArray(data.paymentHistory)) {
             setPaymentHistory(data.paymentHistory);
           }
@@ -60,13 +63,14 @@ export default function BillingPage() {
           return;
         }
       }
+      setCheckout("error");
       const { data } = await supabase
         .from("payment_history")
         .select("*")
         .eq("user_id", user.uid)
         .order("created_at", { ascending: false });
       if (data) setPaymentHistory(data);
-    } catch {}
+    } catch { setCheckout("error"); }
   };
 
   useEffect(() => {
@@ -87,6 +91,7 @@ export default function BillingPage() {
   };
 
   const handleUpgrade = async (targetPlan: "pro" | "premium" = "pro") => {
+    if (checkout !== "ready" || isProcessing) return;
     setIsProcessing(true);
     setActionError(null);
     setActionSuccess(null);
@@ -140,7 +145,7 @@ export default function BillingPage() {
               setActionError(verifyData.error || "Payment signature verification failed. Please contact support if charged.");
             }
           } catch (verifyErr: any) {
-            setActionError(verifyErr?.message || "Failed to verify payment. Please try again.");
+            setActionError("Payment status is unclear. Check payment history or contact support before trying again.");
           } finally {
             setIsProcessing(false);
           }
@@ -148,7 +153,7 @@ export default function BillingPage() {
         modal: {
           ondismiss: function () {
             setIsProcessing(false);
-            setActionError("Payment was cancelled. No charges were made.");
+            setActionError("Checkout closed. Check payment history before trying again.");
           },
         },
         prefill: {
@@ -222,58 +227,33 @@ export default function BillingPage() {
       <div className="w-full text-[#f3d58e] font-sans space-y-8 max-w-7xl mx-auto px-2 sm:px-4 pt-2 pb-16">
         {/* Header */}
         <div className="text-center space-y-4">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#2b2416] text-[#fae3a3] border border-[#e7bf61]/40 shadow-[0_0_14px_rgba(231,191,97,0.2)]">
-            <Zap className="w-3.5 h-3.5 text-[#e7bf61]" /> Plans &amp; Subscriptions
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#fae3a3] [text-shadow:var(--gold-text-glow)]">
-            Invest in Your Career Acceleration
-          </h1>
-          <p className="text-sm text-[#c2a878] max-w-2xl mx-auto">
-            Every paid tier unlocks real EdWorld tools immediately after Razorpay payment verification—no lock-in, cancel anytime.
-          </p>
-
-          {/* Trust Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-[#c2a878]">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151515] border border-[#39352c]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#e7bf61]" />
-              UPI, Cards &amp; NetBanking via Razorpay
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151515] border border-[#39352c]">
-              <Sparkles className="w-3.5 h-3.5 text-[#e7bf61]" />
-              Instant Verified Activation
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#151515] border border-[#39352c]">
-              <Calendar className="w-3.5 h-3.5 text-[#e7bf61]" />
-              10-Day Renewal Reminder
-            </span>
-          </div>
-
-          {/* Billing Cycle Toggle */}
+          <h1 className="text-2xl sm:text-3xl font-bold">Plans and billing</h1>
+          <p className="text-base">Paid access starts after we confirm settlement.</p>
           <div className="inline-flex items-center gap-1.5 p-1 bg-[#151515] border border-[#39352c] rounded-2xl mt-2">
             <button
               type="button"
+              aria-pressed={billingCycle === "monthly"}
               onClick={() => setBillingCycle("monthly")}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 billingCycle === "monthly"
                   ? "bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a] shadow-[0_0_14px_rgba(231,191,97,0.3)]"
                   : "text-[#c2a878] hover:text-[#fae3a3]"
               }`}
             >
-              Monthly Billing
+              Monthly
             </button>
             <button
               type="button"
+              aria-pressed={billingCycle === "yearly"}
               onClick={() => setBillingCycle("yearly")}
-              className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === "yearly"
                   ? "bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a] shadow-[0_0_14px_rgba(231,191,97,0.3)]"
                   : "text-[#c2a878] hover:text-[#fae3a3]"
               }`}
             >
-              <span>Annual Billing</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold">
-                Save ~17%
-              </span>
+              <span>Yearly</span>
+
             </button>
           </div>
         </div>
@@ -361,7 +341,14 @@ export default function BillingPage() {
           </div>
         )}
 
-        {/* 3-Plan Unified Card Grid */}
+        {checkout !== "ready" && (
+          <div role="status" className="flex flex-wrap items-center gap-3 border-y border-[var(--border)] py-3 text-sm">
+            {checkout === "loading" ? "Checking checkout availability…" :
+              checkout === "disabled" ? "Paid upgrades are temporarily unavailable. Your current plan is unchanged." :
+              "We couldn’t check billing status."}
+            {checkout !== "loading" && <button className="min-h-11 underline" onClick={loadBillingStatus}>Check again</button>}
+          </div>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {/* 1. STARTER FREE */}
           <SubscriptionCard
@@ -397,7 +384,7 @@ export default function BillingPage() {
             description="Unlimited interview prep, ATS optimization, DSA practice, and one-click job tracking."
             features={[
               "Unlimited ATS Resumes + JD Skill Matcher",
-              "Unlimited Adaptive AI Mock Interviews & STAR Scorecards",
+              "Mock interviews with practice feedback",
               "One-Click Job Applications & Pipeline Tracker",
               "Full DSA Coding Sandbox & Automated Test Runner",
               "Verified Career Evidence & Shareable Portfolio",
@@ -405,6 +392,7 @@ export default function BillingPage() {
             buttonText={`Upgrade to Pro (${proPrice})`}
             isActive={isPro && !isPremium}
             isLoading={isProcessing}
+            actionDisabled={checkout !== "ready"}
             currentPeriodEnd={isPro && !isPremium ? subscription?.currentPeriodEnd : undefined}
             daysRemaining={isPro && !isPremium ? expirySummary.daysRemaining : null}
             unlockedLinks={[
@@ -422,7 +410,7 @@ export default function BillingPage() {
             title="Plus"
             price={premiumPrice}
             period={periodLabel}
-            description="Complete AI career intelligence: Copilot guidance, skill graphs, LinkedIn branding, and mentor connect."
+            description="Plan your next role, review skills and connect with mentors."
             features={[
               "Everything in Career Pro (Unlimited)",
               "Personal AI Career Copilot & Skill Gap Analysis",
@@ -433,6 +421,7 @@ export default function BillingPage() {
             buttonText={`Upgrade to Plus (${premiumPrice})`}
             isActive={isPremium}
             isLoading={isProcessing}
+            actionDisabled={checkout !== "ready"}
             currentPeriodEnd={isPremium ? subscription?.currentPeriodEnd : undefined}
             daysRemaining={isPremium ? expirySummary.daysRemaining : null}
             unlockedLinks={[
@@ -540,7 +529,7 @@ export default function BillingPage() {
                 <Receipt className="w-5 h-5 text-[#e7bf61]" />
                 <h2 className="text-base font-extrabold text-[#fae3a3]">Payment History</h2>
               </div>
-              <span className="text-[11px] font-mono text-[#c2a878]">Razorpay Verified Ledger</span>
+              <span className="text-[11px] font-mono text-[#c2a878]">Payment history</span>
             </div>
 
             <div className="overflow-x-auto">

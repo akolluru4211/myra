@@ -3,6 +3,8 @@ import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
 import { getDbPool } from "@/lib/db-server";
 import { computeSubscriptionExpirySummary } from "@/lib/billing/subscription-expiry";
 
+import { liveCheckoutConfigured } from "@/lib/billing/settlement";
+
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
@@ -77,6 +79,7 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
+        checkoutAvailable: liveCheckoutConfigured(),
         subscription: {
           userId: authUser.userId,
           plan: effectivePlan,

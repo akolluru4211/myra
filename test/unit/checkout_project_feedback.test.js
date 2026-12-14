@@ -56,3 +56,28 @@ test("Offline project feedback measures answer evidence and identifies its sourc
   assert.equal(detailed.score, 100);
   assert.match(detailed.briefReaction, /Campus Map.*Verified milestone controls.*keyword checklist/);
 });
+
+test("Live checkout stays closed without a webhook secret", () => {
+  const { liveCheckoutConfigured } = load("src/lib/billing/settlement.ts", {
+    "./plans": plans, razorpay: {}, "@/lib/db-server": {}
+  });
+  assert.equal(liveCheckoutConfigured(), false);
+});
+
+test("Zero runnable tests do not award a perfect interview score", async () => {
+  const { POST } = load("src/app/api/interview/complete/route.ts", {
+    "next/server": { NextResponse: Response },
+    "@/lib/studio/studio-auth": { requireStudioAuth: async () => ({ userId:"owner" }), isValidUuid: () => true },
+    "@/lib/ai/studio-ai": {},
+    "@/lib/db-server": { queryDb: async (sql, args) => {
+      if (sql.includes("FROM public.interview_sessions")) return {rows:[{}]};
+      if (sql.includes("FROM public.coding_submissions")) return {rows:[{total_tests:0,passed_tests:0}]};
+      if (sql.includes("INSERT INTO public.interview_reports")) return {rows:[{score:args[2],summary:args[9]}]};
+      return {rows:[]};
+    }}
+  });
+  const response = await POST({ json: async () => ({sessionId:"qa"}) });
+  const { report } = await response.json();
+  assert.equal(report.score,0);
+  assert.match(report.summary,/Practice only/);
+});

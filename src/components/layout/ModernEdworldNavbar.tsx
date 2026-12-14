@@ -282,20 +282,19 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               </div>
             )}
 
-            {/* Right Three-Line Menu Button (Visible on desktop/tablet; on mobile screens with dock, dock Menu tab acts as trigger) */}
             <button
               type="button"
               onClick={() => setIsRightDrawerOpen(!isRightDrawerOpen)}
               className={cn(
-                "hidden p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-[#f3d58e] bg-[#151515] transition-colors cursor-pointer items-center justify-center gap-1.5 touch-target",
+                "inline-flex lg:hidden p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-[#f3d58e] bg-[#151515] transition-colors cursor-pointer items-center justify-center gap-1.5 touch-target",
                 isRightDrawerOpen
                   ? "border-[#e7bf61] text-[#fae3a3]"
                   : "border-[#39352c] hover:bg-[#29251b]"
               )}
-              aria-label="Open Right Side Navigation Menu"
+              aria-label="Open navigation menu"
               aria-expanded={isRightDrawerOpen}
             >
-              <Menu className="w-4 h-4 text-black" />
+              <Menu className="size-6" />
             </button>
           </div>
         </div>
