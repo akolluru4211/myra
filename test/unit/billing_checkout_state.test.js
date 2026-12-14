@@ -1,0 +1,124 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const ts = require('typescript');
+
+function load(file, deps) {
+  const exports = {};
+  const { outputText } = ts.transpileModule(fs.readFileSync('src/' + file + '.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  });
+  new Function('exports', 'require', 'process', outputText)(exports, key => deps[key], {
+    env: { RAZORPAY_KEY_ID: 'test', RAZORPAY_KEY_SECRET: 'test' }
+  });
+  return exports;
+}
+
+for (const [band, pending, configured, expected] of [
+  [null, false, true, 'profile'],
+  ['16-18', false, true, 'restricted'],
+  ['18+', true, true, 'pending'],
+  ['18+', false, false, 'disabled'],
+  ['18+', false, true, 'ready']
+]) {
+  test('checkout state ' + expected, async () => {
+    const client = {
+      async query(sql) {
+        if (sql.includes('SELECT age_band')) return { rows: band ? [{age_band: band}] : [] };
+        return { rows: pending && sql.includes('SELECT 1 FROM public.billing_settlement_queue WHERE') ? [{}] : [] };
+      },
+      release() {}
+    };
+    const route = load('app/api/billing/status/route', {
+      'next/server': { NextResponse: Response },
+      '@/lib/auth/server-auth': { resolveAuthenticatedUser: async () => ({ userId: 'student' }) },
+      '@/lib/db-server': { getDbPool: () => ({ connect: async () => client }) },
+      '@/lib/billing/subscription-expiry': { computeSubscriptionExpirySummary: () => ({ isExpired: false }) },
+      '@/lib/billing/settlement': { liveCheckoutConfigured: () => configured }
+    });
+    const result = await (await route.GET({})).json();
+    assert.equal(result.checkoutState, expected);
+    assert.equal(result.checkoutAvailable, expected === 'ready');
+  });
+}
+
+test('only verified Plus captures queue for bank confirmation', async () => {
+  const writes = [];
+  const order = { id: 'order_X', amount: 19900, currency: 'INR',
+    notes: { userId: 'student', plan: 'premium', cycle: 'monthly', priceVersion: '2' } };
+  const payment = { id: 'pay_X', order_id: order.id, status: 'captured', amount_refunded: 0, amount: 19900, currency: 'INR' };
+  let current = payment;
+  class Gateway {
+    orders = { fetch: async () => order };
+    payments = { fetch: async () => current };
+  }
+  const {recordCapturedPayment} = load('lib/billing/settlement', {
+    razorpay: { default: Gateway },
+    './plans': load('lib/billing/plans', {}),
+    '@/lib/db-server': { queryDb: async sql => writes.push(sql) }
+  });
+  const record = owner => recordCapturedPayment(payment.id, order.id, owner);
+  assert.equal(await record('other'), null);
+  for (const patch of [{amount: 9900}, {status: 'authorized'}, {amount_refunded: 1}, {order_id: 'order_Y'}]) {
+    current = {...payment, ...patch};
+    assert.equal(await record('student'), null);
+  }
+  assert.equal(writes.length, 0);
+  current = payment;
+  assert.equal((await record('student')).amount, 19900);
+  assert.equal(writes.length, 1);
+  assert.match(writes[0], /INSERT INTO public.billing_settlement_queue/);
+  assert.match(writes[0], /ON CONFLICT \(payment_id\) DO NOTHING/);
+});
+
+test('EdThon requires a matching paid link and a captured, unrefunded payment', async () => {
+  const writes = [];
+  const payment = {id:'pay_X',status:'captured',amount:19900,amount_refunded:0,currency:'INR'};
+  class Gateway { payments = {fetch:async () => payment}; }
+  const {confirmEntry} = load('lib/billing/edthon', {
+    razorpay: {default:Gateway},
+    './settlement': {razorpayCredentials:()=>({})},
+    '@/lib/db-server': {queryDb:async sql => { writes.push(sql); return {rowCount:1}; }}
+  });
+  const entry = {id:'student-entry',amount:19900,link_id:'plink_X'};
+  const link = {id:'plink_X',reference_id:entry.id,status:'paid',currency:'INR',amount:19900,
+    amount_paid:19900,payments:[{payment_id:'pay_X'}]};
+  for (const patch of [{id:'other'}, {reference_id:'other'}, {amount_paid:100}, {status:'created'}, {currency:'USD'}]) {
+    assert.equal(await confirmEntry(entry,{...link,...patch}),false);
+  }
+  assert.equal(await confirmEntry(entry,link,'pay_Y'),false);
+  payment.amount_refunded = 100;
+  assert.equal(await confirmEntry(entry,link),false);
+  payment.amount_refunded = 0;
+  assert.equal(writes.length,0);
+  assert.equal(await confirmEntry(entry,link),true);
+  assert.match(writes[0],/registered_at=coalesce/);
+  assert.match(writes[0],/refunded_at is null/);
+});
+
+test('EdThon free entry skips checkout and paid entry reuses its personal link', async () => {
+  let amount = 0, linkId = null, calls = 0;
+  const file = fs.readFileSync('src/app/ed-thon/page.tsx','utf8').split('async function register(')[0];
+  const js = ts.transpileModule(file+'\nexport {checkout}',{compilerOptions:{
+    module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022
+  }}).outputText;
+  const modules = {
+    '@/lib/db-server': {queryDb:async sql => {
+      if (sql.includes('select e.title')) return {rows:[{title:'QA',price_paise:amount,age_band:'18+',deadline:Date.now()}]};
+      if (sql.startsWith('insert')) return {rows:[{id:'entry',amount,registered_at:!amount,link_id:linkId}]};
+      linkId='plink_X';
+    }},
+    '@/lib/billing/settlement': {liveCheckoutConfigured:()=>true},
+    '@/lib/billing/edthon': {gateway:()=>({paymentLink:{
+      create:async data => {calls++;assert.equal(data.amount,19900);return {id:'plink_X',status:'created',short_url:'https://rzp.io/x'};},
+      fetch:async id => {assert.equal(id,linkId);return {status:'created',short_url:'https://rzp.io/x'};}
+    }})}
+  };
+  const api = {};
+  new Function('exports','require',js)(api,k=>modules[k]);
+  assert.equal(await api.checkout('student','event'),'registered');
+  assert.equal(calls,0);
+  amount=19900;
+  for (let i=0;i<2;i++) assert.equal(await api.checkout('student','event'),'https://rzp.io/x');
+  assert.equal(calls,1);
+});

@@ -1,3 +1,4 @@
+import { syncEntry } from "@/lib/billing/edthon";
 import { recordCapturedPayment, orderIdPattern, paymentIdPattern } from "@/lib/billing/settlement";
 import { NextRequest, NextResponse } from "next/server";
 import * as crypto from "crypto";
@@ -31,6 +32,12 @@ export async function POST(req: NextRequest) {
 
     const payload = JSON.parse(rawBody || "{}");
     const event = payload.event;
+    const entryId = payload.payload?.payment_link?.entity?.notes?.edthonEntry ||
+      payload.payload?.payment?.entity?.notes?.edthonEntry;
+    if (entryId && ["payment_link.paid","payment.captured","order.paid"].includes(event)) {
+      const registered = await syncEntry(entryId, payload.payload?.payment?.entity?.id);
+      return NextResponse.json({received:true,registered}, {status:registered ? 200 : 503});
+    }
     if (event === "payment.captured" || event === "order.paid" || event === "subscription.charged") {
       const payment = payload.payload?.payment?.entity;
       if (!paymentIdPattern.test(payment?.id) || !orderIdPattern.test(payment?.order_id)) {
@@ -44,6 +51,7 @@ export async function POST(req: NextRequest) {
       if (event === "refund.processed") {
         const paymentId = payload.payload?.refund?.entity?.payment_id;
         if (paymentIdPattern.test(paymentId)) {
+          await client.query("UPDATE public.edthon_entries SET refunded_at=coalesce(refunded_at,now()) WHERE payment_id=$1", [paymentId]);
           await client.query(
             "UPDATE public.billing_settlement_queue SET refunded_at = COALESCE(refunded_at, now()) WHERE payment_id = $1",
             [paymentId]

@@ -41,7 +41,7 @@ const COMPARISON_ROWS = [
 export default function BillingPage() {
   const { user, subscription, isPro, isPremium, refreshSubscription, downgradeToFree } = useAuth();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [checkout, setCheckout] = useState<"loading" | "ready" | "disabled" | "error">("loading");
+  const [checkout, setCheckout] = useState<"loading" | "ready" | "disabled" | "error" | "restricted" | "profile" | "pending">("loading");
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -55,7 +55,8 @@ export default function BillingPage() {
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data?.success) {
-          setCheckout(data.checkoutAvailable === true ? "ready" : "disabled");
+          setCheckout(data.checkoutAvailable === true ? "ready" :
+            ["restricted", "pending", "profile", "error"].includes(data.checkoutState) ? data.checkoutState : "disabled");
           if (Array.isArray(data.paymentHistory)) {
             setPaymentHistory(data.paymentHistory);
           }
@@ -140,7 +141,7 @@ export default function BillingPage() {
             const verifyData = await verifyRes.json().catch(() => ({}));
             if (verifyRes.ok && verifyData.success) {
               await loadBillingStatus();
-              setActionSuccess("Payment received. Your plan activates after bank settlement is confirmed. Please avoid paying twice.");
+              setActionSuccess("Payment submitted for verification.");
             } else {
               setActionError(verifyData.error || "Payment signature verification failed. Please contact support if charged.");
             }
@@ -344,9 +345,12 @@ export default function BillingPage() {
         {checkout !== "ready" && (
           <div role="status" className="flex flex-wrap items-center gap-3 border-y border-[var(--border)] py-3 text-sm">
             {checkout === "loading" ? "Checking checkout availability…" :
+              checkout === "pending" ? "Payment received. Your plan will start after bank settlement is confirmed. You don’t need to pay again." :
+              checkout === "profile" ? "We couldn’t confirm your age from your profile. Contact support before upgrading." :
+              checkout === "restricted" ? "Paid plans are available only to accounts confirmed as 18 or older." :
               checkout === "disabled" ? "Paid upgrades are temporarily unavailable. Your current plan is unchanged." :
               "We couldn’t check billing status."}
-            {checkout !== "loading" && <button className="min-h-11 underline" onClick={loadBillingStatus}>Check again</button>}
+            {(checkout === "restricted" || checkout === "profile") ? <a className="underline" href="/contact">Contact support</a> : checkout !== "loading" && <button className="min-h-11 underline" onClick={loadBillingStatus}>Check again</button>}
           </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">

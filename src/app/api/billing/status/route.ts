@@ -54,6 +54,25 @@ export async function GET(req: NextRequest) {
         );
       }
 
+      const profile = await client.query(
+        "SELECT age_band FROM public.profiles WHERE id = $1::uuid",
+        [authUser.userId]
+      );
+      const ageBand = profile.rows[0]?.age_band;
+      let checkoutState = !ageBand ? "profile" : ageBand !== "18+" ? "restricted" : "disabled";
+      if (ageBand === "18+" && liveCheckoutConfigured()) {
+        // A pending payment can fall outside the 25 most recent transactions.
+        try {
+          const pending = await client.query(
+            "SELECT 1 FROM public.billing_settlement_queue WHERE user_id = $1::uuid AND confirmed_at IS NULL AND refunded_at IS NULL LIMIT 1",
+            [authUser.userId]
+          );
+          checkoutState = pending.rows.length ? "pending" : "ready";
+        } catch {
+          checkoutState = "error";
+        }
+      }
+
       let paymentHistory: any[] = [];
       try {
         const histRes = await client.query(
@@ -79,7 +98,8 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        checkoutAvailable: liveCheckoutConfigured(),
+        checkoutAvailable: checkoutState === "ready",
+        checkoutState,
         subscription: {
           userId: authUser.userId,
           plan: effectivePlan,
