@@ -75,14 +75,8 @@ jobs:
 
       - name: 2. Unit Tests (Scoring, Myra Allowlist, Entitlements, Age Band, DB RLS)
         run: |
-          node test/unit/scoring_logic.test.js
-          node test/unit/myra_tool_registry.test.js
+          npm test
           node test/unit/database_migration_rls.test.mjs
-          node test/unit/age_band.test.js
-          node test/unit/effective_level.test.js
-          node test/unit/entitlements.test.js
-          node test/unit/razorpay_signatures.test.js
-          node test/unit/gamification_idempotency.test.js
 
       - name: 3. Integration Tests (Auth Onboarding, RLS Enforcement, Razorpay HMAC, Full Pipeline)
         run: |

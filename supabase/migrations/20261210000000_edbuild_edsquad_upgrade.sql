@@ -126,6 +126,32 @@ CREATE TABLE IF NOT EXISTS public.squads (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Earlier releases used created_by and access_type. Preserve their privacy.
+ALTER TABLE public.squads
+  ADD COLUMN IF NOT EXISTS owner_id uuid,
+  ADD COLUMN IF NOT EXISTS purpose text NOT NULL DEFAULT 'Hackathons',
+  ADD COLUMN IF NOT EXISTS required_skills text[] NOT NULL DEFAULT '{}'::text[],
+  ADD COLUMN IF NOT EXISTS available_roles text[] NOT NULL DEFAULT '{}'::text[],
+  ADD COLUMN IF NOT EXISTS max_team_size integer NOT NULL DEFAULT 5 CHECK (max_team_size >= 1 AND max_team_size <= 50),
+  ADD COLUMN IF NOT EXISTS university_preference text DEFAULT '',
+  ADD COLUMN IF NOT EXISTS collaboration_mode text NOT NULL DEFAULT 'remote' CHECK (collaboration_mode IN ('remote', 'in_person', 'hybrid')),
+  ADD COLUMN IF NOT EXISTS visibility text CHECK (visibility IN ('public','private')),
+  ADD COLUMN IF NOT EXISTS linked_project_id uuid REFERENCES public.edbuild_projects(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS announcements jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS discussions jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ADD COLUMN IF NOT EXISTS resources jsonb NOT NULL DEFAULT '[]'::jsonb;
+DO $compat$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='squads' AND column_name='created_by') THEN
+    UPDATE public.squads SET owner_id = created_by WHERE owner_id IS NULL;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='squads' AND column_name='access_type') THEN
+    UPDATE public.squads SET visibility = CASE WHEN access_type = 'public' THEN 'public' ELSE 'private' END WHERE visibility IS NULL;
+  END IF;
+END $compat$;
+UPDATE public.squads SET visibility = 'private' WHERE visibility IS NULL;
+ALTER TABLE public.squads ALTER COLUMN visibility SET NOT NULL, ALTER COLUMN visibility SET DEFAULT 'private';
+
 CREATE INDEX IF NOT EXISTS idx_squads_owner ON public.squads(owner_id);
 CREATE INDEX IF NOT EXISTS idx_squads_visibility ON public.squads(visibility);
 
@@ -137,6 +163,10 @@ CREATE TABLE IF NOT EXISTS public.squad_members (
   joined_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT uq_squad_member UNIQUE (squad_id, user_id)
 );
+
+ALTER TABLE public.squad_members DROP CONSTRAINT IF EXISTS squad_members_role_check;
+ALTER TABLE public.squad_members ADD CONSTRAINT squad_members_role_check
+  CHECK (role IN ('leader', 'co_lead', 'member', 'owner', 'admin'));
 
 CREATE INDEX IF NOT EXISTS idx_squad_members_user ON public.squad_members(user_id);
 
