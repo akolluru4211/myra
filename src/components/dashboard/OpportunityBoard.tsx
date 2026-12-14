@@ -16,9 +16,7 @@ const dateFormat = new Intl.DateTimeFormat("en", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
 });
 
-const indiaDateFormat = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
-});
+
 
 interface JobFeed {
   jobs: Opportunity[];
@@ -157,7 +155,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
       ) : (
         <>
           <p className="mt-4 text-sm text-slate-600" role="status">
-            {matches.length === 0 ? "No matches" : matches.length.toLocaleString() + " results"}
+            {matches.length === 0 ? "No matches" : matches.length.toLocaleString() + (matches.length === 1 ? " result" : " results")}
             {isCareerListing && jobFeed && ` · ${jobFeed.sourcesAvailable} of ${jobFeed.sourcesTotal} employer boards available`}
           </p>
           {matches.length === 0 && (
@@ -171,10 +169,8 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                 <div className="min-w-0 flex-auto basis-52">
                   <h3 className="break-words text-base font-semibold text-slate-950">{item.title}</h3>
                   <p className="mt-0.5 text-sm text-slate-600">
-                    {item.organization} · {item.location}{item.source && ` · via ${item.source}`}
-                    {item.deadline && <> · Closes {item.source === "Unstop"
-                      ? indiaDateFormat.format(new Date(item.deadline)) + " IST"
-                      : dateFormat.format(new Date(item.deadline)) + (item.deadline.includes("T") ? " UTC" : "")}</>}
+                    {item.organization} · {item.location}
+                    {item.deadline && <> · Closes {dateFormat.format(new Date(item.deadline)) + (item.deadline.includes("T") ? " UTC" : "")}</>}
                   </p>
                   {item.summary && <p className="mt-1 text-sm text-slate-700">{item.summary}</p>}
                   {(item.eligibility || item.teamSize || item.prize) && (
@@ -183,7 +179,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                     </p>
                   )}
                 </div>
-                {isCareerListing && <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={item.url}
                   target="_blank"
@@ -211,7 +207,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
                   </button>
                 )}
                 {tracking[item.id] === "error" && <span role="status" className="text-xs text-rose-700">Could not save. Try again.</span>}
-                </div>}
+                </div>
               </li>
             ))}
           </ul>

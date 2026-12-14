@@ -16,8 +16,7 @@ import {
 const COMPETE_PILLARS = [
   {
     id: "peer-discovery",
-    vs: "Beyond LinkedIn",
-    title: "Project-Specific Peer Discovery",
+    title: "Find teammates",
     description: "Find teammates and builders by verified projects, stacks, and QR connect.",
     href: "/network",
     cta: "Discover Peers",
@@ -25,8 +24,7 @@ const COMPETE_PILLARS = [
   },
   {
     id: "continuous-execution",
-    vs: "Beyond Unstop / Devpost",
-    title: "Continuous Project Execution",
+    title: "Team projects",
     description: "Keep building beyond one-off hackathons with weekly EdBuild cohorts.",
     href: "/edbuild",
     cta: "Open EdBuild",
@@ -34,8 +32,7 @@ const COMPETE_PILLARS = [
   },
   {
     id: "evidence-before-applying",
-    vs: "Beyond Internshala",
-    title: "Evidence Before Applying",
+    title: "Your work samples",
     description: "Attach verified GitHub, project, and assessment proof to every application.",
     href: "/career/evidence",
     cta: "View Evidence",
@@ -43,7 +40,6 @@ const COMPETE_PILLARS = [
   },
   {
     id: "skills-in-team",
-    vs: "Beyond Coursera / LeetCode",
     title: "Applying Skills in a Team",
     description: "Turn courses and DSA drills into collaborative real-world deliverables.",
     href: "/learn",
@@ -52,7 +48,6 @@ const COMPETE_PILLARS = [
   },
   {
     id: "guided-milestones",
-    vs: "Beyond GitHub",
     title: "Guided Team Formation & Milestones",
     description: "Structured project studios, milestone rubrics, and repo verification.",
     href: "/projects",
@@ -61,7 +56,6 @@ const COMPETE_PILLARS = [
   },
   {
     id: "project-context-ai",
-    vs: "Beyond ChatGPT",
     title: "Project-Context AI Guidance",
     description: "Career guidance grounded in your resume, GitHub, LeetCode, and career goals.",
     href: "/career",
@@ -70,7 +64,6 @@ const COMPETE_PILLARS = [
   },
   {
     id: "structured-accountability",
-    vs: "Beyond WhatsApp / Discord",
     title: "Structured Accountability & Evidence",
     description: "Study squads with group streaks, check-ins, and verified outcomes.",
     href: "/squads",
@@ -146,15 +139,7 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <span
-                    className={
-                      compact
-                        ? "text-[10px] font-mono text-[#c2a878] block truncate"
-                        : "text-[10px] font-mono uppercase tracking-wider text-slate-400 block"
-                    }
-                  >
-                    {item.vs}
-                  </span>
+
                   <h3
                     className={
                       compact

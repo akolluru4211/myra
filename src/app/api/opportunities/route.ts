@@ -1,5 +1,6 @@
+import { studentListingAllowed } from "@/lib/jobs/student-listing";
 import { NextResponse } from "next/server";
-import { getOpenUnstopRoles, type Opportunity } from "@/lib/data/opportunities";
+import type { Opportunity } from "@/lib/data/opportunities";
 
 const greenhouseBoards = [
   ["canonical", "Canonical"],
@@ -54,7 +55,7 @@ async function fetchBoard<T>(url: string, name: string): Promise<T[]> {
 function applicationUrl(value: string) {
   if (!URL.canParse(value)) return null;
   const url = new URL(value);
-  return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  return studentListingAllowed({ externalUrl: url.href }) ? url.href : null;
 }
 
 async function getGreenhouseJobs([token, name]: string[]): Promise<FeedOpportunity[]> {
@@ -63,7 +64,7 @@ async function getGreenhouseJobs([token, name]: string[]): Promise<FeedOpportuni
   );
   return jobs.flatMap(job => {
     const url = applicationUrl(job.absolute_url);
-    if (job.internal_job_id === null || !job.title || !url) return [];
+    if (job.internal_job_id === null || !job.title || !studentListingAllowed({ title: job.title }) || !url) return [];
     return [{
       id: `greenhouse-${token}-${job.id}`,
       title: job.title,
@@ -83,7 +84,7 @@ async function getAshbyJobs([token, name]: string[]): Promise<FeedOpportunity[]>
   );
   return jobs.flatMap(job => {
     const url = applicationUrl(job.applyUrl);
-    if (!job.isListed || !job.title || !url) return [];
+    if (!job.isListed || !job.title || !studentListingAllowed({ title: job.title }) || !url) return [];
     const locations = [job.location, ...(job.secondaryLocations ?? []).map(item => item.location)]
       .filter((location): location is string => Boolean(location));
     if (job.isRemote && !locations.some(location => /remote/i.test(location))) locations.push("Remote");
@@ -105,13 +106,12 @@ export async function GET() {
   const sources = [...greenhouseBoards.map(getGreenhouseJobs), ...ashbyBoards.map(getAshbyJobs)];
   const results = await Promise.allSettled(sources);
   const available = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
-  const curated = getOpenUnstopRoles();
-  if (!available.length && !curated.length) {
+  if (!available.length) {
     return NextResponse.json({ error: "Employer listings are temporarily unavailable." }, { status: 503 });
   }
 
   const feed = available.flat().sort((a, b) => b.updatedAt - a.updatedAt);
-  const listings = [...curated, ...feed.map(({ updatedAt: _updatedAt, ...job }) => job)];
+  const listings = feed.map(({ updatedAt: _updatedAt, ...job }) => job);
   const uniqueJobs = Array.from(new Map(listings.map(job => [job.url, job])).values());
   return NextResponse.json(
     { jobs: uniqueJobs, sourcesAvailable: available.length, sourcesTotal: sources.length },

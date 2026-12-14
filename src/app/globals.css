@@ -1520,3 +1520,35 @@ dialog.student-myra {
 }
 
 .student-menu-scroll a[aria-current="page"] .bg-white svg { color: var(--brand) !important; }
+
+/* Keep reading and action areas aligned across the student workspace. */
+@media (min-width: 768px) {
+  .student-workspace { --workspace-gutter: clamp(1.25rem, 2.6vw, 2.75rem); }
+  .student-app-header { border-bottom-color: #342c1d; box-shadow: none; }
+  .student-main :is(h1,h2,h3) {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    text-shadow: none;
+    letter-spacing: -.025em;
+  }
+  .student-main h1 { font-size: clamp(1.75rem, 1.1rem + 1.35vw, 2.375rem); line-height: 1.18; }
+  .student-main :where(p,li).text-sm { font-size: .96875rem; line-height: 1.55; }
+  .student-main :is(button,a,select,label).text-xs { font-size: .875rem; line-height: 1.35; }
+  .student-main :is(.btn-primary, .btn-secondary, button[type="submit"]) {
+    min-height: 2.75rem;
+    border-radius: .625rem;
+    white-space: normal;
+  }
+  .student-main :is(button,a) > svg { flex-shrink: 0; }
+  .student-workspace :is(button,a,select,input,textarea):focus-visible {
+    outline: 2px solid #edc668;
+    outline-offset: 3px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .student-main :is(input,textarea,select):not([type="checkbox"],[type="radio"]) {
+    font-size: 1rem;
+    max-inline-size: 100%;
+  }
+  .student-app-header button { min-block-size: 44px; min-inline-size: 44px; }
+}

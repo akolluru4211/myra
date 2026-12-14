@@ -159,10 +159,10 @@ export const ComponentLibraryScreen: React.FC = () => {
           <CircularProgressRing percentage={70} />
         </div>
 
-        {/* 6. Unstop Opportunity Card */}
+        {/* 6. Opportunity Card */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-            6. Unstop-Inspired Opportunity Card
+            6. Opportunity Card
           </h3>
           <OpportunityCard opportunity={MOCK_OPPORTUNITIES[0]} />
         </div>

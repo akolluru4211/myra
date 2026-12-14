@@ -1,3 +1,4 @@
+import { studentListingAllowed } from "@/lib/jobs/student-listing";
 import { NextResponse } from "next/server";
 import type { JobListing } from "@/lib/types";
 
@@ -13,6 +14,7 @@ const employers = [
 ];
 
 interface BoardJob {
+  internal_job_id?: number | null;
   id: number;
   title: string;
   absolute_url: string;
@@ -30,7 +32,7 @@ async function loadBoard({ board, company }: (typeof employers)[number]): Promis
   return jobs.flatMap((job) => {
     if (!Number.isSafeInteger(job.id) || typeof job.title !== "string" || !job.title.trim()) return [];
     const url = URL.canParse(job.absolute_url) ? new URL(job.absolute_url) : null;
-    if (!url || url.protocol !== "https:" || url.username || url.password) return [];
+    if (job.internal_job_id === null || !url || !studentListingAllowed({ title: job.title, externalUrl: url.href })) return [];
     return [{
       id: `greenhouse-${board}-${job.id}`,
       title: job.title,

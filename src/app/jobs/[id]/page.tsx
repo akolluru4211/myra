@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { JobListing, JobApplication, JobSourceType, ResumeContent } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
-import { CURATED_JOB_LISTINGS } from "@/lib/data/curated-jobs";
+import { studentListingAllowed } from "@/lib/jobs/student-listing";
 import { calculateJobMatch } from "@/lib/services/job-match-scorer";
 import ApplyModal from "@/components/jobs/ApplyModal";
 import ReportModal from "@/components/reports/ReportModal";
@@ -54,17 +54,26 @@ export default function JobDetailsPage() {
     } catch (e) {}
   }, [user]);
 
-  // Load job listing
+  const [issue, setIssue] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let cancelled = false;
+    setIssue("");
+    setJob(null);
     const loadJob = async () => {
       try {
         const { data, error } = await supabase
           .from("jobs")
           .select("*")
           .eq("id", jobId)
-          .single();
+          .eq("moderation_status", "approved")
+          .eq("is_active", true)
+          .abortSignal(AbortSignal.timeout(10000))
+          .maybeSingle();
+        if (cancelled) return;
+        if (error) throw error;
 
-        if (data) {
+        if (data && studentListingAllowed({ ...data, externalUrl: data.external_url, sourceName: data.source_name, isStale: data.is_stale, expiresAt: data.expires_at, applicationDeadline: data.application_deadline })) {
           setJob({
             id: data.id,
             title: data.title,
@@ -92,36 +101,24 @@ export default function JobDetailsPage() {
           });
           return;
         }
-      } catch (err) {}
-
-      // Fallback 1: Local storage custom created jobs
-      const saved = localStorage.getItem("edworld_jobs");
-      if (saved) {
-        try {
-          const list: JobListing[] = JSON.parse(saved);
-          const found = list.find((j) => j.id === jobId);
-          if (found) {
-            setJob(found);
-            return;
-          }
-        } catch (e) {}
+        setIssue("This role is no longer available.");
+      } catch {
+        if (!cancelled) setIssue("We couldn’t load this role.");
       }
-
-      // Fallback 2: Curated opportunities catalog
-      const curatedFound = CURATED_JOB_LISTINGS.find((j) => j.id === jobId);
-      if (curatedFound) {
-        setJob(curatedFound);
-        return;
-      }
-
-      // Default fallback
-      setJob(CURATED_JOB_LISTINGS[0]);
     };
-
     loadJob();
-  }, [jobId]);
+    return () => { cancelled = true; };
+  }, [jobId, attempt]);
 
-  if (!job) {
+  if (issue) return <section className="py-10 space-y-4">
+    <h1 className="text-2xl font-semibold">{issue}</h1>
+    <div className="flex gap-4 items-center">
+      <Link href="/jobs" className="btn-primary px-4 py-3 rounded-lg">Browse jobs</Link>
+      <button onClick={() => setAttempt(n => n + 1)}>Try again</button>
+    </div>
+  </section>;
+
+  if (!job || job.id !== jobId) {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-[#FAF8F5] text-stone-900 font-sans">
         <p className="text-sm font-semibold text-stone-500">Loading Job Details...</p>
@@ -145,7 +142,7 @@ export default function JobDetailsPage() {
 
   const matchScore = matchAnalysis.score;
   const isAdult = user ? user.ageBand === "18+" : true;
-  const isExpired = (job.applicationDeadline && new Date(job.applicationDeadline).getTime() <= Date.now()) || !job.isActive;
+  const isExpired = !studentListingAllowed(job) || !job.isActive;
 
   if (!isAdult && user) {
     return (
@@ -216,7 +213,7 @@ export default function JobDetailsPage() {
             )}
             <div>
               <span className="font-bold text-stone-900">Provenance: </span>
-              <span>{job.sourceName || "Curated by Edworld"} &bull; {job.sourceType}</span>
+              <span>Employer listing</span>
             </div>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-stone-500">

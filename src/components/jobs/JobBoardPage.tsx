@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { JobListing, JobType, JobSourceType, ResumeContent } from "@/lib/types";
-import { getOpenUnstopRoles } from "@/lib/data/opportunities";
+import { studentListingAllowed } from "@/lib/jobs/student-listing";
 import { supabase } from "@/lib/supabase";
 import { calculateJobMatch, JobMatchAnalysis } from "@/lib/services/job-match-scorer";
 import { 
@@ -35,25 +35,9 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
   const [liveJobs, setLiveJobs] = useState<JobListing[]>([]);
   const studentId = user?.uid;
   const jobs = useMemo(() => {
-    const curated: JobListing[] = getOpenUnstopRoles().map((role) => ({
-      id: role.id,
-      title: role.title,
-      company: role.organization,
-      description: role.summary || "See the listing for application requirements.",
-      location: role.location,
-      type: role.employmentType === "internship" ? "internship" : "full-time",
-      skillsRequired: [],
-      postedBy: role.organization,
-      applicationDeadline: role.deadline,
-      createdAt: "",
-      isActive: true,
-      moderationStatus: "approved",
-      sourceType: "aggregated_api",
-      sourceName: role.source,
-      externalUrl: role.url,
-    }));
     const seen = new Set<string>();
-    return [...approvedJobs, ...curated, ...liveJobs].filter((job) => {
+    return [...approvedJobs, ...liveJobs].filter((job) => {
+      if (!studentListingAllowed(job)) return false;
       const key = job.externalUrl || job.id;
       if (seen.has(key)) return false;
       seen.add(key);
@@ -201,10 +185,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
     return scoredJobs
       .filter((job) => {
         if ((job.type === "internship") !== internshipsOnly) return false;
-        const isVisible = !job.isStale &&
-          (!job.expiresAt || new Date(job.expiresAt).getTime() > Date.now()) &&
-          (!job.applicationDeadline || new Date(job.applicationDeadline).getTime() > Date.now()) &&
-          (isAdult || job.type === "internship");
+        const isVisible = (isAdult || job.type === "internship");
         const matchesSearch =
           job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
           job.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -258,7 +239,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
             <Building2 className="w-3 h-3 text-cyan-400" />
-            <span>{job.sourceName || "Partner feed"}</span>
+            <span>Employer listing</span>
           </span>
         );
       case "admin_curated":
@@ -494,7 +475,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
             </div>
           )}
           {isLoading && filteredJobs.length === 0 ? (
-            <div role="status" aria-label="Loading listings" className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            <div role="status" aria-label="Loading listings" className="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))]">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} aria-hidden="true" className="min-h-56 space-y-4 rounded-2xl border border-blue-100 bg-white p-4 motion-safe:animate-pulse sm:p-5">
                   <div className="flex items-start justify-between">
@@ -508,9 +489,9 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
               ))}
             </div>
           ) : filteredJobs.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))]">
               {visibleJobs.map((job) => {
-                const score = job.matchScore || 70;
+                const score = job.matchScore ?? 0;
                 const matchAnalysis = job.matchAnalysis;
 
                 return (
@@ -525,7 +506,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                           <div className="w-11 h-11 rounded-xl bg-[#EFF6FF] text-[#2563EB] font-bold text-lg flex items-center justify-center shrink-0 font-display">
                             {job.company.charAt(0)}
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <h3 className="font-semibold text-base text-slate-900 break-words group-hover:text-[#2563EB] transition-colors leading-snug font-display">
                               {job.title}
                             </h3>
@@ -614,7 +595,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {job.externalUrl && (
                           <a
                             href={job.externalUrl}
@@ -628,7 +609,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                             </span>
                           </a>
                         )}
-                        {!job.id.startsWith("greenhouse-") && !job.id.startsWith("unstop-") && <Link
+                        {!job.id.startsWith("greenhouse-") && <Link
                           href={`/jobs/${job.id}`}
                           className="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20 cursor-pointer"
                         >

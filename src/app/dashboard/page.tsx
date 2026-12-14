@@ -328,10 +328,10 @@ export default function DashboardPage() {
             width={480}
             height={480}
             unoptimized
-            className="h-auto w-20 rounded-xl sm:w-28 lg:w-36"
+            className="h-auto w-20 rounded-xl sm:w-24 lg:w-28"
           />
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div className="mt-3 grid gap-4 sm:grid-cols-[minmax(0,32rem)_auto] sm:items-end sm:justify-start">
           <div className="min-w-0">
             <label htmlFor="dashboard-goal" className="block text-sm font-medium text-[#f3d58e]">Current goal</label>
             <select id="dashboard-goal" value={currentGoal} onChange={event => {
