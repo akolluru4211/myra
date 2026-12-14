@@ -1435,7 +1435,7 @@ html body ::selection {
 /* Keep the foreground paired with its fill, including nested labels and icons. */
 html body :is(button, a, [role="button"], [role="tab"], input[type="submit"]):is(
   .btn-primary, .btn-primary-elevated, .btn-pill-primary, .btn-blue-primary,
-  .btn-neumorphic-primary, .btn-quixel-primary, .liquid-btn-primary, .bg-brand,
+  .btn-neumorphic-primary, .btn-quixel-primary, .liquid-btn-primary, .bg-brand, .bg-emerald-600,
   .bg-blue-600, .bg-blue-700, .bg-sky-300, .bg-sky-400, .bg-indigo-600,
   [class~="bg-[#e7bf61]"], [class~="bg-[#E7BF61]"], [class~="bg-[#2563EB]"],
   [class~="bg-[#1d4ed8]"], [class~="bg-[#1D4ED8]"], [class~="bg-[#5C59E8]"],
@@ -1518,3 +1518,5 @@ dialog.student-myra {
   .student-menu-scroll { min-height: 0; }
   .student-main > section[aria-labelledby="dashboard-heading"] { margin-top: 1rem; }
 }
+
+.student-menu-scroll a[aria-current="page"] .bg-white svg { color: var(--brand) !important; }

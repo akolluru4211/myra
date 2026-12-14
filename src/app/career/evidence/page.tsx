@@ -214,9 +214,9 @@ export default function CareerEvidencePage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div className="flex items-center gap-2 flex-wrap pb-2">
           <button
-            onClick={() => setFilterType("all")}
+            aria-pressed={filterType === "all"} onClick={() => setFilterType("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               filterType === "all"
                 ? "bg-[#181920] text-white"
@@ -230,7 +230,7 @@ export default function CareerEvidencePage() {
             return (
               <button
                 key={t.type}
-                onClick={() => setFilterType(t.type)}
+                aria-pressed={filterType === t.type} onClick={() => setFilterType(t.type)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   filterType === t.type
                     ? "bg-[#5C38FF] text-white"

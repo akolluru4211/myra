@@ -473,7 +473,7 @@ export default function DashboardPage() {
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
                 <Link
                   href={learnNextStep.href}
-                  className="flex-1 min-w-0 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                  className="flex-1 min-w-0 inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl btn-primary text-xs font-bold transition-colors"
                 >
                   <span className="truncate">{learnNextStep.label}</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />

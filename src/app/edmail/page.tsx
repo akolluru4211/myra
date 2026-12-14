@@ -514,7 +514,7 @@ export default function EdMailWebmailPage() {
     <AuthGuard>
       <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
         {/* Top Header Bar */}
-        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-blue-200 bg-white px-3 py-2 sticky top-0 z-30 sm:flex sm:justify-between sm:gap-3 sm:px-6">
+        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 border-b border-blue-200 bg-white px-3 py-2 sticky top-0 z-30 xl:flex xl:justify-between xl:gap-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               aria-label="Toggle mail folders" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -532,7 +532,7 @@ export default function EdMailWebmailPage() {
               </div>
               <div>
                 <span className="font-extrabold text-slate-900 tracking-tight font-display">EdMail</span>
-                <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-black border border-neutral-300">
+                <span className="hidden xl:inline ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-black border border-neutral-300">
                   @edworld.co.in
                 </span>
               </div>
@@ -540,9 +540,9 @@ export default function EdMailWebmailPage() {
           </div>
 
           {/* Primary View Switcher: Webmail vs Student Records */}
-          <div className="col-span-2 row-start-2 grid grid-cols-3 items-center gap-1 rounded-xl border border-blue-200 bg-slate-100 p-1 sm:flex">
+          <div className="col-span-2 row-start-2 grid grid-cols-3 items-center gap-1 rounded-xl border border-blue-200 bg-slate-100 p-1 sm:flex [&_svg]:hidden sm:[&_svg]:block">
             <button
-              onClick={() => setActiveSection("webmail")}
+              aria-pressed={activeSection === "webmail"} onClick={() => setActiveSection("webmail")}
               className={`min-h-11 justify-center px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer sm:px-3 ${
                 activeSection === "webmail"
                   ? "bg-white text-slate-900 shadow-xs"
@@ -554,7 +554,7 @@ export default function EdMailWebmailPage() {
             </button>
 
             <button
-              onClick={() => setActiveSection("student_records")}
+              aria-pressed={activeSection === "student_records"} onClick={() => setActiveSection("student_records")}
               className={`min-h-11 justify-center px-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer sm:px-3 ${
                 activeSection === "student_records"
                   ? "bg-white text-slate-900 shadow-xs"
@@ -562,11 +562,11 @@ export default function EdMailWebmailPage() {
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Student Record</span>
+              <span>Records</span>
             </button>
 
             <button
-              onClick={() => setActiveSection("discounts")}
+              aria-pressed={activeSection === "discounts"} onClick={() => setActiveSection("discounts")}
               className={`flex min-h-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors cursor-pointer sm:px-3 ${
                 activeSection === "discounts"
                   ? "bg-white text-slate-900 shadow-xs"

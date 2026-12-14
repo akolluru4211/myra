@@ -221,9 +221,9 @@ function InterviewsDashboardContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-black">AI Mock Interview Studio</h1>
+            <h1 className="text-2xl font-bold text-black">Mock interviews</h1>
             <p className="text-sm text-slate-600 mt-0.5">
-              Practice role-specific, resume-grounded, and coding interviews with evidence-based feedback.
+              Practise a role, résumé or coding question.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -244,22 +244,22 @@ function InterviewsDashboardContent() {
         )}
 
         {/* Analytics Strip (real DB records only) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 [&_svg]:hidden sm:[&_svg]:block">
+          <div className="p-2 sm:p-4 rounded-xl border border-slate-200 bg-slate-50">
             <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-              <History className="w-3.5 h-3.5" /> Total Sessions
+              <History className="w-3.5 h-3.5" /> Sessions
             </div>
             <div className="text-2xl font-bold text-black mt-1">{analytics.total_sessions}</div>
           </div>
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div className="p-2 sm:p-4 rounded-xl border border-slate-200 bg-slate-50">
             <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Completed Interviews
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Finished
             </div>
             <div className="text-2xl font-bold text-black mt-1">{analytics.completed_sessions}</div>
           </div>
-          <div className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div className="p-2 sm:p-4 rounded-xl border border-slate-200 bg-slate-50">
             <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-              <BarChart3 className="w-3.5 h-3.5 text-emerald-600" /> Average scored interview
+              <BarChart3 className="w-3.5 h-3.5 text-emerald-600" /> Avg. score
             </div>
             <div className="text-2xl font-bold text-black mt-1">{analytics.avg_score == null ? "—" : Number(analytics.avg_score) + "%"}</div>
           </div>

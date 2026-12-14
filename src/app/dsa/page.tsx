@@ -164,10 +164,10 @@ export default function DsaCurriculumHubPage() {
         </div>
 
         {/* Filtering and Tier Tabs */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-b border-blue-200 pb-4">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 border-b border-blue-200 pb-4">
           
           {/* Tier Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <div className="flex items-center gap-1.5 flex-wrap pb-1 sm:pb-0">
             {["All", "Beginner", "Intermediate", "Advanced"].map((tier) => (
               <button
                 key={tier}
@@ -185,24 +185,24 @@ export default function DsaCurriculumHubPage() {
           </div>
 
           {/* Interview Frequency Filter */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
               <Filter className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>Priority:</span>
             </span>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               {["All", "High", "Medium", "Low"].map((freq) => (
                 <button
                   key={freq}
                   type="button"
-                  onClick={() => setSelectedFrequency(freq)}
+                  aria-pressed={selectedFrequency === freq} onClick={() => setSelectedFrequency(freq)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer whitespace-nowrap ${
                     selectedFrequency === freq
                       ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
                       : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200"
                   }`}
                 >
-                  {freq === "All" ? "All" : `${freq} Freq`}
+                  {freq}
                 </button>
               ))}
             </div>
