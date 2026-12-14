@@ -109,6 +109,21 @@ async function run(){
  await call(provision.POST,200,{email:'a@example.org',department:'Test',designation:'Test'});
  uid=student;
  assert.equal((await getPay()).length,0);
+ await db.exec("ALTER TABLE auth.users ADD raw_user_meta_data jsonb, ADD created_at timestamptz; ALTER TABLE profiles ADD email text, ADD grade_level text, ADD primary_goal text, ADD is_employer boolean; CREATE TABLE public.users(id uuid primary key,email text,name text,grade text,career_stage text,is_admin boolean,created_at timestamptz,is_employer boolean)");
+ const directory=load("app/api/admin/directory/route");
+ deps["../directory/route"]=directory;
+ const access=load("app/api/admin/users/route");
+ await call(directory.GET,403);
+ await call(access.PATCH,403,{id:other,role:"STUDENT"});
+ uid=admin;
+ assert.equal((await call(directory.GET,200,{},"role=EMPLOYER")).users.length,2);
+ await call(access.PATCH,200,{id:other,role:"STUDENT"});
+ uid=other;
+ await call(ads.GET,403);
+ uid=admin;
+ await call(access.PATCH,200,{id:other,role:"EMPLOYER"});
+ uid=other;
+ await call(ads.GET);
  await db.close();
  console.log('Workspace route checks passed');
 }

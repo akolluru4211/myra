@@ -25,4 +25,3 @@ export async function workspace(area: Area) {
   const actor = rows[0];
   return actor && permits(actor.role, area) ? actor : null;
 }
-

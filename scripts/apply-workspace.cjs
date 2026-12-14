@@ -36,4 +36,3 @@ async function apply(){
  finally{await db.end()}
 }
 apply().catch(err=>{console.error("Workspace migration failed",err.code,err.message.replace(/postgres(?:ql)?:\/\/\S+/g,"[database]").slice(0,160));process.exitCode=1});
-

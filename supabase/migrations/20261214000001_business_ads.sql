@@ -17,4 +17,3 @@ REVOKE ALL ON public.business_ads FROM anon, authenticated, PUBLIC;
 CREATE INDEX IF NOT EXISTS business_ads_owner ON public.business_ads(owner_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS business_ads_status ON public.business_ads(status,expires_at);
 CREATE UNIQUE INDEX IF NOT EXISTS business_ads_unique ON public.business_ads(owner_id,title,md5(url),expires_at) WHERE status IN ('pending','approved');
-
