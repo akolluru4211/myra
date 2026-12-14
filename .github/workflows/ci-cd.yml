@@ -67,9 +67,11 @@ jobs:
           version: latest
       - name: Verify Clean Supabase DB Reset & Migration Replay
         run: |
+          # Keep local Supabase listeners outside Linux ephemeral ports during image pulls.
+          sed -i -E 's/^(port|shadow_port) = 5432([0-9])$/\1 = 2432\2/' supabase/config.toml
           supabase start
           supabase db reset --local
-          echo "TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres" >> "$GITHUB_ENV"
+          echo "TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:24322/postgres" >> "$GITHUB_ENV"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
