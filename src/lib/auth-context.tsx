@@ -198,30 +198,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         : profileData?.age_band || userMeta.age_band || "18+";
 
       const email = (supabaseUser.email || "").toLowerCase();
-      const isFounderEmail = email === "edworld.eden@gmail.com" || email === "founder@edworld.co.in" || email === "ceo@edworld.co.in" || email === "kolluruadarsh06@gmail.com";
-
-      let determinedRole: UserRole = "CLIENT";
-      if (typeof window !== "undefined") {
-        const storedRole = localStorage.getItem(`edworld_active_role_${supabaseUser.id}`) as UserRole | null;
-        if (storedRole) determinedRole = storedRole;
-      }
-
-      if (isFounderEmail) {
-        determinedRole = "FOUNDER";
-      } else if (determinedRole === "CLIENT") {
-        if (email.startsWith("hr@") || email.includes("hr.") || profileData?.role === "HR") {
-          determinedRole = "HR";
-        } else if (email.startsWith("founder@") || email.startsWith("ceo@")) {
-          determinedRole = "FOUNDER";
-        } else if (email.startsWith("college@") || email.startsWith("tpo@") || profileData?.role === "COLLEGE_ADMIN") {
-          determinedRole = "COLLEGE_ADMIN";
-        } else if (email.startsWith("admin@") || profileData?.is_admin || profileData?.role === "ADMIN") {
-          determinedRole = "ADMIN";
-        } else if (email.endsWith("@edworld.co.in") || profileData?.role === "EMPLOYEE") {
-          determinedRole = "EMPLOYEE";
-        }
-      }
-
+      const determinedRole = (profileData?.role?.toUpperCase() || "CLIENT") as UserRole;
       setActiveRole(determinedRole);
 
       const rawStage = profileData?.career_stage || userMeta.career_stage;
@@ -368,6 +345,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       case "ADMIN":
       case "SUPER_ADMIN":
         return "/admin";
+      case "EMPLOYER": return "/employer/dashboard";
       case "EMPLOYEE":
         return "/employee";
       case "CLIENT":
@@ -383,20 +361,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     try {
       const cleanEmail = emailOrPhone.trim().toLowerCase();
-      const isCorporate = cleanEmail.endsWith("@edworld.co.in");
-      const isFounderEmail = cleanEmail === "edworld.eden@gmail.com" || cleanEmail === "founder@edworld.co.in" || cleanEmail === "ceo@edworld.co.in";
-
       let targetRole: UserRole = "CLIENT";
-      if (isFounderEmail) {
-        targetRole = "FOUNDER";
-      } else if (isCorporate) {
-        if (cleanEmail.startsWith("hr@") || cleanEmail.includes("hr.")) targetRole = "HR";
-        else if (cleanEmail.startsWith("founder@") || cleanEmail.startsWith("ceo@")) targetRole = "FOUNDER";
-        else if (cleanEmail.startsWith("college@") || cleanEmail.startsWith("tpo@")) targetRole = "COLLEGE_ADMIN";
-        else if (cleanEmail.startsWith("admin@")) targetRole = "ADMIN";
-        else targetRole = "EMPLOYEE";
-      }
-
       // 1. Attempt server-side verified login endpoint
       try {
         const apiRes = await fetch("/api/auth/login", {
@@ -483,12 +448,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (authenticatedUser) {
         const syncedUser = await syncUserData(authenticatedUser);
-        setActiveRole(targetRole);
-        if (typeof window !== "undefined") {
-          localStorage.setItem(`edworld_active_role_${authenticatedUser.id}`, targetRole);
-        }
+
         
         const { data: prof } = await supabase.from("profiles").select("onboarding_completed, role, career_stage").eq("id", authenticatedUser.id).maybeSingle();
+        targetRole = (prof?.role?.toUpperCase() || "CLIENT") as UserRole;
         const isOnboarded = Boolean(prof?.onboarding_completed);
         const userStage: CareerStage = syncedUser?.careerStage || (prof?.career_stage as CareerStage) || "STUDENT";
         return { 
@@ -990,10 +953,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isMinor = user?.ageBand === "13-15" || user?.ageBand === "16-18";
   const isStudent = isMinor || user?.careerStage === "STUDENT";
   const isWorkingProfessional = user?.careerStage === "PROFESSIONAL";
-  const isEmployer = Boolean(user?.isEmployer);
+  const isEmployer = activeRole === "EMPLOYER";
   const isSuperAdmin = activeRole === "SUPER_ADMIN";
   const isAdmin = Boolean(user?.isAdmin || activeRole === "ADMIN" || isSuperAdmin);
-  const isFounder = Boolean(activeRole === "FOUNDER" || activeRole === "EXECUTIVE" || user?.email === "edworld.eden@gmail.com" || isAdmin);
+  const isFounder = Boolean(activeRole === "FOUNDER" || activeRole === "EXECUTIVE" || isAdmin);
   const isHR = Boolean(activeRole === "HR" || isFounder || isAdmin);
   const isCollegeAdmin = Boolean(activeRole === "COLLEGE_ADMIN" || isAdmin);
   const isPlacementOfficer = Boolean(activeRole === "PLACEMENT_OFFICER" || isCollegeAdmin || isAdmin);

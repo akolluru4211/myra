@@ -49,6 +49,16 @@ export default function AdminUsersDirectoryPage() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  async function changeBusinessAccess(account: DirectoryUser) {
+    const role = account.role === "EMPLOYER" ? "STUDENT" : "EMPLOYER";
+    if (!window.confirm("Switch " + account.email + " to " + role + "? Employer accounts can manage job applicants and submit ads for review.")) return;
+    try {
+      const res = await fetch("/api/admin/users", {method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:account.id,role})});
+      if (!res.ok) throw Error();
+      setUsers(old=>old.map(u=>u.id===account.id?{...u,role}:u));
+    } catch { window.alert("Could not change this account. Refresh the directory and try again."); }
+  }
+
   // Profile Correction State
   const [editingUser, setEditingUser] = useState<DirectoryUser | null>(null);
   const [editName, setEditName] = useState("");
@@ -205,6 +215,8 @@ export default function AdminUsersDirectoryPage() {
           >
             <option value="all">All Roles</option>
             <option value="STUDENT">Students</option>
+            <option value="EMPLOYER">Businesses</option>
+            <option value="EMPLOYEE">Employees</option>
             <option value="AMBASSADOR">Ambassadors</option>
             <option value="ADMIN">Administrators</option>
           </select>
@@ -278,7 +290,8 @@ export default function AdminUsersDirectoryPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  {u.has_profile && !u.is_suspended && ["EMPLOYER","STUDENT"].includes(u.role) && <button type="button" className="text-sm min-h-11 underline" onClick={()=>changeBusinessAccess(u)}>{u.role==="EMPLOYER"?"Remove business access":"Grant business access"}</button>}
                   <button
                     type="button"
                     disabled={!u.has_profile}

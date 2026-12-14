@@ -31,23 +31,6 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanEmail = normalizeIdentifier(email);
-    const isCorporate = cleanEmail.endsWith("@edworld.co.in");
-    const isFounderCredential =
-      cleanEmail === "edworld.eden@gmail.com" ||
-      cleanEmail === "founder@edworld.co.in" ||
-      cleanEmail === "ceo@edworld.co.in";
-
-    let targetRole: UserRole = "CLIENT";
-    if (isFounderCredential) {
-      targetRole = "FOUNDER";
-    } else if (isCorporate) {
-      if (cleanEmail.startsWith("hr@") || cleanEmail.includes("hr.")) targetRole = "HR";
-      else if (cleanEmail.startsWith("founder@") || cleanEmail.startsWith("ceo@")) targetRole = "FOUNDER";
-      else if (cleanEmail.startsWith("college@") || cleanEmail.startsWith("tpo@")) targetRole = "COLLEGE_ADMIN";
-      else if (cleanEmail.startsWith("admin@")) targetRole = "ADMIN";
-      else targetRole = "EMPLOYEE";
-    }
-
     let authUserId: string | null = null;
     let authUserEmail: string = cleanEmail;
     let passwordMatched = false;
@@ -77,35 +60,9 @@ export async function POST(req: NextRequest) {
       console.warn("[Login GoTrue signIn notice]:", err?.message);
     }
 
-    // 2. Direct PostgreSQL fallback if GoTrue was unlinked or had schema error
     const pool = getDbPool();
-    if (!passwordMatched) {
-      try {
-        const dbCheck = await pool.query(
-          `
-          SELECT id, email, encrypted_password, raw_user_meta_data
-          FROM auth.users
-          WHERE LOWER(email) = $1
-            AND email_confirmed_at IS NOT NULL
-            AND (banned_until IS NULL OR banned_until <= now())
-            AND encrypted_password = crypt($2, encrypted_password)
-          LIMIT 1;
-          `,
-          [cleanEmail, password]
-        );
-
-        if (dbCheck.rows.length > 0) {
-          authUserId = dbCheck.rows[0].id;
-          authUserEmail = dbCheck.rows[0].email;
-          passwordMatched = true;
-        }
-      } catch (dbErr: any) {
-        console.warn("[Login direct Postgres check warning]:", dbErr?.message);
-      }
-    }
-
     // 3. If password did NOT match, reject with uniform generic error (prevents user enumeration)
-    if (!passwordMatched) {
+    if (!passwordMatched || !verifiedSession) {
       logSecurityEvent({
         type: "OTP_VERIFY_FAILED",
         identifier: cleanEmail,
@@ -141,90 +98,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "ADMIN_REQUIRED", message: "This account cannot access the admin portal." }, { status: 403 });
     }
 
-    if (!dbProfile) {
-      try {
-        const profRes = await pool.query(
-          `SELECT * FROM public.profiles WHERE LOWER(email) = $1 LIMIT 1`,
-          [cleanEmail]
-        );
-        if (profRes.rows.length > 0) {
-          dbProfile = profRes.rows[0];
-          if (!authUserId) authUserId = dbProfile.id;
-        } else {
-          const userRes = await pool.query(
-            `SELECT * FROM public.users WHERE LOWER(email) = $1 LIMIT 1`,
-            [cleanEmail]
-          );
-          if (userRes.rows.length > 0) {
-            dbProfile = userRes.rows[0];
-            if (!authUserId) authUserId = dbProfile.id;
-          }
-        }
-      } catch {}
-    }
-
-    // If authenticated founder credentials, guarantee presence in auth.users and public tables
-    if (isFounderCredential && body.portal !== "admin") {
-      try {
-        const founderCheck = await pool.query(
-          "SELECT id FROM auth.users WHERE LOWER(email) = $1 LIMIT 1",
-          [cleanEmail]
-        );
-        let founderUid = founderCheck.rows[0]?.id;
-
-        if (!founderUid) {
-          founderUid = "00000000-0000-4000-a000-000000000001";
-          await pool.query(
-            `
-            INSERT INTO auth.users (id, email, encrypted_password, email_confirmed_at, role, aud, confirmation_token)
-            VALUES ($1::uuid, $2, crypt($3, gen_salt('bf', 10)), NOW(), 'authenticated', 'authenticated', '')
-            ON CONFLICT (id) DO NOTHING;
-            `,
-            [founderUid, cleanEmail, password]
-          );
-        }
-
-        authUserId = founderUid;
-
-        if (!dbProfile) {
-          dbProfile = {
-            id: founderUid,
-            user_id: founderUid,
-            name: "EdWorld Founder & CEO",
-            display_name: "EdWorld Founder & CEO",
-            email: cleanEmail,
-            role: "FOUNDER",
-            is_founder: true,
-            is_admin: true,
-            age_band: "18+",
-            career_stage: "working_professional",
-            onboarding_completed: true,
-            created_at: new Date().toISOString(),
-          };
-
-          await pool.query(
-            `
-            INSERT INTO public.users (id, name, email, career_stage, age_band, is_admin)
-            VALUES ($1::uuid, $2, $3, 'working_professional', '18+', true)
-            ON CONFLICT (id) DO NOTHING;
-            `,
-            [founderUid, "EdWorld Founder & CEO", cleanEmail]
-          );
-
-          await pool.query(
-            `
-            INSERT INTO public.profiles (id, user_id, name, email, career_stage, age_band, is_admin)
-            VALUES ($1::uuid, $1::uuid, $2, $3, 'working_professional', '18+', true)
-            ON CONFLICT (id) DO NOTHING;
-            `,
-            [founderUid, "EdWorld Founder & CEO", cleanEmail]
-          );
-        }
-      } catch (fErr) {
-        console.warn("[Founder bootstrap warning]:", fErr);
-      }
-    }
-
     if (!authUserId || dbProfile?.is_suspended) {
       return NextResponse.json({ error: "LOGIN_DENIED", message: "This account cannot sign in." }, { status: 403 });
     }
@@ -237,7 +110,7 @@ export async function POST(req: NextRequest) {
         : "STUDENT";
     const dbCareerStage = careerStage === "PROFESSIONAL" ? "working_professional" : "college";
     const isOnboarded = Boolean(dbProfile?.onboarding_completed);
-    const resolvedRole = (dbProfile?.role as UserRole) || targetRole;
+    const resolvedRole = (dbProfile?.role?.toUpperCase() || "CLIENT") as UserRole;
 
     // Auto-heal missing public.profiles or public.users rows
     try {

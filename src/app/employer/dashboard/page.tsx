@@ -7,6 +7,7 @@ import { Briefcase, Plus, Users, ArrowRight, Eye, CheckCircle2, ShieldCheck } fr
 
 export default function EmployerDashboardPage() {
   const { user } = useAuth();
+  const [failed,setFailed] = useState(false);
   const [jobs, setJobs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -14,12 +15,14 @@ export default function EmployerDashboardPage() {
     async function loadEmployerJobs() {
       if (!user) return;
       try {
-        const resp = await fetch(`/api/employer/jobs?employerId=${user.uid}`);
+        const resp = await fetch(`/api/employer/jobs`);
         const json = await resp.json();
+        if (!resp.ok) throw new Error("Jobs unavailable");
         if (json.success && Array.isArray(json.jobs)) {
           setJobs(json.jobs);
         }
       } catch (err) {
+        setFailed(true);
         console.warn("Load employer jobs error:", err);
       } finally {
         setLoading(false);
@@ -32,7 +35,8 @@ export default function EmployerDashboardPage() {
     <div className="min-h-[calc(100vh-4rem)] bg-[#FAF8F5] py-8 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
         
-        {/* Header */}
+        <Link href="/employer/edads" className="inline-flex min-h-11 items-center underline">EdAds · Manage campaigns →</Link>
+        {failed && <p role="alert">Could not load jobs. <button className="underline" onClick={() => location.reload()}>Retry</button></p>}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">

@@ -1,0 +1,115 @@
+// Run from the repo root with @electric-sql/pglite installed.
+const {PGlite}=require('@electric-sql/pglite');
+const fs=require('node:fs'), ts=require('typescript'), assert=require('node:assert/strict');
+const read=file=>fs.readFileSync(file,'utf8');
+async function run(){
+ const db=new PGlite();
+ await db.exec(`CREATE SCHEMA auth; CREATE ROLE anon; CREATE ROLE authenticated;
+ CREATE TABLE auth.users(id uuid primary key default gen_random_uuid(),banned_until timestamptz,deleted_at timestamptz);
+ CREATE TABLE profiles(id uuid primary key, role text,name text, institution text,career_stage text,created_at timestamptz,is_admin boolean default false);`);
+ await db.exec(read('supabase/migrations/20261017000000_hackathons_and_featured_events.sql').split('-- 4. RLS')[0]);
+ await db.exec(read('supabase/migrations/20261214000001_business_ads.sql'));
+ const ids=[];
+ for(const role of ['STUDENT','EMPLOYEE','EMPLOYER','EMPLOYER','ADMIN']){
+  const id=(await db.query('INSERT INTO auth.users DEFAULT VALUES RETURNING id')).rows[0].id;
+  ids.push(id);
+  await db.query('INSERT INTO profiles(id,role,name) VALUES ($1,$2,$2)',[id,role]);
+ }
+ const [student,staff,owner,other,admin]=ids;
+ let uid=null;
+ const session={resolveVerifiedSession:async()=>uid?{userId:uid}:null};
+ const deps={'next/server':{NextResponse:Response},'next/headers':{cookies:()=>({get:()=>null})},'./verified-session':session,'@/lib/auth/verified-session':session,
+ '@/lib/db-server':{queryDb:async(sql,args)=>{const r=await db.query(sql,args).catch(e=>{console.error(e.message.slice(0,150));throw e});return {...r,rowCount:r.affectedRows||r.rows.length}}}};
+ function load(path){
+  const out={};
+  new Function('exports','require',ts.transpileModule(read('src/'+path+'.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(out,key=>deps[key]);
+  return out;
+ }
+ deps['./admin-role']=load('lib/auth/admin-role');
+ deps['@/lib/auth/workspace']=load('lib/auth/workspace');
+ deps['@/lib/jobs/student-listing']=load('lib/jobs/student-listing');
+ const [ads,events,users]=['edads','events','employee/users'].map(p=>load('app/api/'+p+'/route'));
+ async function call(fn,code=200,body={},search=''){
+  const res=await fn({url:'https://example.org/?'+search,nextUrl:new URL('https://example.org/?'+search),cookies:{get:()=>null},json:async()=>body});
+  const data=await res.json();
+  assert.equal(res.status,code,data.error);
+  return data;
+ }
+ const ad={title:'Test',description:'Practice',company:'Test',expires:new Date(Date.now()+86400000).toISOString(),url:'https://example.org/register',owner_id:other,status:'approved'};
+ const placement=async()=>(await call(events.GET,200,{},'placement=events')).sponsored;
+ await call(ads.GET,403);
+ uid=student;
+ await call(ads.POST,403,ad);await call(events.POST,403);await call(users.GET,403);
+ uid=staff;
+ assert.deepEqual((await call(users.GET)).users.map(u=>[u.id,u.email]),[[student,'']]);
+ const event={...ad,organizer:'Test',category:'Workshop',mode:'Online',is_free:true,registration_url:ad.url,registration_deadline:ad.expires};
+ await call(events.POST,400,{...event,registration_deadline:'2001-01-01'});
+ await call(events.POST,200,event);
+ assert.equal((await call(events.GET)).total,1);
+ uid=owner;
+ await call(ads.POST,201,ad);await call(ads.POST,409,ad);
+ const [{id,status}]=(await call(ads.GET)).ads;
+ assert.equal(status,'pending');assert.equal(await placement(),null);
+ await call(ads.PATCH,403,{id,status:'approved'});
+ uid=other;
+ assert.equal((await call(ads.GET)).ads.length,0);
+ await call(ads.PATCH,409,{id,status:'withdrawn'});
+ uid=admin;
+ await call(ads.PATCH,200,{id,status:'approved'});
+ uid=student;
+ assert.equal((await placement()).title,ad.title);
+ uid=owner;
+ await call(ads.PATCH,200,{id,status:'withdrawn'});
+ assert.equal(await placement(),null);
+ await db.query("UPDATE auth.users SET banned_until=now()+interval '1 day' WHERE id=$1",[owner]);
+ await call(ads.GET,403);
+ await db.exec(read('supabase/migrations/20261214000002_support_queue.sql'));
+ deps['@/lib/email-service']={};
+ deps['@/lib/email-templates']={};
+ const tickets=load('app/api/admin/tickets/route');
+ const ticketId=(await db.query("INSERT INTO support_inquiries(name,email,category,message) VALUES ('A','a@example.org','Support','Help') RETURNING id")).rows[0].id;
+ uid=student;
+ const decision={ticketId,ticketType:'inquiry',status:'IN_PROGRESS'};
+ await call(tickets.PATCH,403,decision);
+ uid=staff;
+ await call(tickets.PATCH,200,decision);
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM staff_ticket_history")).rows[0].n,1);
+ await db.exec(read('supabase/migrations/20261214000003_staff_operations.sql'));
+ await db.exec("ALTER TABLE auth.users ADD email text, ADD email_confirmed_at timestamptz; CREATE TABLE hr_documents(id uuid,title text,category text,file_size_bytes int,access_role text,created_at timestamptz)");
+ deps['@/lib/staff-data']=load('lib/staff-data');
+ const pay=load('app/api/employee/payroll/route');
+ const records=load('app/api/employee/records/route');
+ const provision=load('app/api/hr/provision-employee/route');
+ const slip={employee:staff,base:"4200",allowances:"300",deductions:"500",period:"2026-12"};
+ await call(pay.POST,403,slip);
+ await call(provision.POST,403,{});
+ const leave=await call(records.POST,200,{action:'leave',value:{startDate:'2026-12-14',endDate:'2026-12-15',reason:'Test',leaveType:'CASUAL'}});
+ assert.equal(leave.daysCount,2);
+ const decision2={action:'decision',id:leave.id,value:'APPROVED'};
+ await call(records.POST,403,decision2);
+ uid=admin;
+ await call(records.POST,200,decision2);
+ await call(records.POST,409,decision2);
+ await call(pay.POST,201,slip);
+ await call(pay.POST,409,slip);
+ const getPay=async(scope='')=>(await (await pay.GET(new Request('https://example.org/?scope='+scope))).json()).payroll;
+ assert.equal((await getPay()).length,0);
+ const [row]=await getPay('hr');
+ assert.equal(row.netPay,4000);
+ const mark={action:'record-paid',id:row.id};
+ await call(pay.POST,200,mark);
+ await call(pay.POST,409,mark);
+ uid=staff;
+ assert.equal((await getPay())[0].paymentStatus,'PAID');
+ assert.equal((await call(records.GET)).leaves[0].status,'APPROVED');
+ uid=student;
+ await call(records.GET,403);
+ await db.query("UPDATE auth.users SET email='a@example.org',email_confirmed_at=now() WHERE id=$1",[student]);
+ uid=admin;
+ await call(provision.POST,200,{email:'a@example.org',department:'Test',designation:'Test'});
+ uid=student;
+ assert.equal((await getPay()).length,0);
+ await db.close();
+ console.log('Workspace route checks passed');
+}
+run().catch(e=>{console.error(e.message.slice(0,250),e.stack.split('\n').slice(1,4));process.exitCode=1});

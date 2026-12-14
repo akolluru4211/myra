@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+import { workspace } from "@/lib/auth/workspace";
 import { getDbPool } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const authUser = await resolveAuthenticatedUser(req);
+    const authUser = await workspace("business");
 
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized: Active employer login required." }, { status: 401 });
     }
 
-    const employerId = authUser.userId;
+    const employerId = authUser.id;
     const url = new URL(req.url);
     const jobId = url.searchParams.get("jobId");
 
@@ -51,6 +51,6 @@ export async function GET(req: NextRequest) {
     }
   } catch (err: any) {
     console.error("[Employer Applicants GET Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to fetch applicants" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch applicants" }, { status: 500 });
   }
 }

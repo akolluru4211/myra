@@ -4,38 +4,27 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { 
-  getEmployeeTasks, 
-  saveEmployeeTask, 
-  updateTaskStatus,
-  getEmployeeOKRs, 
-  getEmployeeCheckIns, 
-  getLeaveRequests, 
-  submitLeaveRequest,
-  getEmployeePayrollRecords, 
-  getEmployeeDocuments,
-  getTeamDirectory
-} from "@/lib/db-service";
+import {records,payslips,saveEmployeeTask,updateTaskStatus,submitLeaveRequest} from "@/lib/staff-client";
 import { runEmployeeProductivityAgent, AgentInsight } from "@/lib/ai-agents";
 import { logInternalAction } from "@/lib/services/internal-audit-service";
-import { 
-  EmployeeTask, 
-  EmployeeOKR, 
-  EmployeeCheckIn, 
-  LeaveRequest, 
-  PayrollRecord, 
-  EmployeeDocument, 
+import {
+  EmployeeTask,
+  EmployeeOKR,
+  EmployeeCheckIn,
+  LeaveRequest,
+  PayrollRecord,
+  EmployeeDocument,
   TeamMember,
   LeaveType
 } from "@/lib/types";
-import { 
-  CheckSquare, 
-  Target, 
-  Calendar, 
-  DollarSign, 
-  Sparkles, 
-  CheckCircle2, 
-  Plus, 
+import {
+  CheckSquare,
+  Target,
+  Calendar,
+  DollarSign,
+  Sparkles,
+  CheckCircle2,
+  Plus,
   RefreshCw,
   Users,
   LifeBuoy,
@@ -98,11 +87,12 @@ export default function EmployeeWorkspacePage() {
   const [newLeaveDays, setNewLeaveDays] = useState(1);
   const [newLeaveReason, setNewLeaveReason] = useState("");
 
-  const isAuthorized = 
-    role === "EMPLOYEE" || 
-    role === "HR" || 
-    role === "FOUNDER" || 
-    role === "SUPER_ADMIN" || 
+  const [directoryError, setDirectoryError] = useState(false);
+  const isAuthorized = String(role) === "STAFF" ||
+    role === "EMPLOYEE" ||
+    role === "HR" ||
+    role === "FOUNDER" ||
+    role === "SUPER_ADMIN" ||
     role === "ADMIN" ||
     user?.role === "EMPLOYEE" ||
     user?.role === "HR" ||
@@ -112,30 +102,22 @@ export default function EmployeeWorkspacePage() {
 
   useEffect(() => {
     if (!authLoading && !isAuthorized) {
-      router.replace("/login");
+      router.replace("/dashboard");
     }
   }, [authLoading, isAuthorized, router]);
 
+  const [problem,setProblem]=useState("");
   const loadData = async () => {
+    setProblem("");
     if (!user) return;
     try {
       setLoading(true);
-      const [taskData, okrData, checkInData, leaveData, payrollData, docData, teamData] = await Promise.all([
-        getEmployeeTasks(user.uid),
-        getEmployeeOKRs(user.uid),
-        getEmployeeCheckIns(user.uid),
-        getLeaveRequests(user.uid),
-        getEmployeePayrollRecords(user.uid),
-        getEmployeeDocuments(user.uid),
-        getTeamDirectory()
-      ]);
-      setTasks(taskData);
-      setOkrs(okrData);
-      setCheckIns(checkInData);
-      setLeaves(leaveData);
-      setPayroll(payrollData);
-      setDocuments(docData);
-      setTeam(teamData);
+      const [data,pay]=await Promise.all([records(false),payslips(false)]);
+      setTeam(data.team);
+      setLeaves(data.leaves);
+      setPayroll(pay);
+      setDocuments(data.documents);
+      setTasks(data.tasks);setOkrs(data.goals);
 
       // Support Tickets
       const ticketRes = await fetch("/api/admin/tickets", {
@@ -149,9 +131,8 @@ export default function EmployeeWorkspacePage() {
       }
 
       // Platform Registered Users (Signups)
-      const usersRes = await fetch("/api/employee/users", {
-        headers: { "x-user-id": user.uid }
-      });
+      const usersRes = await fetch("/api/employee/users", {cache:"no-store"});
+      setDirectoryError(!usersRes.ok);
       if (usersRes.ok) {
         const uData = await usersRes.json();
         if (uData.success) {
@@ -159,6 +140,8 @@ export default function EmployeeWorkspacePage() {
         }
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
+      setDirectoryError(true);
       console.error("Failed to load employee workspace:", err);
     } finally {
       setLoading(false);
@@ -185,6 +168,7 @@ export default function EmployeeWorkspacePage() {
         metadata: { count: insights.length }
       });
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Failed to run employee productivity AI:", err);
     } finally {
       setAiLoading(false);
@@ -220,6 +204,7 @@ export default function EmployeeWorkspacePage() {
         metadata: { title: created.title, priority: created.priority }
       });
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error creating task:", err);
     }
   };
@@ -233,6 +218,7 @@ export default function EmployeeWorkspacePage() {
         setTasks(prev => prev.map(t => (t.id === taskId ? updated : t)));
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error updating task status:", err);
     }
   };
@@ -264,6 +250,7 @@ export default function EmployeeWorkspacePage() {
         metadata: { days: created.daysCount, type: created.leaveType }
       });
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error submitting leave request:", err);
     }
   };
@@ -294,7 +281,7 @@ export default function EmployeeWorkspacePage() {
               : t
           )
         );
-        setNotification(`Ticket ${ticket.id.substring(0, 8)} updated to ${newStatus}. Resolution email dispatched.`);
+        setNotification(`Ticket ${ticket.id.substring(0, 8)} updated to ${newStatus}. `);
         setResolvingTicketId(null);
         setResolutionNotes("");
         setTimeout(() => setNotification(null), 4000);
@@ -302,6 +289,7 @@ export default function EmployeeWorkspacePage() {
         alert(data.error || "Failed to update ticket");
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Failed to update ticket status:", err);
     } finally {
       setUpdatingTicketId(null);
@@ -321,15 +309,15 @@ export default function EmployeeWorkspacePage() {
 
   const filteredTickets = tickets.filter((t) => {
     if (ticketFilter === "OPEN") return t.status === "NEW" || t.status === "IN_PROGRESS";
-    if (ticketFilter === "RESOLVED") return t.status === "RESOLVED" || t.status === "CLOSED" || t.status === "APPROVED";
+    if (ticketFilter === "RESOLVED") return t.status === "RESOLVED" || t.status === "CLOSED" || t.status === "APPROVED" || t.status === "REJECTED";
     return true;
   });
 
   const filteredPlatformUsers = platformUsers.filter((u) => {
     const matchesRole = userRoleFilter === "ALL" || u.role === userRoleFilter;
     const query = userSearchQuery.toLowerCase().trim();
-    const matchesQuery = !query || 
-      u.name.toLowerCase().includes(query) ||
+    const matchesQuery = !query ||
+      (u.name || "").toLowerCase().includes(query) ||
       u.email.toLowerCase().includes(query) ||
       (u.username && u.username.toLowerCase().includes(query)) ||
       (u.college && u.college.toLowerCase().includes(query)) ||
@@ -341,8 +329,9 @@ export default function EmployeeWorkspacePage() {
 
   return (
     <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
-      
-      {/* Top Banner Header */}
+
+      <nav className="flex flex-wrap gap-5 text-sm underline"><Link href="/employee/events">Post an event</Link><Link href="/employee/performance">My performance</Link></nav>
+      {directoryError && <p role="alert">Could not load workspace data. Refresh to retry.</p>}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#EBECEF] border-b">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
@@ -351,25 +340,26 @@ export default function EmployeeWorkspacePage() {
               <span>EMPLOYEE WORKPLACE &amp; OPERATIONS</span>
             </span>
             <span className="text-xs text-[#5E6573] font-mono">
-              Real DB Telemetry &bull; Active Staff Session
+              Tasks and goals sync with your account
             </span>
           </div>
+          {problem && <p role="alert">{problem}</p>}
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
-            Employee Workspace &amp; Operations Hub
+            Employee workspace
           </h1>
           <p className="text-xs sm:text-sm text-[#5E6573]">
-            Personal task queue, website registered users directory, customer issue resolution, and performance deliverables.
+            Manage tasks, student enquiries and events.
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5">
-          <button 
+          <button
             onClick={handleRunAiProductivity}
             disabled={aiLoading}
             className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{aiLoading ? "Analyzing..." : "Claude Work Copilot"}</span>
+            <span>{aiLoading ? "Analyzing..." : "Work insights"}</span>
           </button>
           <button
             onClick={loadData}
@@ -434,8 +424,8 @@ export default function EmployeeWorkspacePage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as EmployeeTab)}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-xl ${
-                active 
-                  ? "border-[#13141B] text-[#13141B] bg-white shadow-xs" 
+                active
+                  ? "border-[#13141B] text-[#13141B] bg-white shadow-xs"
                   : "border-transparent text-[#5E6573] hover:text-[#13141B] hover:bg-white/50"
               }`}
             >
@@ -491,8 +481,8 @@ export default function EmployeeWorkspacePage() {
                       {tasks.map(task => {
                         const isDone = task.status === "COMPLETED";
                         return (
-                          <div 
-                            key={task.id} 
+                          <div
+                            key={task.id}
                             className={`p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
                               isDone ? "bg-[#FCFCFB] border-[#EBECEF] opacity-70" : "bg-white border-[#EBECEF] shadow-2xs"
                             }`}
@@ -501,8 +491,8 @@ export default function EmployeeWorkspacePage() {
                               <button
                                 onClick={() => handleToggleTaskStatus(task.id, task.status)}
                                 className={`w-5 h-5 rounded-md border flex items-center justify-center transition shrink-0 cursor-pointer ${
-                                  isDone 
-                                    ? "bg-cyan-600 border-cyan-600 text-white" 
+                                  isDone
+                                    ? "bg-cyan-600 border-cyan-600 text-white"
                                     : "border-[#EBECEF] hover:border-slate-400 bg-[#F4F6FB]"
                                 }`}
                               >
@@ -545,7 +535,7 @@ export default function EmployeeWorkspacePage() {
                         <span>Website Registered Users &amp; Signups</span>
                       </h2>
                       <p className="text-xs text-[#5E6573] mt-0.5">
-                        Live directory of real users who registered on the website (students, job seekers, and professionals).
+                        Most recent 100 student profiles.
                       </p>
                     </div>
 
@@ -556,21 +546,12 @@ export default function EmployeeWorkspacePage() {
                           type="text"
                           value={userSearchQuery}
                           onChange={(e) => setUserSearchQuery(e.target.value)}
-                          placeholder="Search users by name, email, college..."
+                          placeholder="Search by name, college or goal"
                           className="pl-8 pr-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] placeholder:text-[#8E95A5] focus:outline-none focus:border-[#13141B]"
                         />
                       </div>
 
-                      <select
-                        value={userRoleFilter}
-                        onChange={(e) => setUserRoleFilter(e.target.value)}
-                        className="px-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs font-bold text-[#13141B] focus:outline-none"
-                      >
-                        <option value="ALL">All Roles ({platformUsers.length})</option>
-                        <option value="STUDENT">Students</option>
-                        <option value="EMPLOYER">Employers / Recruiters</option>
-                        <option value="PROFESSIONAL">Professionals</option>
-                      </select>
+
                     </div>
                   </div>
 
@@ -694,11 +675,13 @@ export default function EmployeeWorkspacePage() {
 
                             <div className="flex items-center justify-between text-xs text-[#5E6573] flex-wrap gap-2 pt-1">
                               <div>
-                                <span>Requester: <strong className="text-[#13141B]">{ticket.authorName || "Anonymous"}</strong> ({ticket.sourceEmail || "No email"})</span>
+                                <span>Requester: <strong className="text-[#13141B]">{ticket.authorName || "Anonymous"}</strong></span>
                               </div>
 
                               <div className="flex items-center gap-2">
-                                {ticket.status !== "RESOLVED" && ticket.status !== "CLOSED" && (
+                                {ticket.type === "ugc_review" ? (ticket.status === "NEW" && <>
+                                  {["APPROVED","REJECTED"].map(status => <button key={status} className="min-h-11 underline" disabled={updatingTicketId===ticket.id} onClick={()=>handleUpdateTicketStatus(ticket,status)}>{status==="APPROVED"?"Approve":"Reject"}</button>)}
+                                </>) : ticket.status !== "RESOLVED" && ticket.status !== "CLOSED" && (
                                   <>
                                     <button
                                       onClick={() => handleUpdateTicketStatus(ticket, "IN_PROGRESS")}
@@ -723,7 +706,7 @@ export default function EmployeeWorkspacePage() {
                             {isResolving && (
                               <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2 mt-2">
                                 <label className="block text-xs font-bold text-emerald-900">
-                                  Resolution Summary (will be emailed to requester)
+                                  Resolution summary
                                 </label>
                                 <textarea
                                   value={resolutionNotes}
@@ -785,8 +768,8 @@ export default function EmployeeWorkspacePage() {
                             <span className="text-xs font-bold text-cyan-700 font-mono">{okr.overallProgress}%</span>
                           </div>
                           <div className="w-full bg-[#EBECEF] rounded-full h-2 overflow-hidden">
-                            <div 
-                              className="bg-cyan-600 h-2 rounded-full transition-all duration-300" 
+                            <div
+                              className="bg-cyan-600 h-2 rounded-full transition-all duration-300"
                               style={{ width: `${okr.overallProgress}%` }}
                             />
                           </div>
@@ -863,7 +846,7 @@ export default function EmployeeWorkspacePage() {
                       {payroll.map(pay => (
                         <div key={pay.id} className="p-3.5 rounded-xl bg-[#FCFCFB] border border-[#EBECEF] flex items-center justify-between text-xs">
                           <div>
-                            <span className="font-bold text-[#13141B]">{pay.payPeriod}</span>
+                            <span className="font-bold">{pay.payPeriod}</span><p>Base ₹{pay.baseSalary} · Allowances ₹{pay.totalAllowances} · Deductions ₹{pay.totalDeductions}</p>
                             <span className="text-[#5E6573] ml-2">Net: <strong className="text-emerald-700 font-mono">₹{pay.netPay.toLocaleString("en-IN")}</strong></span>
                           </div>
                           <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">{pay.paymentStatus}</span>
@@ -910,7 +893,7 @@ export default function EmployeeWorkspacePage() {
                     <div>
                       <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-cyan-600" />
-                        Claude AI Productivity Copilot
+                        Work insights
                       </h2>
                       <p className="text-xs text-[#5E6573] mt-1">
                         Personal work insights, blocker detection, and sprint task prioritization.
@@ -1061,7 +1044,7 @@ export default function EmployeeWorkspacePage() {
                 >
                   <option value="CASUAL">Casual Leave</option>
                   <option value="SICK">Sick Leave</option>
-                  <option value="EARNED">Earned / Annual Leave</option>
+                  <option value="PAID_VACATION">Earned / Annual Leave</option>
                   <option value="UNPAID">Leave Without Pay (LWP)</option>
                 </select>
               </div>
@@ -1089,16 +1072,7 @@ export default function EmployeeWorkspacePage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Number of Days</label>
-                <input
-                  type="number"
-                  min={1}
-                  value={newLeaveDays}
-                  onChange={e => setNewLeaveDays(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
-                />
-              </div>
+              <p>Leave includes both the start and end dates.</p>
 
               <div>
                 <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Reason / Notes</label>

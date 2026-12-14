@@ -1,12 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
+import { workspace } from "@/lib/auth/workspace";
 
-import React from "react";
-import AuthGuard from "@/components/auth/AuthGuard";
-
-export default function EmployerLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <AuthGuard allowedRoles={["EMPLOYER", "HR", "FOUNDER", "ADMIN", "SUPER_ADMIN"]}>
-      {children}
-    </AuthGuard>
-  );
+export default async function EmployerLayout({ children }: { children: React.ReactNode }) {
+  if (!await workspace("business")) redirect("/dashboard");
+  return children;
 }

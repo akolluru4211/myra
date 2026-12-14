@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { eventId, userId: bodyUserId } = body;
+    const { eventId } = body;
 
     if (!eventId) {
       return NextResponse.json(
@@ -17,11 +17,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Resolve userId
-    let userId = bodyUserId || null;
-    if (!userId) {
-      const authUser = await resolveAuthenticatedUser(req);
-      if (authUser?.userId) userId = authUser.userId;
-    }
+    const userId = (await resolveAuthenticatedUser(req))?.userId;
 
     if (!userId) {
       return NextResponse.json(

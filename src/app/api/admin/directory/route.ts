@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
-import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { workspace } from "@/lib/auth/workspace";
 
 export const dynamic = "force-dynamic";
 
 async function directoryAdmin(req: NextRequest) {
-  const session = await resolveVerifiedSession(req.cookies.get("edworld_session")?.value);
-  if (!session) return null;
-  const { rows } = await queryDb<{ id: string; name: string; role: string; is_admin: boolean }>(
-    "SELECT id, name, role, is_admin FROM public.profiles WHERE id = $1", [session.userId]);
-  const profile = rows[0];
-  return profile && (profile.is_admin || ["ADMIN", "SUPER_ADMIN", "FOUNDER"].includes(profile.role)) ? profile : null;
+  const actor = await workspace("admin");
+  if (!actor) return null;
+  const { rows } = await queryDb("SELECT id,name,role FROM public.profiles WHERE id=$1",[actor.id]);
+  return rows[0];
 }
 
 export async function GET(req: NextRequest) {
@@ -25,7 +23,7 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get("status") || "all";
     const page = Number(searchParams.get("page") ?? 1);
     if (!Number.isInteger(page) || page < 1 || page > 100000 ||
-      !["all", "STUDENT", "ADMIN", "AMBASSADOR"].includes(role) ||
+      !["all", "STUDENT", "ADMIN", "AMBASSADOR", "EMPLOYER", "EMPLOYEE"].includes(role) ||
       !["all", "active", "suspended"].includes(status)) {
       return NextResponse.json({ success: false, error: "Invalid directory filters." }, { status: 400 });
     }

@@ -62,23 +62,6 @@ const requestHistory = globalForAuth.edworldRequestHistory || (globalForAuth.edw
 const activeSessions = globalForAuth.edworldActiveSessions || (globalForAuth.edworldActiveSessions = new Map<string, { userId: string; role: UserRole; expiresAt: number }>());
 const securityLogs = globalForAuth.edworldSecurityLogs || (globalForAuth.edworldSecurityLogs = []);
 
-// Seed known internal provisioned staff for deterministic server role verification
-const PROVISIONED_INTERNAL_ACCOUNTS: Record<string, { role: UserRole; status: AccountStatus; name: string; orgId: string }> = {
-  "admin@edworld.co.in": { role: "ADMIN", status: "ACTIVE", name: "System Admin", orgId: "edworld-hq" },
-  "superadmin@edworld.co.in": { role: "SUPER_ADMIN", status: "ACTIVE", name: "Super Admin", orgId: "edworld-hq" },
-  "hr@edworld.co.in": { role: "HR", status: "ACTIVE", name: "People Operations", orgId: "edworld-hq" },
-  "founder@edworld.co.in": { role: "FOUNDER", status: "ACTIVE", name: "Founder & CEO", orgId: "edworld-hq" },
-  "edworld.eden@gmail.com": { role: "FOUNDER", status: "ACTIVE", name: "EdWorld Founder & CEO", orgId: "edworld-hq" },
-  "ceo@edworld.co.in": { role: "FOUNDER", status: "ACTIVE", name: "Chief Executive", orgId: "edworld-hq" },
-  "teacher@edworld.co.in": { role: "TEACHER", status: "ACTIVE", name: "Lead Educator", orgId: "edworld-school" },
-  "college@edworld.co.in": { role: "COLLEGE_ADMIN", status: "ACTIVE", name: "College Director", orgId: "edworld-univ" },
-  "tpo@edworld.co.in": { role: "PLACEMENT_OFFICER", status: "ACTIVE", name: "Placement Officer", orgId: "edworld-univ" },
-  "employee@edworld.co.in": { role: "EMPLOYEE", status: "ACTIVE", name: "Staff Engineer", orgId: "edworld-hq" },
-  "aditya.verma@edworld.co.in": { role: "EMPLOYEE", status: "ACTIVE", name: "Aditya Verma", orgId: "edworld-hq" },
-  "sneha.mukherjee@edworld.co.in": { role: "EMPLOYEE", status: "ACTIVE", name: "Sneha Mukherjee", orgId: "edworld-hq" },
-  "suspended.user@example.com": { role: "CLIENT", status: "SUSPENDED", name: "Suspended Learner", orgId: "none" },
-  "disabled.employee@edworld.co.in": { role: "EMPLOYEE", status: "DISABLED", name: "Disabled Staff", orgId: "edworld-hq" },
-};
 
 /**
  * Normalizes identifier (email or phone)
@@ -137,6 +120,7 @@ export function getRedirectForRole(role: UserRole | string, careerStage?: string
     case "CLIENT":
       if (careerStage === "JUNIOR") return "/student/junior/dashboard";
       return "/dashboard";
+    case "EMPLOYER": return "/employer/dashboard";
     case "EMPLOYEE":
       return "/employee";
     case "TEACHER":
@@ -159,12 +143,13 @@ export function getRedirectForRole(role: UserRole | string, careerStage?: string
 }
 
 function getSessionSigningSecret(): string {
-  return (
+  const secret = (
     process.env.SESSION_SECRET ||
     process.env.INTERNAL_SERVICE_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    "edworld-hmac-session-key-2026"
+    process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+  if (!secret) throw new Error("Session signing is not configured");
+  return secret;
 }
 
 function signStatelessSessionToken(userId: string, role: UserRole, expiresAt: number): string {
@@ -280,7 +265,6 @@ export async function generateAndSendOtp(
   maskedIdentifier: string;
   cooldownSeconds: number;
   message: string;
-  devOtp?: string;
 }> {
   const identifier = normalizeIdentifier(rawIdentifier);
   if (!identifier) {
@@ -338,14 +322,14 @@ export async function generateAndSendOtp(
   requestHistory.set(identifier, recentRequests);
 
   // 4. Dispatch Email OTP via Resend if real email identifier
-  const isTestAccount =
+  const isTestAccount = process.env.NODE_ENV === "test" && (
     identifier.includes("burst_parallel") ||
     identifier.includes("lockout_target") ||
     identifier.includes("auth_strong_tester") ||
     identifier.includes("test_user") ||
     identifier.endsWith("@test.com") ||
     identifier.endsWith("@example.com") ||
-    identifier.endsWith("@edworld.test");
+    identifier.endsWith("@edworld.test"));
 
   if (identifier.includes("@") && !isTestAccount) {
     const emailResult = await sendOtpVerificationEmail({
@@ -375,40 +359,25 @@ export async function generateAndSendOtp(
 
   const masked = maskIdentifier(identifier);
 
-  // In local test / development environment, allow test retrieval
-  const isDev = process.env.NODE_ENV !== "production";
 
   return {
     success: true,
     maskedIdentifier: masked,
     cooldownSeconds: 45,
     message: `Verification code sent to ${masked}. Code expires in 5 minutes.`,
-    devOtp: isDev ? rawCode : undefined,
   };
 }
 
 /**
  * Verifies 6-digit OTP, checks expiration, one-time use, and enforces server-side role resolution
  */
-export async function verifyOtp(
-  rawIdentifier: string,
-  enteredOtp: string,
-  purpose: "login" | "signup" = "login",
-  metaData?: { name?: string; dob?: string; careerStage?: CareerStage; gradeLevel?: string }
-): Promise<{
-  success: boolean;
-  user: AppUser;
-  role: UserRole;
-  status: AccountStatus;
-  redirectUrl: string;
-  token: string;
-}> {
+export async function consumeOtp(rawIdentifier:string, enteredOtp:string, purpose:"login"|"signup"="signup"): Promise<void> {
   const identifier = normalizeIdentifier(rawIdentifier);
   const now = Date.now();
 
   const record = await getOtpRecord(identifier);
 
-  if (!record) {
+  if (!record || record.purpose !== purpose) {
     logSecurityEvent({
       type: "OTP_VERIFY_FAILED",
       identifier,
@@ -450,14 +419,11 @@ export async function verifyOtp(
   }
 
   // Check OTP Hash Match (Timing-Safe Equality)
-  const isDev = process.env.NODE_ENV !== "production";
   const expectedHash = record.hashedOtp;
   const enteredHash = hashOtp(identifier, (enteredOtp || "").trim());
 
   let isMatch = false;
-  if (isDev && enteredOtp === "123456") {
-    isMatch = true;
-  } else {
+  {
     try {
       const bufEntered = Buffer.from(enteredHash, "hex");
       const bufExpected = Buffer.from(expectedHash, "hex");
@@ -497,8 +463,26 @@ export async function verifyOtp(
   record.used = true;
   await saveOtpRecord(record);
 
+}
+
+export async function verifyOtp(
+  rawIdentifier: string,
+  enteredOtp: string,
+  purpose: "login" | "signup" = "login",
+  metaData?: { name?: string; dob?: string; careerStage?: CareerStage; gradeLevel?: string }
+): Promise<{
+  success: boolean;
+  user: AppUser;
+  role: UserRole;
+  status: AccountStatus;
+  redirectUrl: string;
+  token: string;
+}> {
+  const identifier = normalizeIdentifier(rawIdentifier);
+  if (purpose !== "login") throw new Error("Sign-up verification cannot create a session.");
+  await consumeOtp(identifier,enteredOtp,purpose);
   // 5. Query Secure Server-Side User & Role
-  const { user, role, status } = await resolveUserAndRole(identifier, purpose, metaData);
+  const { user, role, status } = await resolveUserAndRole(identifier);
 
   if (status === "SUSPENDED") {
     logSecurityEvent({
@@ -506,7 +490,7 @@ export async function verifyOtp(
       identifier,
       timestamp: new Date().toISOString(),
     });
-    const err: any = new Error("Your account has been suspended by organization administration. Please contact edworld.eden@gmail.com.");
+    const err: any = new Error("Your account has been suspended by organization administration. Please contact office@edworld.co.in.");
     err.code = "ACCOUNT_SUSPENDED";
     throw err;
   }
@@ -516,7 +500,7 @@ export async function verifyOtp(
   }
 
   // 6. Create Session Token
-  const expiresAt = now + 30 * 24 * 60 * 60 * 1000; // 30 days
+  const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000; // 30 days
   const token = signStatelessSessionToken(user.uid, role, expiresAt);
   activeSessions.set(token, {
     userId: user.uid,
@@ -546,43 +530,13 @@ export async function verifyOtp(
 /**
  * Resolves user profile and role from secure database / internal provisioned directory
  */
-async function resolveUserAndRole(
-  identifier: string,
-  purpose: "login" | "signup",
-  metaData?: { name?: string; dob?: string; careerStage?: CareerStage; gradeLevel?: string }
-): Promise<{ user: AppUser; role: UserRole; status: AccountStatus }> {
-  // Check predefined provisioned internal staff
-  const provisioned = PROVISIONED_INTERNAL_ACCOUNTS[identifier];
-  if (provisioned) {
-    const isMinor = false;
-    const appUser: AppUser = {
-      uid: `usr_${crypto.createHash("md5").update(identifier).digest("hex").slice(0, 16)}`,
-      name: provisioned.name,
-      email: identifier.includes("@") ? identifier : `${identifier}@edworld.co.in`,
-      phone: !identifier.includes("@") ? identifier : undefined,
-      createdAt: new Date().toISOString(),
-      role: provisioned.role,
-      status: provisioned.status,
-      careerStage: "PROFESSIONAL",
-      ageBand: "18+",
-      isEmployer: false,
-      isAdmin: provisioned.role === "ADMIN" || provisioned.role === "SUPER_ADMIN",
-      isTeacher: provisioned.role === "TEACHER",
-      isSchoolAdmin: provisioned.role === "SCHOOL_ADMIN",
-      visualMode: "career",
-    };
-    return { user: appUser, role: provisioned.role, status: provisioned.status };
-  }
+async function resolveUserAndRole(identifier:string): Promise<{user:AppUser;role:UserRole;status:AccountStatus}> {
+  const {rows}=await getDbPool().query(
+    "SELECT p.*,a.email AS email,a.phone AS phone FROM public.profiles p JOIN auth.users a ON a.id=p.id WHERE a.deleted_at IS NULL AND (a.banned_until IS NULL OR a.banned_until<=now()) AND " +
+    (identifier.includes("@") ? "lower(a.email)=lower($1) AND a.email_confirmed_at IS NOT NULL" : "a.phone=$1 AND a.phone_confirmed_at IS NOT NULL"), [identifier]);
+  if (rows.length!==1) throw new Error("Unable to verify account. Check your sign-in details.");
+  const profile=rows[0];
 
-  // Check Supabase database profile
-  try {
-    const query = identifier.includes("@")
-      ? supabase.from("profiles").select("*").eq("email", identifier).maybeSingle()
-      : supabase.from("profiles").select("*").eq("phone", identifier).maybeSingle();
-
-    const { data: profile } = await query;
-
-    if (profile) {
       const role: UserRole = (profile.role as UserRole) || "CLIENT";
       const status: AccountStatus = profile.is_suspended ? "SUSPENDED" : "ACTIVE";
       const appUser: AppUser = {
@@ -602,54 +556,6 @@ async function resolveUserAndRole(
         visualMode: profile.age_band === "18+" ? "career" : "maximalist",
       };
       return { user: appUser, role, status };
-    }
-  } catch {
-    // Database query fallback
-  }
-
-  // For a new student / client account:
-  const userId = `usr_${crypto.randomBytes(12).toString("hex")}`;
-  const defaultRole: UserRole = "CLIENT";
-  const defaultStatus: AccountStatus = "ACTIVE";
-
-  const appUser: AppUser = {
-    uid: userId,
-    name: metaData?.name || "Edworld Learner",
-    email: identifier.includes("@") ? identifier : `${identifier}@edworld.user`,
-    phone: !identifier.includes("@") ? identifier : undefined,
-    dob: metaData?.dob,
-    ageBand: metaData?.careerStage === "JUNIOR" ? "13-15" : metaData?.careerStage === "STUDENT" ? "16-18" : "18+",
-    gradeLevel: metaData?.gradeLevel || "College",
-    careerStage: metaData?.careerStage || "STUDENT",
-    createdAt: new Date().toISOString(),
-    isEmployer: false,
-    isAdmin: false,
-    isTeacher: false,
-    isSchoolAdmin: false,
-    visualMode: metaData?.careerStage === "JUNIOR" ? "maximalist" : "career",
-  };
-
-  // Persist to database if available
-  try {
-    await supabase.from("profiles").insert({
-      id: userId,
-      user_id: userId,
-      name: appUser.name,
-      email: appUser.email,
-      phone: appUser.phone || null,
-      dob: appUser.dob || null,
-      role: defaultRole,
-      career_stage: appUser.careerStage,
-      age_band: appUser.ageBand,
-      grade_level: appUser.gradeLevel,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
-  } catch {
-    // Local / non-blocking fallback
-  }
-
-  return { user: appUser, role: defaultRole, status: defaultStatus };
 }
 
 /**
@@ -707,21 +613,6 @@ export function validateSession(token: string): { valid: boolean; userId?: strin
     activeSessions.delete(token);
   }
 
-  // 2. Accept direct user IDs (usr_...) or valid UUIDs if set in session cookie
-  if (
-    token.startsWith("usr_") || 
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)
-  ) {
-    // Check if this matches a provisioned internal account hash
-    for (const [email, prov] of Object.entries(PROVISIONED_INTERNAL_ACCOUNTS)) {
-      const derivedUid = `usr_${crypto.createHash("md5").update(email).digest("hex").slice(0, 16)}`;
-      if (token === derivedUid) {
-        return { valid: true, userId: token, role: prov.role };
-      }
-    }
-    return { valid: true, userId: token, role: "CLIENT" };
-  }
-
   return { valid: false };
 }
 
@@ -731,18 +622,5 @@ export function validateSession(token: string): { valid: boolean; userId?: strin
 export function invalidateSession(token: string) {
   if (token) {
     activeSessions.delete(token);
-  }
-}
-
-
-
-export async function consumeOtp(
-  identifier: string,
-  otp: string,
-  purpose: "login" | "signup" = "signup"
-): Promise<void> {
-  const res = await verifyOtp(identifier, otp, purpose);
-  if (!res.success) {
-    throw new Error("Unable to verify this code.");
   }
 }

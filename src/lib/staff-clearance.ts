@@ -54,15 +54,5 @@ export async function resolveStaffClearance(req: NextRequest): Promise<StaffActo
     }
   }
 
-  // 3. In staging/dev mode without session header, allow default staff reviewer for testing
-  if (process.env.NODE_ENV !== "production") {
-    return {
-      id: "staff_reviewer_dev",
-      name: "EdWorld Reviewer",
-      role: "ADMIN",
-      institution: null,
-    };
-  }
-
   return null;
 }

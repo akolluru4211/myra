@@ -23,6 +23,8 @@ interface EventItem {
 }
 
 export default function EventsPage() {
+  const [ad,setAd] = useState<{company:string;title:string;description:string;url:string}|null>(null);
+  const [failed,setFailed] = useState(false);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -32,12 +34,14 @@ export default function EventsPage() {
     let active = true;
     (async () => {
       try {
-        const res = await fetch("/api/events", { credentials: "include" });
+        const res = await fetch("/api/events?placement=events", { credentials: "include" });
         const json = await res.json().catch(() => ({}));
-        if (active && res.ok) {
+        if (!res.ok || !json.success) throw Error();
+        if (active) {
+          setAd(json.sponsored);
           setEvents(json.events || []);
         }
-      } finally {
+      } catch { if (active) setFailed(true); } finally {
         if (active) setLoading(false);
       }
     })();
@@ -113,7 +117,12 @@ export default function EventsPage() {
         </div>
       </div>
 
-      {loading ? (
+      {ad && !search && category === "ALL" && <aside aria-label="Sponsored" className="border-y border-[var(--border)] py-4 space-y-2">
+        <p className="text-sm">Sponsored · {ad.company}</p>
+        <a href={ad.url} className="inline-flex items-center gap-2 text-lg font-semibold underline" target="_blank" rel="sponsored noopener noreferrer">{ad.title}<ExternalLink size={16}/></a>
+        <p>{ad.description}</p>
+      </aside>}
+      {failed ? <p role="alert">Events unavailable. <button className="underline" onClick={()=>location.reload()}>Try again</button></p> : loading ? (
         <div className="py-16 flex items-center justify-center gap-2 text-xs text-slate-500">
           <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
           <span>Loading live events...</span>

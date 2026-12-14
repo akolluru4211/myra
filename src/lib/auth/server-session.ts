@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { validateSession } from "@/lib/auth/session-validator";
+import { validateSession } from "@/lib/otp-service";
 
 /**
  * Centrally and securely resolves the authenticated student user ID.

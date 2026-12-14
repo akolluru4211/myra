@@ -175,7 +175,7 @@ export async function POST(req: NextRequest) {
     let recipientEmails: string[] = [];
 
     if (isTest || audience === "test_admin") {
-      recipientEmails = [PRIMARY_ADMIN_EMAIL];
+      return NextResponse.json({success:false,error:"No matching recipients."},{status:422});
     } else {
       const { data: profiles } = await supabase
         .from("profiles")
@@ -201,7 +201,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Ensure test/fallback recipient if no emails exist in DB yet
     if (recipientEmails.length === 0) {
       recipientEmails = [PRIMARY_ADMIN_EMAIL];
     }

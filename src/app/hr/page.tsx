@@ -4,16 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { 
-  getCandidates, 
-  saveCandidate,
-  moveCandidateStage, 
-  getTeamDirectory, 
-  getLeaveRequests, 
-  processLeaveDecision,
-  getEmployeePayrollRecords,
-  getEmployeeDocuments
-} from "@/lib/db-service";
+import {records,payslips,staffRequest,saveCandidate,moveCandidateStage,processLeaveDecision} from "@/lib/staff-client";
+import {PayrollForm} from "@/components/PayrollForm";
 import { runHRInsightAgent, runRecruitmentAgent, AgentInsight } from "@/lib/ai-agents";
 import { logInternalAction } from "@/lib/services/internal-audit-service";
 import { 
@@ -99,22 +91,19 @@ export default function HRWorkspacePage() {
     }
   }, [authLoading, isAuthorized, router]);
 
+  const [problem,setProblem]=useState("");
   const loadData = async () => {
+    setProblem("");
     try {
       setLoading(true);
-      const [candData, teamData, leaveData, payrollData, docData] = await Promise.all([
-        getCandidates(),
-        getTeamDirectory(),
-        getLeaveRequests(),
-        getEmployeePayrollRecords(user?.uid || "", true),
-        getEmployeeDocuments()
-      ]);
-      setCandidates(candData);
-      setTeam(teamData);
-      setLeaves(leaveData);
-      setPayroll(payrollData);
-      setDocuments(docData);
+      const [data,pay]=await Promise.all([records(true),payslips(true)]);
+      setTeam(data.team);
+      setLeaves(data.leaves);
+      setPayroll(pay);
+      setDocuments(data.documents);
+      setCandidates(data.candidates);
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Failed to load HR workspace:", err);
     } finally {
       setLoading(false);
@@ -146,6 +135,7 @@ export default function HRWorkspacePage() {
         });
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Failed to run HR AI:", err);
     } finally {
       setAiLoading(false);
@@ -160,7 +150,7 @@ export default function HRWorkspacePage() {
         fullName: newCandName.trim(),
         email: newCandEmail.trim(),
         phone: newCandPhone.trim(),
-        appliedRole: newCandRole.trim() || "Software Engineer",
+        appliedRole: newCandRole.trim(),
         department: newCandDept,
         experienceYears: Number(newCandExp) || 0,
         currentStage: "Applied",
@@ -181,6 +171,7 @@ export default function HRWorkspacePage() {
         metadata: { fullName: created.fullName, appliedRole: created.appliedRole }
       });
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error creating candidate:", err);
     }
   };
@@ -202,6 +193,7 @@ export default function HRWorkspacePage() {
         });
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error moving candidate stage:", err);
     }
   };
@@ -223,6 +215,7 @@ export default function HRWorkspacePage() {
         });
       }
     } catch (err) {
+      setProblem(err instanceof Error ? err.message : "Please retry.");
       console.error("Error updating leave request:", err);
     }
   };
@@ -262,6 +255,7 @@ export default function HRWorkspacePage() {
               Strict RBAC Verified &bull; Real Database Telemetry
             </span>
           </div>
+          {problem && <p role="alert">{problem}</p>}
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
             Human Resources Management Portal
           </h1>
@@ -562,6 +556,7 @@ export default function HRWorkspacePage() {
                     <p className="text-xs text-[#5E6573]">Salary disbursement records with internal audit logging</p>
                   </div>
 
+                  <PayrollForm team={team} reload={loadData}/>
                   {payroll.length === 0 ? (
                     <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
                       <DollarSign className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
@@ -592,6 +587,7 @@ export default function HRWorkspacePage() {
                                 }`}>
                                   {rec.paymentStatus}
                                 </span>
+                                {rec.paymentStatus==="PENDING" && rec.employeeId!==user?.uid && <button className="ml-2 underline" onClick={async()=>{if(!confirm("Confirm payment has already been transferred?"))return;try{await staffRequest("payroll",{action:"record-paid",id:rec.id});await loadData()}catch{setProblem("Check payment status and retry.")}}}>Mark paid</button>}
                               </td>
                             </tr>
                           ))}
@@ -764,7 +760,7 @@ export default function HRWorkspacePage() {
                   <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Applied Role</label>
                   <input
                     type="text"
-                    value={newCandRole}
+                    required value={newCandRole}
                     onChange={e => setNewCandRole(e.target.value)}
                     placeholder="Full Stack Engineer"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"

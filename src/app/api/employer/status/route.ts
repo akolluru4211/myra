@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+import { workspace } from "@/lib/auth/workspace";
 import { getDbPool } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const authUser = await resolveAuthenticatedUser(req);
+    const authUser = await workspace("business");
 
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized: Active employer login required." }, { status: 401 });
     }
 
-    const employerId = authUser.userId;
+    const employerId = authUser.id;
     const body = await req.json();
     const { applicationId, status, feedbackNote } = body;
 
@@ -72,6 +72,6 @@ export async function POST(req: NextRequest) {
     }
   } catch (err: any) {
     console.error("[Employer Status Update Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to update status" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update status" }, { status: 500 });
   }
 }

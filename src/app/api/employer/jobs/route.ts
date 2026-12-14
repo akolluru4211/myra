@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveAuthenticatedUser } from "@/lib/auth/server-auth";
+import { workspace } from "@/lib/auth/workspace";
 import { getDbPool } from "@/lib/db-server";
 
 export const dynamic = "force-dynamic";
@@ -9,13 +9,13 @@ const MAX_POSTINGS_PER_DAY = 5;
 
 export async function GET(req: NextRequest) {
   try {
-    const authUser = await resolveAuthenticatedUser(req);
+    const authUser = await workspace("business");
 
     if (!authUser) {
       return NextResponse.json({ error: "Unauthorized: Active employer login required." }, { status: 401 });
     }
 
-    const employerId = authUser.userId;
+    const employerId = authUser.id;
 
     const db = getDbPool();
     const client = await db.connect();
@@ -41,14 +41,14 @@ export async function GET(req: NextRequest) {
     }
   } catch (err: any) {
     console.error("[Employer Jobs GET Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to fetch jobs" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch jobs" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const authUser = await resolveAuthenticatedUser(req);
-    const user = authUser ? { id: authUser.userId } : null;
+    const authUser = await workspace("business");
+    const user = authUser ? { id: authUser.id } : null;
 
     const body = await req.json();
     const {
@@ -147,6 +147,6 @@ export async function POST(req: NextRequest) {
     }
   } catch (err: any) {
     console.error("[Employer Job Create Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to create job posting" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create job posting" }, { status: 500 });
   }
 }

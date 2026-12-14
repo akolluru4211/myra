@@ -924,9 +924,9 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       // 2. Assert safe fallbacks for missing student properties
       assert(
         dashboardSource.includes('localData.name || profile?.name || user?.name || "Student"') &&
-        dashboardSource.includes('localData.targetRole || profile?.targetRole || "Software Engineer"') &&
-        dashboardSource.includes('localData.degree || profile?.degree || profile?.careerStage || "Undergraduate"'),
-        "dashboard/page.tsx must apply null-safe fallbacks for name, role, and degree"
+        !dashboardSource.includes('profile?.targetRole || "Software Engineer"') &&
+        !dashboardSource.includes('profile?.careerStage || "Undergraduate"'),
+        "dashboard/page.tsx must use a safe name without inventing a role or degree"
       );
     });
 

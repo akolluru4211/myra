@@ -72,16 +72,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/network`, lastModified, changeFrequency: "daily", priority: 0.9 },
 
     // 10. Employer Portal
-    { url: `${baseUrl}/employer/dashboard`, lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/employer/jobs`, lastModified, changeFrequency: "weekly", priority: 0.8 },
 
     // 11. Internal Portals
-    { url: `${baseUrl}/admin`, lastModified, changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/ambassador`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/founder`, lastModified, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/hr`, lastModified, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${baseUrl}/hr/provision-account`, lastModified, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${baseUrl}/employee`, lastModified, changeFrequency: "weekly", priority: 0.7 },
 
     // 12. Legal & Consent
     { url: `${baseUrl}/privacy`, lastModified, changeFrequency: "monthly", priority: 0.3 },

@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 
 const ADMIN_NAV_LINKS = [
+  { href: "/admin/events", label: "Publish events", icon: Bell },
+  { href: "/admin/edads", label: "Ad reviews", icon: Briefcase },
   { href: "/admin/billing-settlements", label: "Billing Settlements", icon: Briefcase },
   { href: "/admin/notifications", label: "Notifications", icon: Bell },
   { href: "/admin/ai-staff", label: "AI Staff", icon: Bot },
@@ -42,7 +44,7 @@ const ADMIN_NAV_LINKS = [
   },
   {
     href: "/admin/users",
-    label: "Users & Dossiers",
+    label: "Student directory",
     icon: Users,
   },
   {

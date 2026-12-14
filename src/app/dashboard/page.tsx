@@ -298,8 +298,6 @@ export default function DashboardPage() {
   };
 
   const studentName = localData.name || profile?.name || user?.name || "Student";
-  const targetRole = localData.targetRole || profile?.targetRole || "Software Engineer";
-  const academicStage = localData.degree || profile?.degree || profile?.careerStage || "Undergraduate";
   const rawCgpa = localData.cgpa || profile?.cgpa;
   const cgpaBadge = rawCgpa ? `${rawCgpa} CGPA` : null;
   const isOnboardingDone = localData.completed === true || profile?.onboarding_completed === true;
@@ -669,7 +667,7 @@ export default function DashboardPage() {
                   Problem Arena
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-2">
-                  1,000+ curated algorithmic problems calibrated for top tech placements.
+                  Practise algorithms by topic and difficulty.
                 </p>
               </div>
             </Link>
@@ -692,7 +690,7 @@ export default function DashboardPage() {
                   Daily Habit Loop
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-2">
-                  1 DSA + 3 Aptitude + 1 Interview. 4-day streak active (+250 XP bonus pool).
+                  Practise coding, aptitude and interview questions.
                 </p>
               </div>
             </Link>
@@ -738,7 +736,7 @@ export default function DashboardPage() {
                   Study Squads
                 </h3>
                 <p className="text-xs text-slate-500 line-clamp-2">
-                  Collaborate in 6-student study groups. Group streaks and shared weekly leaderboard ranking.
+                  Find a study group and work towards a shared goal.
                 </p>
               </div>
             </Link>

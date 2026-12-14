@@ -70,7 +70,7 @@ export default function EmployerStudioPage() {
     if (!user || !isAdult) return;
     try {
       // 1. Fetch Employer's jobs
-      const jobsResp = await fetch(`/api/employer/jobs?employerId=${user.uid}`);
+      const jobsResp = await fetch(`/api/employer/jobs`);
       const jobsJson = await jobsResp.json();
       if (jobsJson.success && Array.isArray(jobsJson.jobs)) {
         const mappedJobs: JobListing[] = jobsJson.jobs.map((j: any) => ({
@@ -94,7 +94,7 @@ export default function EmployerStudioPage() {
       }
 
       // 2. Fetch Applicants isolated strictly to this employer's jobs
-      const appsResp = await fetch(`/api/employer/applicants?employerId=${user.uid}`);
+      const appsResp = await fetch(`/api/employer/applicants`);
       const appsJson = await appsResp.json();
       if (appsJson.success && Array.isArray(appsJson.applicants)) {
         const mappedApps: JobApplication[] = appsJson.applicants.map((a: any) => ({
@@ -154,7 +154,6 @@ export default function EmployerStudioPage() {
           skillsRequired: skills,
           salaryRange,
           applicationDeadline: deadline,
-          mockEmployerId: user?.uid,
         }),
       });
 
@@ -194,7 +193,6 @@ export default function EmployerStudioPage() {
           body: JSON.stringify({
             applicationId: app.id,
             status: "viewed_by_employer",
-            mockEmployerId: user?.uid,
           }),
         });
 
@@ -220,7 +218,6 @@ export default function EmployerStudioPage() {
           applicationId: feedbackModalApp.id,
           status: feedbackModalApp.targetStatus,
           feedbackNote: feedbackNoteInput.trim() || undefined,
-          mockEmployerId: user?.uid,
         }),
       });
 

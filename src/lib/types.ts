@@ -906,6 +906,7 @@ export interface PublicUserProfile {
 // ============================================================
 
 export type UserRole =
+  | "EMPLOYER"
   | "STUDENT"
   | "CLIENT"
   | "EMPLOYEE"
@@ -1058,6 +1059,8 @@ export interface LeaveBalance {
 }
 
 export interface PayrollRecord {
+  totalAllowances?: number;
+  totalDeductions?: number;
   id: string;
   employeeId: string;
   employeeName: string;

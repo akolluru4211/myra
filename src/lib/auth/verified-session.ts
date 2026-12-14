@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { validateSession } from "@/lib/auth/session-validator";
+import { validateSession } from "@/lib/otp-service";
 
 export async function resolveVerifiedSession(token?: string | null) {
   try {
@@ -9,7 +9,7 @@ export async function resolveVerifiedSession(token?: string | null) {
     // The server-issued legacy session can still be checked independently.
   }
 
-  if (!token?.startsWith("edw_sess_")) return null;
+  if (!token || !(token.startsWith("edw_sess_") || token.startsWith("edw_tok_"))) return null;
   const session = validateSession(token);
   return session.valid && session.userId
     ? { userId: session.userId, role: session.role }

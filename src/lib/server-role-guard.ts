@@ -135,13 +135,10 @@ export async function verifyUserRole(
 }
 
 function evaluateRoles(record: any, allowedRoles: RoleType[]): RoleCheckResult {
-  const emailLower = (record.email || "").toLowerCase();
-  const isFounderEmail = emailLower === "edworld.eden@gmail.com" || emailLower === "founder@edworld.co.in" || emailLower === "ceo@edworld.co.in";
-  
-  const rawRole = (isFounderEmail ? "FOUNDER" : (record.role || "")).toUpperCase();
-  const isAdmin = Boolean(record.is_admin || rawRole === "ADMIN" || rawRole === "SUPER_ADMIN" || isFounderEmail);
-  const isSuperAdmin = Boolean(rawRole === "SUPER_ADMIN" || isFounderEmail);
-  const isFounder = Boolean(record.is_founder || rawRole === "FOUNDER" || rawRole === "EXECUTIVE" || isAdmin || isFounderEmail);
+  const rawRole = (record.role || "").toUpperCase();
+  const isAdmin = Boolean(record.is_admin || rawRole === "ADMIN" || rawRole === "SUPER_ADMIN");
+  const isSuperAdmin = Boolean(rawRole === "SUPER_ADMIN");
+  const isFounder = Boolean(record.is_founder || rawRole === "FOUNDER" || rawRole === "EXECUTIVE" || isAdmin);
   const isHR = Boolean(record.is_hr || rawRole === "HR" || isFounder || isAdmin);
   const isTeacher = Boolean(record.is_teacher || rawRole === "TEACHER" || isAdmin);
   const isSchoolAdmin = Boolean(record.is_school_admin || rawRole === "SCHOOL_ADMIN" || isAdmin);

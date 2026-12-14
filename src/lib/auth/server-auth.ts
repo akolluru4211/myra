@@ -43,7 +43,7 @@ export async function resolveAuthenticatedUser(
     if (user?.id) {
       userId = user.id;
       email = user.email;
-      role = (user.user_metadata?.role as string) || "CLIENT";
+      role = "CLIENT";
     }
   } catch {
     // A separately verified EdWorld token can still authenticate the request.

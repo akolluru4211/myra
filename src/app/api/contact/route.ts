@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { forwardContactInquiry } from "@/lib/email-service";
-import { supabase } from "@/lib/supabase";
+import { queryDb } from "@/lib/db-server";
 import { rateLimit, getClientIp } from "@/lib/rate-limiter";
 import { logger } from "@/lib/logger";
 
@@ -53,14 +53,8 @@ export async function POST(req: NextRequest) {
 
     // Optionally record in database inquiries table if exists
     try {
-      await supabase.from("support_inquiries").insert({
-        name: name.trim(),
-        email: email.trim(),
-        category: category || "General Support",
-        message: message.trim(),
-        status: "NEW",
-        destination_email: "office@edworld.co.in",
-      });
+      await queryDb("INSERT INTO public.support_inquiries(name,email,category,message,destination_email) VALUES ($1,$2,$3,$4,$5)",
+        [name.trim(),email.trim(),category || "General Support",message.trim(),"office@edworld.co.in"]);
     } catch (dbErr) {
       // Non-blocking
     }
