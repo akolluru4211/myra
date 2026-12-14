@@ -163,8 +163,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     { href: "/profile/applied", label: "My applications", icon: FileCheck, desc: "Track applications and registrations" },
     { href: "/career", label: "Career workspace", icon: Compass, desc: "Career planning and preparation" },
     { href: "/career/roadmap", label: "Smart Career Roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
-    { href: "/interviews", label: "Interactive Mock Interviews", icon: Video, desc: "46-sector simulated rounds" },
-    { href: "/resumes", label: "ATS Resume Architect", icon: FileText, desc: "Single-column Harvard format" },
+    { href: "/interviews", label: "Mock interviews", icon: Video, desc: "Practise by role" },
+    { href: "/resumes", label: "ATS résumé", icon: FileText, desc: "Build and export" },
     { href: "/hackathons", label: "Hackathons", icon: Code2, desc: "Open online and in-person events" },
     { href: "/jobs", label: "Jobs", icon: Briefcase, desc: "Open roles and employer application links" },
     { href: "/internships", label: "Internships", icon: Briefcase, desc: "Internship openings and employer application links" },
@@ -173,7 +173,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   const communityItems = [
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy, desc: "See student rankings" },
     { href: "/squads", label: "Study Squads", icon: Users, desc: "Study with other students" },
-    { href: "/edbuild", label: "EdBuild Squads", icon: Users, desc: "Collaborate on projects & get verified" },
+    { href: "/edbuild", label: "EdBuild Squads", icon: Users, desc: "Build with a team" },
     { href: "/network", label: "Member Directory", icon: Users, desc: "Connect with peers & mentors" },
   ];
 
@@ -200,7 +200,10 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
           {/* Right: Notifications & Auth/Menu */}
           <div className="flex items-center gap-2 shrink-0">
 
-            {/* Real-time Role-Scoped Notifications Bell */}
+            {user && <button aria-label="Ask Myra" onClick={handleOpenMyra} className="flex min-h-11 items-center gap-2 px-1 hover:underline">
+              <Image src="/images/myra-dashboard.jpg" alt="" width={32} height={32} className="size-8 rounded-full object-cover" />
+              <span className="hidden sm:inline">Myra</span>
+            </button>}
             {user && <RoleScopedNotifications />}
 
             {/* User Auth States */}
@@ -379,29 +382,6 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 
         {/* Scrollable Navigation Body */}
         <div className="student-menu-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4">
-          {/* Quick Myra Trigger Card */}
-          {!user && (
-            <div className="lg:hidden">
-              <button
-                type="button"
-                onClick={handleOpenMyra}
-                className="w-full text-left p-3.5 rounded-2xl bg-neutral-100 border border-neutral-200 hover:border-[#1d4ed8]/40 transition-all flex items-center gap-3 cursor-pointer group shadow-xs"
-              >
-                <div className="w-9 h-9 rounded-xl bg-[#1d4ed8] flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform shadow-xs">
-                  <Sparkles className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                    <span>Ask Myra</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500">Get help with study or career questions</div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[#1d4ed8] group-hover:translate-x-0.5 transition-transform" />
-              </button>
-            </div>
-          )}
-
-
           {/* Group 1: Core Learning & Practice */}
           <div className="space-y-1.5">
             <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">

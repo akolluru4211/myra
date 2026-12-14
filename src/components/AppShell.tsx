@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { CURRENT_TOS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/types";
@@ -13,6 +12,8 @@ import SubscriptionExpiryBanner from "@/components/ui/SubscriptionExpiryBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
 import { cn } from "@/lib/utils";
+
+import StudentMyra from "./StudentMyra";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -132,6 +133,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
 
+      {user && <StudentMyra key={user.uid} />}
       <ReconsentModal
         isOpen={showReconsent}
         onAccept={handleReconsentAccept}
@@ -145,4 +147,3 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-

@@ -1431,3 +1431,58 @@ html body ::selection {
   backdrop-filter: none !important;
   padding-inline: 0;
 }
+
+/* Keep the foreground paired with its fill, including nested labels and icons. */
+html body :is(button, a, [role="button"], [role="tab"], input[type="submit"]):is(
+  .btn-primary, .btn-primary-elevated, .btn-pill-primary, .btn-blue-primary,
+  .btn-neumorphic-primary, .btn-quixel-primary, .liquid-btn-primary, .bg-brand,
+  .bg-blue-600, .bg-blue-700, .bg-sky-300, .bg-sky-400, .bg-indigo-600,
+  [class~="bg-[#e7bf61]"], [class~="bg-[#E7BF61]"], [class~="bg-[#2563EB]"],
+  [class~="bg-[#1d4ed8]"], [class~="bg-[#1D4ED8]"], [class~="bg-[#5C59E8]"],
+  [aria-pressed="true"], [aria-selected="true"], [aria-current="page"],
+  [class~="hover:bg-brand"]:hover, [class~="hover:bg-white"]:hover
+) {
+  --theme-copy: var(--brand-ink);
+  --theme-heading: var(--brand-ink);
+  --text-muted: #42321b;
+  --gold-text-glow: none;
+  background: var(--gold-button) !important;
+  color: var(--brand-ink) !important;
+  text-shadow: none !important;
+  overflow-wrap: anywhere;
+  &:hover:not(:disabled) { background: var(--gold-button-hover) !important; }
+  & :is(span, strong, small, svg, p, em, b):not([class*="bg-"]) {
+    color: inherit !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+dialog.student-myra {
+  margin: auto 1rem auto auto;
+  width: min(26rem, 100%);
+  height: min(42rem, 94dvh);
+  max-width: 100%;
+  max-height: 100dvh;
+  padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  overflow-wrap: anywhere;
+  font: 1rem/1.5 var(--font-sans);
+}
+.student-myra[open] { display: flex; flex-direction: column; }
+.student-myra::backdrop { background: #0009; }
+.student-myra button { min-height: 44px; }
+.student-myra button:disabled { opacity: .65; }
+.student-myra textarea { max-height: 25dvh; }
+@media (max-width: 32rem) {
+  dialog.student-myra {
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  }
+}
