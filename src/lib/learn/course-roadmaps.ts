@@ -3,6 +3,8 @@ import type { visualCourses } from "./visual-courses";
 export type StudyUnit = readonly [title: string, topics: readonly string[], practice: string];
 
 export const courseRoadmaps = {
+  python: [["Study tracker", ["Lists", "Loops", "Functions"], "Write a function that counts days with at least 20 minutes of study."]],
+  web: [["Accessible layouts", ["Semantic HTML", "CSS Grid", "Keyboard navigation"], "Build a lesson list and test it at 320px and 768px."]],
   dsa: [
     ["Foundations", ["Input size and Big-O", "Arrays and strings", "Linear scans", "Hash sets and maps"], "Count comparisons in a nested pair search, then implement the same search with a set."],
     ["Linear structures and search", ["Linked lists", "Stacks and queues", "Two pointers", "Sliding windows", "Binary search", "Stable sorting"], "Find the first index of a repeated value in a sorted array, including an empty-input test."],

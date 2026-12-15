@@ -19,9 +19,9 @@ export default function VisualCoursePage({ params }: { params: { topic: string }
       </header>
       <a href={`/api/edlearn/notes/${topic}`} download className="inline-flex min-h-11 items-center rounded-lg border border-blue-200 px-3 text-sm font-semibold text-blue-800 hover:bg-blue-50">Download PDF notes</a>
       <CourseRoadmap slug={topic} />
-      <details className="rounded-xl border border-blue-100 p-4">
+      <details open className="max-w-prose py-4 leading-7">
         <summary className="cursor-pointer font-semibold">Read the lesson</summary>
-        <ol className="mt-4 grid list-decimal gap-4 pl-5 md:grid-cols-3">
+        <ol className="mt-4 grid list-decimal gap-4 pl-5">
           {course.steps.map(([title, description]) => (
             <li key={title} className="space-y-1">
               <h2 className="font-semibold text-slate-950">{title}</h2>

@@ -46,7 +46,6 @@ export default function StudentOnboardingPage() {
     swe: 1,
     dsa: 1,
   });
-  const [githubSync, setGithubSync] = useState(true);
   const [hackathonTeamReady, setHackathonTeamReady] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -328,18 +327,7 @@ export default function StudentOnboardingPage() {
             </div>
 
             <div className="space-y-3 p-4 rounded-2xl bg-emerald-950/40 border border-emerald-900/60 text-xs">
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={githubSync}
-                  onChange={(e) => setGithubSync(e.target.checked)}
-                  className="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500"
-                />
-                <div>
-                  <strong className="text-white block">Auto-Sync GitHub Projects &amp; Repositories</strong>
-                  <span className="text-slate-400">Automatically generate live interactive demos and verified skill badges from your public repositories.</span>
-                </div>
-              </label>
+
 
               <label className="flex items-start gap-2.5 cursor-pointer pt-2 border-t border-emerald-900/40">
                 <input

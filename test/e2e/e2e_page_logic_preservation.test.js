@@ -632,15 +632,9 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       assert(profileSource.includes("return Math.min(score, 100);"), "Profile strength must clamp final score to 100");
     });
 
-    it("T1.A5.5: 52-week activity heatmap assigns five contribution levels", () => {
-      const heatmap = readProjectFile("src/components/profile/ActivityHeatmap.tsx");
-      assert.ok(heatmap.includes("const totalDays = 52 * 7;"));
-      for (const [level, upper] of [0, 2, 5, 9].entries()) {
-        assert.ok(heatmap.includes("if (count <= " + upper + ") return " + level + ";"));
-      }
-      assert.ok(heatmap.includes("return 4;"));
-      assert.ok(heatmap.includes("ACTIVITY_SCALE[level]"));
-      assert.ok(!heatmap.includes("pseudoNorm"));
+    it("T1.A5.5: profile omits activity dots and third-party sync", () => {
+      const profile = readProjectFile("src/app/profile/page.tsx");
+      assert.doesNotMatch(profile, /ActivityHeatmap|SyncedAccountsCard|integrations\/connected-accounts/);
     });
   });
 

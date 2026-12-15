@@ -36,19 +36,19 @@ export async function POST(req: Request) {
       and (e.invitee_id is null or e.invitee_id=$2)
       and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false
       and r.event_id=e.id and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null
-      and cardinality(r.teammates)=e.team_size-1`;
+      and cardinality(r.teammates)=e.team_size-1 and (r.team_name is null or (select count(*) from public.edthon_members m where m.entry_id=r.id and m.verified_at is not null)=e.team_size)`;
     if (form.has("deck")) {
       const file = form.get("deck");
       if (!file || typeof file==="string" || file.size>4194304) return back("deckError");
       const bytes = Buffer.from(await file.arrayBuffer());
       const type = deckType(file.name,bytes);
       if (!type) return back("deckError");
-      const result = await queryDb("update public.edthon_entries r set deck=$3,deck_type=$4"+scope,[id,user.userId,bytes,type]);
+      const result = await queryDb("update public.edthon_entries r set deck=$3,deck_type=$4,deck_version=deck_version+1,deck_review='pending',reviewed_at=null,reviewer_id=null"+scope+" and r.deck_review is distinct from 'approved'",[id,user.userId,bytes,type]);
       return back(result.rowCount ? "uploaded" : "unavailable");
     }
     const url = projectLink(String(form.get("project")));
     if (!url) return back("linkError");
-    const result = await queryDb("update public.edthon_entries r set project_url=$3,submitted_at=now()"+scope+" and r.deck is not null",[id,user.userId,url]);
+    const result = await queryDb("update public.edthon_entries r set project_url=$3,submitted_at=now()"+scope+" and r.deck is not null and r.deck_review='approved'",[id,user.userId,url]);
     return back(result.rowCount ? "submitted" : "unavailable");
   } catch { return back("error"); }
 }

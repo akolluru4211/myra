@@ -5,12 +5,9 @@ import { hrTools } from "./tools/hr";
 import { founderTools } from "./tools/founder";
 import { collegeTools } from "./tools/college";
 import { adminTools } from "./tools/admin";
-import { developerTools } from "./tools/developer";
 import { claudeMCPTools } from "./tools/claude-tools";
 import { careerTools } from "./tools/career";
 import { resendTools } from "./tools/resend";
-import { leetcodeTools } from "./tools/leetcode";
-import { professionalProfileTools } from "./tools/professional-profiles";
 import { recordAuditLog } from "@/lib/audit-logger";
 import { RoleType } from "@/lib/server-role-guard";
 
@@ -19,15 +16,12 @@ export const ALL_MCP_TOOLS: MCPToolDefinition[] = [
   ...studentTools,
   ...claudeMCPTools,
   ...careerTools,
-  ...developerTools,
   ...employeeTools,
   ...hrTools,
   ...founderTools,
   ...collegeTools,
   ...adminTools,
   ...resendTools,
-  ...leetcodeTools,
-  ...professionalProfileTools
 ];
 
 // Map by tool name for O(1) lookup

@@ -23,3 +23,9 @@ export function deckType(name: string, bytes: Buffer) {
       bytes.includes(Buffer.from("PowerPoint Document","utf16le"))) return "ppt";
   return null;
 }
+
+export function teamEmails(input:string[],lead:string) {
+  const emails=input.map(v=>v.trim().toLowerCase());
+  return emails.length===3 && new Set([...emails,lead.toLowerCase()]).size===4 &&
+    emails.every(v=>v.length<=254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v)) ? emails : null;
+}

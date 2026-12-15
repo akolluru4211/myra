@@ -53,7 +53,7 @@ const DESKTOP_STAGES: Record<StageKey, DesktopStageInfo> = {
       { label: "Skill Benchmark", value: "Level 0–3" },
     ],
     features: [
-      "Guided micro-project studio with verified GitHub sync",
+      "Guided micro-project studio",
       "Adaptive technical coding interview simulator with feedback",
       "Single-column ATS resume creator calibrated for freshers",
       "Verified public project showcase profile",

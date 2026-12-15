@@ -179,3 +179,35 @@ test('EdThon calendar includes both 6 PM IST boundaries',()=>{
   assert.ok(text.includes('DTSTART:20270123T123000Z'));
   assert.ok(text.includes('DTEND:20270124T123000Z'));
 });
+test('EdThon requires three distinct teammate addresses separate from the lead',()=>{
+  const {teamEmails}=load('lib/edthon-submission',{});
+  const emails=['a@example.org','b@example.org','c@example.org'];
+  assert.deepEqual(teamEmails([' A@example.org ',...emails.slice(1)],'lead@example.org'),emails);
+  for(const extra of ['A@example.org','lead@example.org','invalid','']) {
+    assert.equal(teamEmails([...emails.slice(0,2),extra],'Lead@example.org'),null);
+  }
+  assert.equal(teamEmails(emails.slice(1),'lead@example.org'),null);
+});
+
+test('EdThon project update is scoped to a fully verified lead with approved slides',async()=>{
+  let approved=false;
+  const {POST}=load('app/api/edthon/submission/route',{
+    'next/headers':{cookies:()=>({get:()=>({value:'session'})})},
+    '@/lib/auth/verified-session':{resolveVerifiedSession:async()=>({userId:'lead'})},
+    '@/lib/edthon-submission':load('lib/edthon-submission',{}),
+    '@/lib/db-server':{queryDb:async(sql,args)=>{
+      assert.match(sql,/r.user_id=\$2/);
+      assert.match(sql,/m.verified_at is not null/);
+      assert.match(sql,/r.deck_review='approved'/);
+      assert.equal(args[1],'lead');
+      return {rowCount:approved?1:0};
+    }}
+  });
+  for (approved of [false,true]) {
+    const response=await POST(new Request('https://example.org/api/edthon/submission',{
+      method:'POST',headers:{origin:'https://example.org'},
+      body:new URLSearchParams({event:'2e42bff1-4563-44de-859b-5ab001232027',project:'https://github.com/team/project'})
+    }));
+    assert.equal(new URL(response.headers.get('location')).searchParams.get('status'),approved?'submitted':'unavailable');
+  }
+});

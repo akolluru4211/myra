@@ -1,4 +1,14 @@
 export const visualCourses = {
+  python: { title: "Python fundamentals", summary: "Write a function to total study time and handle missing days.", steps: [
+    ["Represent a week", "Store minutes in a list such as minutes = [20, 0, 35]. Each position represents a day. minutes[0] reads the first value. A zero records a day with no practice."],
+    ["Accumulate", "Set total = 0 before the loop. Write for value in minutes: and indent total += value on the next line. After each pass the total is 20, 20 and 55. Resetting total inside the loop would erase the previous days."],
+    ["Make it reusable", "Wrap the calculation in def study_time(minutes): and indent the body. Put return total after the loop, aligned with for. Check that study_time([]) returns 0 and study_time([5, 10]) returns 15. Compare with Python’s built-in sum(minutes)."]
+  ], question: "What does study_time([15, 0, 25]) return?", answer: "40. Adding zero preserves the running total." },
+  web: { title: "Responsive HTML and CSS", summary: "Build a course list that stays readable on a phone.", steps: [
+    ["Structure", "Use a ul for the course list and one li for each course. Within each item, use a heading and a link with the lesson title. Try navigating with Tab. The order should match the reading order."],
+    ["Size the layout", "On the list set display: grid and gap: 16px. Use grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)). Each column can grow to share space. Below 240px a single column can shrink to fit."],
+    ["Test boundaries", "Two 240px columns plus one 16px gap need 496px of content width. Resize from 496px to 495px and watch the second item move below the first. Test long course names and zoom in. Keep keyboard focus visible."]
+  ], question: "How wide must the content area be for two 240px columns with a 16px gap?", answer: "496px. Add the two column widths and one gap." },
   systems: { title: "Full-Stack Systems", summary: "Trace a webhook from delivery through durable processing.", steps: [
     ["Receive", "A payment provider sends event evt_42. Verify the signature before accepting it."],
     ["Record", "Store evt_42 with a unique event ID and queue the work in the same transaction."],

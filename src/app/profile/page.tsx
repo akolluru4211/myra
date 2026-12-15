@@ -41,11 +41,9 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { recordAuditLog } from "@/lib/audit-logger";
 import AuthGuard from "@/components/auth/AuthGuard";
-import SyncedAccountsCard from "@/components/dashboard/SyncedAccountsCard";
 import EdworldDigitalIdCard from "@/components/profile/EdworldDigitalIdCard";
 import { QrCodeView } from "@/components/ui/QrCodeView";
-import ActivityHeatmap from "@/components/profile/ActivityHeatmap";
-import { SyncedAccounts, UserDomainItem, UserDomainPriority, SkillLevel } from "@/lib/types";
+import { UserDomainItem, UserDomainPriority, SkillLevel } from "@/lib/types";
 import { DOMAIN_CATALOG } from "@/lib/services/career-learning-os";
 import CareerPathPicker from "@/components/career/CareerPathPicker";
 
@@ -173,8 +171,6 @@ export default function ProfilePage() {
   const [newCertDate, setNewCertDate] = useState("");
   const [newCertUrl, setNewCertUrl] = useState("");
 
-  // Synced Accounts State
-  const [syncedAccounts, setSyncedAccounts] = useState<SyncedAccounts>({});
 
   // Notifications State
   const [notifyTasks, setNotifyTasks] = useState(true);
@@ -219,67 +215,6 @@ export default function ProfilePage() {
       }
     };
     fetchCerts();
-  }, [user?.uid]);
-
-  // 3. Fetch Synced Accounts
-  useEffect(() => {
-    if (!user?.uid) return;
-    const loadSyncedAccounts = async () => {
-      try {
-        setSyncedAccounts({});
-        const res = await fetch("/api/integrations/connected-accounts");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.accounts)) {
-            const mapped: SyncedAccounts = {edworldActivity:json.edworldActivity};
-            json.accounts.forEach((acc: any) => {
-              if (!["active","synced","connected"].includes(String(acc.status).toLowerCase())) return;
-              const prov = (acc.provider || "").toUpperCase();
-              if (prov === "GITHUB") {
-                const ghData = acc.data?.github || acc.data || {};
-                mapped.github = {
-                  connected: true,
-                  dailyActivity: ghData.dailyActivity, username: acc.username || ghData.username || "",
-                  contributionsThisYear: ghData.totalStars || 0,
-                  recentRepos: (ghData.repositories || []).slice(0, 3).map((r: any) => ({
-                    name: r.name,
-                    stars: r.stars,
-                    language: r.language || "Code"
-                  })),
-                  lastSyncedAt: acc.lastSyncedAt || new Date().toISOString()
-                };
-              } else if (prov === "LINKEDIN") {
-                mapped.linkedin = {
-                  connected: true,
-                  profileUrl: acc.profileUrl || `https://linkedin.com/in/${acc.username}`,
-                  verified: false
-                };
-              } else if (prov === "LEETCODE") {
-                const lcData = acc.data?.leetcode || acc.data || {};
-                mapped.leetcode = {
-                  connected: true,
-                  dailyActivity: lcData.dailyActivity, username: acc.username || lcData.username || "",
-                  problemsSolved: {
-                    easy: lcData.easySolved || 0,
-                    medium: lcData.mediumSolved || 0,
-                    hard: lcData.hardSolved || 0,
-                    total: lcData.totalSolved || 0
-                  },
-                  isSelfReported: false,
-                  lastUpdatedAt: acc.lastSyncedAt || new Date().toISOString()
-                };
-              }
-            });
-
-            setSyncedAccounts(mapped);
-            localStorage.setItem(`edworld_${user.uid}_synced_accounts`, JSON.stringify(mapped));
-          }
-        }
-      } catch (err) {
-        console.warn("[loadSyncedAccounts note]:", err);
-      }
-    };
-    loadSyncedAccounts();
   }, [user?.uid]);
 
   // Deterministic Profile strength Calculation
@@ -406,13 +341,6 @@ export default function ProfilePage() {
       setCerts(certs.filter(c => c.id !== certId));
     } catch (e) {
       console.error("Delete cert error:", e);
-    }
-  };
-
-  const handleUpdateAccounts = async (updated: SyncedAccounts) => {
-    setSyncedAccounts(updated);
-    if (user?.uid) {
-      localStorage.setItem(`edworld_${user.uid}_synced_accounts`, JSON.stringify(updated));
     }
   };
 
@@ -574,10 +502,7 @@ export default function ProfilePage() {
         {/* 3. ACTIVITY & SKILL PROFICIENCY GRAPH                                     */}
         {/* ========================================================================= */}
         <section className="space-y-4">
-          <ActivityHeatmap
-            syncedAccounts={syncedAccounts}
-            userStats={(profile as any)?.user_stats}
-          />
+
 
           <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -587,7 +512,7 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-slate-900">Skills &amp; Connected Graph</h2>
-                  <p className="text-xs text-slate-500">Live proficiency overview from your EdWorld profile &amp; synced accounts</p>
+                  <p className="text-xs text-slate-500">Your skills and learning progress</p>
                 </div>
               </div>
               <button
@@ -596,14 +521,13 @@ export default function ProfilePage() {
                 className="text-xs font-bold text-[#5C59E8] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
-                <span>{isEditing ? "Hide Details Editor" : "Edit Details & Integrations"}</span>
+                <span>{isEditing ? "Hide Details Editor" : "Edit profile"}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
                 { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-[#5C59E8]" },
-                { label: "Linked profiles", pct: Math.round([syncedAccounts.github,syncedAccounts.leetcode,syncedAccounts.linkedin].filter(a=>a?.connected).length * 100 / 3), detail: `${[syncedAccounts.github,syncedAccounts.leetcode,syncedAccounts.linkedin].filter(a=>a?.connected).length} / 3 linked`, color: "bg-emerald-500" },
                 { label: "Verified Certifications", pct: Math.min(100, Math.max(10, certs.length * 25)), detail: `${certs.length} earned`, color: "bg-amber-500" },
               ].map((bar) => (
                 <div key={bar.label} className="p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 space-y-2">
@@ -1032,12 +956,7 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* 4D. CONNECTED ACCOUNTS */}
-            <SyncedAccountsCard
-              syncedAccounts={syncedAccounts}
-              onUpdateAccounts={handleUpdateAccounts}
-              userId={user?.uid}
-            />
+
           </div>
 
           {/* Right 1 Column: Security & Preferences */}

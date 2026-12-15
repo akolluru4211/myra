@@ -13,6 +13,7 @@ async function requireAdmin() {
   if (!session) redirect("/auth/admin-login");
   const {rows:[profile]} = await queryDb("select role,to_jsonb(p)->'is_suspended' as suspended from public.profiles p where id=$1", [session.userId]);
   if (!hasAdminRole(profile?.role) || profile.suspended) redirect("/dashboard");
+  return session.userId;
 }
 
 async function readMaterials(form: FormData) {
@@ -30,6 +31,18 @@ async function readMaterials(form: FormData) {
 }
 
 export default async function EdThonAdminPage({ searchParams }: { searchParams: { status?: string; members?: string; page?: string } }) {
+  async function review(form:FormData) {
+    "use server";
+    const admin = await requireAdmin();
+    const decision = String(form.get("decision"));
+    const event = String(form.get("event"));
+    if (!["approved","revise"].includes(decision) || !/^[a-f0-9-]{36}$/i.test(event)) redirect("/admin/ed-thon?status=invalid");
+    const result = await queryDb("update public.edthon_entries set deck_review=$1,reviewer_id=$2,reviewed_at=now() where id=$3 and event_id=$4 and deck_version=$5 and registered_at is not null and refunded_at is null and deck is not null and deck_review is distinct from 'approved'",
+      [decision,admin,String(form.get("entry")),event,Number(form.get("version"))]);
+    revalidatePath("/ed-thon");
+    redirect("/admin/ed-thon?members="+event+"&status="+(result.rowCount?"reviewed":"stale")+"#members");
+  }
+
   async function publish(form: FormData) {
     "use server";
     await requireAdmin();
@@ -88,7 +101,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     and registered_at is not null and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
   const selected = events.find(event => event.id === searchParams.members);
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
-  const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.teammates,r.deck is not null as uploaded,r.project_url,
+  const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.team_name,r.deck_version,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,
     coalesce(nullif(to_jsonb(p)->>'display_name',''),nullif(p.name,''),u.email) as name,u.email
     from public.edthon_entries r join auth.users u on u.id=r.user_id
     left join public.profiles p on p.id=r.user_id
@@ -100,7 +113,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     <section className="max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Manage EdThon events</h1>
       <Link href="/ed-thon" className="text-sm font-semibold text-amber-300 hover:underline">View EdThon listings</Link>
-      {status && <p role="status">{status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
+      {status && <p role="status">{status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
       <form action={publish} className="space-y-4">
         <label className="block text-sm font-medium">Event title<input name="title" required maxLength={160} className={field} /></label>
         <label className="block text-sm font-medium">Venue or online platform<input name="venue" required maxLength={200} className={field} /></label>
@@ -143,8 +156,17 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                     {members.map(member => <li key={member.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm [overflow-wrap:anywhere]">
                       <div><strong>{member.name}</strong>{member.name !== member.email && <p>{member.email}</p>}</div>
                       {member.teammates && <div className="w-full space-y-2">
+                        <strong>{member.team_name}</strong>
                         <p>Teammates · {member.teammates.join(", ")}</p>
                         {member.uploaded ? <a className="underline" href={"/api/edthon/submission?entry="+member.id}>Download slides</a> : <p>Awaiting slides</p>}
+                        {member.uploaded && (member.deck_review==="approved" ? <p>Approved</p> :
+                          <form action={review} className="flex flex-wrap gap-4">
+                            <input type="hidden" name="entry" value={member.id}/>
+                            <input type="hidden" name="version" value={member.deck_version}/>
+                            <input type="hidden" name="event" value={event.id}/>
+                            <button name="decision" value="approved" className="rounded-lg bg-amber-300 px-4 py-2 text-black">Approve slides</button>
+                            <button name="decision" value="revise">{member.deck_review==="revise" ? "Revision requested" : "Request changes"}</button>
+                          </form>)}
                         {member.project_url && <a className="block underline" href={member.project_url} target="_blank" rel="noopener noreferrer">Open submitted project ↗</a>}
                       </div>}
                       <div>{member.amount ? "Paid ₹"+member.amount/100 : "Free"} · {new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</div>

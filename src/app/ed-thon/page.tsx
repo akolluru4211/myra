@@ -1,3 +1,5 @@
+import {registerTeam,acceptTeam,resendInvites} from "./team-actions";
+
 import Share from "./Share";
 import { eventId } from "./january";
 import Image from "next/image";
@@ -16,8 +18,15 @@ export const metadata = { title: "EdThon" };
 export const dynamic = "force-dynamic";
 
 const messages = {
+  invited:"Invitations sent. Each teammate must sign in with the invited email.",
+  delivery:"Your team was saved, but some invitations could not be sent. Retry in five minutes.",
+  joined:"Your details are verified.",
+  cooldown:"Retry failed invites after five minutes. Sent invitations can be resent after 24 hours.",
+  verify:"Verify your account email first.",
+  duplicate:"This account already belongs to a team.",
+  invalidTeam:"Check your details and enter three different teammate emails, excluding your own.",
   roster: "Enter three different teammate names, excluding yourself.",
-  uploaded: "Slides saved. Paste your project link below.",
+  uploaded: "Slides saved for admin review.",
   submitted: "Project submitted.",
   unavailable: "Submission unavailable. Check your enrollment and deadline.",
   deckError: "Select a valid .ppt or .pptx file up to 4 MB.",
@@ -80,6 +89,7 @@ async function register(form: FormData) {
   if (!session) redirect("/login?redirectUrl=%2Fed-thon");
   const id = String(form.get("event"));
   if (!/^[a-f0-9-]{36}$/i.test(id)) redirect("/ed-thon?status=closed");
+  if (id.toLowerCase() === eventId) redirect("/ed-thon?status=invalidTeam");
   const result = await checkout(session.userId,id,form.getAll("teammate").map(String)).catch(() => "error");
   if (/^https:\/\/(?:rzp\.io|rzp\.co|razorpay\.com|rzp\.in)\//i.test(result)) redirect(result);
   redirect("/ed-thon?status=" + (Object.hasOwn(messages,result) ? result : "error"));
@@ -89,7 +99,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   const single = searchParams.event === "2027";
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
-    r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
+    r.team_name,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
     to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
     now() + case when e.price_paise>0 then interval '16 minutes' else interval '0 minutes' end >=
@@ -97,6 +107,10 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
+  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.verified_at,m.sent_at,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
+    from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
+    where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
+    order by m.verified_at nulls last,m.email`,[session.userId,eventId]) : {rows:[]};
   const returned = rows.find(r => r.link_id && r.link_id === searchParams.razorpay_payment_link_id);
   let status = searchParams.status;
   if (returned && !returned.registered_at) {
@@ -115,6 +129,8 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     {!rows.length && <p className="mt-6">No upcoming hackathons.</p>}
     <ul className={styles.grid} style={single ? {gridTemplateColumns:"minmax(0, 36rem)",justifyContent:"center"} : undefined}>
       {rows.map(event => {
+        const lead = event.id===eventId && members.some(m=>m.lead);
+        const joined = event.id===eventId && members.find(m=>m.self && !m.lead);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
           {event.poster ? <a href={event.poster} target="_blank" rel="noopener noreferrer" aria-label="Open full event poster">
@@ -145,7 +161,19 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               <p className="whitespace-pre-wrap">{event.terms}</p>
             </details>}
             <div className={styles.actions}>
-              {event.refunded_at ? <p>Refunded</p> : event.registered_at ?
+              {lead && <details open={!event.registered_at} className={styles.work}>
+                <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/4 verified</summary>
+                {members.filter(m=>m.lead).map(m=><p key={m.id}>{m.full_name || m.email} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>)}
+                {!event.registered_at && !event.closed && <form action={resendInvites}><button className="underline">Resend pending invites</button></form>}
+              </details>}
+              {event.id===eventId && !lead && !joined && !event.closed && members.map(m=><form className={styles.work} key={m.id} action={acceptTeam}>
+                <strong>Join {m.team_name}</strong><p>{m.email}</p><Details/>
+                <input type="hidden" name="invite" value={m.id}/>
+                <button className={styles.action}>Confirm my details</button>
+              </form>)}
+              {event.refunded_at ? <p>Refunded</p> : joined ?
+                <p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
+                : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Slides unlock after everyone verifies."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">
                   <p role="status" className={styles.row}><CheckCircle2 size={19} aria-hidden/>You’re enrolled</p>
                   <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}>
@@ -154,13 +182,14 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                   {event.team_size && <div className={styles.work}>
                     <p>Team · You, {event.teammates?.join(", ")}</p>
                     <p>Submit by {timed.format(event.ends_at)} IST</p>
-                    <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
+                    {event.uploaded && <p role="status">{event.deck_review==="approved" ? "Slides approved" : event.deck_review==="revise" ? "Changes requested. Upload revised slides." : "Slides submitted. Waiting for admin review."}</p>}
+                    {event.deck_review!=="approved" && <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
                       <input type="hidden" name="event" value={event.id}/>
                       <strong>1. {event.uploaded ? "Presentation saved" : "Upload your presentation"}</strong>
                       <Deck/>
                       <button className={styles.action}>{event.uploaded ? "Replace slides" : "Upload slides"}</button>
-                    </form>
-                    {event.uploaded && <form action="/api/edthon/submission" method="post">
+                    </form>}
+                    {event.uploaded && event.deck_review==="approved" && <form action="/api/edthon/submission" method="post">
                       <input type="hidden" name="event" value={event.id}/>
                       <label>2. GitHub repository or Vercel deployment
                         <input type="url" name="project" required defaultValue={event.project_url ?? ""} placeholder="https://github.com/team/project"/>
@@ -170,7 +199,17 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                     </form>}
                   </div>}
                 </section> : event.closed ? <p>Registration closed.</p> :
-                !session && event.team_size ? <a className={styles.action} href={single ? "/login?redirectUrl=%2Fed-thon%2F2027" : "/login?redirectUrl=%2Fed-thon"}>Sign in to register your team</a> :
+                !session && event.team_size ? <a className={styles.action} href={single ? "/login?redirectUrl=%2Fed-thon%2F2027" : "/login?redirectUrl=%2Fed-thon"}>Sign in to register or join with your invited email</a> :
+                event.id===eventId ? <details className={styles.work}>
+                  <summary className={styles.action}>Register your team</summary>
+                  <form action={registerTeam}>
+                    <label>Team name<input name="team" required maxLength={100}/></label>
+                    <Details/>
+                    <p>Use the email each teammate signs in with. We’ll send a private invitation to each address.</p>
+                    {[1,2,3].map(i=><label key={i}>Teammate {i} email<input name="email" type="email" required autoComplete="off" maxLength={254}/></label>)}
+                    <button className={styles.action}>Send invitations</button>
+                  </form>
+                </details> :
                 <form action={register} className={styles.work}>
                   {event.team_size && <fieldset>
                     <legend>You’re the lead. Add your teammates.</legend>
@@ -190,4 +229,11 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
       })}
     </ul>
   </section>;
+}
+
+function Details() {
+  return <>
+    <label>Full name<input name="name" required maxLength={100} autoComplete="name"/></label>
+    <label>College or organisation<input name="school" required maxLength={100} autoComplete="organization"/></label>
+  </>;
 }

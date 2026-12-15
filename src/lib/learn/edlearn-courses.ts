@@ -96,7 +96,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Big-O Asymptotic Complexity & Growth Rates",
             level: "beginner",
             estimatedMinutes: 20,
-            explanation: "Asymptotic notation measures how algorithm runtime or memory scales as input size N grows toward infinity. We focus on upper-bound Worst-Case O(f(N)). Drop multiplicative constants and lower-order polynomial terms.",
+            explanation: "Count how many times the loop runs as the input grows. Looking for a missing ID in 8 unsorted records takes 8 comparisons. With 16 records it takes 16. This linear growth is O(n). Comparing every pair takes n(n−1)/2 comparisons, so doubling a large input roughly quadruples the work. Try writing out the pairs for four IDs. Count auxiliary memory separately from time.",
             workedExample: {
               title: "Analyzing Linear vs Quadratic Search",
               description: "Single loop through array vs nested pairs comparison.",
@@ -131,7 +131,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Hash Maps & O(1) Amortized Lookups",
             level: "beginner",
             estimatedMinutes: 25,
-            explanation: "A Hash Table maps keys to values using a deterministic hash function. In the average case, insertions, deletions, and lookups happen in O(1) amortized time, trading O(N) space for dramatic time improvements.",
+            explanation: "For a target of 10 and values [4, 3, 6], start with an empty map. At 4, look for 6 and then store 4 at index 0. At 3, look for 7 and store 3. At 6 you find 4, so return indices 0 and 2. Looking up the complement before inserting prevents a single 5 from pairing with itself. Two separate fives still work. With average constant-time lookups this takes O(n) time and O(n) extra space.",
             workedExample: {
               title: "Pair Sum Equality via Complement Hash Set",
               description: "Given numbers, find if any two sum up to Target.",
@@ -174,7 +174,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Monotonic Stacks & Valid Parentheses",
             level: "intermediate",
             estimatedMinutes: 30,
-            explanation: "Stacks operate on Last-In-First-Out (LIFO). They excel at tracking nested scopes, syntax validation, and maintaining monotonically increasing or decreasing elements for nearest greater/smaller problems.",
+            explanation: "Read brackets from left to right. Push each opener onto a stack. When a closer appears, it must match the most recent unmatched opener. In ([)], the first closing parenthesis meets a square bracket, so stop and reject the string. Reject a closer when the stack is empty too. After the final character accept only an empty stack. Trace ([]) and (() to see why the last check matters.",
             workedExample: {
               title: "Valid Parentheses Matcher",
               description: "Determine if parentheses '()[]{}' close in proper order.",
@@ -208,7 +208,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Binary Search on Sorted & Monotonic Spaces",
             level: "intermediate",
             estimatedMinutes: 30,
-            explanation: "Binary Search cuts search space by 50% at each step, yielding O(log N) runtime. It applies to sorted arrays as well as monotonic predicate answer functions (Binary Search on Answer).",
+            explanation: "To find the first value at least 5 in [1, 5, 5, 9], keep the search interval [lo, hi) with lo = 0 and hi = 4. Index 2 holds 5, so move hi to 2 to keep earlier matches possible. Index 1 also holds 5, so hi becomes 1. Index 0 holds 1, so lo becomes 1. The bounds meet at the first match. If all values are smaller you get the array length. Check that boundary before indexing.",
             workedExample: {
               title: "Standard Lower Bound Binary Search",
               description: "Find index of target in sorted array in O(log N).",
@@ -251,7 +251,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Dynamic Programming: Memoization & Tabulation",
             level: "advanced",
             estimatedMinutes: 35,
-            explanation: "Dynamic Programming decomposes problems into overlapping subproblems with optimal substructure. We save subproblem solutions (memoization / bottom-up table) to prevent exponential 2^N recursion trees.",
+            explanation: "If you climb one or two steps at a time, every path to step n ends with a move from n−1 or n−2. Those groups cannot overlap because their last moves differ. Add their counts. There is one way to stay at step zero and one way to reach step one. The counts for steps two through four are 2, 3 and 5. Keep just the last two values to compute each new one using constant extra space.",
             workedExample: {
               title: "Climbing Stairs (Fibonacci recurrence)",
               description: "Ways to reach step N taking 1 or 2 steps.",
@@ -364,7 +364,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Percentages & Multiplying Factors",
             level: "beginner",
             estimatedMinutes: 20,
-            explanation: "Percentage changes are best computed using decimal multiplying factors. An increase of 25% corresponds to ×1.25. A decrease of 15% corresponds to ×0.85. Consecutive changes multiply: (1 + a)(1 + b) - 1.",
+            explanation: "A percentage always has a base. A 20% increase on ₹500 adds ₹100. A 20% discount on the new ₹600 removes ₹120, leaving ₹480. The net change is −20 divided by the original 500, or −4%. For successive changes multiply by 1.20 and 0.80. Try reversing their order and explain why the final price stays the same.",
             workedExample: {
               title: "Consecutive Discounts vs Net Change",
               description: "A course is discounted by 20% then an extra 10%. Find net price percentage.",
@@ -403,7 +403,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Time & Work: The LCM Unit Method",
             level: "intermediate",
             estimatedMinutes: 25,
-            explanation: "Instead of fractions (1/A + 1/B), assume total work is the LCM of the days taken. Calculate each worker's daily efficiency units, sum their rates, and divide total work by combined efficiency.",
+            explanation: "Suppose two people take 6 and 8 hours separately. Choose 24 units of work because 24 divides evenly by both times. Their rates are 4 and 3 units per hour. Together they finish 7 units per hour, so the job takes 24/7 hours. If the first person starts two hours early, subtract 8 units first. The remaining shared time is 16/7 hours. Keep rates and durations in the same units.",
             workedExample: {
               title: "A takes 12 days, B takes 18 days",
               description: "How long do A and B take together?",
@@ -442,7 +442,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Conditional Probability & Bayes Thinking",
             level: "advanced",
             estimatedMinutes: 30,
-            explanation: "Probability P(A|B) = P(A ∩ B) / P(B). When choosing items without replacement, sample space shrinks with each draw.",
+            explanation: "A bag holds three red balls and two blue balls. Given that the first draw was red and the ball was kept out, only two red balls remain among four. The chance of another red is 2/4. The probability of drawing red twice from the start is (3/5) × (2/4) = 3/10. If you replace the ball, the second probability returns to 3/5. Identify what is already known before multiplying.",
             workedExample: {
               title: "Two cards drawn without replacement",
               description: "Probability both cards are Aces.",
@@ -544,7 +544,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "SELECT, WHERE Filtering & Three-Valued Logic",
             level: "beginner",
             estimatedMinutes: 20,
-            explanation: "SQL query execution order starts at `FROM`, then `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, and `ORDER BY`. Because SQL uses Three-Valued Logic (TRUE, FALSE, UNKNOWN), you must check NULL values using `IS NULL` or `IS NOT NULL`, never `= NULL`.",
+            explanation: "To find students awaiting a grade, write SELECT name FROM students WHERE grade IS NULL ORDER BY name. NULL represents an unknown value. Comparing it with = returns unknown, and WHERE retains only true conditions. A grade of zero is different from a missing grade. To include both, write WHERE grade = 0 OR grade IS NULL. Test with rows holding 0, NULL and 85.",
             workedExample: {
               title: "Filtering Active Engineering Interns",
               description: "Find all interns in department 'Eng' with GPA >= 8.0.",
@@ -589,7 +589,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "INNER vs LEFT JOIN & GROUP BY Aggregations",
             level: "intermediate",
             estimatedMinutes: 25,
-            explanation: "An `INNER JOIN` matches rows in both tables. A `LEFT JOIN` preserves all rows from the left table, filling unmatched right columns with NULL. `GROUP BY` collapses rows sharing key values for aggregate functions (`COUNT`, `SUM`, `AVG`).",
+            explanation: "Start with every course and attach matching enrollments. SELECT c.id, COUNT(e.id) FROM courses c LEFT JOIN enrollments e ON e.course_id = c.id GROUP BY c.id returns zero for a course with no enrollments when e.id is a non-null key. COUNT(*) would count the placeholder row. To count only active enrollments while keeping empty courses, include the active condition in ON. A WHERE filter on e.status would discard unmatched rows. To filter whole groups, use HAVING after GROUP BY. For example, SELECT company, AVG(stipend) FROM internships GROUP BY company HAVING COUNT(*) >= 2 keeps only companies with at least two postings.",
             workedExample: {
               title: "Average Stipend by Company with Multiple Postings",
               description: "Find companies with at least 2 postings and their avg stipend.",
@@ -634,7 +634,7 @@ export const EDLEARN_COURSES: Record<string, EdLearnCourse> = {
             title: "Window Functions: OVER, PARTITION BY & RANK",
             level: "advanced",
             estimatedMinutes: 35,
-            explanation: "Unlike `GROUP BY`, Window Functions compute aggregates without collapsing individual rows into a single output row. They retain row-level identity while calculating running totals, rankings, and lead/lag differences.",
+            explanation: "Use SELECT student, department, score, RANK() OVER (PARTITION BY department ORDER BY score DESC) AS place FROM results. Each department starts a new ranking without collapsing student rows. Scores 94, 94 and 89 get ranks 1, 1 and 3. DENSE_RANK gives 1, 1 and 2. For the two highest distinct scores in each department, use DENSE_RANK and keep places up to 2. To filter by place, wrap the query in a CTE and filter in the outer query.",
             workedExample: {
               title: "Top 2 Highest Paid Interns Per Department",
               description: "Using DENSE_RANK() OVER (PARTITION BY ...).",

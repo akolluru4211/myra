@@ -67,7 +67,6 @@ export async function calculateUserPerformanceOverview(
     projectsRes,
     problemsRes,
     juniorTasksRes,
-    accountsRes,
     eventsRes
   ] = await Promise.all([
     supabase.from("interview_sessions").select("id, overall_score, clarity_score, grammar_score, filler_word_count, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
@@ -75,7 +74,6 @@ export async function calculateUserPerformanceOverview(
     supabase.from("projects").select("id, title, status, tech_stack, created_at").eq("user_id", userId).limit(20),
     supabase.from("problem_solutions").select("id, problem_id, is_correct, execution_time_ms, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
     supabase.from("junior_task_attempts").select("id, is_successful, hints_revealed, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
-    supabase.from("connected_accounts").select("provider, sync_status, metadata, last_synced_at").eq("user_id", userId),
     supabase.from("performance_events").select("id, event_type, source, title, metrics_payload, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(50)
   ]);
 
@@ -84,7 +82,6 @@ export async function calculateUserPerformanceOverview(
   const projects = projectsRes.data || [];
   const problems = problemsRes.data || [];
   const juniorAttempts = juniorTasksRes.data || [];
-  const accounts = accountsRes.data || [];
   const events = eventsRes.data || [];
 
   const totalEvents = interviews.length + resumes.length + projects.length + problems.length + juniorAttempts.length + events.length;
@@ -173,55 +170,19 @@ export async function calculateUserPerformanceOverview(
   }
 
   // 3. CODING / DEVELOPER EVIDENCE
-  let codingMetric: PerformanceDimensionMetric;
-  const ghAccount = accounts.find(a => a.provider === "github");
-  if (ghAccount && ghAccount.sync_status === "ACTIVE") {
-    codingMetric = {
-      dimension: "CODING",
-      title: "Coding & Developer Evidence",
-      score: 85,
-      confidence: 0.85,
-      statusLabel: "STRONG",
-      improvementTrend: "STABLE",
-      evidencePoints: [
-        "GitHub account connected and synchronized",
-        "Public commit activity and repo evidence verified",
-        `Last synchronized: ${new Date(ghAccount.last_synced_at || Date.now()).toLocaleDateString()}`
-      ],
-      recommendation: "Keep committing code regularly and link repository projects to your portfolio.",
-      sourceSummary: "GitHub Integration",
-      lastUpdated: ghAccount.last_synced_at || new Date().toISOString()
-    };
-  } else if (codingAttempts >= 5) {
-    codingMetric = {
-      dimension: "CODING",
-      title: "Coding & Developer Evidence",
-      score: 70,
-      confidence: 0.6,
-      statusLabel: "DEVELOPING",
-      improvementTrend: "IMPROVING",
-      evidencePoints: [
-        `${codingAttempts} platform coding exercises submitted`,
-        "GitHub integration not yet connected for external repository tracking"
-      ],
-      recommendation: "Connect your GitHub profile to verify your real open-source and commit history.",
-      sourceSummary: "In-platform Code Editor",
-      lastUpdated: new Date().toISOString()
-    };
-  } else {
-    codingMetric = {
-      dimension: "CODING",
-      title: "Coding & Developer Evidence",
-      score: null,
-      confidence: 0,
-      statusLabel: "NOT_ENOUGH_DATA",
-      improvementTrend: "INSUFFICIENT_DATA",
-      evidencePoints: ["GitHub not connected and no coding history recorded"],
-      recommendation: "Connect your GitHub account or complete code challenges to build your verified record.",
-      sourceSummary: "Integrations & Coding Lab",
-      lastUpdated: new Date().toISOString()
-    };
-  }
+  const solved = problems.filter(p => p.is_correct).length + juniorAttempts.filter(j => j.is_successful).length;
+  const codingMetric: PerformanceDimensionMetric = {
+    dimension: "CODING",
+    title: "Coding practice",
+    score: codingAttempts ? Math.round(solved * 100 / codingAttempts) : null,
+    confidence: Math.min(1, codingAttempts / 10),
+    statusLabel: codingAttempts ? "DEVELOPING" : "NOT_ENOUGH_DATA",
+    improvementTrend: "INSUFFICIENT_DATA",
+    evidencePoints: [solved + " successful attempts out of " + codingAttempts],
+    recommendation: "Solve one problem and explain your approach.",
+    sourceSummary: "EdWorld coding practice",
+    lastUpdated: [problems[0]?.created_at, juniorAttempts[0]?.created_at].filter(Boolean).sort().pop() || new Date().toISOString()
+  };
 
   // 4. RESUME QUALITY
   let resumeMetric: PerformanceDimensionMetric;
@@ -519,9 +480,9 @@ export async function getOrGenerateDailyRecommendation(
       taskDescription = "Generate an ATS-ready resume and check keyword compatibility.";
       taskActionUrl = "/resumes";
     } else if (notEnoughDataDim.dimension === "CODING") {
-      taskTitle = "Connect GitHub or Solve a Coding Problem";
-      taskDescription = "Link your GitHub account to verify real open-source commits and repositories.";
-      taskActionUrl = "/profile";
+      taskTitle = "Solve a coding problem";
+      taskDescription = "Test your solution on an edge case.";
+      taskActionUrl = "/problems";
     } else {
       taskTitle = notEnoughDataDim.recommendation;
       taskDescription = "Start building your evidence profile.";

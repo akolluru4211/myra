@@ -516,14 +516,12 @@ export async function calibrateUserCareerEvidence(
     resumesRes,
     problemsRes,
     projectsRes,
-    accountsRes
   ] = await Promise.all([
     supabase.from("user_domains").select("*").eq("user_id", userId),
     supabase.from("interview_sessions").select("id, overall_score, clarity_score, created_at").eq("user_id", userId).limit(10),
     supabase.from("resumes").select("id, ats_score, updated_at").eq("user_id", userId).limit(5),
     supabase.from("problem_solutions").select("id, is_correct, created_at").eq("user_id", userId).limit(30),
     supabase.from("projects").select("id, title, status").eq("user_id", userId).limit(10),
-    supabase.from("connected_accounts").select("provider, sync_status, metadata").eq("user_id", userId)
   ]);
 
   const userDomains: UserDomainItem[] = domainsRes.data || [];
@@ -531,7 +529,6 @@ export async function calibrateUserCareerEvidence(
   const resumes = resumesRes.data || [];
   const problems = problemsRes.data || [];
   const projects = projectsRes.data || [];
-  const accounts = accountsRes.data || [];
 
   const effectiveLevels: Record<string, { selfLevel: SkillLevel; effectiveLevel: SkillLevel; evidenceCount: number; label: string }> = {};
   const adaptationProposals: CurriculumAdaptationProposal[] = [];
@@ -546,11 +543,7 @@ export async function calibrateUserCareerEvidence(
       evidenceCount += correctProblems + projects.length;
       earnedPoints += correctProblems * 10 + projects.length * 25;
       
-      const gh = accounts.find(a => a.provider === "github");
-      if (gh) {
-        evidenceCount += 5;
-        earnedPoints += 30;
-      }
+
     } else if (domain.domain_id === "behavioral") {
       const scoredInterviews = interviews.filter(i => (i.overall_score || 0) > 0);
       evidenceCount += scoredInterviews.length;

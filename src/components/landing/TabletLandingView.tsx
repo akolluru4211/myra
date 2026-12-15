@@ -48,7 +48,7 @@ const TABLET_STAGES: Record<StageKey, TabletStageConfig> = {
     title: "Student & Campus OS",
     subtitle: "College Roadmaps & Placement Drills",
     description: "Build verified project portfolios, practice technical mock interviews, and access calibrated engineering roadmaps.",
-    keyFeature: "Micro-Project Studio with GitHub Sync",
+    keyFeature: "Micro-Project Studio",
     secondaryFeature: "Live Coding IDE Drills & College Benchmarks",
     targetDashboard: "/dashboard",
     ctaUrl: "/auth/signup?track=student&stage=student",

@@ -175,61 +175,6 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
     setProfileSyncMsg("✓ Synced name and contact from global profile!");
     setTimeout(() => setProfileSyncMsg(null), 3000);
   };
-  const [showLinkedInModal, setShowLinkedInModal] = useState(false);
-  const [linkedInUrlInput, setLinkedInUrlInput] = useState("");
-  const [linkedInPersona, setLinkedInPersona] = useState<"college" | "working_professional">("working_professional");
-  const [isSyncingLinkedIn, setIsSyncingLinkedIn] = useState(false);
-  const [linkedInSyncMsg, setLinkedInSyncMsg] = useState<string | null>(null);
-
-  const handleLinkedInSync = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSyncingLinkedIn(true);
-    setLinkedInSyncMsg(null);
-    try {
-      const res = await fetch("/api/profile/linkedin-sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          linkedinUrl: linkedInUrlInput || "https://linkedin.com/in/sample-profile",
-          persona: linkedInPersona,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.success && data.data) {
-        const li = data.data;
-        onChange({
-          ...content,
-          summary: li.summary || content.summary,
-          experience: li.experience.length > 0 ? li.experience.map((e: any) => ({
-            ...e,
-            bullets: [e.description]
-          })) : content.experience,
-          education: li.education.length > 0 ? li.education.map((ed: any) => ({
-            id: ed.id,
-            school: ed.institution,
-            degree: ed.degree,
-            field: ed.field,
-            startDate: ed.startDate,
-            endDate: ed.endDate,
-            gpa: ed.score
-          })) : content.education,
-          skills: li.skills.length > 0 ? li.skills : content.skills,
-        });
-
-        setLinkedInSyncMsg(`✓ Successfully imported ${li.experience.length} experiences, ${li.education.length} degrees, and ${li.skills.length} skills!`);
-        setTimeout(() => {
-          setShowLinkedInModal(false);
-          setLinkedInSyncMsg(null);
-        }, 1500);
-      }
-    } catch (err: any) {
-      setLinkedInSyncMsg(`Error: ${err.message || "Failed to sync LinkedIn"}`);
-    } finally {
-      setIsSyncingLinkedIn(false);
-    }
-  };
-
   const [activeTab, setActiveTab] = useState<
     "contact" | "summary" | "experience" | "education" | "skills" | "projects" | "certifications"
   >("contact");
@@ -560,14 +505,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <span>Sync from Profile</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowLinkedInModal(true)}
-            className="px-3 py-1.5 rounded-lg bg-[#0077B5] hover:bg-[#005E93] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#D7FC51]" />
-            <span>Sync LinkedIn</span>
-          </button>
+
         </div>
       </div>
 
@@ -575,77 +513,6 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
         <div className="mx-4 mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center gap-2 animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>{profileSyncMsg}</span>
-        </div>
-      )}
-
-      {/* LinkedIn Import Modal */}
-      {showLinkedInModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#0077B5] text-white flex items-center justify-center font-bold text-sm">
-                  in
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-900">LinkedIn Profile Sync</h3>
-                  <p className="text-[10px] text-slate-500">MCP Powered Profile Calibrator</p>
-                </div>
-              </div>
-              <button onClick={() => setShowLinkedInModal(false)} className="text-slate-400 hover:text-slate-700 text-sm font-bold">
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleLinkedInSync} className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-700">Target Persona</label>
-                <select
-                  value={linkedInPersona}
-                  onChange={(e: any) => setLinkedInPersona(e.target.value)}
-                  className="w-full text-xs p-2.5 mt-1 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none"
-                >
-                  <option value="college">College Student (Degree, GPA, Internships)</option>
-                  <option value="working_professional">Working Professional (Tenure, Roles, Stack)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-700">LinkedIn Profile URL or Username</label>
-                <input
-                  type="text"
-                  value={linkedInUrlInput}
-                  onChange={(e) => setLinkedInUrlInput(e.target.value)}
-                  placeholder="https://linkedin.com/in/your-profile"
-                  className="w-full text-xs p-2.5 mt-1 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSyncingLinkedIn}
-                className="w-full py-2.5 rounded-xl bg-[#0077B5] hover:bg-[#005E93] text-white text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                {isSyncingLinkedIn ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Syncing &amp; Calibrating Data...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Import LinkedIn Data into Resume</span>
-                  </>
-                )}
-              </button>
-            </form>
-
-            {linkedInSyncMsg && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 animate-in fade-in">
-                {linkedInSyncMsg}
-              </div>
-            )}
-          </div>
         </div>
       )}
 

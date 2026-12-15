@@ -1,4 +1,6 @@
 export const visualQuizChoices = {
+  python: ["40", "25", "0"],
+  web: ["496px", "480px", "512px"],
   systems: ["The original event ID", "The retry timestamp", "The number of workers"],
   signals: ["6", "2", "18"],
   discrete: ["It visits nodes by hop count", "It visits nodes alphabetically", "It always follows the first branch to the end"],

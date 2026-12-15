@@ -189,7 +189,7 @@ export default function GitHubImportModal({
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Synchronized via GitHub MCP server &bull; Verified architecture &amp; code badges
+                Import this repository once
               </p>
             </div>
           </div>
