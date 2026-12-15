@@ -1,4 +1,17 @@
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { hasAdminRole } from "@/lib/auth/admin-role";
 import { queryDb } from "@/lib/db-server";
+
+export async function founderAccess(token?: string) {
+  const session = await resolveVerifiedSession(token);
+  if (!session) return 401;
+  const { rows: [profile] } = await queryDb(
+    "select role, to_jsonb(p)->'is_suspended' as suspended, to_jsonb(p)->>'status' as status from public.profiles p where id=$1",
+    [session.userId]
+  );
+  if (!profile || profile.suspended || profile.status?.toUpperCase() === "SUSPENDED") return 403;
+  return hasAdminRole(profile.role) || profile.role?.toUpperCase() === "EXECUTIVE" ? 200 : 403;
+}
 
 // Gross receipts only. Provider fees, payroll and cash reserves require a separate ledger.
 export async function founderSummary() {

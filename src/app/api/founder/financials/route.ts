@@ -1,19 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireRole } from "@/lib/server-role-guard";
-import { founderSummary } from "@/lib/billing/founder-summary";
+import { founderAccess, founderSummary } from "@/lib/billing/founder-summary";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const check = await requireRole(req, ["FOUNDER", "EXECUTIVE", "ADMIN", "SUPER_ADMIN"]);
-    if (!check.authorized) {
-      return NextResponse.json(
-        { error: check.error || "Forbidden: Founder clearance required." },
-        { status: check.statusCode || 403 }
-      );
+    const status = await founderAccess(req.cookies.get("edworld_session")?.value);
+    if (status !== 200) {
+      return NextResponse.json({ error: status === 401 ? "Unauthorized" : "Forbidden" }, { status });
     }
-
     const summary = await founderSummary();
     return NextResponse.json({ success: true, financials: summary }, {headers:{"Cache-Control":"private, no-store"}});
   } catch (err: any) {
