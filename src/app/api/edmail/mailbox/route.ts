@@ -1,3 +1,4 @@
+import { mailboxUsage } from "@/lib/edmail/usage";
 import { NextRequest, NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db-server";
 import { edMailDb } from "@/lib/edmail/edmail-db";
@@ -57,10 +58,7 @@ export async function GET(req: NextRequest) {
         address: mailbox.address,
         recoveryEmail: mailbox.recovery_email,
         status: mailbox.status,
-        storageUsedBytes: mailbox.storage_used_bytes,
-        storageQuotaBytes: mailbox.storage_quota_bytes,
-        dailySendCount: mailbox.daily_send_count,
-        dailySendLimit: mailbox.daily_send_limit,
+        ...mailboxUsage(mailbox),
         createdAt: mailbox.created_at,
       },
     });
@@ -171,7 +169,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      mailbox: newMailbox,
+      mailbox: { ...newMailbox, ...mailboxUsage(newMailbox) },
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Failed to create mailbox" }, { status: 500 });

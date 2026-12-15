@@ -1,3 +1,4 @@
+import { sendWindowExpired } from "@/lib/edmail/usage";
 import { NextRequest, NextResponse } from "next/server";
 import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
@@ -80,9 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `Exceeded recipient limit. Maximum ${EDMAIL_MAX_RECIPIENTS} recipients per email.` }, { status: 400 });
     }
 
-    if (mailbox.daily_send_count >= mailbox.daily_send_limit) {
-      return NextResponse.json({ error: `Daily send limit reached (${mailbox.daily_send_limit} emails). Quota resets every 24 hours.` }, { status: 429 });
-    }
+
 
     // 3. Idempotency Check: prevent duplicate email dispatch on rapid double-clicks
     if (requestKey) {
@@ -101,6 +100,20 @@ export async function POST(req: NextRequest) {
           notice: "Request already processed (idempotent).",
         });
       }
+    }
+
+    // Reset only the window we read. Never overwrite another request's new window.
+    if (sendWindowExpired(mailbox.last_send_reset_at)) {
+      const { data, error } = await edMailDb().from("edmail_mailboxes")
+        .update({ daily_send_count: 0, last_send_reset_at: new Date().toISOString() })
+        .eq("id", mailbox.id).eq("user_id", userId)
+        .eq("last_send_reset_at", mailbox.last_send_reset_at)
+        .select("id").maybeSingle();
+      if (error || !data) return NextResponse.json({ error: "Could not refresh send allowance. Please retry." }, { status: 503 });
+      mailbox.daily_send_count = 0;
+    }
+    if (mailbox.daily_send_count >= mailbox.daily_send_limit) {
+      return NextResponse.json({ error: "Daily send limit reached. Quota resets every 24 hours." }, { status: 429 });
     }
 
     // 4. Resolve sender profile name

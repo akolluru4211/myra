@@ -1,0 +1,778 @@
+{
+  "python": [
+    {
+      "title": "First program",
+      "diagram": [
+        "\"20\"",
+        "int(\"20\")",
+        "20 minutes"
+      ],
+      "steps": {
+        "Values and types": "Quotes make \"20\" text. Convert it to an integer before arithmetic.",
+        "Variables": "Store a value with minutes = 20. Assigning minutes = minutes + 5 changes it to 25.",
+        "Conditions": "Use if minutes >= 20: to include the exact target. An else branch handles shorter sessions."
+      }
+    },
+    {
+      "title": "Study tracker",
+      "diagram": [
+        "[10, 25, 30]",
+        "Keep days ≥ 20",
+        "2 days"
+      ],
+      "steps": {
+        "Lists": "A list keeps items in order. days[0] reads the first day, 10. An empty list has no first element.",
+        "Loops": "In for minutes in days, minutes takes each value once. Increase a counter only when the value reaches 20.",
+        "Functions": "A function takes input and returns a result. Put return after the loop so every day counts."
+      }
+    },
+    {
+      "title": "Working with records",
+      "diagram": [
+        "{\"Mon\": \"25\"}",
+        "Parse and check",
+        "{\"Mon\": 25}"
+      ],
+      "steps": {
+        "Dictionaries": "A dictionary associates each key with one value. Use data.get(\"Tue\") to distinguish missing data from zero.",
+        "Validation": "Check the range after conversion. A valid integer like −5 can still be an invalid duration.",
+        "Exceptions": "int(\"oops\") raises ValueError. Catch that specific error and report which day needs correction.",
+        "Tests": "Assert the expected results for zero, a missing day and a negative entry. Test each branch separately."
+      }
+    }
+  ],
+  "web": [
+    {
+      "title": "Page structure",
+      "diagram": [
+        "Document",
+        "Visible label",
+        "Search results"
+      ],
+      "steps": {
+        "Document structure": "The head sets metadata such as the page title. Place visible content in body and its primary task in main.",
+        "Links": "An anchor with href navigates. Give it meaningful text such as “View Python lessons” so the destination is clear.",
+        "Forms": "Connect a label’s for attribute to the input id. Give the input a name so a GET form includes it in the query."
+      }
+    },
+    {
+      "title": "Accessible layouts",
+      "diagram": [
+        "One list",
+        "Grid tracks",
+        "Tab in order"
+      ],
+      "steps": {
+        "Semantic HTML": "Use an ordered list for lessons that build on each other. A screen reader can announce the list length.",
+        "CSS Grid": "Use display: grid with repeat(auto-fit, minmax(min(100%, 16rem), 1fr)) to add columns only when they fit.",
+        "Keyboard navigation": "Tab through the links. Keep their source order consistent with the visible order, even after resizing."
+      }
+    },
+    {
+      "title": "Responsive design",
+      "diagram": [
+        "320 px",
+        "16 px each side",
+        "288 px available"
+      ],
+      "steps": {
+        "Box model": "With border-box, declared width includes padding and borders. A 320px box with 32px total padding and no border leaves 288px.",
+        "Flexible sizing": "Set images to max-width: 100% and height: auto so they shrink in a narrow column.",
+        "Media queries": "Add columns when their contents fit. Test just below and above that width to catch wrapping.",
+        "Focus states": "Style :focus-visible with a clear outline. Check that a sticky header never covers the focused link."
+      }
+    }
+  ],
+  "dsa": [
+    {
+      "title": "Foundations",
+      "diagram": [
+        "[4, 7, 4]",
+        "Seen 4 and 7",
+        "Repeat at 2"
+      ],
+      "steps": {
+        "Input size and Big-O": "Let n count entries. Doubling n roughly doubles a full scan, so its time grows as O(n).",
+        "Arrays and strings": "An array associates a position with a value. The third entry has index 2 in a zero-based array. A string similarly orders characters.",
+        "Linear scans": "Visit each position in turn. Stop at the first repeated value if later repeats are irrelevant.",
+        "Hash sets and maps": "A set answers whether 4 appeared before. A map can also store its first index. Hash lookup typically takes constant time."
+      }
+    },
+    {
+      "title": "Linear structures and search",
+      "diagram": [
+        "[1, 3, 5, 7]",
+        "Compare 3 to 5",
+        "Search right"
+      ],
+      "steps": {
+        "Linked lists": "A linked node stores a value and a reference to its successor. Reaching the middle requires following links.",
+        "Stacks and queues": "A stack removes the newest item first. A queue serves the oldest first. Try inserting 1 then 3 into both.",
+        "Two pointers": "For a sorted pair sum, start at opposite ends. If the sum is too small, advance the smaller end.",
+        "Sliding windows": "For consecutive pairs, update the sum by subtracting the outgoing number and adding the incoming one.",
+        "Binary search": "On sorted data compare the middle value with the target. Discard the half that cannot contain it and repeat until the interval is empty or matched.",
+        "Stable sorting": "Stable sorting keeps tied entries in their earlier order. Sort by name then stably by grade to preserve name order within a grade."
+      }
+    },
+    {
+      "title": "Trees and graphs",
+      "diagram": [
+        "A → B, C",
+        "B and C → D",
+        "2 hops to D"
+      ],
+      "steps": {
+        "Tree traversals": "Visit a tree node before its children for preorder, or after them for postorder. Postorder suits folder sizes.",
+        "Heaps": "A min-heap keeps the smallest priority at the root. Removing it restores order in logarithmic time.",
+        "Breadth-first and depth-first search": "A queue explores neighbors one layer at a time. A stack explores one branch deeply before returning.",
+        "Topological sorting": "For prerequisites, repeatedly remove vertices with no incoming edges. Leftover vertices indicate a cycle or dependence on one.",
+        "Shortest paths": "Breadth-first search gives minimum hops on equal-cost edges. For unequal nonnegative weights use Dijkstra’s algorithm."
+      }
+    },
+    {
+      "title": "Algorithm design",
+      "diagram": [
+        "Ways to step 4",
+        "Ways 3 + ways 2",
+        "3 + 2 = 5"
+      ],
+      "steps": {
+        "Recursion": "With steps of 1 or 2, the final move comes from n−1 or n−2. There is one way to stand still and one to climb one step.",
+        "Backtracking": "Choose a step, explore its consequences, then undo it before trying the alternative. Discard paths that overshoot.",
+        "Greedy methods": "Taking the largest step first finds one route but misses others. A greedy decision needs a proof for the chosen objective.",
+        "Memoization": "Cache each computed count by remaining distance so repeated calls reuse it.",
+        "Tabulation": "Start with counts 1, 1 and fill the next entries by addition to get 2, 3, 5.",
+        "Complexity trade-offs": "Keeping only the previous two counts saves memory. A full table is useful if you also need every intermediate answer."
+      }
+    }
+  ],
+  "aptitude": [
+    {
+      "title": "Number skills",
+      "diagram": [
+        "3 of 12",
+        "3 ÷ 12 = 0.25",
+        "25%"
+      ],
+      "steps": {
+        "Fractions and decimals": "Divide numerator by denominator to express a fraction as a decimal. Multiply by 100 for a percent.",
+        "Percent change": "An increase from 12 to 15 is 3 divided by the starting 12, or 25%. Reversing it gives a 20% drop.",
+        "Ratios and proportions": "Scale both sides of 3:12 by the same factor to get 1:4.",
+        "Averages": "Add 3 and 12 and divide by two for a mean of 7.5. The mean need not be an observed value.",
+        "Divisibility": "12 divides evenly by 3 because the remainder is zero. Use remainders to check grouping problems."
+      }
+    },
+    {
+      "title": "Quantitative applications",
+      "diagram": [
+        "₹100",
+        "10% each year",
+        "₹121 after 2 years"
+      ],
+      "steps": {
+        "Profit and loss": "Buying for 100 and selling for 110 earns 10. Divide profit by cost to find the gain percentage.",
+        "Simple and compound interest": "Simple interest adds 10 each year. Compounding earns the second 10% on 110, reaching 121.",
+        "Mixtures": "Mix equal volumes of 10% and 20% solutions to get 15% assuming additive volumes. Unequal volumes need weights.",
+        "Work rates": "Two people finishing a job alone in 3 and 6 hours contribute 1/3 and 1/6 per hour. Together they need 2 hours.",
+        "Relative speed": "At 30 and 20 km/h, two riders approaching close 50 km each hour. In the same direction the gap changes by 10."
+      }
+    },
+    {
+      "title": "Data and logic",
+      "diagram": [
+        "8/10 and 9/30",
+        "17 of 40",
+        "42.5% overall"
+      ],
+      "steps": {
+        "Tables and charts": "Check units and denominators before comparing bars. Nine passes can represent a lower pass rate than eight.",
+        "Weighted comparisons": "Pool the counts before dividing. Averaging the two rates directly would give equal weight to unequal classes.",
+        "Sequences": "Look at differences first. The sequence 2, 5, 8 suggests a step of 3, though other rules can fit.",
+        "Arrangements": "Draw slots and place the strongest restrictions first. If A must precede B, eliminate every ordering beginning with B when only A and B remain.",
+        "Syllogisms": "All tutors are readers and some readers code does not imply that any tutor codes. Draw overlapping sets to test the claim."
+      }
+    },
+    {
+      "title": "Probability and placement practice",
+      "diagram": [
+        "20 of 100 pass",
+        "15 pass and train",
+        "15/20 = 75%"
+      ],
+      "steps": {
+        "Counting techniques": "List mutually exclusive outcomes before adding their counts. Multiply available choices across consecutive stages.",
+        "Independent events": "Independent events satisfy P(A and B) = P(A)P(B). Two fair independent coin tosses give two heads with probability 1/4.",
+        "Conditional probability": "Among the 20 who passed, 15 trained. The condition changes the denominator to 20.",
+        "Bayes' rule": "Reverse the question with Bayes’ rule. If 30 trained, P(pass given training) = 0.75 × 0.20 / 0.30 = 0.50.",
+        "Timed diagnostics": "After a timed attempt, classify each error as a wrong denominator, arithmetic slip or unfinished calculation. Redo the slowest type."
+      }
+    }
+  ],
+  "sql": [
+    {
+      "title": "Read and filter data",
+      "diagram": [
+        "Students",
+        "score ≥ 60",
+        "Highest first"
+      ],
+      "steps": {
+        "Tables and keys": "A row represents one student. A primary key distinguishes two people with the same name.",
+        "SELECT and aliases": "SELECT name AS student changes the output heading without modifying the table.",
+        "WHERE and ORDER BY": "WHERE removes rows before ORDER BY sorts the survivors. Add a unique key to break ties consistently.",
+        "NULL": "NULL represents an unknown value. Use IS NULL to find it. Comparisons with NULL do not yield true.",
+        "Data types": "Store scores as numbers so 100 sorts above 90. Use dates for calendar comparisons."
+      }
+    },
+    {
+      "title": "Combine and summarize data",
+      "diagram": [
+        "2 students",
+        "2, 0 submissions",
+        "3 left join rows"
+      ],
+      "steps": {
+        "INNER and LEFT JOIN": "An inner join keeps matches. A left join also keeps the student with no submissions using NULL for missing fields.",
+        "Join cardinality": "Two submissions repeat the first student twice. Check the key on each side before counting rows.",
+        "COUNT and AVG": "COUNT(*) counts all three rows. COUNT(submission_id) counts only two. AVG also ignores NULL inputs.",
+        "GROUP BY and HAVING": "Group by student ID and use HAVING COUNT(submission_id) >= 2 to keep only frequent submitters.",
+        "Subqueries": "A nested SELECT can calculate the class average used by an outer WHERE comparison."
+      }
+    },
+    {
+      "title": "Write analytical queries",
+      "diagram": [
+        "Scores 5, 5, 3",
+        "Rank descending",
+        "1, 1, 3"
+      ],
+      "steps": {
+        "CTEs": "WITH names an intermediate query. First compute each student’s total, then rank the totals.",
+        "Window partitions": "PARTITION BY class restarts a window calculation per class while preserving individual rows.",
+        "Ranking and ties": "RANK skips a position after a tie. DENSE_RANK produces 1, 1, 2 instead.",
+        "Running totals": "SUM(score) OVER with a unique order and ROWS UNBOUNDED PRECEDING gives 5, 10, 13 in the shown order.",
+        "Date-based reporting": "Filter a month from its first instant inclusive to the next month exclusive. Define the reporting time zone before grouping."
+      }
+    },
+    {
+      "title": "Run queries safely",
+      "diagram": [
+        "Input ID",
+        "Bound parameter",
+        "One lookup"
+      ],
+      "steps": {
+        "Parameterized queries": "Pass values separately from query text. A placeholder such as $1 represents a value supplied by the driver.",
+        "Indexes": "An index on student_id can avoid scanning unrelated records. Updating the index adds write cost.",
+        "Reading EXPLAIN": "EXPLAIN shows the selected plan and estimated rows. A small table may be faster to scan directly.",
+        "Transactions": "Group related changes between BEGIN and COMMIT. ROLLBACK cancels uncommitted changes on failure.",
+        "Isolation levels": "Isolation controls which concurrent changes are visible. Serializable transactions can require a retry.",
+        "Constraints": "A unique constraint on student and course prevents duplicate enrollments even when requests arrive together."
+      }
+    }
+  ],
+  "systems": [
+    {
+      "title": "Web foundations",
+      "diagram": [
+        "Browser",
+        "POST /tasks",
+        "201 Created"
+      ],
+      "steps": {
+        "Browser and server roles": "The browser collects a task. The server decides whether the signed-in user can create it.",
+        "HTTP methods": "GET reads a resource. POST sends data for processing, such as a new task.",
+        "JSON": "Represent the task as an object with a quoted title key and a string value. Parse it before use.",
+        "Status codes": "201 means a resource was created. 400 signals invalid input, while 403 indicates refusal.",
+        "Request validation": "Trim the title and reject an empty result on the server. Browser checks alone cannot guarantee valid data."
+      }
+    },
+    {
+      "title": "Application design",
+      "diagram": [
+        "Create task",
+        "Queue reminder",
+        "Send once"
+      ],
+      "steps": {
+        "APIs": "Define request fields, responses and errors as the contract between client and service.",
+        "Data modeling": "Keep the task ID, owner and due time together. Reference the task from a reminder record.",
+        "Background jobs": "A worker handles delayed work so the browser can receive the saved task immediately.",
+        "Retries": "Retry temporary failures with increasing delays and a limit. Correct invalid input before trying again.",
+        "Idempotency": "Give each reminder a stable unique key so repeated delivery requests produce one intended effect."
+      }
+    },
+    {
+      "title": "Operating a service",
+      "diagram": [
+        "Slow worker",
+        "Queue grows",
+        "Restore capacity"
+      ],
+      "steps": {
+        "Logs and metrics": "A log explains one event. A metric such as queue depth shows whether delays affect many users.",
+        "Timeouts": "Set a deadline on each dependency so stalled requests release resources.",
+        "Queues": "If 10 tasks arrive per second and 8 finish, backlog grows by 2 per second.",
+        "Failure recovery": "Resume from saved state and reconcile unfinished tasks before replaying them.",
+        "Deployment": "Release gradually and compare error rates with the previous version. Keep a rollback path."
+      }
+    }
+  ],
+  "signals": [
+    {
+      "title": "Signal basics",
+      "diagram": [
+        "10 Hz tone",
+        "Sample at 12 Hz",
+        "Appears as 2 Hz"
+      ],
+      "steps": {
+        "Continuous and discrete signals": "A continuous signal exists between measurements. A discrete sequence records values only at selected instants.",
+        "Amplitude and frequency": "Amplitude describes peak size. A 10 Hz sinusoid repeats ten times per second.",
+        "Sampling": "At 12 samples per second the interval is 1/12 second. To reconstruct a band-limited signal use a rate above twice its highest frequency.",
+        "Aliasing": "A sampled 10 Hz cosine matches a 2 Hz cosine here. Filter unwanted high frequencies before sampling to prevent ambiguity."
+      }
+    },
+    {
+      "title": "Systems and filters",
+      "diagram": [
+        "Samples 2, 4, 9",
+        "Sum = 15",
+        "Mean = 5"
+      ],
+      "steps": {
+        "Linearity": "A linear filter respects sums and scaling. Doubling every input doubles the moving average.",
+        "Time invariance": "Delaying the input shifts the output by the same amount if the rule stays fixed and boundary conditions match.",
+        "Impulse response": "A unit pulse reveals a linear time-invariant filter’s weights. A three-point mean yields three values of 1/3.",
+        "Convolution": "Multiply each recent input by the corresponding impulse weight and sum. For this filter each weight is 1/3.",
+        "Moving averages": "When 8 arrives, drop 2 and compute (4 + 9 + 8)/3 = 7. Smoothing can delay sudden changes."
+      }
+    },
+    {
+      "title": "Frequency analysis",
+      "diagram": [
+        "Slow + fast",
+        "Low-pass filter",
+        "Mostly slow"
+      ],
+      "steps": {
+        "Fourier representation": "A Fourier representation describes a signal using sinusoidal components with different amplitudes and phases.",
+        "Frequency response": "The filter changes each component’s magnitude and phase. Test it one frequency at a time.",
+        "Filter cutoff": "A common cutoff convention uses amplitude about 0.707 of the reference gain. Higher frequencies do not all vanish abruptly.",
+        "Noise and distortion": "Reducing high-frequency noise may also remove useful detail. Compare the filtered waveform with a known clean signal."
+      }
+    }
+  ],
+  "discrete": [
+    {
+      "title": "Structures and proof",
+      "diagram": [
+        "A = {1, 2}",
+        "f(x) = x²",
+        "{1, 4}"
+      ],
+      "steps": {
+        "Sets and relations": "A relation lists pairs such as (1,1) and (2,4) linking inputs to outputs.",
+        "Logic": "The statement “if x is even then x² is even” fails only for an even x with an odd square.",
+        "Functions": "A function assigns each input exactly one output. Two different inputs may share an output.",
+        "Contradiction": "Assume an even integer has an odd square. Writing it as 2k gives 4k², which is even, contradicting the assumption.",
+        "Induction": "Prove a base case, then derive the next case from the current one. For the sum to n add n+1 to n(n+1)/2."
+      }
+    },
+    {
+      "title": "Counting",
+      "diagram": [
+        "4 candidates",
+        "4 × 3 = 12",
+        "6 unordered pairs"
+      ],
+      "steps": {
+        "Addition and multiplication rules": "Add disjoint options. Multiply choices for successive positions, accounting for what remains.",
+        "Permutations": "There are 12 ways to assign captain and deputy because exchanging roles matters.",
+        "Combinations": "Divide by two for a pair without roles since every pair was counted twice.",
+        "Inclusion-exclusion": "If two clubs have 4 and 3 people with 2 in both, their union contains 4 + 3 − 2 = 5."
+      }
+    },
+    {
+      "title": "Graph models",
+      "diagram": [
+        "A — B — C",
+        "Add A — C",
+        "Cycle of 3"
+      ],
+      "steps": {
+        "Vertices and edges": "Vertices represent places and edges represent direct routes. Specify whether routes work in both directions.",
+        "Paths and cycles": "A path follows connected vertices. A cycle returns to its start without repeating other vertices.",
+        "Trees": "Before adding the shortcut this connected graph has no cycles. Such a tree has exactly one simple path between each pair.",
+        "Connectivity": "Remove an edge and check whether every vertex remains reachable. In a tree the removal disconnects it.",
+        "Shortest paths": "Adding A to C reduces the minimum hop count from two to one. For travel time compare the sum of edge weights."
+      }
+    }
+  ],
+  "robotics": [
+    {
+      "title": "Embedded foundations",
+      "diagram": [
+        "Room sensor",
+        "Read 28°C",
+        "Adjust fan"
+      ],
+      "steps": {
+        "Microcontroller I/O": "Configure an input to read the sensor and an output to signal the controller.",
+        "Sensors and actuators": "A sensor converts a physical quantity into data. An actuator changes the physical environment.",
+        "Analog sampling": "A converter maps voltage to an integer code. Translate the code into temperature using calibration data.",
+        "PWM": "A 25% duty cycle keeps a digital output high for a quarter of each period. Actual fan speed depends on the device."
+      }
+    },
+    {
+      "title": "Control and communication",
+      "diagram": [
+        "Above 28°C",
+        "Fan on",
+        "Off below 26°C"
+      ],
+      "steps": {
+        "Feedback loops": "Measure again after changing the fan setting. Feedback uses the resulting temperature in the next decision.",
+        "Thresholds and hysteresis": "Two switching thresholds prevent rapid toggling. At 27°C retain the previous state.",
+        "UART and I2C": "UART sends serial bytes at an agreed rate. I2C uses a clock and addresses to share a bus.",
+        "Telemetry": "Record time, temperature and fan state together to explain unexpected switching."
+      }
+    },
+    {
+      "title": "Reliable devices",
+      "diagram": [
+        "Read 4 ms",
+        "Compute 2 ms",
+        "4 ms spare"
+      ],
+      "steps": {
+        "Calibration": "Compare sensor output with known reference values to estimate offset and scale.",
+        "Timing budgets": "A 10 ms cycle with 6 ms of work leaves 4 ms. Include communication and worst-case delays.",
+        "Safe failure states": "Treat stale readings as unknown. Indicate the fault and use the documented safe state for the device.",
+        "Power management": "Sleeping between readings reduces energy use but increases the delay before detecting a change.",
+        "Device testing": "Simulate a missing reading and values near both thresholds. Check the output and recovery after valid data returns."
+      }
+    }
+  ],
+  "communication": [
+    {
+      "title": "Clear delivery",
+      "diagram": [
+        "Student audience",
+        "One idea",
+        "One example"
+      ],
+      "steps": {
+        "Audience": "Ask what listeners already know. For beginners introduce a queue as a line at a counter.",
+        "Purpose": "Choose what the audience should be able to do afterward, such as predict who is served next.",
+        "Pacing": "Pause after the example to let listeners predict an answer.",
+        "Signposting": "Use short cues like “first” and “now suppose” to signal a shift in the explanation.",
+        "Concise explanations": "Replace a list of technical terms with one precise sentence. “The first person to join leaves first.”"
+      }
+    },
+    {
+      "title": "Build an argument",
+      "diagram": [
+        "Claim",
+        "Observation",
+        "Explanation"
+      ],
+      "steps": {
+        "Claims": "Make a testable statement such as “Our new sign-up form takes less time.”",
+        "Evidence": "Report comparable observations. For example, the same test task took 70 seconds before and 50 after.",
+        "Reasoning": "Explain how fewer fields could reduce typing time. Separate a possible mechanism from the observed result.",
+        "Counterarguments": "People might have learned the task during the first attempt.",
+        "Rebuttals": "Repeat with randomized order and report whether the improvement remains."
+      }
+    },
+    {
+      "title": "Apply under pressure",
+      "diagram": [
+        "Listen",
+        "Clarify",
+        "Respond"
+      ],
+      "steps": {
+        "Impromptu speaking": "For an unfamiliar prompt, give your position, one reason and one example.",
+        "Active listening": "Restate the key concern in your own words and ask whether it is accurate.",
+        "Follow-up questions": "Ask for the constraint that would change your answer, such as a time limit.",
+        "Peer feedback": "Have a peer name one unclear sentence. Rewrite it and ask the peer to explain it back."
+      }
+    }
+  ],
+  "placement": [
+    {
+      "title": "Find your evidence",
+      "diagram": [
+        "Job requirement",
+        "Project artifact",
+        "Evidence"
+      ],
+      "steps": {
+        "Role requirements": "Translate “SQL reporting” into a task such as summarizing course completions by month.",
+        "Projects and coursework": "Choose a real assignment that includes the query and a small reproducible dataset.",
+        "Measurable results": "Compare results with a known total. Only claim improvements you measured.",
+        "Portfolio basics": "Show the question, your approach, the output and how a reviewer can reproduce it. Remove private data."
+      }
+    },
+    {
+      "title": "Show your work",
+      "diagram": [
+        "Problem",
+        "Personal action",
+        "Result"
+      ],
+      "steps": {
+        "Résumé bullets": "Start with an action verb and name the artifact. “Built a monthly report that flags duplicate enrollments.”",
+        "Skills evidence": "Pair each claimed skill with a query, test or design decision a reviewer can inspect.",
+        "STAR answers": "Describe the situation and task briefly, then explain your own action and a verifiable result.",
+        "Technical project walkthroughs": "Trace one input through the project. Explain why you chose that approach and one limitation."
+      }
+    },
+    {
+      "title": "Prepare for interviews",
+      "diagram": [
+        "Role",
+        "Practice answer",
+        "Follow-up"
+      ],
+      "steps": {
+        "Role-specific practice": "For an analyst role, explain how you handle missing values using a real dataset.",
+        "Behavioral questions": "Choose a disagreement and explain what you heard, what changed and what happened afterward.",
+        "Feedback": "Record an answer and mark vague claims. Replace one with a concrete decision.",
+        "Application tracking": "Save the role, date, status and next action together. Update the record after each reply."
+      }
+    }
+  ],
+  "ml": [
+    {
+      "title": "Data and baselines",
+      "diagram": [
+        "Study hours",
+        "Predict score",
+        "Compare to mean"
+      ],
+      "steps": {
+        "Features and labels": "Features are inputs available at prediction time. The label is the outcome you want to predict.",
+        "Regression and classification": "Predicting a numeric score is regression. Predicting a pass category is classification.",
+        "Train and test splits": "Reserve unseen examples before fitting. Keep records from the same student together to avoid overlap.",
+        "Simple baselines": "Compare with predicting the training mean for every student. A complex model should improve on this simple reference."
+      }
+    },
+    {
+      "title": "Train and evaluate",
+      "diagram": [
+        "8 correct flags",
+        "10 flags, 16 actual",
+        "80% precision, 50% recall"
+      ],
+      "steps": {
+        "Preprocessing": "Estimate missing-value replacements and scaling factors on training data only.",
+        "Cross-validation": "Rotate the validation fold and fit preprocessing separately in each training fold. Average the validation scores.",
+        "Overfitting": "High training accuracy with weak validation performance suggests the model memorized details that do not generalize.",
+        "Precision and recall": "Precision divides 8 by all 10 flags. Recall divides 8 by the 16 cases that should have been flagged.",
+        "Data leakage": "A final grade used to predict a midterm outcome leaks future information. Remove fields unavailable at the prediction date."
+      }
+    },
+    {
+      "title": "Use models responsibly",
+      "diagram": [
+        "New semester",
+        "Errors rise",
+        "Check input changes"
+      ],
+      "steps": {
+        "Error analysis": "Group wrong predictions by meaningful conditions such as missing inputs and inspect individual cases.",
+        "Fairness checks": "Compare error rates across relevant groups with enough observations. Averages can hide uneven performance.",
+        "Distribution drift": "A new grading scale shifts the input distribution. Compare current histograms with training histograms.",
+        "Monitoring": "Track missing values immediately and measure prediction quality when labels arrive.",
+        "Reproducibility": "Save the dataset version, split, code, dependencies and random seed to reproduce the comparison."
+      }
+    }
+  ],
+  "vlsi": [
+    {
+      "title": "Digital foundations",
+      "diagram": [
+        "A = 1, B = 0",
+        "A AND B",
+        "Output 0"
+      ],
+      "steps": {
+        "Binary and hexadecimal": "Group binary digits in fours. Binary 1010 has value 8 + 2 = 10, written A in hexadecimal.",
+        "Boolean expressions": "AND requires both inputs to be one. OR requires at least one. NOT reverses a bit.",
+        "Logic gates": "A gate implements a Boolean operation. Feed the output of AND into NOT to make NAND.",
+        "Truth tables": "Enumerate 00, 01, 10 and 11. AND produces 0, 0, 0 and 1 respectively."
+      }
+    },
+    {
+      "title": "Clocked circuits",
+      "diagram": [
+        "D = 1",
+        "Rising edge",
+        "Q becomes 1"
+      ],
+      "steps": {
+        "Registers": "A register stores a bit or word until another enabled update.",
+        "Finite state machines": "A state machine combines stored state with input to choose the next state. A toggle alternates between two states.",
+        "Clock edges": "A rising-edge register samples when the clock changes from low to high. Its output changes after a propagation delay.",
+        "Setup and hold time": "Input must remain stable for a specified interval before and after the sampling edge. Violations can make the captured value unreliable."
+      }
+    },
+    {
+      "title": "Design and verification",
+      "diagram": [
+        "Describe circuit",
+        "Simulate",
+        "Map to gates"
+      ],
+      "steps": {
+        "Hardware description languages": "An HDL describes concurrent logic. Separate combinational expressions from clocked storage.",
+        "Testbenches": "Drive known input sequences in simulation and assert expected outputs after each clock event.",
+        "Synthesis": "Synthesis maps synthesizable descriptions to available hardware cells. Check that the result matches the intended registers.",
+        "Timing constraints": "Specify a clock period and external delays so timing analysis can check the paths.",
+        "Area and power trade-offs": "Duplicating arithmetic units can improve throughput but consumes area and may increase switching power."
+      }
+    }
+  ],
+  "networking": [
+    {
+      "title": "Internet foundations",
+      "diagram": [
+        "Course hostname",
+        "Resolve address",
+        "Connect to port 443"
+      ],
+      "steps": {
+        "IP addressing": "An IP address identifies a network interface in a routing context. A prefix identifies the network portion.",
+        "Routing": "Routers choose a next hop using the most specific matching destination prefix.",
+        "DNS": "DNS resolves names to records such as IPv4 or IPv6 addresses. Cached results expire according to their lifetime.",
+        "Ports": "A port selects the destination service. HTTPS commonly uses port 443.",
+        "TCP and UDP": "TCP provides an ordered byte stream. UDP carries independent datagrams with no built-in delivery guarantee."
+      }
+    },
+    {
+      "title": "Application traffic",
+      "diagram": [
+        "GET lesson",
+        "Check cache",
+        "Reuse response"
+      ],
+      "steps": {
+        "HTTP": "An HTTP request names a method and resource. The response carries status, headers and sometimes a body.",
+        "TLS": "TLS authenticates the server and protects traffic in transit when certificate checks succeed.",
+        "Caching": "A fresh cached response can avoid another transfer. A stale one may be revalidated using an ETag.",
+        "Proxies": "A reverse proxy can route incoming requests to different application servers.",
+        "Connection reuse": "Reusing an established connection avoids repeating connection setup for each resource."
+      }
+    },
+    {
+      "title": "Troubleshoot a connection",
+      "diagram": [
+        "Slow page",
+        "Split timings",
+        "Find slow stage"
+      ],
+      "steps": {
+        "Timeouts": "A timeout limits how long a client waits. It does not prove the server stopped work.",
+        "Latency": "Measure name lookup, connection time and server response separately before changing anything.",
+        "Packet loss": "Lost packets can trigger retransmissions and increase completion time. Compare repeated measurements.",
+        "DNS failures": "If name resolution fails, the browser may never contact the application. Check the hostname and resolver status.",
+        "Logs": "Correlate timestamps and request IDs across layers. Exclude tokens and private message content."
+      }
+    }
+  ],
+  "git": [
+    {
+      "title": "Local workflow",
+      "diagram": [
+        "Edit files",
+        "git add notes.md",
+        "git commit"
+      ],
+      "steps": {
+        "Working tree": "The working tree contains your editable files. git status lists changed paths.",
+        "Staging": "Staging captures the chosen contents for the next snapshot. Later edits need staging again.",
+        "Commits": "A commit records the staged snapshot with metadata and parent references.",
+        "Diffs": "git diff shows unstaged changes. git diff --cached shows what the next commit will include.",
+        "Branches": "A branch is a movable reference. A topic branch lets you develop a change separately."
+      }
+    },
+    {
+      "title": "Collaborate",
+      "diagram": [
+        "Fetch changes",
+        "Review diff",
+        "Merge branch"
+      ],
+      "steps": {
+        "Remotes": "A remote is a named repository location. origin is a common default name.",
+        "Fetch and pull": "Fetch updates remote-tracking references. Pull also integrates changes using your configured strategy.",
+        "Pull requests": "A pull request presents a branch diff for review. Include what changed and how it was tested.",
+        "Merges": "A merge combines histories. If the target has no divergent commits, a fast-forward may suffice.",
+        "Conflict resolution": "When both sides change the same lines, inspect both intentions, edit the result, stage it and run the affected tests."
+      }
+    },
+    {
+      "title": "Recover and maintain",
+      "diagram": [
+        "Known good",
+        "Test midpoint",
+        "First bad commit"
+      ],
+      "steps": {
+        "Revert": "git revert creates a new commit that reverses a previous change while keeping the shared history.",
+        "Bisect": "Bisect narrows a regression by testing a midpoint between known good and bad revisions. Use a repeatable test.",
+        "History review": "Read git log --oneline to find candidates and git show to inspect a specific patch.",
+        "Protected branches": "Require review and passing checks before integrating a shared branch.",
+        "Clean commit history": "Keep one purpose per commit so changes can be reviewed and reversed independently."
+      }
+    }
+  ],
+  "statistics": [
+    {
+      "title": "Summarize data",
+      "diagram": [
+        "2, 3, 4, 5, 36",
+        "Sum = 50",
+        "Mean 10, median 4"
+      ],
+      "steps": {
+        "Data types": "A study duration is quantitative. A course name is categorical, even if represented by a number.",
+        "Mean and median": "Divide the sum by five for the mean. Sort and take the middle value for the median.",
+        "Quartiles": "Quartiles mark the 25th and 75th percentiles. State your convention because small samples can yield different values.",
+        "Variance": "Square each distance from the mean before averaging for population variance. For sample variance divide the sum by n−1.",
+        "Outliers": "Replacing 36 with 6 drops the mean to 4 while the median stays 4. Investigate extreme values before removing them."
+      }
+    },
+    {
+      "title": "Sample and estimate",
+      "diagram": [
+        "SD = 12",
+        "n = 36",
+        "Estimated SE = 2"
+      ],
+      "steps": {
+        "Sampling bias": "Surveying only frequent users can miss students who abandoned a course. More responses from that same group do not resolve the bias.",
+        "Distributions": "A distribution describes how often values occur. Plot it to identify skew and clusters.",
+        "Standard error": "For independent observations the estimated standard error of the mean is sample SD divided by √n. Here 12/6 = 2.",
+        "Confidence intervals": "A rough large-sample 95% interval uses mean ± 1.96 SE. Its coverage describes repeated sampling under the model assumptions."
+      }
+    },
+    {
+      "title": "Make comparisons",
+      "diagram": [
+        "Group A 70%",
+        "Group B 76%",
+        "6 percentage points"
+      ],
+      "steps": {
+        "Hypothesis tests": "Specify a null hypothesis and test statistic before inspecting results. A p-value measures extremeness under the null model.",
+        "Effect sizes": "Report the absolute difference of 6 percentage points alongside uncertainty. Group sizes matter.",
+        "Correlation": "Two quantities can move together without one causing the other.",
+        "Confounding": "Students with more prior experience may both practise more and score higher. That experience can explain part of the association.",
+        "Experiment design": "Randomly assign eligible volunteers to versions, measure the same outcome and compare groups using the planned analysis."
+      }
+    }
+  ]
+}

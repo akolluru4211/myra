@@ -1,3 +1,4 @@
+import { mailboxUsage } from "@/lib/edmail/usage";
 import { NextRequest, NextResponse } from "next/server";
 import { edMailDb } from "@/lib/edmail/edmail-db";
 import { resolveServerSessionUserId } from "@/lib/auth/server-session";
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
     // 1. Get student's mailbox ID
     const { data: mailbox, error: boxErr } = await edMailDb()
       .from("edmail_mailboxes")
-      .select("id, address")
+      .select("id, address, storage_used_bytes, storage_quota_bytes, daily_send_count, daily_send_limit, last_send_reset_at")
       .eq("user_id", userId)
       .maybeSingle();
 
@@ -83,6 +84,7 @@ export async function GET(req: NextRequest) {
       success: true,
       messages: filtered,
       mailboxAddress: mailbox.address,
+      usage: mailboxUsage(mailbox),
       unreadCounts: counts,
     });
   } catch (err: any) {

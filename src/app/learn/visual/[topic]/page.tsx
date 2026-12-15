@@ -30,7 +30,7 @@ export default function VisualCoursePage({ params }: { params: { topic: string }
           ))}
         </ol>
       </details>
-      <VisualLab key={topic} topic={topic} steps={course.steps} question={course.question} answer={course.answer} choices={visualQuizChoices[topic]} />
+      <div id="course-practice" className="scroll-mt-24"><VisualLab key={topic} topic={topic} steps={course.steps} question={course.question} answer={course.answer} choices={visualQuizChoices[topic]} /></div>
     </article>
   );
 }

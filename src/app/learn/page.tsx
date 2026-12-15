@@ -4,6 +4,7 @@ import EdThonSpotlight from "@/components/EdThonSpotlight";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { getCourseRoadmap, chapterPath, courseRoadmaps } from "@/lib/learn/course-roadmaps";
 import { visualCourses } from "@/lib/learn/visual-courses";
 import { 
   BookOpen, 
@@ -91,11 +92,20 @@ export default function EdLearnHubPage() {
     };
   }, [catalogAttempt]);
 
+  const query = searchQuery.trim().toLowerCase();
+  const matches = query ? Object.keys(courseRoadmaps)
+    .filter(slug => selectedTrack === "all" || selectedTrack === slug)
+    .flatMap(slug => getCourseRoadmap(slug).flatMap(([title,topics]) =>
+      topics.map((topic,i) => ({ slug, title, topic, step:i+1 }))
+        .filter(item => item.topic.toLowerCase().includes(query) || title.toLowerCase().includes(query))
+    )) : [];
+  const labs = Object.entries(visualCourses).filter(([slug, lab]) => selectedTrack === "all" &&
+    (!query || (slug+" "+lab.title+" "+lab.summary).toLowerCase().includes(query) || matches.some(m => m.slug === slug)));
   const filteredCourses = courses.filter((c) => {
     const matchesTrack = selectedTrack === "all" || c.track.toLowerCase() === selectedTrack.toLowerCase();
     const q = searchQuery.trim().toLowerCase();
     const matchesQuery =
-      !q ||
+      !q || matches.some(m => m.slug === c.slug) ||
       c.title.toLowerCase().includes(q) ||
       c.tagline.toLowerCase().includes(q) ||
       c.skills.some((s) => s.toLowerCase().includes(q));
@@ -183,12 +193,23 @@ export default function EdLearnHubPage() {
           </div>
         </div>
 
-        <EdThonSpotlight/>
+        {matches.length > 0 && <section aria-label="Matching concepts">
+          <h2>Matching concepts ({matches.length})</h2>
+          <ul className="mt-2 max-h-72 overflow-y-auto divide-y divide-[var(--border)]">
+            {matches.map(m => <li key={m.slug+m.title+m.step}>
+              <Link prefetch={false} className="flex flex-wrap items-center justify-between gap-2 py-3" href={`/learn/guide/${m.slug}/${chapterPath(m.title)}#step-${m.step}`}>
+                <strong>{m.topic}</strong><small>{m.slug.toUpperCase()} · {m.title} →</small>
+              </Link>
+            </li>)}
+          </ul>
+        </section>}
+        {!query && selectedTrack === "all" && <EdThonSpotlight/>}
+        {labs.length > 0 &&
         <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
           <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
-          <p className="text-sm text-slate-600">Explore in 3D or VR, then try the quiz.</p>
+          <p className="text-sm text-slate-600">Read a chapter, explore the model and take the quiz.</p>
           <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
-            {Object.entries(visualCourses).map(([slug, course]) => (
+            {labs.map(([slug, course]) => (
               <li key={slug} className="border-b border-blue-100">
                 <Link href={`/learn/visual/${slug}`} className="block rounded-md py-4 hover:text-blue-800">
                   <h3 className="flex items-center justify-between gap-2 text-base font-semibold">{course.title}<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-blue-700" /></h3>
@@ -197,7 +218,7 @@ export default function EdLearnHubPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
 
         {/* Course Catalog Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -205,7 +226,9 @@ export default function EdLearnHubPage() {
             <div className="col-span-full py-16 text-center text-slate-400 text-xs">
               Loading EdLearn practical tracks...
             </div>
-          ) : filteredCourses.length === 0 ? (
+          ) : catalogError ? (
+            <p role="alert">Practice tracks couldn’t load. <button onClick={() => setCatalogAttempt(n => n + 1)} className="underline">Retry</button></p>
+          ) : filteredCourses.length === 0 ? labs.length || matches.length ? null : (
             <div className="col-span-full py-16 text-center text-slate-400 text-sm">
               No matching courses found.
             </div>

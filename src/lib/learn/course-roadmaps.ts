@@ -3,8 +3,66 @@ import type { visualCourses } from "./visual-courses";
 export type StudyUnit = readonly [title: string, topics: readonly string[], practice: string];
 
 export const courseRoadmaps = {
-  python: [["Study tracker", ["Lists", "Loops", "Functions"], "Write a function that counts days with at least 20 minutes of study."]],
-  web: [["Accessible layouts", ["Semantic HTML", "CSS Grid", "Keyboard navigation"], "Build a lesson list and test it at 320px and 768px."]],
+  python: [
+    [
+      "First program",
+      [
+        "Values and types",
+        "Variables",
+        "Conditions"
+      ],
+      "Set a target of 20 minutes. Check 19, 20 and 21."
+    ],
+    [
+      "Study tracker",
+      [
+        "Lists",
+        "Loops",
+        "Functions"
+      ],
+      "Write a function that counts days with at least 20 minutes of study."
+    ],
+    [
+      "Working with records",
+      [
+        "Dictionaries",
+        "Validation",
+        "Exceptions",
+        "Tests"
+      ],
+      "Import a week of study times. Handle a blank day and reject negative minutes."
+    ]
+  ],
+  web: [
+    [
+      "Page structure",
+      [
+        "Document structure",
+        "Links",
+        "Forms"
+      ],
+      "Create a search form with a visible label and a link to the results."
+    ],
+    [
+      "Accessible layouts",
+      [
+        "Semantic HTML",
+        "CSS Grid",
+        "Keyboard navigation"
+      ],
+      "Build a lesson list and test it at 320px and 768px."
+    ],
+    [
+      "Responsive design",
+      [
+        "Box model",
+        "Flexible sizing",
+        "Media queries",
+        "Focus states"
+      ],
+      "Resize a lesson page to 320px and navigate the complete page by keyboard."
+    ]
+  ],
   dsa: [
     ["Foundations", ["Input size and Big-O", "Arrays and strings", "Linear scans", "Hash sets and maps"], "Count comparisons in a nested pair search, then implement the same search with a set."],
     ["Linear structures and search", ["Linked lists", "Stacks and queues", "Two pointers", "Sliding windows", "Binary search", "Stable sorting"], "Find the first index of a repeated value in a sorted array, including an empty-input test."],
@@ -91,3 +149,7 @@ export const courseReferences: Partial<Record<string, string>> = {
   aptitude: "OpenStax, Introductory Statistics",
   sql: "PostgreSQL documentation, Tutorial",
 };
+
+export function chapterPath(title: string) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+}

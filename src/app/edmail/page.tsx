@@ -42,6 +42,7 @@ import {
   Check,
 } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { formatStorage } from "@/lib/edmail/usage";
 import { EDMAIL_DOMAIN } from "@/lib/edmail/edmail-constants";
 
 type MailFolder = "inbox" | "sent" | "drafts" | "starred" | "archive" | "trash" | "spam";
@@ -184,6 +185,7 @@ export default function EdMailWebmailPage() {
       if (!res.ok || !data.success) throw new Error("Mail unavailable");
       {
         setMessages(data.messages || []);
+        if (data.usage) setMailbox((current: any) => current?.address === data.mailboxAddress ? { ...current, ...data.usage } : current);
         if (data.unreadCounts) setUnreadCounts(data.unreadCounts);
       }
     } catch (e) {
@@ -597,7 +599,7 @@ export default function EdMailWebmailPage() {
                 <div className="text-right hidden sm:block">
                   <div className="text-xs font-bold text-slate-800">{mailbox.address}</div>
                   <div className="text-sm text-slate-400">
-                    {(mailbox.storageUsedBytes / (1024 * 1024)).toFixed(1)} MB / 512 MB
+                    {formatStorage(mailbox.storageUsedBytes)} of {formatStorage(mailbox.storageQuotaBytes)}
                   </div>
                 </div>
               </div>
@@ -861,20 +863,12 @@ export default function EdMailWebmailPage() {
               <div className="space-y-2">
                 <div className="p-3 bg-slate-50 rounded-2xl border border-blue-200 space-y-2">
                   <div className="flex items-center justify-between text-sm font-semibold text-slate-600">
-                    <span>Storage Used</span>
-                    <span>512 MB</span>
+                    <span>Document storage</span>
                   </div>
-                  <div className="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#2563EB] rounded-full transition-all"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.max(4, (mailbox.storageUsedBytes / (512 * 1024 * 1024)) * 100)
-                        )}%`,
-                      }}
-                    />
-                  </div>
+                  <p className="text-sm">{formatStorage(mailbox.storageUsedBytes)} of {formatStorage(mailbox.storageQuotaBytes)}</p>
+                  {mailbox.storageQuotaBytes > 0 && <progress aria-label="Document storage used"
+                    className="h-2 w-full accent-[var(--brand)]" value={mailbox.storageUsedBytes} max={mailbox.storageQuotaBytes} />}
+                  <p className="text-sm">Sent this 24-hour period: {mailbox.dailySendCount} of {mailbox.dailySendLimit}</p>
                 </div>
 
                 {/* Data Export & Account Deletion Controls */}

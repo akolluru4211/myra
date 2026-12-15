@@ -1,3 +1,4 @@
+import { chapterFor } from "@/lib/learn/guide";
 import { jsPDF } from "jspdf";
 import { EDLEARN_COURSES } from "@/lib/learn/edlearn-courses";
 import { courseReferences, getCourseRoadmap } from "@/lib/learn/course-roadmaps";
@@ -18,7 +19,8 @@ export function GET(_request: Request, { params }: { params: { slug: string } })
 
   function write(value: string, size = 11, bold = false) {
     const text = value.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-")
-      .replace(/→/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/₹/g, "INR ");
+      .replace(/→/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/₹/g, "INR ")
+      .replace(/−/g, "-").replace(/√/g, "sqrt ").replace(/÷/g, "/").replace(/×/g, " x ");
     pdf.setFont("helvetica", bold ? "bold" : "normal");
     pdf.setFontSize(size);
     pdf.setTextColor(bold ? "#1e40af" : "#172033");
@@ -40,7 +42,9 @@ export function GET(_request: Request, { params }: { params: { slug: string } })
     write("Study roadmap", 15, true);
     for (const [level, topics, practice] of roadmap) {
       write(level, 12, true);
-      for (const topic of topics) write("- " + topic);
+      const chapter = chapterFor(slug,level);
+      if (chapter) write(chapter.diagram.join(" -> "));
+      for (const topic of topics) write(topic + " - " + (chapter?.steps[topic] ?? ""));
       write("Try it: " + practice);
     }
   }

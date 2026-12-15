@@ -190,7 +190,7 @@ export default function CourseOutlinePage() {
         <CourseRoadmap slug={course.slug} />
 
         {/* Module Outline & Lessons */}
-        <div className="space-y-4">
+        <div id="course-practice" className="scroll-mt-24 space-y-4">
           <h2 className="text-lg text-slate-900 flex items-center gap-2">
             <Layers className="w-5 h-5 text-[#5C59E8]" />
             <span>Course Modules &amp; Practice Tasks</span>
