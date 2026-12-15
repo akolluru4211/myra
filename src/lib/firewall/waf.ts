@@ -51,7 +51,15 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
   const pathname = url.pathname;
   const userAgent = req.headers.get("user-agent") || "";
   const ip = getClientIp(req);
-  const searchParams = url.searchParams;
+  // Only mask the opaque signature for inspection. The page verifies payment
+  // directly with Razorpay against the signed-in student's stored link.
+  const searchParams = new URLSearchParams(url.searchParams);
+  const checkoutReturn = req.method === "GET" && pathname === "/ed-thon" &&
+    searchParams.getAll("razorpay_signature").length === 1 &&
+    /^[0-9a-f]{64}$/i.test(searchParams.get("razorpay_signature") ?? "") &&
+    searchParams.getAll("razorpay_payment_link_id").length === 1 &&
+    /^plink_[A-Za-z0-9]{1,40}$/.test(searchParams.get("razorpay_payment_link_id") ?? "");
+  if (checkoutReturn) searchParams.delete("razorpay_signature");
 
   // Convert searchParams to Record
   const queryObj: Record<string, string> = Object.create(null);
@@ -69,7 +77,7 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
   let decodedSearch = "";
   if (url.search) {
     try {
-      decodedSearch = decodeURIComponent(url.search);
+      decodedSearch = decodeURIComponent(checkoutReturn ? searchParams.toString().replace(/\+/g, " ") : url.search);
     } catch {
       decodedSearch = url.search;
     }
