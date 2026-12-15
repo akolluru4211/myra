@@ -39,6 +39,7 @@ const MAILS_SUBDOMAINS = [
 
 // Exact public pages (only match exact path)
 const EXACT_PUBLIC_PAGES = new Set([
+  "/ed-thon/2027",
   "/",
   "/login",
   "/signup",

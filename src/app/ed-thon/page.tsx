@@ -1,3 +1,5 @@
+import Share from "./Share";
+import { eventId } from "./january";
 import Image from "next/image";
 import Deck from "./Deck";
 import { teammates } from "@/lib/edthon-submission";
@@ -83,8 +85,9 @@ async function register(form: FormData) {
   redirect("/ed-thon?status=" + (Object.hasOwn(messages,result) ? result : "error"));
 }
 
-export default async function EdThonPage({searchParams}: {searchParams:{status?:string;razorpay_payment_link_id?:string}}) {
+export default async function EdThonPage({searchParams}: {searchParams:{event?:string;status?:string;razorpay_payment_link_id?:string}}) {
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
+  const single = searchParams.event === "2027";
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
     r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
@@ -93,7 +96,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
       coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata') as closed,
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
-    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() order by e.event_date`,[session?.userId ?? null]);
+    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
   const returned = rows.find(r => r.link_id && r.link_id === searchParams.razorpay_payment_link_id);
   let status = searchParams.status;
   if (returned && !returned.registered_at) {
@@ -110,7 +113,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
     {status && status !== "registered" && Object.hasOwn(messages,status) &&
       <p role="status" className="my-4">{messages[status as keyof typeof messages]}</p>}
     {!rows.length && <p className="mt-6">No upcoming hackathons.</p>}
-    <ul className={styles.grid}>
+    <ul className={styles.grid} style={single ? {gridTemplateColumns:"minmax(0, 36rem)",justifyContent:"center"} : undefined}>
       {rows.map(event => {
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
@@ -125,6 +128,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
           </div>}
           <div className={styles.body}>
             <h2>{event.title}</h2>
+            {event.id===eventId && <Share/>}
             {event.starts_at && <p>{timed.format(event.starts_at)} – {timed.format(event.ends_at)} IST</p>}
             {event.team_size && <strong>Teams of {event.team_size}</strong>}
             <div className={styles.meta}>
@@ -166,7 +170,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
                     </form>}
                   </div>}
                 </section> : event.closed ? <p>Registration closed.</p> :
-                !session && event.team_size ? <a className={styles.action} href="/login?redirectUrl=%2Fed-thon">Sign in to register your team</a> :
+                !session && event.team_size ? <a className={styles.action} href={single ? "/login?redirectUrl=%2Fed-thon%2F2027" : "/login?redirectUrl=%2Fed-thon"}>Sign in to register your team</a> :
                 <form action={register} className={styles.work}>
                   {event.team_size && <fieldset>
                     <legend>You’re the lead. Add your teammates.</legend>
