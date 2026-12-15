@@ -82,7 +82,7 @@ export default function PersonalizedTimetableWidget() {
         {
           id: "slot-1",
           timeOfDay: "Morning",
-          duration: "45 mins",
+          duration: "60 mins",
           title: isAdvanced ? "Dynamic Programming Memoization" : "Binary Search & Array Pointers",
           category: "Coding & DSA",
           description: "High-frequency problem solving and asymptotic optimization.",
@@ -93,7 +93,7 @@ export default function PersonalizedTimetableWidget() {
         {
           id: "slot-2",
           timeOfDay: "Evening",
-          duration: "45 mins",
+          duration: "60 mins",
           title: "Speed and probability",
           category: "Aptitude",
           description: "Time & work, permutations, and quick mental math elimination.",
@@ -120,8 +120,8 @@ export default function PersonalizedTimetableWidget() {
         {
           id: "slot-2",
           timeOfDay: "Afternoon",
-          duration: "45 mins",
-          title: "Quantitative Aptitude: Speed Distance & Work",
+          duration: "60 mins",
+          title: "Speed, distance and work",
           category: "Aptitude",
           description: "Solve 10 targeted multiple-choice speed problems with timed feedback.",
           actionLabel: "Practice Questions",
@@ -131,7 +131,7 @@ export default function PersonalizedTimetableWidget() {
         {
           id: "slot-3",
           timeOfDay: "Evening",
-          duration: "45 mins",
+          duration: "60 mins",
           title: "Practice a STAR interview answer",
           category: "Interview Drill",
           description: "Structure a 3-minute answer explaining technical trade-offs using STAR.",
@@ -147,7 +147,7 @@ export default function PersonalizedTimetableWidget() {
       {
         id: "slot-1",
         timeOfDay: "Morning",
-        duration: "75 mins",
+        duration: "90 mins",
         title: isAdvanced ? "Advanced Graph DP & Topological Sort" : "Binary Tree Depth & LCA",
         category: "Coding & DSA",
         description: "Deep algorithmic problem solving with full test case passes.",
@@ -158,7 +158,7 @@ export default function PersonalizedTimetableWidget() {
       {
         id: "slot-2",
         timeOfDay: "Afternoon",
-        duration: "60 mins",
+        duration: "90 mins",
         title: "Database normalization and indexing",
         category: "Core Concept",
         description: "B-Tree lookups, ACID guarantees, and composite key optimization.",
@@ -169,7 +169,7 @@ export default function PersonalizedTimetableWidget() {
       {
         id: "slot-3",
         timeOfDay: "Evening",
-        duration: "60 mins",
+        duration: "90 mins",
         title: "Aptitude practice",
         category: "Aptitude",
         description: "Comprehensive multi-section exam prep matching campus screening rounds.",
@@ -180,7 +180,11 @@ export default function PersonalizedTimetableWidget() {
     ];
   };
 
-  const slots = generateSlots();
+  // Different plans contain different tasks. Keep the original key for the default plan.
+  const slots = generateSlots().map(slot => ({
+    ...slot,
+    id: dailyHours === 3 ? slot.id : dailyHours + "h-" + slot.id,
+  }));
   const completedCount = slots.filter((s) => isMounted && !!completedSlots[s.id]).length;
   const progressPct = slots.length > 0 ? Math.round((completedCount / slots.length) * 100) : 0;
 

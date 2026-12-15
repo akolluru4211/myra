@@ -614,7 +614,7 @@ export default function ActiveInterviewStudioPage() {
             </div>
 
             <div className="space-y-2">
-              <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider ${
+              <span className={`px-2.5 py-0.5 rounded-md text-sm font-sans font-bold tracking-normal ${
                 isDisqualified ? "bg-red-600 text-white" : "bg-black text-white"
               }`}>
                 Lockdown Violation
@@ -627,7 +627,7 @@ export default function ActiveInterviewStudioPage() {
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-[11px] text-neutral-600 font-mono">
+            <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-sm text-neutral-600 font-sans">
               Strikes: {Math.min(violationCount, maxViolations + 1)} / {maxViolations + 1} &bull; Fullscreen Enforced
             </div>
 
@@ -736,11 +736,11 @@ export default function ActiveInterviewStudioPage() {
             {/* 3-Step Flow Stepper Header */}
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-black text-white flex items-center gap-1.5 shadow-2xs">
+                <span className="px-3 py-1 rounded-full text-sm font-sans font-bold tracking-normal bg-black text-white flex items-center gap-1.5 shadow-2xs">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Resume-First Interview Flow</span>
                 </span>
-                <span className="text-[10px] font-mono text-neutral-500 bg-neutral-50 px-2 py-0.5 rounded-md border border-neutral-200">
+                <span className="text-sm font-sans text-neutral-500 bg-neutral-50 px-2 py-0.5 rounded-md border border-neutral-200">
                   Calibrated to your experience
                 </span>
               </div>
@@ -761,7 +761,7 @@ export default function ActiveInterviewStudioPage() {
                     <span className="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-mono font-black">1</span>
                     <span>Build / Select Resume</span>
                   </div>
-                  <p className="text-[10px] text-neutral-500">Your projects &amp; verified skills</p>
+                  <p className="text-sm text-neutral-500">Your projects &amp; verified skills</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
@@ -769,7 +769,7 @@ export default function ActiveInterviewStudioPage() {
                     <span className="w-5 h-5 rounded-full bg-neutral-200 text-black flex items-center justify-center text-[11px] font-mono font-black">2</span>
                     <span>Target Role &amp; JD</span>
                   </div>
-                  <p className="text-[10px] text-neutral-500">Specific job requirements</p>
+                  <p className="text-sm text-neutral-500">Specific job requirements</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 space-y-1">
@@ -777,7 +777,7 @@ export default function ActiveInterviewStudioPage() {
                     <span className="w-5 h-5 rounded-full bg-neutral-200 text-black flex items-center justify-center text-[11px] font-mono font-black">3</span>
                     <span>Lockdown Interview</span>
                   </div>
-                  <p className="text-[10px] text-neutral-500">Video round &amp; STAR scoring</p>
+                  <p className="text-sm text-neutral-500">Video round &amp; STAR scoring</p>
                 </div>
               </div>
             </div>
@@ -786,7 +786,7 @@ export default function ActiveInterviewStudioPage() {
             {interviewMode === "text" ? (
               <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-300">
+                  <span className="text-sm font-extrabold tracking-normal text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-300">
                     Text Practice Mode Active
                   </span>
                   <h3 className="text-xs font-bold text-emerald-950 mt-1">
@@ -813,7 +813,7 @@ export default function ActiveInterviewStudioPage() {
                       <FileText className="w-3.5 h-3.5 text-black" />
                       <span>Step 1: Your Active ATS Resume (Mandatory for Voice Rounds)</span>
                     </h3>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">
+                    <p className="text-sm text-neutral-500 mt-0.5">
                       Questions are directly derived from the technical projects, languages, and metrics in your resume.
                     </p>
                   </div>
@@ -877,7 +877,7 @@ export default function ActiveInterviewStudioPage() {
                           )}
                         </div>
                         <p className="font-bold text-xs line-clamp-1">{resume.title || "Portfolio Resume"}</p>
-                        <p className="text-[10px] text-neutral-500">
+                        <p className="text-sm text-neutral-500">
                           Updated {new Date(resume.updated_at).toLocaleDateString()}
                         </p>
                       </div>
@@ -899,7 +899,7 @@ export default function ActiveInterviewStudioPage() {
                         {selectedResumeId === "custom" && <CheckCircle2 className="w-4 h-4 text-black" />}
                       </div>
                       <p className="font-bold text-xs">Paste Resume Text</p>
-                      <p className="text-[10px] text-neutral-500">Manual bullet points</p>
+                      <p className="text-sm text-neutral-500">Manual bullet points</p>
                     </div>
                   </button>
                 </div>
@@ -908,7 +908,7 @@ export default function ActiveInterviewStudioPage() {
               {/* Custom Resume Text Box if Selected */}
               {selectedResumeId === "custom" && (
                 <div className="pt-2 animate-in fade-in space-y-1.5">
-                  <label className="text-[11px] font-bold text-black">
+                  <label className="text-sm font-bold text-black">
                     Paste Your Key Projects &amp; Skills:
                   </label>
                   <textarea
@@ -933,23 +933,23 @@ export default function ActiveInterviewStudioPage() {
                   
                   {resumeSkills.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-mono text-neutral-500">Skills to test:</span>
+                      <span className="text-sm font-sans text-neutral-500">Skills to test:</span>
                       {resumeSkills.slice(0, 6).map((sk, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded-md bg-neutral-100 text-[10px] font-bold text-black border border-neutral-200">
+                        <span key={i} className="px-2 py-0.5 rounded-md bg-neutral-100 text-sm font-bold text-black border border-neutral-200">
                           {sk}
                         </span>
                       ))}
                       {resumeSkills.length > 6 && (
-                        <span className="text-[10px] font-bold text-neutral-500">+{resumeSkills.length - 6} more</span>
+                        <span className="text-sm font-bold text-neutral-500">+{resumeSkills.length - 6} more</span>
                       )}
                     </div>
                   )}
 
                   {resumeProjects.length > 0 && (
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-mono text-neutral-500">Projects for deep-dive:</span>
+                      <span className="text-sm font-sans text-neutral-500">Projects for deep-dive:</span>
                       {resumeProjects.slice(0, 3).map((pj, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded-md bg-neutral-100 text-[10px] font-bold text-black border border-neutral-200">
+                        <span key={i} className="px-2 py-0.5 rounded-md bg-neutral-100 text-sm font-bold text-black border border-neutral-200">
                           {pj.title}
                         </span>
                       ))}
@@ -967,7 +967,7 @@ export default function ActiveInterviewStudioPage() {
                   <Briefcase className="w-3.5 h-3.5 text-black" />
                   <span>Step 2: Target Job Description (JD) &amp; Role</span>
                 </h3>
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-sm text-neutral-500">
                   The AI interviewer will ask questions cross-referencing your resume against these specific JD requirements.
                 </p>
               </div>
@@ -993,7 +993,7 @@ export default function ActiveInterviewStudioPage() {
                     <Sparkles className="w-3.5 h-3.5 text-black" />
                     <span>Interview Format Mode</span>
                   </span>
-                  <span className="text-[10px] font-mono text-neutral-500">Dual-Engine Supported</span>
+                  <span className="text-sm font-sans text-neutral-500">Dual-Engine Supported</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <button
@@ -1012,7 +1012,7 @@ export default function ActiveInterviewStudioPage() {
                       </span>
                       {interviewMode === "text" && <Check className="w-3.5 h-3.5 text-white" />}
                     </div>
-                    <p className={`text-[11px] mt-1 leading-snug ${
+                    <p className={`text-sm mt-1 leading-snug ${
                       interviewMode === "text" ? "text-emerald-100" : "text-neutral-500"
                     }`}>
                       No resume, mic, or camera needed. Type written answers at your own pace.
@@ -1032,7 +1032,7 @@ export default function ActiveInterviewStudioPage() {
                       <span className="text-xs font-extrabold">AI Resume-Calibrated</span>
                       {interviewMode === "ai_resume" && <Check className="w-3.5 h-3.5 text-white" />}
                     </div>
-                    <p className={`text-[11px] mt-1 leading-snug ${
+                    <p className={`text-sm mt-1 leading-snug ${
                       interviewMode === "ai_resume" ? "text-neutral-300" : "text-neutral-500"
                     }`}>
                       Synthesized deep questions tailored to your specific projects and target JD.
@@ -1052,7 +1052,7 @@ export default function ActiveInterviewStudioPage() {
                       <span className="text-xs font-extrabold">1,000 Questions Bank</span>
                       {interviewMode === "question_bank" && <Check className="w-3.5 h-3.5 text-white" />}
                     </div>
-                    <p className={`text-[11px] mt-1 leading-snug ${
+                    <p className={`text-sm mt-1 leading-snug ${
                       interviewMode === "question_bank" ? "text-neutral-300" : "text-neutral-500"
                     }`}>
                       Authentic industry interview questions across 46 sectors with STAR benchmarks.
@@ -1068,7 +1068,7 @@ export default function ActiveInterviewStudioPage() {
                     <Cpu className="w-3.5 h-3.5 text-black" />
                     <span>Industry Sector ({allAvailableSectors.length} Sectors Available)</span>
                   </label>
-                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                  <span className="text-sm font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                     Active: {selectedSector}
                   </span>
                 </div>
@@ -1111,7 +1111,7 @@ export default function ActiveInterviewStudioPage() {
                   <label className="block text-xs font-bold text-black uppercase tracking-wider">
                     Target Job Description (JD)
                   </label>
-                  <span className="text-[10px] font-mono text-neutral-500">Pasted or calibrated</span>
+                  <span className="text-sm font-sans text-neutral-500">Pasted or calibrated</span>
                 </div>
                 <textarea
                   rows={4}
@@ -1153,7 +1153,7 @@ export default function ActiveInterviewStudioPage() {
                     <span className="px-3 py-1 rounded-full text-xs font-black font-mono uppercase bg-emerald-600 text-white">
                       Question {currentQuestionIdx + 1} of {questions.length}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                       Text Practice &bull; {selectedSector}
                     </span>
                   </div>
@@ -1196,9 +1196,9 @@ export default function ActiveInterviewStudioPage() {
 
                 {currentQ.keyPoints && currentQ.keyPoints.length > 0 && (
                   <div className="pt-2 border-t border-neutral-200/60 flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Evaluated on:</span>
+                    <span className="text-sm font-bold text-neutral-500 tracking-normal">Evaluated on:</span>
                     {currentQ.keyPoints.map((kp: string, idx: number) => (
-                      <span key={idx} className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700">
+                      <span key={idx} className="text-sm font-medium px-2 py-0.5 rounded-md bg-white border border-neutral-200 text-neutral-700">
                         {kp}
                       </span>
                     ))}
@@ -1213,7 +1213,7 @@ export default function ActiveInterviewStudioPage() {
                     <span>Your Written Answer</span>
                     <span className="text-neutral-400 font-normal lowercase">(required)</span>
                   </label>
-                  <span className="text-[11px] font-mono text-neutral-500">
+                  <span className="text-sm font-sans text-neutral-500">
                     {activeTextDraft.trim().split(/\s+/).filter(Boolean).length} words
                   </span>
                 </div>
@@ -1276,15 +1276,15 @@ export default function ActiveInterviewStudioPage() {
               <div className="p-4 border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-black text-white">
+                    <span className="px-3 py-1 rounded-full text-sm font-sans font-bold uppercase bg-black text-white">
                       Question {currentQuestionIdx + 1} of {questions.length}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-neutral-100 text-black border border-neutral-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-neutral-100 text-black border border-neutral-200">
                       Calibrated from your resume &amp; {targetRole || categoryName} JD
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-500">
+                <div className="flex items-center gap-2 text-sm font-sans text-neutral-500">
                   <span>Lockdown:</span>
                   <span className="font-bold text-black bg-neutral-100 px-2 py-0.5 rounded-md border border-neutral-200">
                     {violationCount}/{maxViolations} Strikes
@@ -1345,7 +1345,7 @@ export default function ActiveInterviewStudioPage() {
                   style={{ width: `${((isScoring ? scoringStageIndex + 1 : generatingStageIndex + 1) / 4) * 100}%` }}
                 />
               </div>
-              <p className="text-[11px] text-neutral-400 font-mono">
+              <p className="text-sm text-neutral-400 font-sans">
                 Matching Resume Experience ↔ Target JD Competencies
               </p>
             </div>

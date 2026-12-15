@@ -570,7 +570,7 @@ export default function EdBuildWorkspacePage() {
             </Link>
 
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider font-mono border ${
+              <span className={`text-sm font-bold px-2.5 py-1 rounded-full tracking-normal font-sans border ${
                 group?.status === "APPROVED"
                   ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
                   : group?.status === "PENDING_REVIEW"
@@ -664,7 +664,7 @@ export default function EdBuildWorkspacePage() {
               <span>&bull;</span>
               <span>Team Size: {members.length} / {group?.team_size}</span>
               {members.length >= (group?.team_size || 0) && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                <span className="px-2 py-0.5 rounded text-sm font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
                   Room Full
                 </span>
               )}
@@ -695,7 +695,7 @@ export default function EdBuildWorkspacePage() {
             {/* Live Teammate Presence Avatars */}
             <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-slate-400">Live Presence:</span>
+                <span className="text-sm font-bold text-slate-400">Live Presence:</span>
                 <div className="flex items-center -space-x-1.5">
                   {members.map((m) => (
                     <div
@@ -718,7 +718,7 @@ export default function EdBuildWorkspacePage() {
                     </div>
                   ))}
                 </div>
-                <span className="text-[11px] font-mono text-emerald-400 font-semibold flex items-center gap-1 ml-1">
+                <span className="text-sm font-sans text-emerald-400 font-semibold flex items-center gap-1 ml-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {members.length} Squad Active
                 </span>
@@ -756,7 +756,7 @@ export default function EdBuildWorkspacePage() {
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Discussion &amp; Media</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  <span className={`text-sm px-1.5 py-0.2 rounded-full font-sans ${
                     activeTab === "chat" ? "bg-slate-200 text-slate-950" : "bg-white/10 text-slate-300"
                   }`}>
                     {messages.length}
@@ -771,7 +771,7 @@ export default function EdBuildWorkspacePage() {
                 >
                   <LayoutList className="w-3.5 h-3.5" />
                   <span>Sprint Kanban Board</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                  <span className={`text-sm px-1.5 py-0.2 rounded-full font-sans ${
                     activeTab === "kanban" ? "bg-slate-200 text-slate-950" : "bg-white/10 text-slate-300"
                   }`}>
                     {tasks.length}
@@ -797,9 +797,9 @@ export default function EdBuildWorkspacePage() {
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       <span className="text-xs font-bold text-white font-display">Team Chat &amp; Media Channel</span>
-                      <span className="text-[11px] text-slate-400">({messages.length} messages)</span>
+                      <span className="text-sm text-slate-400">({messages.length} messages)</span>
                     </div>
-                    <span className="text-[11px] text-slate-400">Share text, photos &amp; video demos</span>
+                    <span className="text-sm text-slate-400">Share text, photos &amp; video demos</span>
                   </div>
 
                   {/* Chat Messages Stream */}
@@ -808,7 +808,7 @@ export default function EdBuildWorkspacePage() {
                       <div className="h-full flex flex-col items-center justify-center text-center text-xs text-slate-400 space-y-2">
                         <Users className="w-8 h-8 text-slate-600" />
                         <p className="text-white font-semibold">No messages yet in this team workspace.</p>
-                        <p className="text-[11px] text-slate-400">Say hi to your teammates to start collaborating!</p>
+                        <p className="text-sm text-slate-400">Say hi to your teammates to start collaborating!</p>
                       </div>
                     ) : (
                       messages.map((msg) => {
@@ -817,7 +817,7 @@ export default function EdBuildWorkspacePage() {
 
                         if (isSystem) {
                           return (
-                            <div key={msg.id} className="p-2.5 rounded-lg bg-[#0F1422] border border-white/10 text-center text-[11px] text-slate-400 font-medium leading-relaxed">
+                            <div key={msg.id} className="p-2.5 rounded-lg bg-[#0F1422] border border-white/10 text-center text-sm text-slate-400 font-medium leading-relaxed">
                               {msg.content}
                             </div>
                           );
@@ -843,7 +843,7 @@ export default function EdBuildWorkspacePage() {
 
                             {/* Message Bubble */}
                             <div className={`max-w-[80%] space-y-1 ${isMe ? "items-end" : "items-start"}`}>
-                              <div className={`flex items-center gap-1.5 text-[10px] text-slate-400 ${isMe ? "justify-end" : "justify-start"}`}>
+                              <div className={`flex items-center gap-1.5 text-sm text-slate-400 ${isMe ? "justify-end" : "justify-start"}`}>
                                 <span className="font-semibold text-white">{msg.sender_name}</span>
                                 <span>&bull;</span>
                                 <span>{new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -919,7 +919,7 @@ export default function EdBuildWorkspacePage() {
                           <Upload className="w-3.5 h-3.5 text-cyan-400" />
                           <span>{showMediaInput === "image" ? "Upload Photo" : "Upload Video"}</span>
                         </button>
-                        <span className="text-[11px] text-slate-400">or paste URL:</span>
+                        <span className="text-sm text-slate-400">or paste URL:</span>
                       </div>
 
                       <input
@@ -936,7 +936,7 @@ export default function EdBuildWorkspacePage() {
                           {mediaUrlInput.startsWith("data:image") ? (
                             <img src={mediaUrlInput} alt="" className="w-7 h-7 rounded object-cover border border-white/10" />
                           ) : (
-                            <span className="text-[10px] text-emerald-400 font-semibold">Ready to send</span>
+                            <span className="text-sm text-emerald-400 font-semibold">Ready to send</span>
                           )}
                           <button
                             type="button"
@@ -1051,14 +1051,14 @@ export default function EdBuildWorkspacePage() {
                         <span className="text-xs font-bold text-white">
                           {colTitles[colStatus]}
                         </span>
-                        <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${colBadges[colStatus]}`}>
+                        <span className={`text-sm font-sans font-bold px-2 py-0.5 rounded-full ${colBadges[colStatus]}`}>
                           {colTasks.length}
                         </span>
                       </div>
 
                       <div className="space-y-2.5 flex-1">
                         {colTasks.length === 0 ? (
-                          <div className="h-28 flex items-center justify-center text-center text-[11px] text-slate-500 border border-dashed border-white/10 rounded-xl">
+                          <div className="h-28 flex items-center justify-center text-center text-sm text-slate-500 border border-dashed border-white/10 rounded-xl">
                             No tasks
                           </div>
                         ) : (
@@ -1068,7 +1068,7 @@ export default function EdBuildWorkspacePage() {
                               className="bg-[#0C101A] border border-white/10 rounded-xl p-3.5 shadow-sm space-y-2 hover:border-white/25 transition-all"
                             >
                               <div className="flex items-start justify-between gap-1">
-                                <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-black ${
+                                <span className={`px-2 py-0.5 rounded text-sm font-sans font-black ${
                                   task.priority === "P0"
                                     ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
                                     : task.priority === "P1"
@@ -1077,7 +1077,7 @@ export default function EdBuildWorkspacePage() {
                                 }`}>
                                   {task.priority}
                                 </span>
-                                <span className="text-[10px] font-medium text-slate-400 truncate max-w-[100px]">
+                                <span className="text-sm font-medium text-slate-400 truncate max-w-[100px]">
                                   {task.assigneeName}
                                 </span>
                               </div>
@@ -1087,18 +1087,18 @@ export default function EdBuildWorkspacePage() {
                               </h4>
 
                               {task.description && (
-                                <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
+                                <p className="text-sm text-slate-400 leading-relaxed line-clamp-2">
                                   {task.description}
                                 </p>
                               )}
 
                               <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                                <span className="text-[10px] text-slate-500 font-mono">
+                                <span className="text-sm text-slate-500 font-sans">
                                   #{task.id.slice(-4)}
                                 </span>
                                 <button
                                   onClick={() => handleAdvanceTask(task.id)}
-                                  className="text-[10px] font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-0.5 cursor-pointer"
+                                  className="text-sm font-bold text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-0.5 cursor-pointer"
                                   title="Advance task to next milestone"
                                 >
                                   <span>Advance</span>
@@ -1139,7 +1139,7 @@ export default function EdBuildWorkspacePage() {
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#0C101A] text-cyan-300 border border-white/10">
+                          <span className="px-2 py-0.5 rounded text-sm font-sans font-bold bg-[#0C101A] text-cyan-300 border border-white/10">
                             {repo.tag}
                           </span>
                           <a
@@ -1165,7 +1165,7 @@ export default function EdBuildWorkspacePage() {
                           {repo.stack.map((stk, sIdx) => (
                             <span
                               key={sIdx}
-                              className="px-2 py-0.5 rounded text-[10px] bg-[#0C101A] border border-white/10 text-slate-300 font-mono"
+                              className="px-2 py-0.5 rounded text-sm bg-[#0C101A] border border-white/10 text-slate-300 font-sans"
                             >
                               {stk}
                             </span>
@@ -1178,7 +1178,7 @@ export default function EdBuildWorkspacePage() {
                           onClick={() => handleCopyRepo(repo.cloneCmd, idx)}
                           className="w-full py-2 px-3 rounded-xl bg-[#0C101A] hover:bg-white/10 text-white text-xs font-mono font-bold border border-white/10 transition-all flex items-center justify-between cursor-pointer"
                         >
-                          <span className="truncate mr-2 text-[11px]">{repo.cloneCmd}</span>
+                          <span className="truncate mr-2 text-sm">{repo.cloneCmd}</span>
                           {isCopied ? (
                             <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           ) : (
@@ -1227,7 +1227,7 @@ export default function EdBuildWorkspacePage() {
                           <span className="text-xs font-bold text-white block truncate">
                             {member.name}
                           </span>
-                          <span className="text-[10px] text-slate-400 block truncate">
+                          <span className="text-sm text-slate-400 block truncate">
                             {member.role === "LEADER" ? "Team Leader" : "Contributor"}
                           </span>
                         </div>
@@ -1236,7 +1236,7 @@ export default function EdBuildWorkspacePage() {
                       <Link
                         href={`/u/${member.user_id}/portfolio`}
                         title="View Public Portfolio"
-                        className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 hover:underline shrink-0 inline-flex items-center gap-1"
+                        className="text-sm font-semibold text-cyan-400 hover:text-cyan-300 hover:underline shrink-0 inline-flex items-center gap-1"
                       >
                         <span>Portfolio</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1253,7 +1253,7 @@ export default function EdBuildWorkspacePage() {
                     <FileCode className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Project Completion &amp; Review</span>
                   </h3>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  <span className={`text-sm font-bold px-2 py-0.5 rounded-full ${
                     group?.status === "APPROVED" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-white/10 text-slate-300 border border-white/10"
                   }`}>
                     {group?.status}
@@ -1266,7 +1266,7 @@ export default function EdBuildWorkspacePage() {
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>Project Approved &amp; Certified!</span>
                     </p>
-                    <p className="text-[11px] text-emerald-300/90 leading-relaxed font-normal">
+                    <p className="text-sm text-emerald-300/90 leading-relaxed font-normal">
                       The EdWorld Co. evaluation team accepted your project. Verified certificates have been issued.
                     </p>
                     {myCertificate && (
@@ -1285,7 +1285,7 @@ export default function EdBuildWorkspacePage() {
                       <Clock className="w-4 h-4 text-amber-400" />
                       <span>Pending Evaluation Review</span>
                     </p>
-                    <p className="text-[11px] text-amber-300/90 leading-relaxed font-normal">
+                    <p className="text-sm text-amber-300/90 leading-relaxed font-normal">
                       Your project link was submitted to the review board. You will receive an email notification when certificates are issued.
                     </p>
                     {group.submission_repo_url && (
@@ -1293,7 +1293,7 @@ export default function EdBuildWorkspacePage() {
                         href={group.submission_repo_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[11px] font-mono text-cyan-300 hover:underline block truncate mt-1"
+                        className="text-sm font-sans text-cyan-300 hover:underline block truncate mt-1"
                       >
                         Repo: {group.submission_repo_url}
                       </a>
@@ -1303,7 +1303,7 @@ export default function EdBuildWorkspacePage() {
                         href={group.submission_live_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[11px] font-mono text-emerald-300 hover:underline block truncate"
+                        className="text-sm font-sans text-emerald-300 hover:underline block truncate"
                       >
                         Demo: {group.submission_live_url}
                       </a>
@@ -1325,14 +1325,14 @@ export default function EdBuildWorkspacePage() {
                       </div>
                     )}
                     {submitError && (
-                      <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[11px] text-rose-200 flex items-start gap-2">
+                      <div className="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-sm text-rose-200 flex items-start gap-2">
                         <AlertCircle className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
                         <span>{submitError}</span>
                       </div>
                     )}
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-white">Repository or Artifact URL *</label>
+                      <label className="text-sm font-semibold text-white">Repository or Artifact URL *</label>
                       <input
                         type="url"
                         required
@@ -1344,7 +1344,7 @@ export default function EdBuildWorkspacePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-white">Live Demo / Video URL</label>
+                      <label className="text-sm font-semibold text-white">Live Demo / Video URL</label>
                       <input
                         type="url"
                         placeholder="https://... or YouTube/Loom link"
@@ -1355,7 +1355,7 @@ export default function EdBuildWorkspacePage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-white">Completion Summary</label>
+                      <label className="text-sm font-semibold text-white">Completion Summary</label>
                       <textarea
                         rows={2}
                         placeholder="Key features built and tested..."
@@ -1388,7 +1388,7 @@ export default function EdBuildWorkspacePage() {
                     <span>Milestones &amp; Definition of Done</span>
                   </h3>
                   {group?.cohort_deadline && (
-                    <span className="text-[10px] font-mono text-amber-300">
+                    <span className="text-sm font-sans text-amber-300">
                       Due {new Date(group.cohort_deadline).toLocaleDateString()}
                     </span>
                   )}
@@ -1398,7 +1398,7 @@ export default function EdBuildWorkspacePage() {
                 {group?.cohort_deadline &&
                   new Date(group.cohort_deadline).getTime() < Date.now() &&
                   !(group.milestones || []).some((m) => m.completed) && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 space-y-1">
+                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 space-y-1">
                       <p className="font-bold">Milestone behind schedule</p>
                       <p className="text-amber-300/90">
                         Check off your first completed milestone below to update your cohort status and keep building.
@@ -1436,7 +1436,7 @@ export default function EdBuildWorkspacePage() {
                       <div className="min-w-0">
                         <span className="text-xs font-semibold block">{ms.title}</span>
                         {ms.description && (
-                          <span className="text-[10px] text-slate-400 block mt-0.5">{ms.description}</span>
+                          <span className="text-sm text-slate-400 block mt-0.5">{ms.description}</span>
                         )}
                       </div>
                     </button>
@@ -1445,12 +1445,12 @@ export default function EdBuildWorkspacePage() {
 
                 {Array.isArray(group?.definition_of_done) && group.definition_of_done.length > 0 && (
                   <div className="pt-2 border-t border-white/10 space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-sm font-bold tracking-normal text-slate-400 block">
                       Definition of Done
                     </span>
                     <ul className="space-y-1">
                       {group.definition_of_done.map((item, idx) => (
-                        <li key={idx} className="text-[11px] text-slate-300 flex items-start gap-1.5">
+                        <li key={idx} className="text-sm text-slate-300 flex items-start gap-1.5">
                           <span className="text-cyan-400">&bull;</span>
                           <span>{item}</span>
                         </li>
@@ -1468,7 +1468,7 @@ export default function EdBuildWorkspacePage() {
                       <User className="w-3.5 h-3.5 text-cyan-400" />
                       <span>My Personal Contribution</span>
                     </h3>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
+                    <span className="text-sm font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
                       Self-reported
                     </span>
                   </div>
@@ -1496,7 +1496,7 @@ export default function EdBuildWorkspacePage() {
                       {savingContribution ? "Saving..." : "Save My Contribution"}
                     </button>
                     {contributionSavedMsg && (
-                      <p className="text-[11px] text-emerald-300">{contributionSavedMsg}</p>
+                      <p className="text-sm text-emerald-300">{contributionSavedMsg}</p>
                     )}
                   </form>
 
@@ -1517,11 +1517,11 @@ export default function EdBuildWorkspacePage() {
                   )}
                   {(group?.reviewer_feedback || group?.review_checks) && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 block">
+                      <span className="text-sm font-bold tracking-normal text-emerald-300 block">
                         Reviewer Evaluation
                       </span>
                       {group.review_checks && (
-                        <div className="flex flex-wrap gap-1.5 text-[10px]">
+                        <div className="flex flex-wrap gap-1.5 text-sm">
                           <span className={`px-2 py-0.5 rounded-full ${group.review_checks.demo_works ? "bg-emerald-500/20 text-emerald-200" : "bg-white/10 text-slate-300"}`}>
                             Demo works: {group.review_checks.demo_works ? "Yes" : "No"}
                           </span>
@@ -1534,7 +1534,7 @@ export default function EdBuildWorkspacePage() {
                         </div>
                       )}
                       {group.reviewer_feedback && (
-                        <p className="text-[11px] text-emerald-100 leading-relaxed">{group.reviewer_feedback}</p>
+                        <p className="text-sm text-emerald-100 leading-relaxed">{group.reviewer_feedback}</p>
                       )}
                     </div>
                   )}
@@ -1555,13 +1555,13 @@ export default function EdBuildWorkspacePage() {
                     </button>
 
                     {evidenceMsg && (
-                      <p className="text-[11px] text-emerald-300 leading-relaxed">{evidenceMsg}</p>
+                      <p className="text-sm text-emerald-300 leading-relaxed">{evidenceMsg}</p>
                     )}
 
                     <div className="flex items-center gap-2 pt-1">
                       <Link
                         href="/career/evidence"
-                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200"
+                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-sm font-semibold text-slate-200"
                       >
                         Preview &amp; Publish Evidence
                       </Link>

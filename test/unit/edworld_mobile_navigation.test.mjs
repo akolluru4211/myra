@@ -41,10 +41,10 @@ describe("Edworld Mobile Navigation Unit & Regression Suite", () => {
   test("4. Navigation drawer includes required destinations, focus trap, and background scroll lock", () => {
     const navbarContent = fs.readFileSync(navbarPath, "utf8");
     assert.ok(navbarContent.includes('href: "/career"'), "Drawer must include Career");
-    assert.ok(navbarContent.includes('href="/messages"'), "Drawer must include Messages");
-    assert.ok(navbarContent.includes('href="/student-record"'), "Drawer must include Student Record");
-    assert.ok(navbarContent.includes('href="/profile"'), "Drawer must include Profile & Settings");
-    assert.ok(navbarContent.includes('href="/admin"'), "Drawer must conditionally include Admin for privileged users");
+    assert.ok(navbarContent.includes('href: "/messages"'), "Drawer must include Messages");
+    assert.ok(navbarContent.includes('href: "/student-record"'), "Drawer must include Student Record");
+    assert.ok(navbarContent.includes('href: "/profile"'), "Drawer must include Profile & Settings");
+    assert.ok(navbarContent.includes('href: "/admin"'), "Drawer must conditionally include Admin for privileged users");
     assert.ok(navbarContent.includes('href="/privacy"'), "Drawer must include Privacy");
     assert.ok(navbarContent.includes('href="/terms"'), "Drawer must include Terms");
     assert.ok(navbarContent.includes('href="/about"'), "Drawer must include About");

@@ -538,7 +538,7 @@ export default function EdMailWebmailPage() {
               </div>
               <div>
                 <span className="font-extrabold text-slate-900 tracking-tight font-display">EdMail</span>
-                <span className="hidden xl:inline ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-black border border-neutral-300">
+                <span className="hidden xl:inline ml-1.5 text-sm font-bold px-1.5 py-0.5 rounded-full bg-neutral-100 text-black border border-neutral-300">
                   @edworld.co.in
                 </span>
               </div>
@@ -596,7 +596,7 @@ export default function EdMailWebmailPage() {
                 </div>
                 <div className="text-right hidden sm:block">
                   <div className="text-xs font-bold text-slate-800">{mailbox.address}</div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-sm text-slate-400">
                     {(mailbox.storageUsedBytes / (1024 * 1024)).toFixed(1)} MB / 512 MB
                   </div>
                 </div>
@@ -669,7 +669,7 @@ export default function EdMailWebmailPage() {
                       </div>
                     )}
                     {activationError.action === "change_username" && (
-                      <div className="pt-1 text-[11px] text-rose-600 font-semibold">
+                      <div className="pt-1 text-sm text-rose-600 font-semibold">
                         Please modify your handle above to continue.
                       </div>
                     )}
@@ -814,7 +814,7 @@ export default function EdMailWebmailPage() {
                             <span>{folder.label}</span>
                           </div>
                           {folder.count && folder.count > 0 ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2563EB] text-white">
+                            <span className="px-2 py-0.5 rounded-full text-sm font-extrabold bg-[#2563EB] text-white">
                               {folder.count}
                             </span>
                           ) : null}
@@ -825,7 +825,7 @@ export default function EdMailWebmailPage() {
                 ) : (
                   /* Student Record Sidebar Tabs */
                   <div className="space-y-1">
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 mb-2">
+                    <div className="text-sm font-bold text-slate-400 tracking-normal px-3 mb-2">
                       Record Sections
                     </div>
                     {[
@@ -860,7 +860,7 @@ export default function EdMailWebmailPage() {
               {/* Storage & Privacy Controls Footer */}
               <div className="space-y-2">
                 <div className="p-3 bg-slate-50 rounded-2xl border border-blue-200 space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <div className="flex items-center justify-between text-sm font-semibold text-slate-600">
                     <span>Storage Used</span>
                     <span>512 MB</span>
                   </div>
@@ -901,7 +901,7 @@ export default function EdMailWebmailPage() {
                         showToast("error", "Export request failed");
                       }
                     }}
-                    className="text-[11px] font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+                    className="text-sm font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
                     title="Export your messages, marks, and certificates"
                   >
                     <Download className="w-3 h-3 text-slate-400" />
@@ -925,7 +925,7 @@ export default function EdMailWebmailPage() {
                         showToast("error", "Failed to close mailbox");
                       }
                     }}
-                    className="text-[11px] font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
+                    className="text-sm font-bold text-rose-500 hover:text-rose-700 flex items-center gap-1 cursor-pointer"
                     title="Close your mailbox and initiate 30-day retention countdown"
                   >
                     <Trash2 className="w-3 h-3 text-rose-400" />
@@ -1018,7 +1018,7 @@ export default function EdMailWebmailPage() {
                                   </span>
                                 </div>
                                 <div className="text-sm text-slate-800 truncate">{msg.subject || "(No Subject)"}</div>
-                                <div className="text-[11px] text-slate-500 truncate font-normal">
+                                <div className="text-sm text-slate-500 truncate font-normal">
                                   {msg.snippet || "No preview"}
                                 </div>
                               </div>
@@ -1044,7 +1044,7 @@ export default function EdMailWebmailPage() {
 
                           {/* Quick Save to Record Actions */}
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
+                            <span className="text-sm font-bold text-slate-400 tracking-normal mr-1">
                               Save To Record:
                             </span>
 
@@ -1124,7 +1124,7 @@ export default function EdMailWebmailPage() {
                                 <div className="text-xs font-bold text-slate-900">
                                   {selectedMessage.from_name || selectedMessage.from_address}
                                 </div>
-                                <div className="text-[11px] text-slate-400">
+                                <div className="text-sm text-slate-400">
                                   From: {selectedMessage.from_address} &bull; To: {selectedMessage.to_addresses?.join(", ")}
                                 </div>
                               </div>
@@ -1178,7 +1178,7 @@ export default function EdMailWebmailPage() {
                                         {att.filename}
                                       </button>
                                     ) : <div className="text-xs font-bold text-slate-800 truncate">{att.filename}</div>}
-                                    <div className="text-[10px] text-slate-400">{(att.byte_size / 1024).toFixed(1)} KB</div>
+                                    <div className="text-sm text-slate-400">{(att.byte_size / 1024).toFixed(1)} KB</div>
                                   </div>
                                   <div className="flex items-center gap-1.5 shrink-0">
                                     <button
@@ -1197,7 +1197,7 @@ export default function EdMailWebmailPage() {
                                         });
                                         showToast("success", "Saved to Study Files!");
                                       }}
-                                      className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold"
+                                      className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold"
                                     >
                                       Study File
                                     </button>
@@ -1286,7 +1286,7 @@ export default function EdMailWebmailPage() {
                         <div className="p-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-300 space-y-2">
                           <Calendar className="w-8 h-8 text-slate-300 mx-auto" />
                           <div className="text-xs font-bold text-slate-700">No events scheduled</div>
-                          <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                          <p className="text-sm text-slate-500 max-w-sm mx-auto">
                             Tap &quot;Add to Calendar&quot; from workshop invites or deadlines in your emails.
                           </p>
                         </div>
@@ -1300,7 +1300,7 @@ export default function EdMailWebmailPage() {
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
                                   <span className="font-bold text-sm text-slate-900">{ev.title}</span>
-                                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 uppercase">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 uppercase">
                                     {ev.event_type}
                                   </span>
                                 </div>
@@ -1367,7 +1367,7 @@ export default function EdMailWebmailPage() {
                         <div className="p-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-300 space-y-2">
                           <BookOpen className="w-8 h-8 text-slate-300 mx-auto" />
                           <div className="text-xs font-bold text-slate-700">No study files saved yet</div>
-                          <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                          <p className="text-sm text-slate-500 max-w-sm mx-auto">
                             Save lecture notes, assignments, or PDF attachments from your incoming emails.
                           </p>
                         </div>
@@ -1384,17 +1384,17 @@ export default function EdMailWebmailPage() {
                                   <FileText className="w-4 h-4" />
                                 </div>
                                 <div className="text-xs font-bold text-slate-900 truncate">{doc.title}</div>
-                                <div className="text-[10px] text-slate-400">
+                                <div className="text-sm text-slate-400">
                                   {(doc.byte_size / 1024).toFixed(1)} KB &bull; {doc.category}
                                 </div>
                                 <div className="pt-2 border-t border-blue-100 flex items-center justify-between text-xs">
-                                  <span className="text-[10px] text-slate-400">{new Date(doc.created_at).toLocaleDateString()}</span>
+                                  <span className="text-sm text-slate-400">{new Date(doc.created_at).toLocaleDateString()}</span>
                                   <button
                                     onClick={async () => {
                                       await fetch(`/api/edmail/documents?id=${doc.id}`, { method: "DELETE" });
                                       setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
                                     }}
-                                    className="text-rose-600 text-[11px] font-semibold hover:text-rose-800"
+                                    className="text-rose-600 text-sm font-semibold hover:text-rose-800"
                                   >
                                     Delete
                                   </button>
@@ -1429,7 +1429,7 @@ export default function EdMailWebmailPage() {
                         <div className="p-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-300 space-y-2">
                           <Award className="w-8 h-8 text-slate-300 mx-auto" />
                           <div className="text-xs font-bold text-slate-700">No certificates stored</div>
-                          <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                          <p className="text-sm text-slate-500 max-w-sm mx-auto">
                             Save certificates of completion from emails or add issuer verification links.
                           </p>
                         </div>
@@ -1447,7 +1447,7 @@ export default function EdMailWebmailPage() {
                                     <Award className="w-4 h-4" />
                                   </div>
                                   <span
-                                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                                    className={`text-sm font-bold px-2 py-0.5 rounded-full ${
                                       doc.is_verified
                                         ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
                                         : "bg-slate-100 text-slate-600"
@@ -1458,18 +1458,18 @@ export default function EdMailWebmailPage() {
                                 </div>
                                 <div>
                                   <div className="text-xs font-bold text-slate-900 truncate">{doc.title}</div>
-                                  <div className="text-[11px] text-slate-500 truncate">
+                                  <div className="text-sm text-slate-500 truncate">
                                     Issuer: {doc.verification_issuer || "Self Added"}
                                   </div>
                                 </div>
                                 <div className="pt-2 border-t border-blue-100 flex items-center justify-between text-xs">
-                                  <span className="text-[10px] text-slate-400">{new Date(doc.created_at).toLocaleDateString()}</span>
+                                  <span className="text-sm text-slate-400">{new Date(doc.created_at).toLocaleDateString()}</span>
                                   <button
                                     onClick={async () => {
                                       await fetch(`/api/edmail/documents?id=${doc.id}`, { method: "DELETE" });
                                       setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
                                     }}
-                                    className="text-rose-600 text-[11px] font-semibold hover:text-rose-800"
+                                    className="text-rose-600 text-sm font-semibold hover:text-rose-800"
                                   >
                                     Delete
                                   </button>
@@ -1647,7 +1647,7 @@ export default function EdMailWebmailPage() {
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-blue-200 text-[11px] text-slate-500">
+                <div className="p-3 rounded-xl bg-slate-50 border border-blue-200 text-sm text-slate-500">
                   Saved certificates are marked as <strong>Personal Copy</strong> until verified through Edworld or an approved verification authority.
                 </div>
 
@@ -1783,7 +1783,7 @@ export default function EdMailWebmailPage() {
                 </label>
 
                 <div className="pt-2 flex items-center justify-between border-t border-blue-100">
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-sm text-slate-400">
                     Sending from: <strong>{mailbox?.address}</strong>
                   </div>
                   <div className="flex items-center gap-2">

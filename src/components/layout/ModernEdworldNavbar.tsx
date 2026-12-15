@@ -153,13 +153,14 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 // Navigation catalog for the right-side slide-over drawer
   const learningItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, desc: "Overview, streaks & progress" },
-    { href: "/learn", label: "Interactive Courses", icon: BookOpen, desc: "CS tracks & verified certs" },
-    { href: "/dsa", label: "Practice & DSA Arena", icon: Code2, desc: "1,000+ algorithmic challenges" },
+    { href: "/learn", label: "EdLearn courses", icon: BookOpen, desc: "CS tracks & verified certs" },
+    { href: "/dsa", label: "DSA practice", icon: Code2, desc: "1,000+ algorithmic challenges" },
     { href: "/daily", label: "Daily Challenge", icon: Zap, desc: "Practice with a new challenge" },
     { href: "/projects", label: "Project Studio", icon: Layers, desc: "Engineering problem briefs" },
   ];
 
   const careerItems = [
+    { href: "/career/evidence", label: "Career evidence", icon: FileCheck, desc: "project portfolio contributions" },
     { href: "/profile/applied", label: "My applications", icon: FileCheck, desc: "Track applications and registrations" },
     { href: "/career", label: "Career workspace", icon: Compass, desc: "Career planning and preparation" },
     { href: "/career/roadmap", label: "Career roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
@@ -172,6 +173,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   ];
 
   const communityItems = [
+    { href: "/messages", label: "Messages", icon: MessageSquare, desc: "chats mentor inbox" },
+    { href: "/ambassador", label: "Campus ambassador", icon: Award, desc: "college program" },
     { href: "/edmail", label: "EdMail", icon: FileCheck, desc: "Inbox and sent mail" },
     { href: "/events", label: "Events", icon: Trophy, desc: "Upcoming events" },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy, desc: "See student rankings" },
@@ -180,10 +183,26 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     { href: "/network", label: "Network", icon: Users, desc: "Connect with peers & mentors" },
   ];
 
-  const search = toolQuery.trim().toLowerCase();
+  const accountItems = [
+    { href: "/profile", label: "Profile & settings", icon: UserIcon, desc: "education preferences account" },
+    { href: "/student-record", label: "Student record", icon: FileCheck, desc: "marks certificates academic files" },
+    ...(user && ((profile as any)?.is_admin || (profile as any)?.role === "ADMIN" || (profile as any)?.role === "SUPER_ADMIN" || (profile as any)?.role === "FOUNDER" || (user as any)?.role === "ADMIN") ? [{ href: "/admin", label: "Admin Review Queue", icon: ShieldCheck, desc: "Staff operations audit" }] : []),
+  ];
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const search = normalize(toolQuery.trim());
   const matchesTool = (item: (typeof learningItems)[number]) =>
-    `${item.label} ${item.desc} ${item.href}`.toLowerCase().includes(search);
-  const hasToolMatches = [...learningItems, ...careerItems, ...communityItems].some(matchesTool);
+    normalize([item.label, item.desc, item.href].join(" ")).includes(search);
+  const groups = [
+    { title: "Learning", items: learningItems },
+    { title: "Career", items: careerItems },
+    { title: "Community", items: communityItems },
+    { title: "Account", items: accountItems },
+  ].map(group => ({ ...group, items: group.items.filter(matchesTool) })).filter(group => group.items.length);
+  const hasToolMatches = groups.length > 0;
+
+  useEffect(() => {
+    if (!isRightDrawerOpen) setToolQuery("");
+  }, [isRightDrawerOpen]);
 
   return (
     <>
@@ -347,246 +366,30 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               type="search"
               value={toolQuery}
               onChange={(event) => setToolQuery(event.target.value)}
-              placeholder="Search courses, interviews, jobs…"
+              placeholder="Search tools"
               className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent text-base text-slate-950 focus:outline-none sm:text-sm"
             />
           </div>
           {search && !hasToolMatches && <p role="status" className="mt-2 text-sm text-slate-600">No tools match that search.</p>}
         </div>
 
-        {/* User Card inside Drawer */}
-        {user ? (
-          <div className="px-5 py-3.5 bg-slate-50 border-b border-neutral-200/80 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1d4ed8] text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-              {initials || "U"}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-slate-900 truncate">{studentName}</p>
-              <p className="text-xs text-slate-500 truncate">{user.email}</p>
-            </div>
-            <div className="w-2.5 h-2.5 rounded-full bg-status-mint animate-pulse shrink-0" title="Online" />
-          </div>
-        ) : (
-          <div className="px-5 py-3.5 bg-slate-50 border-b border-neutral-200/80 flex items-center justify-between">
-            <div>
-              <p className="text-xs font-bold text-slate-900">New to EdWorld?</p>
-              <p className="text-[11px] text-slate-500">Unlock courses, DSA &amp; mock interviews</p>
-            </div>
-            <Link
-              href="/signup"
-              onClick={() => setIsRightDrawerOpen(false)}
-              className="px-3 py-1.5 rounded-xl bg-[#1d4ed8] text-white font-bold text-xs hover:bg-[#1e40af] shadow-xs transition-colors shrink-0"
-            >
-              Sign Up
-            </Link>
-          </div>
-        )}
-
         {/* Scrollable Navigation Body */}
         <div className="student-menu-scroll min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-4">
-          {/* Group 1: Core Learning & Practice */}
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">
-              Core Learning &amp; Practice
-            </h4>
-            <div className="space-y-1">
-              {learningItems.filter(matchesTool).map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsRightDrawerOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
-                      isActive
-                        ? "bg-blue-100 text-blue-900 font-bold"
-                        : "text-slate-900 hover:bg-blue-50"
-                    )}
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold truncate">{item.label}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
-                    </div>
+          {groups.map(({ title, items }) => (
+            <section key={title}>
+              <h4 className="px-3 mb-1 text-sm font-semibold text-[var(--text-muted)]">{title}</h4>
+              <div className="student-tool-list">
+                {items.map(({ href, icon: Icon, label }) => (
+                  <Link key={href} href={href} onClick={() => setIsRightDrawerOpen(false)}
+                    aria-current={pathname === href ? "page" : undefined}
+                    className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-base font-medium">
+                    <Icon size={20} className="shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
                   </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Group 2: Career OS & Opportunities */}
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">
-              Career OS &amp; Opportunities
-            </h4>
-            <div className="space-y-1">
-              {careerItems.filter(matchesTool).map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsRightDrawerOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
-                      isActive
-                        ? "bg-blue-100 text-blue-900 font-bold"
-                        : "text-slate-900 hover:bg-blue-50"
-                    )}
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold truncate">{item.label}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Group 3: Community & Collaboration */}
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">
-              Community &amp; Projects
-            </h4>
-            <div className="space-y-1">
-              {communityItems.filter(matchesTool).map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsRightDrawerOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
-                    className={cn(
-                      "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors",
-                      isActive
-                        ? "bg-blue-100 text-blue-900 font-bold"
-                        : "text-slate-900 hover:bg-blue-50"
-                    )}
-                  >
-                    <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-status-mint group-hover:scale-105 transition-all shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold truncate">{item.label}</div>
-                      <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
-                    </div>
-                  </Link>
-                );
-              })}
-
-              {/* Direct Messages */}
-              <Link
-                href="/messages"
-                onClick={() => setIsRightDrawerOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
-                  pathname === "/messages"
-                    ? "bg-blue-100 text-blue-900 font-bold"
-                    : "text-slate-900 hover:bg-blue-50"
-                )}
-              >
-                <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-[#1d4ed8] group-hover:scale-105 transition-all shrink-0">
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold truncate">Messages &amp; Chats</div>
-                  <div className="text-[11px] text-slate-500 truncate">Peer connections and mentor inbox</div>
-                </div>
-              </Link>
-
-              {/* Student Record */}
-              <Link
-                href="/student-record"
-                onClick={() => setIsRightDrawerOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
-                  pathname === "/student-record"
-                    ? "bg-blue-100 text-blue-900 font-bold"
-                    : "text-slate-900 hover:bg-blue-50"
-                )}
-              >
-                <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-amber-500 group-hover:scale-105 transition-all shrink-0">
-                  <FileCheck className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold truncate">Student Record</div>
-                  <div className="text-[11px] text-slate-500 truncate">Private marks, certs &amp; academic files</div>
-                </div>
-              </Link>
-
-              {/* Ambassador Program */}
-              <Link
-                href="/ambassador"
-                onClick={() => setIsRightDrawerOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all group",
-                  pathname === "/ambassador"
-                    ? "bg-blue-100 text-blue-900 font-bold"
-                    : "text-slate-900 hover:bg-blue-50"
-                )}
-              >
-                <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-indigo-500 group-hover:scale-105 transition-all shrink-0">
-                  <Award className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold truncate">Campus Ambassador</div>
-                  <div className="text-[11px] text-slate-500 truncate">Apply to lead EdWorld at your college</div>
-                </div>
-              </Link>
-            </div>
-          </div>
-
-          {/* Group 4: Account & Preferences */}
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-2">
-              Account &amp; Preferences
-            </h4>
-            <div className="space-y-1">
-              <Link
-                href="/profile"
-                onClick={() => setIsRightDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl text-black hover:bg-neutral-100 transition-all group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center text-slate-600 group-hover:scale-105 transition-all shrink-0">
-                  <UserIcon className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold">Profile &amp; Settings</div>
-                  <div className="text-[11px] text-slate-500">Target role, education &amp; preferences</div>
-                </div>
-              </Link>
-
-              {/* Conditional Role-Based Staff/Admin Destination */}
-              {user && ((profile as any)?.is_admin || (profile as any)?.role === "ADMIN" || (profile as any)?.role === "SUPER_ADMIN" || (profile as any)?.role === "FOUNDER" || (user as any)?.role === "ADMIN") && (
-                <Link
-                  href="/admin"
-                  onClick={() => setIsRightDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-2xl text-black hover:bg-neutral-100 transition-all group"
-                >
-                  <div className="w-8 h-8 rounded-xl bg-slate-900 shadow-2xs flex items-center justify-center text-white group-hover:scale-105 transition-all shrink-0">
-                    <ShieldCheck className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-semibold">Admin Review Queue</div>
-                    <div className="text-[11px] text-slate-500">Staff operations &amp; platform audit</div>
-                  </div>
-                </Link>
-              )}
-            </div>
-          </div>
+                ))}
+              </div>
+            </section>
+          ))}
 
           {/* Group 5: Help & Platform Policies (Available in drawer for mobile where footer is hidden) */}
           <div className="space-y-1.5 pt-2 border-t border-blue-100">
@@ -620,7 +423,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
         </div>
 
         {/* Drawer Footer */}
-        <div className="shrink-0 space-y-3 border-t border-blue-100 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="student-menu-footer shrink-0 space-y-3 border-t border-blue-100 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {user ? (
             <button
               type="button"
@@ -652,9 +455,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
             </div>
           )}
 
-          <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1">
-            <span>EdWorld Co. • DPDP 2023 Compliant</span>
-          </div>
+
         </div>
       </aside>
     </>

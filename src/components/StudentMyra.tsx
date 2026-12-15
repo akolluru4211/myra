@@ -100,7 +100,7 @@ export default function StudentMyra() {
       {error && <p role="alert">{error}</p>}
     </div>
     <form className="border-t border-[var(--border)] p-4" onSubmit={e => { e.preventDefault(); ask(draft); }}>
-      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />
+      <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />
         {ai ? "AI receives chat, role, course progress and project title." : "Enable AI for detailed answers"}</label>
       <div className="mt-3 flex items-end gap-2">
         <textarea ref={input} rows={2} maxLength={4000} readOnly={!!busy} value={draft} onChange={e => setDraft(e.target.value)}

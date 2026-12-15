@@ -1542,10 +1542,20 @@ dialog.student-myra {
   .student-myra :is(p,li) {font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
   .student-main :is(pre,table) {max-width:100%}
   .student-main pre {overflow-x:auto}
-  .student-menu-scroll a[aria-current="page"] .bg-white svg {color:var(--brand)!important}
+  .student-tool-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.125rem .75rem}
+  .student-tool-list a {overflow-wrap:anywhere}
+  .student-tool-list svg {color:var(--brand)}
+  .student-tool-list a:is(:hover,[aria-current="page"]) {background:var(--brand-wash);color:var(--brand)}
+  .student-menu-sheet :is(button,a) {min-height:44px}
+  .student-menu-sheet :is(.text-xs,[class~="text-[11px]"],[class~="text-[10px]"]) {font-size:.875rem;line-height:1.4}
+  :is(.student-main,.student-myra,.student-auth,.student-menu-sheet) :is(h1,h2,h3,h4,p,button,input,textarea,select,label):not(pre *,code *) {font-family:var(--font-sans)}
+  .student-main :is(h4,h5,h6) {font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+  .student-main :is(article,section) p.text-base {font-size:var(--reading);line-height:1.55}
+  .student-auth :is(.text-xs,small),.student-main small {font-size:.875rem;line-height:1.45}
   .student-tab-bar a[aria-current=page] {background:var(--brand-wash);color:var(--brand)!important}
-  .student-tab-bar :is(button,a) {font-size:.75rem;line-height:1.25;overflow-wrap:anywhere}
+  .student-tab-bar :is(button,a) {font-size:.8125rem;line-height:1.25;overflow-wrap:anywhere}
   .student-tab-bar span {font-size:inherit}
+
   .study-home {max-width:68rem;margin:auto;padding-block:1rem}
   .study-home h1 {font-size:var(--title)}
   .study-columns {display:grid;gap:1.75rem;margin-block:1.5rem}
@@ -1568,16 +1578,20 @@ dialog.student-myra {
   .student-workspace:has(.student-tab-bar) .student-main {padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
   .student-workspace:has(.student-tab-bar) .student-app-header :is([aria-label="Ask Myra"],[aria-label="Open navigation menu"]) {display:none}
   .student-app-header {padding-inline:.75rem}
-  .student-menu-sheet {padding-bottom:env(safe-area-inset-bottom)}
+
   .student-menu-scroll {min-height:0}
   .student-main :is(input,select,textarea) {min-inline-size:0;max-inline-size:100%}
   .student-main :is(button,a):not(.whitespace-nowrap) {white-space:normal}
   .student-main :focus {scroll-margin-block:5rem}
 }
+@media screen and (max-height:32rem) {
+  .student-menu-sheet {max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+  .student-menu-sheet .student-menu-scroll {flex:none;overflow:visible}
+}
 @media screen and (min-width:768px) {
   .student-workspace {--workspace-gutter:clamp(1.25rem,2.6vw,1.5rem);--title:1.75rem;--section:1.3125rem}
   .study-columns {grid-template-columns:minmax(0,1.45fr) minmax(16rem,1fr);gap:clamp(1.5rem,4vw,3.5rem)}
-  .student-tab-bar :is(button,a) {font-size:.8125rem}
+  .student-tab-bar :is(button,a) {font-size:.875rem}
 }
 @media screen and (min-width:1024px) {
   .student-workspace {--workspace-gutter:clamp(1.5rem,3vw,2.75rem);--title:2rem;--section:1.375rem;--reading:1.0625rem}

@@ -196,7 +196,7 @@ export function MobileBottomNav({
       <div className="relative w-full max-w-xl">
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-5 gap-0.5 px-1 py-1 text-slate-700"
+          className="grid grid-cols-[1fr_1fr_1.25fr_1fr_1fr] sm:grid-cols-5 gap-0.5 px-1 py-1 text-slate-700"
         >
           {tabs.map((tab) => {
             const Icon = tab.icon;

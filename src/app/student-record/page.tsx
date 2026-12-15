@@ -182,7 +182,7 @@ export default function StudentRecordPage() {
               </div>
               <div>
                 <span className="font-extrabold text-slate-900 tracking-tight font-display">Student Record</span>
-                <span className="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-blue-200">
+                <span className="ml-1.5 text-sm font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-blue-200">
                   Private Vault
                 </span>
               </div>
@@ -293,7 +293,7 @@ export default function StudentRecordPage() {
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold text-slate-900">{ev.title}</span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200 uppercase">
+                                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200 uppercase">
                                   {ev.event_type}
                                 </span>
                               </div>
@@ -344,10 +344,10 @@ export default function StudentRecordPage() {
                               </div>
                               <div>
                                 <div className="text-xs font-bold text-slate-900">{n.title}</div>
-                                <div className="text-[10px] text-slate-400">{n.filename} • {(n.byte_size / 1024).toFixed(1)} KB</div>
+                                <div className="text-sm text-slate-400">{n.filename} • {(n.byte_size / 1024).toFixed(1)} KB</div>
                               </div>
                             </div>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
                               {n.category}
                             </span>
                           </div>
@@ -376,7 +376,7 @@ export default function StudentRecordPage() {
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold text-slate-900">{c.title}</span>
                                 <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                  className={`text-sm font-bold px-2 py-0.5 rounded-full border ${
                                     c.is_verified
                                       ? "bg-[#EFF6FF] text-[#1E40AF] border-blue-200"
                                       : "bg-slate-100 text-slate-600 border-blue-200"
@@ -385,7 +385,7 @@ export default function StudentRecordPage() {
                                   {c.is_verified ? "Institution Verified" : "Personal Copy"}
                                 </span>
                                 {c.is_published && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200">
                                     In Portfolio
                                   </span>
                                 )}
@@ -461,7 +461,7 @@ export default function StudentRecordPage() {
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold text-slate-900">{p.title}</span>
                                 {p.is_published && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] border border-blue-200">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] border border-blue-200">
                                     Published in Portfolio
                                   </span>
                                 )}
@@ -469,7 +469,7 @@ export default function StudentRecordPage() {
                               <div className="text-xs text-slate-500">{p.description}</div>
                               <div className="flex items-center gap-1.5 pt-1">
                                 {p.tech_stack?.map((t: string, i: number) => (
-                                  <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                                  <span key={i} className="text-sm font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                                     {t}
                                   </span>
                                 ))}
@@ -542,7 +542,7 @@ export default function StudentRecordPage() {
                               <div className="text-sm font-bold text-slate-900">{app.role_title}</div>
                               <div className="text-xs text-slate-500">{app.company} • Applied {app.applied_date}</div>
                             </div>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 capitalize">
+                            <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 capitalize">
                               {app.status}
                             </span>
                           </div>
@@ -569,7 +569,7 @@ export default function StudentRecordPage() {
 
               <form onSubmit={handleCreateEvent} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Event Title</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Event Title</label>
                   <input
                     type="text"
                     required
@@ -580,7 +580,7 @@ export default function StudentRecordPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Type</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Type</label>
                   <select
                     value={eventType}
                     onChange={(e) => setEventType(e.target.value)}
@@ -594,7 +594,7 @@ export default function StudentRecordPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Start Date & Time</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Start Date & Time</label>
                   <input
                     type="datetime-local"
                     required
@@ -604,7 +604,7 @@ export default function StudentRecordPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Location / Meeting Link</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Location / Meeting Link</label>
                   <input
                     type="text"
                     value={eventLocation}
@@ -647,7 +647,7 @@ export default function StudentRecordPage() {
 
               <form onSubmit={handleCreateCert} className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Certificate Title</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Certificate Title</label>
                   <input
                     type="text"
                     required
@@ -658,7 +658,7 @@ export default function StudentRecordPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Issuer</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Issuer</label>
                   <input
                     type="text"
                     required
@@ -669,7 +669,7 @@ export default function StudentRecordPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase">Verification URL</label>
+                  <label className="block text-sm font-bold text-slate-700 uppercase">Verification URL</label>
                   <input
                     type="url"
                     value={certUrl}
