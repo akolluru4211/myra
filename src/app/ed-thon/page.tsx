@@ -38,13 +38,16 @@ async function checkout(userId: string, eventId: string) {
   }
   const now = Math.floor(Date.now()/1000);
   if (event.deadline <= now + 960) return "closed";
-  const link = await api.create({
-    amount, customer:{}, currency:"INR", accept_partial:false, reference_id:entry.id,
+  // Razorpay rejects empty customer objects. Let the payer enter details at checkout.
+  const request = {
+    amount, currency:"INR", accept_partial:false, reference_id:entry.id,
     description:"EdThon entry · " + event.title.slice(0,120),
     expire_by: Math.min(Number(event.deadline),now+15551999),
     notes:{edthonEntry:entry.id},
     callback_url:"https://www.edworld.co.in/ed-thon", callback_method:"get"
-  }).catch(async error => {
+  } satisfies Omit<Parameters<typeof api.create>[0], "customer">;
+  // The SDK types still require customer even for hosted checkout.
+  const link = await api.create(request as unknown as Parameters<typeof api.create>[0]).catch(async error => {
     // A timed-out create may already have reserved this unique reference.
     const filter = {reference_id:entry.id, count:1};
     const existing = (await api.all(filter)).payment_links.find(item => item.reference_id === entry.id);
