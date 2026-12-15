@@ -6,7 +6,7 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["@resvg/resvg-js"],
     outputFileTracingIncludes: {
-      "/admin/ed-thon": ["./node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf", "./node_modules/@resvg/resvg-js-linux-x64-gnu/*.node"],
+      "/admin/ed-thon": ["./src/lib/edthon-logo.png", "./node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf", "./node_modules/@resvg/resvg-js-linux-x64-gnu/*.node"],
       "/api/ai/myra": ["./rag/index/chunks.jsonl"],
     },
   },
