@@ -126,13 +126,16 @@ export default function AdminHubPage() {
     }
   };
 
+  const [queueFailed, setQueueFailed] = useState(false);
   const fetchQueue = async () => {
     try {
       setLoading(true);
       const url = `/api/admin/queue?status=${statusFilter}&type=${typeFilter}`;
       const res = await fetch(url);
       const data = await res.json();
-      if (data.success) {
+      if (!res.ok || !data.success || !data.counts || !Array.isArray(data.items)) throw new Error('Review queue unavailable');
+      setQueueFailed(false);
+      {
         setQueueItems(data.items || []);
         if (data.counts) {
           setCounts({
@@ -144,6 +147,7 @@ export default function AdminHubPage() {
         }
       }
     } catch (err) {
+      setQueueFailed(true);
       console.warn("Could not load review queue:", err);
     } finally {
       setLoading(false);
@@ -257,7 +261,7 @@ export default function AdminHubPage() {
           </div>
         </div>
 
-        {/* Filter Counters linked to filtered queue */}
+        {!loading && !queueFailed && <>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <button
             type="button"
@@ -363,6 +367,7 @@ export default function AdminHubPage() {
             })}
           </div>
         </div>
+        </>}
       </div>
 
       {/* EdBuild & EdSquad Live Collaboration Analytics */}
@@ -466,7 +471,7 @@ export default function AdminHubPage() {
       <div className="border-blue-200/80 overflow-hidden border-b">
         <div className="p-4 sm:p-5 border-b border-blue-100 flex items-center justify-between">
           <div className="text-sm font-black font-display text-slate-900">
-            Queue Items ({queueItems.length})
+            Queue Items {!loading && !queueFailed && ("(" + queueItems.length + ")")}
           </div>
           <button
             type="button"
@@ -482,6 +487,8 @@ export default function AdminHubPage() {
           <div className="py-16 text-center text-slate-400 font-mono text-xs">
             Loading review queue...
           </div>
+        ) : queueFailed ? (
+          <p role="alert">Review queue unavailable. <button onClick={fetchQueue} className="underline">Retry</button></p>
         ) : queueItems.length === 0 ? (
           <div className="py-16 text-center text-slate-400 text-xs space-y-1">
             <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />

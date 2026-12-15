@@ -226,23 +226,20 @@ export default function ProfilePage() {
     if (!user?.uid) return;
     const loadSyncedAccounts = async () => {
       try {
-        const cached = localStorage.getItem(`edworld_${user.uid}_synced_accounts`);
-        if (cached) {
-          setSyncedAccounts(JSON.parse(cached));
-        }
-
+        setSyncedAccounts({});
         const res = await fetch("/api/integrations/connected-accounts");
         if (res.ok) {
           const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            const mapped: SyncedAccounts = {};
-            json.data.forEach((acc: any) => {
+          if (json.success && Array.isArray(json.accounts)) {
+            const mapped: SyncedAccounts = {edworldActivity:json.edworldActivity};
+            json.accounts.forEach((acc: any) => {
+              if (!["active","synced","connected"].includes(String(acc.status).toLowerCase())) return;
               const prov = (acc.provider || "").toUpperCase();
               if (prov === "GITHUB") {
                 const ghData = acc.data?.github || acc.data || {};
                 mapped.github = {
                   connected: true,
-                  username: acc.username || ghData.username || "",
+                  dailyActivity: ghData.dailyActivity, username: acc.username || ghData.username || "",
                   contributionsThisYear: ghData.totalStars || 0,
                   recentRepos: (ghData.repositories || []).slice(0, 3).map((r: any) => ({
                     name: r.name,
@@ -261,7 +258,7 @@ export default function ProfilePage() {
                 const lcData = acc.data?.leetcode || acc.data || {};
                 mapped.leetcode = {
                   connected: true,
-                  username: acc.username || lcData.username || "",
+                  dailyActivity: lcData.dailyActivity, username: acc.username || lcData.username || "",
                   problemsSolved: {
                     easy: lcData.easySolved || 0,
                     medium: lcData.mediumSolved || 0,
@@ -606,7 +603,7 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
                 { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-[#5C59E8]" },
-                { label: "Connected Syncs (GH/LC/LI)", pct: Math.min(100, Math.max(15, Object.values(syncedAccounts || {}).filter(Boolean).length * 33)), detail: `${Object.values(syncedAccounts || {}).filter(Boolean).length} / 3 linked`, color: "bg-emerald-500" },
+                { label: "Linked profiles", pct: Math.round([syncedAccounts.github,syncedAccounts.leetcode,syncedAccounts.linkedin].filter(a=>a?.connected).length * 100 / 3), detail: `${[syncedAccounts.github,syncedAccounts.leetcode,syncedAccounts.linkedin].filter(a=>a?.connected).length} / 3 linked`, color: "bg-emerald-500" },
                 { label: "Verified Certifications", pct: Math.min(100, Math.max(10, certs.length * 25)), detail: `${certs.length} earned`, color: "bg-amber-500" },
               ].map((bar) => (
                 <div key={bar.label} className="p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 space-y-2">

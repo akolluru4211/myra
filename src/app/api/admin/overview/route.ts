@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
       aiLogsRes
     ] = await Promise.all([
       supabase.from("users").select("id", { count: "exact", head: true }),
-      supabase.from("profiles").select("id, name, display_name, email, username, role, status, updated_at, created_at").order("created_at", { ascending: false }).limit(50),
+      supabase.from("profiles").select("id, name, display_name, email, username, role, status, updated_at, created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(50),
       supabase.from("resumes").select("id", { count: "exact", head: true }),
       supabase.from("interview_sessions").select("id", { count: "exact", head: true }),
       supabase.from("job_applications_pipeline").select("id", { count: "exact", head: true }),
@@ -38,10 +38,10 @@ export async function GET(req: NextRequest) {
       supabase.from("ai_analysis_logs").select("id, status", { count: "exact" })
     ]);
 
-    const totalUsers = profilesRes.data?.length || usersCountRes.count || 0;
-    const totalResumes = resumesCountRes.count || 0;
-    const totalInterviews = interviewsCountRes.count || 0;
-    const totalApplications = applicationsCountRes.count || 0;
+    const totalUsers = profilesRes.count ?? usersCountRes.count;
+    const totalResumes = resumesCountRes.count ?? null;
+    const totalInterviews = interviewsCountRes.count ?? null;
+    const totalApplications = applicationsCountRes.count ?? null;
 
     const profiles = profilesRes.data || [];
     const auditLogs = auditLogsRes.data || [];
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
     // Role breakdown
     const roleCounts: Record<string, number> = {};
     profiles.forEach((p) => {
-      const r = p.role || "CLIENT";
+      const r = p.role || "UNKNOWN";
       roleCounts[r] = (roleCounts[r] || 0) + 1;
     });
 
@@ -62,18 +62,18 @@ export async function GET(req: NextRequest) {
         totalResumes,
         totalInterviews,
         totalApplications,
-        aiLogsCount: aiLogsRes.count || 0,
-        roleCounts,
+        aiLogsCount: aiLogsRes.count ?? null,
+        recentProfileRoleCounts: roleCounts,
         dbLatencyMs: latencyMs
       },
       users: profiles.map((p) => ({
         id: p.id,
         name: p.display_name || p.name || p.username || "Registered User",
-        email: p.email || (p.username ? `${p.username}@edworld.co` : "user@edworld.co"),
-        role: p.role || "CLIENT",
-        status: p.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE",
-        lastActivity: p.updated_at ? new Date(p.updated_at).toLocaleDateString() : "Recent",
-        createdAt: p.created_at ? new Date(p.created_at).toLocaleDateString() : "Recent"
+        email: p.email || null,
+        role: p.role || "UNKNOWN",
+        status: p.status || null,
+        lastActivity: p.updated_at ? new Date(p.updated_at).toLocaleDateString() : null,
+        createdAt: p.created_at ? new Date(p.created_at).toLocaleDateString() : null
       })),
       recentAuditLogs: auditLogs.map((log) => ({
         id: log.id,
@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
         actorRole: log.actor_role,
         targetType: log.target_type,
         targetId: log.target_id,
-        timestamp: log.created_at || log.timestamp || new Date().toISOString(),
+        timestamp: log.created_at || log.timestamp || null,
         metadata: log.metadata || {}
       }))
     });

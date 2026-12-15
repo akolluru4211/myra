@@ -639,7 +639,8 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         assert.ok(heatmap.includes("if (count <= " + upper + ") return " + level + ";"));
       }
       assert.ok(heatmap.includes("return 4;"));
-      assert.ok(heatmap.includes("PERIWINKLE_SCALE[level]"));
+      assert.ok(heatmap.includes("ACTIVITY_SCALE[level]"));
+      assert.ok(!heatmap.includes("pseudoNorm"));
     });
   });
 

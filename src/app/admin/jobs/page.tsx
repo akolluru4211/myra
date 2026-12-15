@@ -86,9 +86,9 @@ export default function AdminJobsManagementPage() {
       const data = await res.json();
       if (data.success && Array.isArray(data.roles)) {
         setRoles(data.roles);
-      }
+      } else setActionError("Unable to load roles.");
     } catch (err) {
-      console.error("Failed to load roles:", err);
+      setActionError("Unable to load roles.");
     } finally {
       setLoading(false);
     }
@@ -117,9 +117,9 @@ export default function AdminJobsManagementPage() {
         location: location.trim(),
         type: roleType === "internship" ? "internship" : "full-time",
         category: category.trim(),
-        salaryRange: salaryRange.trim() || (roleType === "internship" ? "₹25,000 / month" : "₹12 - ₹18 LPA"),
+        salaryRange: salaryRange.trim(),
         skillsRequired: skillsStr.split(",").map(s => s.trim()).filter(Boolean),
-        description: description.trim() || "Verified opening posted via EdWorld Admin Portal.",
+        description: description.trim() || "Opening posted via EdWorld Admin Portal.",
         applicationDeadline: deadlineDate.toISOString(),
         externalUrl: externalUrl.trim() || null,
       };

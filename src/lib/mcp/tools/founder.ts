@@ -103,7 +103,7 @@ export const founderTools: MCPToolDefinition[] = [
       return {
         success: true,
         data: {
-          runwayMonths: kpis?.runwayMonths || 0,
+          runwayMonths: kpis?.runwayMonths ?? null,
           atRiskInitiatives,
           criticalAlerts,
           assessment: criticalAlerts.length > 0 ? "ATTENTION_REQUIRED" : "STABLE"

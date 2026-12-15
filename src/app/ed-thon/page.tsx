@@ -19,7 +19,7 @@ async function checkout(userId: string, eventId: string) {
   const {rows:[event]} = await queryDb(`select e.title,e.price_paise,
     extract(epoch from (e.event_date + 1)::timestamp at time zone 'Asia/Kolkata')::bigint as deadline
     from public.edthon_events e join public.profiles p on p.id=$1
-    where e.id=$2 and e.is_visible and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
+    where e.id=$2 and e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
     and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false`, [userId,eventId]);
   if (!event) return "closed";
   const amount = event.price_paise;
@@ -71,7 +71,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.event_date::text,e.price_paise,
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
-    where e.is_visible and e.event_date >= (now() at time zone 'Asia/Kolkata')::date order by e.event_date`,[session?.userId ?? null]);
+    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date order by e.event_date`,[session?.userId ?? null]);
   const returned = rows.find(r => r.link_id && r.link_id === searchParams.razorpay_payment_link_id);
   let status = searchParams.status;
   if (returned && !returned.registered_at) {

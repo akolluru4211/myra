@@ -29,7 +29,10 @@ export async function GET(req: NextRequest) {
       updatedAt: a.updated_at
     }));
 
+    const activity = await queryDb(`select to_char(last_practiced_at at time zone 'UTC','YYYY-MM-DD') as day,count(*)::int as count
+      from public.dsa_progress where user_id=$1 and questions_answered > 0 and last_practiced_at between now()-interval '365 days' and now() group by 1`, [userId]).catch(()=>null);
     return NextResponse.json({
+      edworldActivity:activity ? Object.fromEntries(activity.rows.map(row=>[row.day,row.count])) : null,
       success: true,
       accounts: normalizedAccounts
     });

@@ -341,9 +341,11 @@ export interface RecommendedStep {
 }
 
 export interface SyncedAccounts {
+  edworldActivity?: Record<string, number>;
   github?: {
     connected: boolean;
     username: string;
+    dailyActivity?: Record<string, number>;
     contributionsThisYear: number;
     recentRepos: Array<{ name: string; stars: number; language: string }>;
     lastSyncedAt: string;
@@ -356,6 +358,7 @@ export interface SyncedAccounts {
   leetcode?: {
     connected: boolean;
     username: string;
+    dailyActivity?: Record<string, number>;
     problemsSolved: { easy: number; medium: number; hard: number; total: number };
     isSelfReported: boolean;
     lastUpdatedAt: string;
@@ -385,6 +388,7 @@ export interface GitHubRepositoryItem {
 }
 
 export interface GitHubProfileData {
+  dailyActivity?: Record<string, number>;
   username: string;
   name: string | null;
   avatarUrl: string | null;
@@ -400,6 +404,7 @@ export interface GitHubProfileData {
 }
 
 export interface LeetCodeProfileData {
+  dailyActivity?: Record<string, number>;
   username: string;
   profileUrl: string;
   ranking: number | null;

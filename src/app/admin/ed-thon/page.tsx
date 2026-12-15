@@ -86,14 +86,14 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
           <ul className="divide-y divide-amber-900">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{String(event.event_date).slice(0,15)} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} registered · {event.is_visible ? "Visible" : "Hidden"}</p></div>
+                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{String(event.event_date).slice(0,15)} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} registered · {event.is_visible ? (event.invitee_id ? "Invite only" : "Visible") : "Hidden"}</p></div>
                 <Link className="underline py-3" href={selected?.id === event.id ? "/admin/ed-thon#events" : "/admin/ed-thon?members="+event.id+"#members"}>
                   {selected?.id === event.id ? "Close members" : "View members"}
                 </Link>
                 <form action={setVisibility}>
                   <input type="hidden" name="id" value={event.id} />
                   <button name="visibility" value={event.is_visible ? "hide" : "show"} className="rounded-lg border border-amber-800 px-3 py-2 font-semibold text-amber-300 hover:bg-amber-950">
-                    {event.is_visible ? "Hide" : "Show"}
+                    {event.is_visible ? "Hide" : event.invitee_id ? "Show to invitee" : "Show"}
                   </button>
                 </form>
                 {selected?.id === event.id && <section id="members" className="w-full min-w-0 scroll-mt-24">

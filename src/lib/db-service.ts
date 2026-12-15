@@ -533,32 +533,13 @@ export async function getCompanyPartners(): Promise<CompanyPartner[]> {
 // ==========================================
 // 10. FOUNDER & EXECUTIVE STUDIO CRUD
 // ==========================================
-export async function getExecutiveKPI(): Promise<ExecutiveKPI> {
-  const stored = getStored<ExecutiveKPI>(KEYS.KPIS, []);
-  if (stored.length > 0) return stored[0];
-
-  const initialKpi: ExecutiveKPI = {
-    revenue: 1485000,
-    mrr: 124000,
-    expenses: 48000,
-    monthlyBurn: 48000,
-    runwayMonths: 18.5,
-    cashPosition: 890000,
-    activeClients: 42,
-    employeeCount: 18,
-    projectCount: 9,
-    schoolPartnerships: 14,
-    collegePartnerships: 8,
-    pipelineValue: 3500000,
-    updatedAt: new Date().toISOString(),
-  };
-  setStored(KEYS.KPIS, [initialKpi]);
-  return initialKpi;
+// Never present cached demo KPIs as financial records. The founder portal reads
+// confirmed receipts through its authenticated server endpoint.
+export async function getExecutiveKPI(): Promise<ExecutiveKPI | null> {
+  return null;
 }
 
-export async function getExecutiveKPIs(): Promise<ExecutiveKPI> {
-  return getExecutiveKPI();
-}
+export const getExecutiveKPIs = getExecutiveKPI;
 
 export async function getFinancialRecords(): Promise<FinancialRecord[]> {
   return getStored<FinancialRecord>(KEYS.FINANCIALS, []);

@@ -443,7 +443,7 @@ export default function AdminBulkMailSenderPage() {
                       </span>
                     </div>
                     <div className="text-[10px] text-neutral-500 font-mono">
-                      {log.metadata?.recipientCount || 1} recipients • {log.metadata?.isTest ? "Admin Test" : "Student Broadcast"}
+                      {log.metadata?.recipientCount ?? "Unknown"} recipients • {log.metadata?.isTest ? "Admin Test" : "Student Broadcast"}
                     </div>
                   </div>
                 ))}

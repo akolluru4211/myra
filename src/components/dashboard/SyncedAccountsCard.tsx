@@ -76,7 +76,7 @@ export default function SyncedAccountsCard({
         ...syncedAccounts,
         github: {
           connected: true,
-          username: ghData.username,
+          username: ghData.username, dailyActivity: ghData.dailyActivity,
           contributionsThisYear: ghData.totalStars || 0,
           recentRepos: (ghData.repositories || []).slice(0, 3).map((r: any) => ({
             name: r.name,
@@ -127,7 +127,7 @@ export default function SyncedAccountsCard({
         ...syncedAccounts,
         leetcode: {
           connected: true,
-          username: lcData.username,
+          username: lcData.username, dailyActivity: lcData.dailyActivity,
           problemsSolved: {
             easy: lcData.easySolved || 0,
             medium: lcData.mediumSolved || 0,
@@ -332,7 +332,7 @@ export default function SyncedAccountsCard({
               {syncedAccounts.leetcode?.connected ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 shadow-2xs">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  Verified
+                  Synced
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">
@@ -407,7 +407,7 @@ export default function SyncedAccountsCard({
               {syncedAccounts.linkedin?.connected ? (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 shadow-2xs">
                   <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  Verified
+                  Link saved
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">
@@ -431,7 +431,7 @@ export default function SyncedAccountsCard({
               </div>
             ) : (
               <p className="text-xs text-slate-500 leading-relaxed">
-                Connect your public LinkedIn profile URL to verify your professional credentials.
+                Save your public LinkedIn URL. Account ownership is not verified.
               </p>
             )}
           </div>

@@ -172,7 +172,7 @@ ${agenda || taskInstructions || "Please review the ambassador dashboard for inst
       success: true,
       deliveredToCount: recipientEmails.length,
       recipients: recipientEmails,
-      messageId: dispatchResult.id || "resend-simulated",
+      messageId: dispatchResult.id || null,
       notice: dispatchResult.success ? "Emails successfully dispatched via Resend." : "Logged to system audit trail."
     });
   } catch (err: any) {

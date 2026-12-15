@@ -53,7 +53,17 @@ export async function fetchGitHubProfileData(username: string): Promise<{ succes
       next: { revalidate: 3600 }
     });
 
-    const reposData = repoRes.ok ? await repoRes.json() : [];
+    if (!repoRes.ok) return { success:false, error:"GitHub repositories are temporarily unavailable." };
+    const reposData = await repoRes.json();
+    const dailyActivity: Record<string,number> = {};
+    const events = await fetch("https://api.github.com/users/"+encodeURIComponent(userData.login)+"/events/public?per_page=100", {
+      signal:AbortSignal.timeout(4500), headers:{"User-Agent":"EdWorld-Platform/1.0"}
+    }).then(r=>r.ok ? r.json() : []).catch(()=>[]);
+    for (const event of Array.isArray(events) ? events : []) {
+      if (event.type !== "PushEvent" || !event.created_at) continue;
+      const date = String(event.created_at).slice(0,10);
+      dailyActivity[date] = (dailyActivity[date] || 0)+1;
+    }
 
     const languageCounts: Record<string, number> = {};
     let totalStars = 0;
@@ -87,7 +97,7 @@ export async function fetchGitHubProfileData(username: string): Promise<{ succes
     return {
       success: true,
       data: {
-        username: userData.login,
+        username: userData.login, dailyActivity,
         name: userData.name || null,
         avatarUrl: userData.avatar_url || null,
         bio: userData.bio || null,
@@ -126,6 +136,7 @@ export async function fetchLeetCodeProfileData(username: string): Promise<{ succ
             ranking
             reputation
           }
+          submissionCalendar
           submitStatsGlobal {
             acSubmissionNum {
               difficulty
@@ -173,6 +184,13 @@ export async function fetchLeetCodeProfileData(username: string): Promise<{ succ
     }
 
     const subStats = user.submitStatsGlobal?.acSubmissionNum || [];
+    const dailyActivity: Record<string,number> = {};
+    const calendar = JSON.parse(user.submissionCalendar || "{}");
+    for (const [timestamp, count] of Object.entries(calendar || {})) {
+      const day = new Date(Number(timestamp)*1000);
+      if (Number.isFinite(day.getTime()) && Number.isSafeInteger(count) && Number(count)>0)
+        dailyActivity[day.toISOString().slice(0,10)] = Number(count);
+    }
     let totalSolved = 0;
     let easySolved = 0;
     let mediumSolved = 0;
@@ -199,7 +217,7 @@ export async function fetchLeetCodeProfileData(username: string): Promise<{ succ
     return {
       success: true,
       data: {
-        username: user.username,
+        username: user.username, dailyActivity,
         profileUrl: `https://leetcode.com/u/${user.username}/`,
         ranking: user.profile?.ranking ? Number(user.profile.ranking) : null,
         reputation: user.profile?.reputation ? Number(user.profile.reputation) : null,

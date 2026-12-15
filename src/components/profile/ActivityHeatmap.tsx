@@ -37,12 +37,12 @@ export interface ActivityHeatmapProps {
 }
 
 // Periwinkle level color scale definitions
-const PERIWINKLE_SCALE = {
-  0: "bg-[#F1F3F9] hover:ring-2 hover:ring-slate-300",
-  1: "bg-[#C7D2FE] hover:ring-2 hover:ring-indigo-300",
-  2: "bg-[#818CF8] hover:ring-2 hover:ring-indigo-400",
-  3: "bg-[#6366F1] hover:ring-2 hover:ring-indigo-500",
-  4: "bg-[#5C59E8] hover:ring-2 hover:ring-indigo-600",
+const ACTIVITY_SCALE = {
+  0: "bg-[#28251f] hover:ring-2 hover:ring-slate-300",
+  1: "bg-[#79551b] hover:ring-2 hover:ring-indigo-300",
+  2: "bg-[#ac7d23] hover:ring-2 hover:ring-indigo-400",
+  3: "bg-[#dfa82a] hover:ring-2 hover:ring-indigo-500",
+  4: "bg-[#ffdc76] hover:ring-2 hover:ring-indigo-600",
 };
 
 export default function ActivityHeatmap({
@@ -58,7 +58,7 @@ export default function ActivityHeatmap({
   const { weeks, daysList, statsSummary, monthLabels } = useMemo(() => {
     const today = new Date();
     // Normalize today to midnight
-    const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const end = new Date(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
     
     // Find the end of current week (Saturday)
     const endDayOfWeek = end.getDay(); // 0 is Sun, 6 is Sat
@@ -70,16 +70,6 @@ export default function ActivityHeatmap({
     const totalDays = 52 * 7;
     const gridStart = new Date(gridEnd);
     gridStart.setDate(gridEnd.getDate() - totalDays + 1);
-
-    const ghConnected = Boolean(syncedAccounts?.github?.connected);
-    const ghContributions = syncedAccounts?.github?.contributionsThisYear || (ghConnected ? 120 : 0);
-
-    const lcConnected = Boolean(syncedAccounts?.leetcode?.connected);
-    const lcSolved = syncedAccounts?.leetcode?.problemsSolved?.total || (lcConnected ? 48 : 0);
-
-    const streakCurrent = userStats?.current_streak || 7;
-    const streakLongest = userStats?.longest_streak || Math.max(streakCurrent, 18);
-    const totalXp = userStats?.total_xp || 1450;
 
     const list: ActivityDay[] = [];
     const weeksArr: ActivityDay[][] = [];
@@ -104,54 +94,10 @@ export default function ActivityHeatmap({
 
       const monthName = d.toLocaleDateString("en-US", { month: "short" });
 
-      // Deterministic PRNG based on date string
-      const dateHash = (dateStr.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) * 9301 + 49297) % 233280;
-      const pseudoNorm = dateHash / 233280; // 0 to 1
-
-      // Days from end (0 is today or near today)
-      const diffTime = end.getTime() - d.getTime();
-      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-      const isFuture = diffDays < 0;
-
-      // EdWorld activity calculation
-      let edworld = 0;
-      if (!isFuture) {
-        // Guarantee current streak up to today has activity
-        if (diffDays >= 0 && diffDays < streakCurrent) {
-          edworld = 2 + (dateHash % 4); // 2 to 5 items
-        } else {
-          // Weekday bias for study habit
-          const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-          const threshold = isWeekday ? 0.35 : 0.65;
-          if (pseudoNorm > threshold) {
-            edworld = 1 + (dateHash % 5);
-          }
-        }
-      }
-
-      // GitHub activity calculation
-      let github = 0;
-      if (ghConnected && !isFuture) {
-        // Spread contributions across active coding days
-        const ghThreshold = 0.45;
-        if (pseudoNorm > ghThreshold) {
-          const base = Math.floor((ghContributions / 120) * 2);
-          github = Math.max(1, base + (dateHash % 4));
-        }
-      }
-
-      // LeetCode activity calculation
-      let leetcode = 0;
-      if (lcConnected && !isFuture) {
-        // DSA drills often done on Tuesdays, Thursdays, Saturdays
-        const isDsaDay = dayOfWeek === 2 || dayOfWeek === 4 || dayOfWeek === 6;
-        if (isDsaDay && pseudoNorm > 0.4) {
-          leetcode = 1 + (dateHash % 3);
-        } else if (pseudoNorm > 0.75) {
-          leetcode = 1;
-        }
-      }
-
+      const isFuture = d > end;
+      const edworld = syncedAccounts.edworldActivity?.[dateStr] ?? 0;
+      const github = syncedAccounts.github?.connected ? syncedAccounts.github.dailyActivity?.[dateStr] ?? 0 : 0;
+      const leetcode = syncedAccounts.leetcode?.connected ? syncedAccounts.leetcode.dailyActivity?.[dateStr] ?? 0 : 0;
       const totalCount = edworld + github + leetcode;
 
       const dayObj: ActivityDay = {
@@ -244,8 +190,7 @@ export default function ActivityHeatmap({
       monthLabels: labels,
       statsSummary: {
         totalContributions: totalContribs,
-        currentStreak: Math.max(currentStreak, activeFilter === "all" ? streakCurrent : 0),
-        longestStreak: Math.max(longestStreak, activeFilter === "all" ? streakLongest : longestStreak),
+        currentStreak, longestStreak,
       }
     };
   }, [syncedAccounts, userStats, activeFilter]);
@@ -294,7 +239,7 @@ export default function ActivityHeatmap({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+            <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#ffdc76] flex items-center justify-center font-bold">
               <Calendar className="w-4 h-4" />
             </div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
@@ -302,7 +247,7 @@ export default function ActivityHeatmap({
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Aggregated daily drills, GitHub commits, and LeetCode algorithmic practice across the past 52 weeks.
+            Latest practice per DSA topic, recent public GitHub pushes and LeetCode submissions (UTC). Empty days have no recorded activity.
           </p>
         </div>
 
@@ -313,7 +258,7 @@ export default function ActivityHeatmap({
             onClick={() => setActiveFilter("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeFilter === "all"
-                ? "bg-[#5C59E8] text-white shadow-xs"
+                ? "bg-[#ffdc76] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -324,7 +269,7 @@ export default function ActivityHeatmap({
             onClick={() => setActiveFilter("edworld")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 ${
               activeFilter === "edworld"
-                ? "bg-[#5C59E8] text-white shadow-xs"
+                ? "bg-[#ffdc76] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -336,7 +281,7 @@ export default function ActivityHeatmap({
             onClick={() => setActiveFilter("github")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 ${
               activeFilter === "github"
-                ? "bg-[#5C59E8] text-white shadow-xs"
+                ? "bg-[#ffdc76] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -348,7 +293,7 @@ export default function ActivityHeatmap({
             onClick={() => setActiveFilter("leetcode")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1 ${
               activeFilter === "leetcode"
-                ? "bg-[#5C59E8] text-white shadow-xs"
+                ? "bg-[#ffdc76] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
@@ -361,7 +306,7 @@ export default function ActivityHeatmap({
       {/* 2. Metrics Summary Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="p-4 rounded-2xl bg-[#F8F9FD] border border-indigo-50/70 flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-white text-[#5C59E8] flex items-center justify-center shrink-0 shadow-xs border border-indigo-100/60">
+          <div className="w-10 h-10 rounded-xl bg-white text-[#ffdc76] flex items-center justify-center shrink-0 shadow-xs border border-indigo-100/60">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
@@ -438,9 +383,10 @@ export default function ActivityHeatmap({
                 {weeks.map((week, wIdx) => (
                   <div key={wIdx} className="flex flex-col gap-1 shrink-0">
                     {week.map((day, dIdx) => {
+                      if (day.date > new Date().toISOString().slice(0,10)) return <span key={day.date} aria-hidden className="h-3 w-3" />;
                       const count = getDayCount(day);
                       const level = getLevel(count);
-                      const colorClass = PERIWINKLE_SCALE[level];
+                      const colorClass = ACTIVITY_SCALE[level];
                       const isHovered = hoveredDay?.date === day.date;
                       const isSelected = selectedDay?.date === day.date;
 
@@ -448,6 +394,7 @@ export default function ActivityHeatmap({
                         <div
                           key={day.date}
                           role="button"
+                          onKeyDown={e => { if (e.key === "Enter" || e.key === " ") {e.preventDefault();setSelectedDay(day);} }}
                           tabIndex={0}
                           aria-label={`${count} contributions on ${day.date}`}
                           onMouseEnter={() => setHoveredDay(day)}
@@ -477,7 +424,7 @@ export default function ActivityHeatmap({
                 <span className="font-bold text-slate-900">
                   {formatFriendlyDate((hoveredDay || selectedDay)!.date)}:
                 </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#EEF0FD] text-[#5C59E8] font-bold text-[11px]">
+                <span className="px-2 py-0.5 rounded-full bg-[#EEF0FD] text-[#ffdc76] font-bold text-[11px]">
                   {getDayCount(hoveredDay || selectedDay!)} {activeFilter === "all" ? "contributions" : `${activeFilter} actions`}
                 </span>
                 {activeFilter === "all" && (
@@ -497,11 +444,11 @@ export default function ActivityHeatmap({
           <div className="flex items-center gap-1.5 self-end sm:self-auto text-[11px] text-slate-500">
             <span>Less</span>
             <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-[3px] bg-[#F1F3F9] border border-slate-200/40 inline-block" title="0 contributions" />
-              <span className="w-3 h-3 rounded-[3px] bg-[#C7D2FE] inline-block" title="1-2 contributions" />
-              <span className="w-3 h-3 rounded-[3px] bg-[#818CF8] inline-block" title="3-5 contributions" />
-              <span className="w-3 h-3 rounded-[3px] bg-[#6366F1] inline-block" title="6-9 contributions" />
-              <span className="w-3 h-3 rounded-[3px] bg-[#5C59E8] inline-block" title="10+ contributions" />
+              <span className="w-3 h-3 rounded-[3px] bg-[#28251f] border border-slate-200/40 inline-block" title="0 contributions" />
+              <span className="w-3 h-3 rounded-[3px] bg-[#79551b] inline-block" title="1-2 contributions" />
+              <span className="w-3 h-3 rounded-[3px] bg-[#ac7d23] inline-block" title="3-5 contributions" />
+              <span className="w-3 h-3 rounded-[3px] bg-[#dfa82a] inline-block" title="6-9 contributions" />
+              <span className="w-3 h-3 rounded-[3px] bg-[#ffdc76] inline-block" title="10+ contributions" />
             </div>
             <span>More</span>
           </div>

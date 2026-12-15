@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { supabase as publicSupabase } from "@/lib/supabase";
-import { CURATED_JOB_LISTINGS } from "@/lib/data/curated-jobs";
 import { validateSession } from "@/lib/otp-service";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +9,7 @@ async function verifyAdminClearance(req: NextRequest): Promise<boolean> {
     const supabaseServer = createClient();
     const { data: { user } } = await supabaseServer.auth.getUser();
     if (user) {
-      const { data: profile } = await publicSupabase
+      const { data: profile } = await createClient()
         .from("profiles")
         .select("is_admin, role")
         .eq("id", user.id)
@@ -42,35 +40,15 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search")?.toLowerCase();
 
     // 1. Fetch from Supabase
-    let query = publicSupabase
+    let query = createClient()
       .from("jobs")
       .select("*")
       .order("created_at", { ascending: false });
 
     const { data: dbJobs, error } = await query;
 
-    let allRoles = (dbJobs && dbJobs.length > 0) ? dbJobs : [];
-
-    // Fallback seed with curated listings if database table is pristine
-    if (allRoles.length === 0) {
-      allRoles = CURATED_JOB_LISTINGS.map(j => ({
-        id: j.id,
-        title: j.title,
-        company: j.company,
-        description: j.description,
-        location: j.location,
-        type: j.type === "internship" ? "internship" : "full-time",
-        skills_required: j.skillsRequired || [],
-        posted_by: j.postedBy || "EdWorld Official",
-        application_deadline: j.applicationDeadline || new Date(Date.now() + 30 * 86400000).toISOString(),
-        created_at: j.createdAt || new Date().toISOString(),
-        is_active: true,
-        moderation_status: "approved",
-        salary_range: j.salaryRange || (j.type === "internship" ? "₹25,000 / month" : "₹12 - ₹18 LPA"),
-        category: j.category || "Engineering",
-        external_url: j.externalUrl || null,
-      }));
-    }
+    if (error) return NextResponse.json({error:"Unable to load jobs."},{status:503});
+    let allRoles = dbJobs || [];
 
     // Apply filtering
     if (filterType === "internship") {
@@ -144,13 +122,13 @@ export async function POST(req: NextRequest) {
     const newRole = {
       title: title.trim(),
       company: company.trim(),
-      location: location?.trim() || "Remote / Hyderabad",
+      location: location?.trim() || "Not specified",
       type: type.trim(),
       category: category.trim(),
-      salary_range: salaryRange?.trim() || (type === "internship" ? "₹25,000 / month" : "₹12 - ₹18 LPA"),
+      salary_range: salaryRange?.trim() || null,
       skills_required: skillsArray,
       description: description?.trim() || "Opportunity published via EdWorld Admin Portal.",
-      application_deadline: applicationDeadline || new Date(Date.now() + 30 * 86400000).toISOString(),
+      application_deadline: applicationDeadline || null,
       external_url: externalUrl?.trim() || null,
       is_active: true,
       moderation_status: "approved",
@@ -158,20 +136,14 @@ export async function POST(req: NextRequest) {
       created_at: new Date().toISOString(),
     };
 
-    const { data, error } = await publicSupabase
+    const { data, error } = await createClient()
       .from("jobs")
       .insert(newRole)
       .select()
       .single();
 
     if (error) {
-      console.warn("[Admin Jobs Insert Warning]:", error.message);
-      // If table constraint or schema differs, return client response with fallback id
-      return NextResponse.json({
-        success: true,
-        role: { ...newRole, id: "local-" + Date.now() },
-        notice: "Saved with fallback identifier."
-      });
+      return NextResponse.json({error:"Could not save this opening."},{status:500});
     }
 
     return NextResponse.json({
@@ -201,13 +173,13 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Job IDs array is required for batch update." }, { status: 400 });
     }
 
-    const { error } = await publicSupabase
+    const { data: changed, error } = await createClient()
       .from("jobs")
       .update({ is_active: Boolean(is_active) })
-      .in("id", ids);
+      .in("id", ids).select("id");
 
-    if (error) {
-      console.warn("[Admin Jobs Batch Patch Warning]:", error.message);
+    if (error || changed?.length !== new Set(ids).size) {
+      return NextResponse.json({error:"Some changes were not saved. Refresh to check."},{status:409});
     }
 
     return NextResponse.json({
@@ -254,13 +226,13 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Role ID(s) required for deletion." }, { status: 400 });
     }
 
-    const { error } = await publicSupabase
+    const { data: changed, error } = await createClient()
       .from("jobs")
       .delete()
-      .in("id", targetIds);
+      .in("id", targetIds).select("id");
 
-    if (error) {
-      console.warn("[Admin Jobs Delete Warning]:", error.message);
+    if (error || changed?.length !== new Set(targetIds).size) {
+      return NextResponse.json({error:"Some changes were not saved. Refresh to check."},{status:409});
     }
 
     return NextResponse.json({

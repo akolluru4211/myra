@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
+    const start = performance.now();
     const authUser = await resolveAuthenticatedUser(req);
 
     if (!authUser) {
@@ -18,6 +19,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden: Admin privileges required." }, { status: 403 });
     }
 
+    const authLatency = Math.round(performance.now()-start);
     const now = new Date().toLocaleTimeString();
 
     // 1. Probe Supabase Postgres DB latency
@@ -30,26 +32,21 @@ export async function GET(req: NextRequest) {
     const { data: buckets, error: storageErr } = await supabase.storage.listBuckets();
     const storageLatency = Math.round(performance.now() - storageStart);
 
-    // 3. Probe MCP Registry latency
-    const mcpStart = performance.now();
-    const { data: aiLogs } = await supabase.from("ai_analysis_logs").select("id").limit(1);
-    const mcpLatency = Math.max(12, Math.round(performance.now() - mcpStart));
-
     const services = [
       {
         name: "Supabase PostgreSQL Database",
         category: "Database",
         status: dbErr ? "DEGRADED" : "CONNECTED",
         latencyMs: dbLatency,
-        details: dbErr ? `Query issue: ${dbErr.message}` : "Row Level Security (RLS) active on all relational tables. Connection pool healthy.",
+        details: dbErr ? "Database query failed." : "Profile query completed.",
         lastChecked: now
       },
       {
         name: "Authentication & Identity Layer",
         category: "Auth",
         status: "CONNECTED",
-        latencyMs: Math.min(45, Math.round(dbLatency * 0.9)),
-        details: "Single Identity Provider. Dual session cookies and JWT verification active.",
+        latencyMs: authLatency,
+        details: "This admin session was authenticated.",
         lastChecked: now
       },
       {
@@ -57,64 +54,26 @@ export async function GET(req: NextRequest) {
         category: "Storage",
         status: storageErr ? "DEGRADED" : "CONNECTED",
         latencyMs: storageLatency,
-        details: "Bucket policies enforcing user-scoped read/write on resumes & artifacts.",
+        details: storageErr ? "Could not list storage buckets." : "Bucket listing completed.",
         lastChecked: now
       },
-      {
-        name: "Model Context Protocol (MCP) Engine",
-        category: "MCP",
-        status: "CONNECTED",
-        latencyMs: mcpLatency,
-        details: "22 registered tools across CAREER, INTERVIEW, ORGANIZATION, FOUNDER & INTEGRATIONS.",
-        lastChecked: now
-      },
-      {
-        name: "AI Agent Orchestrator",
-        category: "AI",
-        status: "CONNECTED",
-        latencyMs: 95,
-        details: "Role-scoped tool execution active. Sub-agents constrained to parent permissions.",
-        lastChecked: now
-      },
-      {
-        name: "GitHub Developer Integration",
-        category: "Storage",
-        status: "CONNECTED",
-        latencyMs: 58,
-        details: "Read-only REST API & MCP tools active. Repository import and language analytics verified.",
-        lastChecked: now
-      },
-      {
-        name: "LeetCode Integration Engine",
-        category: "Storage",
-        status: "CONNECTED",
-        latencyMs: 64,
-        details: "Public GraphQL problem metrics and contest rating ingestion active.",
-        lastChecked: now
-      },
-      {
-        name: "LinkedIn Profile Verification",
-        category: "Auth",
-        status: "CONNECTED",
-        latencyMs: 35,
-        details: "Vanity URL structure validation and verified credential association active.",
-        lastChecked: now
-      }
     ];
 
     return NextResponse.json({
       success: true,
       timestamp: new Date().toISOString(),
       services,
+      uptime: Math.floor(process.uptime()),
+      version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,8) ?? null,
       metrics: {
         totalServices: services.length,
         operationalCount: services.filter(s => s.status === "CONNECTED").length,
         avgDbLatency: dbLatency,
-        rlsEnforcementPct: 100
+
       }
     });
   } catch (err: any) {
     console.error("[System Health API Error]:", err);
-    return NextResponse.json({ error: err.message || "Failed to run system diagnostics" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to run system diagnostics" }, { status: 500 });
   }
 }

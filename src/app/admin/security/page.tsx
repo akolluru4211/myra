@@ -375,31 +375,6 @@ export default function AdminSecuritySOCPage() {
             </span>
           </div>
 
-          <div className="border-neutral-200 p-5 border-b">
-            <div className="flex items-center justify-between text-neutral-400">
-              <span className="text-xs font-mono uppercase font-bold">Shield Status</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            </div>
-            <div className="text-lg font-black text-emerald-600 mt-2 font-mono">
-              100% OPERATIONAL
-            </div>
-            <span className="text-[10px] text-neutral-500 font-mono mt-0.5 block">
-              Signatures auto-updating
-            </span>
-          </div>
-
-          <div className="border-neutral-200 p-5 border-b">
-            <div className="flex items-center justify-between text-neutral-400">
-              <span className="text-xs font-mono uppercase font-bold">Vector Coverage</span>
-              <Cpu className="w-4 h-4 text-black" />
-            </div>
-            <div className="text-2xl font-black text-black mt-2 font-mono">
-              8 LAYERS
-            </div>
-            <span className="text-[10px] text-neutral-500 font-mono mt-0.5 block">
-              AI + Headless + OWASP + DoS
-            </span>
-          </div>
         </div>
 
         {/* Active Quarantined IPs List */}

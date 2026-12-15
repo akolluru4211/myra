@@ -110,7 +110,7 @@ export async function runFounderInsightAgent(role: UserRole | string): Promise<A
   const insights: AgentInsight[] = [];
   const now = new Date().toISOString();
 
-  if (kpi.runwayMonths <= 12) {
+  if (kpi && kpi.runwayMonths <= 12) {
     insights.push({
       id: "founder_agent_1",
       agentName: "FounderInsightAgent",
@@ -129,7 +129,7 @@ export async function runFounderInsightAgent(role: UserRole | string): Promise<A
       agentName: "FounderInsightAgent",
       category: "ANOMALY",
       headline: `Strategic Pillar at Risk: '${offTrackInitiatives[0].title}'`,
-      detail: `Initiative currently at ${offTrackInitiatives[0].progressPercentage}%. Expected milestone target was 75% for this quarter.`,
+      detail: `Initiative currently at ${offTrackInitiatives[0].progressPercentage}%.`,
       actionableStep: "Schedule executive retrospective with initiative owner to reallocate resources.",
       generatedAt: now,
     });

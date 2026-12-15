@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { 
-  getExecutiveKPI, 
+
   getStrategicInitiatives, 
   saveStrategicInitiative,
   getFinancialRecords,
@@ -16,7 +16,7 @@ import {
 import { runFounderInsightAgent, AgentInsight } from "@/lib/ai-agents";
 import { logInternalAction } from "@/lib/services/internal-audit-service";
 import { 
-  ExecutiveKPI, 
+
   StrategicInitiative, 
   FinancialRecord, 
   InvestorUpdate, 
@@ -51,7 +51,7 @@ export default function FounderWorkspacePage() {
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<FounderTab>("radar");
-  const [kpi, setKpi] = useState<ExecutiveKPI | null>(null);
+  const [kpi, setKpi] = useState<{accounts:number;entrants:number;pending:number;confirmed:number;fees:number} | null>(null);
   const [initiatives, setInitiatives] = useState<StrategicInitiative[]>([]);
   const [financials, setFinancials] = useState<FinancialRecord[]>([]);
   const [investorUpdates, setInvestorUpdates] = useState<InvestorUpdate[]>([]);
@@ -64,13 +64,13 @@ export default function FounderWorkspacePage() {
   const [showInitModal, setShowInitModal] = useState(false);
   const [newInitTitle, setNewInitTitle] = useState("");
   const [newInitOwner, setNewInitOwner] = useState("");
-  const [newInitDeadline, setNewInitDeadline] = useState("2026-06-30");
-  const [newInitBudget, setNewInitBudget] = useState(500000);
+  const [newInitDeadline, setNewInitDeadline] = useState("");
+  const [newInitBudget, setNewInitBudget] = useState(0);
   const [newInitOutcome, setNewInitOutcome] = useState("");
 
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
-  const [newUpdateQuarter, setNewUpdateQuarter] = useState("Q1 2026");
+  const [newUpdateQuarter, setNewUpdateQuarter] = useState("Q"+(1+Math.floor(new Date().getMonth()/3))+" "+new Date().getFullYear());
   const [newUpdateSummary, setNewUpdateSummary] = useState("");
 
   const isAuthorized = 
@@ -93,7 +93,8 @@ export default function FounderWorkspacePage() {
     try {
       setLoading(true);
       const [kpiData, inits, finData, updates, teamData] = await Promise.all([
-        getExecutiveKPI(),
+        fetch("/api/founder/financials", {cache:"no-store"})
+          .then(async res => res.ok ? (await res.json()).financials : null).catch(()=>null),
         getStrategicInitiatives(),
         getFinancialRecords(),
         getInvestorUpdates(),
@@ -149,7 +150,7 @@ export default function FounderWorkspacePage() {
         deadline: newInitDeadline,
         status: "ACTIVE",
         budget: Number(newInitBudget) || 0,
-        expectedOutcome: newInitOutcome.trim() || "Drive 20% platform growth",
+        expectedOutcome: newInitOutcome.trim(),
         progressPercentage: 10
       });
       setInitiatives(prev => [created, ...prev]);
@@ -178,18 +179,10 @@ export default function FounderWorkspacePage() {
         title: newUpdateTitle.trim(),
         quarter: newUpdateQuarter,
         highlights: [newUpdateSummary.trim()],
-        kpis: {
-          revenue: `₹${((kpi?.mrr || 1200000) / 100000).toFixed(1)}L`,
-          growth: "+18%",
-          burnRate: `₹${((kpi?.monthlyBurn || 450000) / 100000).toFixed(1)}L`,
-          runway: `${kpi?.runwayMonths || 22} Months`
-        },
-        productProgress: newUpdateSummary.trim(),
-        partnerships: "Tier-1 Colleges and Strategic Corporate Partners",
-        teamUpdates: "Operations scaling on schedule",
-        challenges: "Talent acquisition velocity",
-        nextQuarterGoals: ["Scale enterprise accounts", "Accelerate student placements"],
-        status: "READY_FOR_EXPORT"
+        kpis: {revenue:"Unavailable", growth:"Unavailable", burnRate:"Unavailable", runway:"Unavailable"},
+        productProgress:newUpdateSummary.trim(),
+        partnerships:"", teamUpdates:"", challenges:"", nextQuarterGoals:[],
+        status:"DRAFT"
       });
       setInvestorUpdates(prev => [created, ...prev]);
       setShowUpdateModal(false);
@@ -221,7 +214,7 @@ export default function FounderWorkspacePage() {
 
   return (
     <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
-      
+
       {/* Top Banner Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#EBECEF] border-b">
         <div className="space-y-1.5">
@@ -231,14 +224,14 @@ export default function FounderWorkspacePage() {
               <span>EXECUTIVE &amp; FOUNDER SUITE</span>
             </span>
             <span className="text-xs text-[#5E6573] font-mono">
-              Strict RBAC Verified &bull; Real Financial Telemetry
+              Account and payment records
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
             Founder &amp; Executive Command Center
           </h1>
           <p className="text-xs sm:text-sm text-[#5E6573]">
-            Runway telemetry, strategic board initiatives, financial statements, and investor relations.
+            Platform totals come from the database. Initiatives, statements and investor drafts are stored on this device.
           </p>
         </div>
 
@@ -262,37 +255,17 @@ export default function FounderWorkspacePage() {
         </div>
       </div>
 
-      {/* KPI Stats Row (Real Executive Postgres Telemetry) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Monthly Recurring Revenue</span>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">
-            ₹{((kpi?.mrr || 1250000) / 100000).toFixed(2)}L
-          </div>
-          <span className="text-[11px] text-emerald-700 font-semibold mt-1 block">+18.4% MoM Growth</span>
-        </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Monthly Net Burn</span>
-          <div className="text-2xl sm:text-3xl font-black text-amber-700 mt-1">
-            ₹{((kpi?.monthlyBurn || 450000) / 100000).toFixed(2)}L
-          </div>
-          <span className="text-[11px] text-amber-800 font-semibold mt-1 block">Within Budget Envelope</span>
-        </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Cash Runway</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1 font-mono">
-            {kpi?.runwayMonths || 22} Months
-          </div>
-          <span className="text-[11px] text-emerald-700 font-semibold mt-1 block">Zero Near-Term Risk</span>
-        </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Active Initiatives</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">
-            {initiatives.length}
-          </div>
-          <span className="text-[11px] text-[#5E6573] font-semibold mt-1 block">Strategic Roadmaps</span>
-        </div>
-      </div>
+      {!loading && !kpi && <p role="alert">Couldn’t load platform totals. Refresh to try again.</p>}
+      {kpi && <dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+        {[
+          ["Registered accounts", kpi.accounts],
+          ["EdThon registrations", kpi.entrants],
+          ["Confirmed plan payments", "₹" + kpi.confirmed.toLocaleString("en-IN")],
+          ["Captured entry fees", "₹" + kpi.fees.toLocaleString("en-IN")],
+        ].map(([label,value]) => <div key={label} className="border-b border-amber-900 py-4">
+          <dt className="text-sm">{label}</dt><dd className="mt-2 text-2xl font-semibold">{value}</dd>
+        </div>)}
+      </dl>}
 
       {/* Main Tab Navigation */}
       <div className="flex border-b border-[#EBECEF] gap-2 overflow-x-auto pb-px">
@@ -339,41 +312,12 @@ export default function FounderWorkspacePage() {
         ) : (
           <>
             {/* TAB 1: EXECUTIVE RADAR */}
-            {activeTab === "radar" && (
-              <div className="space-y-6">
-                <div className="p-6 sm:p-8 border-[#EBECEF] space-y-6 border-b">
-                  <div>
-                    <h2 className="text-base font-bold text-[#13141B]">Corporate Health &amp; Capital Telemetry</h2>
-                    <p className="text-xs text-[#5E6573]">Real-time burn, cash reserves, and institutional partnership pipelines</p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <div className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] space-y-2">
-                      <span className="text-xs font-bold text-[#5E6573] uppercase">Current Cash Position</span>
-                      <div className="text-2xl sm:text-3xl font-black text-[#13141B] font-mono">
-                        ₹{((kpi?.cashPosition || 9800000) / 100000).toFixed(1)} Lakhs
-                      </div>
-                      <p className="text-xs text-[#5E6573]">Institutional banking reserves verified</p>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] space-y-2">
-                      <span className="text-xs font-bold text-[#5E6573] uppercase">Institutional Partnerships</span>
-                      <div className="text-2xl sm:text-3xl font-black text-indigo-700 font-mono">
-                        {(kpi?.collegePartnerships || 14) + (kpi?.schoolPartnerships || 28)}
-                      </div>
-                      <p className="text-xs text-[#5E6573]">Active colleges &amp; school network</p>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] space-y-2">
-                      <span className="text-xs font-bold text-[#5E6573] uppercase">Pipeline Contract Value</span>
-                      <div className="text-2xl sm:text-3xl font-black text-emerald-700 font-mono">
-                        ₹{((kpi?.pipelineValue || 3400000) / 100000).toFixed(1)} Lakhs
-                      </div>
-                      <p className="text-xs text-[#5E6573]">Qualified B2B enterprise proposals</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            {activeTab === "radar" && kpi && (
+              <section className="space-y-3">
+                <h2 className="text-lg font-semibold">Payments awaiting bank confirmation · {kpi.pending}</h2>
+                <p>Totals exclude refunded entries and show gross amounts before fees. Entry fees are counted at capture. Plan payments are counted after settlement confirmation.</p>
+                <a href="/admin/billing-settlements" className="inline-block underline">Review settlements</a>
+              </section>
             )}
 
             {/* TAB 2: STRATEGIC INITIATIVES */}
@@ -452,7 +396,7 @@ export default function FounderWorkspacePage() {
                 <div className="p-6 sm:p-8 border-[#EBECEF] space-y-5 border-b">
                   <div>
                     <h2 className="text-base font-bold text-[#13141B]">Monthly Financial Statement &amp; P&amp;L</h2>
-                    <p className="text-xs text-[#5E6573]">Audited revenue, expenditure, and gross margin ledger</p>
+                    <p className="text-xs text-[#5E6573]">Locally recorded revenue, expenses and cash flow</p>
                   </div>
 
                   {financials.length === 0 ? (
@@ -570,7 +514,7 @@ export default function FounderWorkspacePage() {
                     <div className="text-center py-12 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
                       <Sparkles className="w-8 h-8 mx-auto mb-2 text-amber-500" />
                       <p className="text-sm font-bold text-[#13141B]">No executive briefings generated</p>
-                      <p className="text-xs text-[#5E6573] mt-1 mb-4">Click below to synthesize current MRR trajectory, runway health, and strategic blocker radar.</p>
+                      <p className="text-xs text-[#5E6573] mt-1 mb-4">Check saved initiatives for risks.</p>
                       <button
                         onClick={handleRunAiBriefing}
                         className="px-4 py-2 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
@@ -719,10 +663,7 @@ export default function FounderWorkspacePage() {
                   onChange={e => setNewUpdateQuarter(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-semibold focus:outline-none focus:border-[#13141B]"
                 >
-                  <option value="Q1 2026">Q1 2026</option>
-                  <option value="Q2 2026">Q2 2026</option>
-                  <option value="Q3 2026">Q3 2026</option>
-                  <option value="Q4 2026">Q4 2026</option>
+                  {[1,2,3,4].map(q => <option key={q}>Q{q} {new Date().getFullYear()}</option>)}
                 </select>
               </div>
 
