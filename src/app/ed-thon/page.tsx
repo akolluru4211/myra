@@ -134,7 +134,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
         const outcome = event.final_result || (joined && joined.final_result);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          {event.poster ? <a href={event.poster} target="_blank" rel="noopener noreferrer" aria-label="Open full event poster">
+          {event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027#registration" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
             <Image src={event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
           </a> : <div className={styles.banner}>
             <div>
@@ -161,7 +161,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               <summary>Terms and conditions</summary>
               <p className="whitespace-pre-wrap">{event.terms}</p>
             </details>}
-            <div className={styles.actions}>
+            <div id={single ? "registration" : undefined} className={styles.actions} style={{scrollMarginTop:"6rem"}}>
               {lead && <details open={!event.registered_at} className={styles.work}>
                 <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/4 verified</summary>
                 {members.filter(m=>m.lead).map(m=><p key={m.id}>{m.full_name || m.email} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>)}

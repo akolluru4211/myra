@@ -1,5 +1,7 @@
 "use client";
 
+import EdThonSpotlight from "@/components/EdThonSpotlight";
+
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { ArrowUpRight, BriefcaseBusiness, Code2, GraduationCap, Search } from "lucide-react";
@@ -109,6 +111,7 @@ export default function OpportunityBoard({ initialHackathons = [], hackathonsOnl
         )}
       </div>
 
+      {hackathonsOnly && <EdThonSpotlight/>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {hackathonsOnly ? (
           <nav aria-label="Other opportunities" className="flex flex-wrap items-center gap-x-4 text-sm font-semibold text-blue-800">

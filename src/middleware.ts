@@ -91,6 +91,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/profile/public",
   "/api/health",
   "/api/landing",
+  "/api/edthon/featured",
   "/api/billing/webhook",
   "/api/jobs/maintenance",
   "/api/security/sentinel",

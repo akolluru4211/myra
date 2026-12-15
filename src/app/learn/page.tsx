@@ -1,5 +1,7 @@
 "use client";
 
+import EdThonSpotlight from "@/components/EdThonSpotlight";
+
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { visualCourses } from "@/lib/learn/visual-courses";
@@ -184,6 +186,7 @@ export default function EdLearnHubPage() {
           </div>
         </div>
 
+        <EdThonSpotlight/>
         <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
           <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
           <p className="text-sm text-slate-600">Play a lesson, explore it in 3D or VR, and take a quiz.</p>

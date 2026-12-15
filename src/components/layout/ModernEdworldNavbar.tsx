@@ -165,6 +165,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     { href: "/career/roadmap", label: "Smart Career Roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
     { href: "/interviews", label: "Mock interviews", icon: Video, desc: "Practise by role" },
     { href: "/resumes", label: "ATS résumé", icon: FileText, desc: "Build and export" },
+    { href: "/ed-thon", label: "EdThon", icon: Trophy, desc: "EdWorld hackathons and team registration" },
     { href: "/hackathons", label: "Hackathons", icon: Code2, desc: "Open online and in-person events" },
     { href: "/jobs", label: "Jobs", icon: Briefcase, desc: "Open roles and employer application links" },
     { href: "/internships", label: "Internships", icon: Briefcase, desc: "Internship openings and employer application links" },

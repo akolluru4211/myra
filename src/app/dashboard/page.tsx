@@ -1,5 +1,7 @@
 "use client";
 
+import EdThonSpotlight from "@/components/EdThonSpotlight";
+
 export const dynamic = "force-dynamic";
 
 import React, { useState, useEffect } from "react";
@@ -352,10 +354,11 @@ export default function DashboardPage() {
         </div>
         {user?.uid && <DailyReview key={user.uid} uid={user.uid} goal={currentGoal} step={nextStep} />}
       </section>
+      <EdThonSpotlight popup/>
       <div className="md:hidden min-h-screen w-full max-w-full overflow-x-hidden bg-[#0a0a0a] text-[#f3d58e] font-sans pb-10 space-y-5 animate-in fade-in duration-200">
         <nav aria-label="Quick links" className="flex flex-wrap items-center justify-between gap-2">
           {[
-            ["/learn", "Courses"], ["/events", "Events"], ["/profile#connect-qr", "My QR pass"]
+            ["/learn", "Courses"], ["/ed-thon", "EdThon"], ["/events", "Events"], ["/profile#connect-qr", "My QR pass"]
           ].map(([href, label]) => (
             <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold">
               {label}<ArrowRight className="size-4" aria-hidden="true" />
