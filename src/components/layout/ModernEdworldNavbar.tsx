@@ -162,7 +162,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   const careerItems = [
     { href: "/profile/applied", label: "My applications", icon: FileCheck, desc: "Track applications and registrations" },
     { href: "/career", label: "Career workspace", icon: Compass, desc: "Career planning and preparation" },
-    { href: "/career/roadmap", label: "Smart Career Roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
+    { href: "/career/roadmap", label: "Career roadmap", icon: Compass, desc: "1, 3, & 5-year trajectories" },
     { href: "/interviews", label: "Mock interviews", icon: Video, desc: "Practise by role" },
     { href: "/resumes", label: "ATS résumé", icon: FileText, desc: "Build and export" },
     { href: "/ed-thon", label: "EdThon", icon: Trophy, desc: "EdWorld hackathons and team registration" },
@@ -172,10 +172,12 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
   ];
 
   const communityItems = [
+    { href: "/edmail", label: "EdMail", icon: FileCheck, desc: "Inbox and sent mail" },
+    { href: "/events", label: "Events", icon: Trophy, desc: "Upcoming events" },
     { href: "/leaderboard", label: "Leaderboard", icon: Trophy, desc: "See student rankings" },
     { href: "/squads", label: "Study Squads", icon: Users, desc: "Study with other students" },
     { href: "/edbuild", label: "EdBuild Squads", icon: Users, desc: "Build with a team" },
-    { href: "/network", label: "Member Directory", icon: Users, desc: "Connect with peers & mentors" },
+    { href: "/network", label: "Network", icon: Users, desc: "Connect with peers & mentors" },
   ];
 
   const search = toolQuery.trim().toLowerCase();

@@ -133,6 +133,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
 
+      {user && !/^\/(employee|hr|founder|business)(\/|$)/.test(pathname || "") && <MobileBottomNav />}
       {user && <StudentMyra key={user.uid} />}
       <ReconsentModal
         isOpen={showReconsent}

@@ -51,7 +51,7 @@ export default function FigmaAuthLayout({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a] text-[#f3d58e] font-sans selection:bg-[#e7bf61] selection:text-[#17120a] flex flex-col justify-center items-center px-4 py-10 sm:px-8 relative overflow-hidden">
+    <div className="student-auth min-h-screen w-full bg-[#0a0a0a] text-[#f3d58e] font-sans selection:bg-[#e7bf61] selection:text-[#17120a] flex flex-col justify-center items-center px-4 py-5 sm:py-8 sm:px-8 relative overflow-hidden">
       {/* Subtle ambient gold glow */}
       <div
         aria-hidden="true"

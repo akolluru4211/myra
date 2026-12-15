@@ -65,18 +65,10 @@ export default function EventsPage() {
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto py-6 px-4 space-y-6 font-sans">
+    <div className="w-full max-w-6xl mx-auto py-4 space-y-6 font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-blue-100 pb-5">
         <div>
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#2563EB]">
-            EdWorld Live Competitions &amp; Drives
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 font-display mt-1">
-            Events, Hackathons &amp; Hiring Challenges
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Register for upcoming challenges and form verified teams in EdBuild.
-          </p>
+          <h1>Events and hackathons</h1>
         </div>
 
         <Link
@@ -84,7 +76,7 @@ export default function EventsPage() {
           className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-2 shrink-0"
         >
           <Users className="w-4 h-4" />
-          <span>Form a Team in EdBuild</span>
+          <span>Find a team</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

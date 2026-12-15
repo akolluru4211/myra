@@ -2,22 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  Circle, 
-  Sparkles, 
-  TrendingUp, 
-  BookOpen, 
-  Zap, 
-  ArrowRight, 
-  Sliders, 
-  RotateCcw,
-  Target,
-  Award,
-  Layers
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 interface TimetableSlot {
@@ -37,7 +22,6 @@ export default function PersonalizedTimetableWidget() {
   const [dailyHours, setDailyHours] = useState<number>(3);
   const [completedSlots, setCompletedSlots] = useState<Record<string, boolean>>({});
   const [isMounted, setIsMounted] = useState(false);
-  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(3); // Default to today (Thu)
 
   // Today's date string for local storage key
   const todayKey = new Date().toISOString().split("T")[0];
@@ -50,7 +34,7 @@ export default function PersonalizedTimetableWidget() {
         setCompletedSlots(JSON.parse(saved));
       }
       const savedHours = localStorage.getItem("edworld_study_hours");
-      if (savedHours) {
+      if (savedHours && [2,3,4.5].includes(Number(savedHours))) {
         setDailyHours(Number(savedHours));
       }
     } catch (e) {
@@ -110,7 +94,7 @@ export default function PersonalizedTimetableWidget() {
           id: "slot-2",
           timeOfDay: "Evening",
           duration: "45 mins",
-          title: "Speed Quantitative & Probability Aptitude",
+          title: "Speed and probability",
           category: "Aptitude",
           description: "Time & work, permutations, and quick mental math elimination.",
           actionLabel: "Start Daily Drill",
@@ -148,7 +132,7 @@ export default function PersonalizedTimetableWidget() {
           id: "slot-3",
           timeOfDay: "Evening",
           duration: "45 mins",
-          title: "AI Voice Mock Interview: STAR Behavioral Drill",
+          title: "Practice a STAR interview answer",
           category: "Interview Drill",
           description: "Structure a 3-minute answer explaining technical trade-offs using STAR.",
           actionLabel: "Start Voice Studio",
@@ -175,7 +159,7 @@ export default function PersonalizedTimetableWidget() {
         id: "slot-2",
         timeOfDay: "Afternoon",
         duration: "60 mins",
-        title: "Relational DB Normalization & Indexing Internals",
+        title: "Database normalization and indexing",
         category: "Core Concept",
         description: "B-Tree lookups, ACID guarantees, and composite key optimization.",
         actionLabel: "Read System Guide",
@@ -186,7 +170,7 @@ export default function PersonalizedTimetableWidget() {
         id: "slot-3",
         timeOfDay: "Evening",
         duration: "60 mins",
-        title: "Quantitative, Logical & Verbal Aptitude Sprint",
+        title: "Aptitude practice",
         category: "Aptitude",
         description: "Comprehensive multi-section exam prep matching campus screening rounds.",
         actionLabel: "Take Timed Test",
@@ -200,238 +184,32 @@ export default function PersonalizedTimetableWidget() {
   const completedCount = slots.filter((s) => isMounted && !!completedSlots[s.id]).length;
   const progressPct = slots.length > 0 ? Math.round((completedCount / slots.length) * 100) : 0;
 
-  // Horizontal date scroller days (Mon - Sun)
-  const weekDays = [
-    { day: "Mon", date: "17", full: "2026-11-17" },
-    { day: "Tue", date: "18", full: "2026-11-18" },
-    { day: "Wed", date: "19", full: "2026-11-19" },
-    { day: "Thu", date: "20", full: "2026-11-20", isToday: true },
-    { day: "Fri", date: "21", full: "2026-11-21" },
-    { day: "Sat", date: "22", full: "2026-11-22" },
-    { day: "Sun", date: "23", full: "2026-11-23" },
-  ];
-
   return (
-    <div className="space-y-6 border-t border-blue-100 py-6 text-slate-900">
-      
-      {/* Widget Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-blue-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] flex items-center justify-center text-[#2563EB] shrink-0">
-              <Calendar className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2 flex-wrap font-display">
-                Personalized Study Timetable
-                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] font-mono">
-                  Calibrated for {numericCgpa ? `CGPA ${numericCgpa}` : "Target Role"}
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 font-normal mt-0.5">
-                Daily smart curriculum calibrated to your academic metrics, available study hours, and target role.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Study Hours Selector */}
-        <div className="flex flex-wrap items-center gap-1.5 self-start bg-[#EFF6FF] border border-blue-200/80 p-1.5 rounded-2xl shadow-2xs">
-          <span className="text-[11px] font-medium text-slate-500 px-2 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-[#2563EB]" />
-            Study Time:
-          </span>
-          {[2, 3, 4.5].map((hrs) => (
-            <button
-              key={hrs}
-              onClick={() => handleHoursChange(hrs)}
-              className={`px-3 py-1 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                dailyHours === hrs
-                  ? "bg-[#2563EB] text-white border-transparent shadow-xs font-bold"
-                  : "bg-transparent text-slate-500 hover:text-slate-900 border-transparent"
-              }`}
-            >
-              {hrs}h/day
-            </button>
-          ))}
-        </div>
+    <section className="study-agenda" aria-label="Today's timetable">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div><h2>Today’s plan</h2>{isMounted && <small>{new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</small>}</div>
+        <label className="inline-flex items-center gap-2">Study time
+          <select value={dailyHours} onChange={e=>handleHoursChange(Number(e.target.value))} className="rounded-lg border border-[var(--border)] px-2">
+            {[2, 3, 4.5].map(hrs=><option key={hrs} value={hrs}>{hrs} h</option>)}
+          </select>
+        </label>
       </div>
-
-      {/* Horizontal Date Scroller (Mon-Sun) matching Reference Design Card 3 */}
-      <div className="p-4 rounded-2xl bg-[#EFF6FF] border border-blue-100/90 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
-            <span>Schedule Scroller</span>
-            <span className="text-slate-400 font-normal">• November 2026</span>
-          </div>
-          <span className="text-[11px] font-bold text-[#2563EB] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full">
-            Today: Thursday 20th
-          </span>
-        </div>
-
-        <div className="grid grid-cols-7 gap-2">
-          {weekDays.map((wd, index) => {
-            const isSelected = selectedDayIndex === index;
-            return (
-              <button
-                key={wd.day}
-                type="button"
-                onClick={() => setSelectedDayIndex(index)}
-                className={`flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-[#2563EB] text-white shadow-md shadow-indigo-500/20 scale-102 font-bold"
-                    : "bg-white hover:bg-slate-100 text-slate-700 border border-blue-200/70"
-                }`}
-              >
-                <span className={`text-[10px] uppercase font-semibold ${isSelected ? "text-indigo-100" : "text-slate-400"}`}>
-                  {wd.day}
-                </span>
-                <span className="text-sm font-black mt-0.5 font-display">
-                  {wd.date}
-                </span>
-                {wd.isToday && !isSelected && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] mt-1" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <div className="flex items-center gap-3 py-4">
+        <progress className="min-w-0 flex-1" aria-label="Study progress" max={100} value={progressPct}/>
+        <span aria-live="polite">{completedCount} of {slots.length} done</span>
       </div>
-
-      {/* Progress & Milestone Bar */}
-      <div className="p-4 rounded-2xl bg-[#EFF6FF] border border-blue-100/90 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="w-full sm:w-auto flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#1E40AF] border border-blue-200/60 flex items-center justify-center font-bold text-xs shrink-0 font-display">
-            {progressPct}%
-          </div>
-          <div>
-            <div className="text-xs font-bold text-slate-900 flex items-center gap-2 font-display">
-              <span>Today's Task Completion</span>
-              <span className="text-[11px] text-slate-500 font-normal">
-                ({completedCount} of {slots.length} tasks completed)
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-normal mt-0.5">
-              {progressPct === 100 
-                ? "Fantastic job! You have conquered all your scheduled milestones for today." 
-                : "Check off each slot as you complete it to build your consistency streak."}
-            </p>
-          </div>
-        </div>
-
-        <div className="w-full sm:w-48 flex items-center gap-2">
-          <div className="flex-1 h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
-            <div 
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500 ease-out shadow-xs"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          {completedCount > 0 && (
-            <button
-              onClick={handleResetChecklist}
-              title="Reset today's checklist"
-              className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer transition-colors"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Time Slots List with Dotted Timeline Guidelines */}
-      <div className="space-y-3 relative">
-        {slots.map((slot, index) => {
-          const isDone = isMounted && !!completedSlots[slot.id];
-
-          return (
-            <div key={slot.id} className="relative">
-              {/* Dotted guideline connecting slots */}
-              {index < slots.length - 1 && (
-                <div className="absolute left-6 top-14 bottom-0 w-px border-l-2 border-dotted border-blue-200 z-0 pointer-events-none" />
-              )}
-
-              <div
-                className={`relative z-10 p-4 rounded-2xl border transition-all duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
-                  isDone
-                    ? "bg-[#EFF6FF]/70 border-blue-200/70 text-slate-900"
-                    : "bg-[#EFF6FF] border-blue-100 hover:border-blue-200 hover:bg-[#EFF6FF]/30 text-slate-900 shadow-2xs"
-                }`}
-              >
-                {/* Checkbox and Details */}
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <button
-                    onClick={() => toggleSlot(slot.id)}
-                    className="mt-0.5 text-slate-400 hover:text-[#2563EB] transition-colors shrink-0 focus:outline-none cursor-pointer"
-                    aria-label={`Mark ${slot.title} as ${isDone ? "incomplete" : "complete"}`}
-                  >
-                    {isDone ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#2563EB] fill-emerald-100" />
-                    ) : (
-                      <Circle className="w-5 h-5 text-slate-300 hover:text-[#2563EB]" />
-                    )}
-                  </button>
-
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-blue-200/80 text-slate-600 font-mono">
-                        {slot.timeOfDay} • {slot.duration}
-                      </span>
-                      <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF]">
-                        {slot.category}
-                      </span>
-                      <span className="text-[10px] text-slate-500">
-                        Focus: <strong className="text-slate-800 font-semibold">{slot.recommendedFocus}</strong>
-                      </span>
-                    </div>
-
-                    <h3
-                      className={`text-sm font-bold mt-1.5 leading-snug font-display ${
-                        isDone ? "line-through text-slate-400" : "text-slate-900"
-                      }`}
-                    >
-                      {slot.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      {slot.description}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Action Button */}
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center pl-8 sm:pl-0">
-                  <Link
-                    href={slot.actionHref}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all shadow-xs ${
-                      isDone
-                        ? "bg-slate-100 text-slate-600 border border-blue-200 hover:bg-slate-200"
-                        : "bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold shadow-indigo-500/20"
-                    }`}
-                  >
-                    <span>{slot.actionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Footer Guidance */}
-      <div className="pt-4 border-t border-blue-100 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-normal gap-2">
-        <div className="flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-          <span>Have questions about your schedule? Open <strong>Myra AI</strong> anytime for custom revisions.</span>
-        </div>
-        <Link
-          href="/practice"
-          className="text-[#2563EB] font-bold hover:underline inline-flex items-center gap-1"
-        >
-          <span>Explore All Question Banks</span>
-          <ArrowRight className="w-3 h-3" />
-        </Link>
-      </div>
-
-    </div>
+      <ol>
+        {slots.map(slot=><li key={slot.id}>
+          <label className="flex items-center justify-center">
+            <input type="checkbox" checked={!!completedSlots[slot.id]} onChange={()=>toggleSlot(slot.id)} aria-label={"Complete "+slot.title}/>
+          </label>
+          <Link href={slot.actionHref}>
+            <span><small>{slot.timeOfDay} · {slot.duration}</small>{slot.title}</span>
+            <ArrowRight size={18} aria-hidden="true"/>
+          </Link>
+        </li>)}
+      </ol>
+      {completedCount>0 && <button onClick={handleResetChecklist} className="underline text-sm">Reset checklist</button>}
+    </section>
   );
 }

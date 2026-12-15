@@ -20,11 +20,11 @@ import android.widget.TextView;
 
 public final class MainActivity extends Activity {
     private static final String WEBSITE = "https://edworld.co.in";
-    private static final int CANVAS = 0xfff8f7f4;
-    private static final int INK = 0xff22231f;
-    private static final int MUTED = 0xff54564f;
-    private static final int LINE = 0xffdfded8;
-    private static final int ACCENT = 0xff305040;
+    private static final int CANVAS = 0xff0a0a0a;
+    private static final int INK = 0xffe8dcc1;
+    private static final int MUTED = 0xffbbae91;
+    private static final int LINE = 0xff342e22;
+    private static final int ACCENT = 0xffe7bf61;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,7 +76,7 @@ public final class MainActivity extends Activity {
         addAccountAction(access, "Sign in", "/login", true);
         addAccountAction(access, "Sign up", "/signup", false);
 
-        TextView heading = text("Student workspace", 28, INK, true);
+        TextView heading = text("Student workspace", 24, ACCENT, true);
         if (android.os.Build.VERSION.SDK_INT >= 28) {
             heading.setAccessibilityHeading(true);
         }
@@ -84,20 +84,21 @@ public final class MainActivity extends Activity {
 
         addDestination(content, "Dashboard", "Your study plan and progress", "/dashboard", 14);
         addDestination(content, "Learning", "Courses and practice", "/learn", 8);
-        addDestination(content, "Ask Myra", "Personal study and career help", "/dashboard?myra=1", 8);
+        addDestination(content, "Ask Myra", "Study and career help", "/dashboard?myra=1", 8);
         addDestination(content, "Jobs", "Find open roles and apply", "/jobs", 8);
-        addDestination(content, "Internships", "Explore internships and work placements", "/internships", 8);
+        addDestination(content, "Internships", "Explore work placements", "/internships", 8);
+        addDestination(content, "EdThon", "Team registration and submissions", "/ed-thon", 8);
         addDestination(content, "Hackathons", "Discover events and competitions", "/hackathons", 8);
-        addDestination(content, "Profile & applications", "Manage your profile and track applications", "/profile/applied", 8);
+        addDestination(content, "Profile & applications", "Track applications", "/profile/applied", 8);
         setContentView(scroll);
     }
 
     private void addAccountAction(LinearLayout row, String label, String path, boolean primary) {
-        TextView action = text(label, 15, primary ? Color.WHITE : INK, true);
+        TextView action = text(label, 16, primary ? CANVAS : INK, true);
         action.setGravity(Gravity.CENTER);
         action.setMinHeight(dp(48));
         action.setPadding(dp(8), dp(10), dp(8), dp(10));
-        action.setBackground(clickableSurface(primary ? ACCENT : Color.WHITE, 12));
+        action.setBackground(clickableSurface(primary ? ACCENT : 0xff151412, 12));
         makeAction(action, label, path);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, 1);
@@ -112,12 +113,12 @@ public final class MainActivity extends Activity {
         item.setGravity(Gravity.CENTER_VERTICAL);
         item.setMinimumHeight(dp(64));
         item.setPadding(dp(16), dp(12), dp(16), dp(12));
-        item.setBackground(clickableSurface(Color.WHITE, 14));
+        item.setBackground(clickableSurface(0xff151412, 14));
 
         LinearLayout label = new LinearLayout(this);
         label.setOrientation(LinearLayout.VERTICAL);
         label.addView(text(title, 16, INK, true));
-        TextView description = text(detail, 13, MUTED, false);
+        TextView description = text(detail, 14, MUTED, false);
         description.setPadding(0, dp(3), 0, 0);
         label.addView(description);
         label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -167,6 +168,7 @@ public final class MainActivity extends Activity {
         TextView view = new TextView(this);
         view.setText(value);
         view.setTextSize(size);
+        view.setLineSpacing(0, 1.15f);
         view.setTextColor(color);
         if (strong) {
             view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -189,8 +191,8 @@ public final class MainActivity extends Activity {
     }
 
     private RippleDrawable clickableSurface(int color, int radius) {
-        return new RippleDrawable(ColorStateList.valueOf(0x22305040),
-                surface(color, radius, color == Color.WHITE ? LINE : Color.TRANSPARENT), null);
+        return new RippleDrawable(ColorStateList.valueOf(0x33e7bf61),
+                surface(color, radius, color == 0xff151412 ? LINE : Color.TRANSPARENT), null);
     }
 
     private int dp(int value) {

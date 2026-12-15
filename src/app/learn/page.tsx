@@ -124,9 +124,6 @@ export default function EdLearnHubPage() {
       <div className="w-full space-y-6">
         <header className="space-y-3 border-b border-border pb-5">
           <h1 className="student-page-title">EdLearn</h1>
-          <p className="max-w-xl text-sm leading-relaxed">
-            Follow a course from fundamentals to advanced topics, try the exercises, or ask Myra for help.
-          </p>
           {activeCourse && (
             <div className="flex flex-wrap items-baseline gap-x-4">
               <Link
@@ -189,7 +186,7 @@ export default function EdLearnHubPage() {
         <EdThonSpotlight/>
         <section aria-labelledby="visual-courses-title" className="space-y-4 border-b border-blue-100 pb-6">
           <h2 id="visual-courses-title" className="text-2xl font-semibold text-slate-950">Visual labs</h2>
-          <p className="text-sm text-slate-600">Play a lesson, explore it in 3D or VR, and take a quiz.</p>
+          <p className="text-sm text-slate-600">Explore in 3D or VR, then try the quiz.</p>
           <ul className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
             {Object.entries(visualCourses).map(([slug, course]) => (
               <li key={slug} className="border-b border-blue-100">

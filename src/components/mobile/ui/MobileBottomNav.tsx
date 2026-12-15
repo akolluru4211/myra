@@ -195,7 +195,7 @@ export function MobileBottomNav({
 
       <div className="relative w-full max-w-xl">
         <nav
-          aria-label="Student navigation"
+          aria-label="Mobile navigation"
           className="grid grid-cols-5 gap-0.5 px-1 py-1 text-slate-700"
         >
           {tabs.map((tab) => {
@@ -213,7 +213,7 @@ export function MobileBottomNav({
                   className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
                 >
                   <Icon className="w-5 h-5 stroke-[2] transition-transform" />
-                  <span className="text-[11px] font-medium">
+                  <span className="text-xs font-medium">
                     {tab.label}
                   </span>
                 </button>
@@ -236,7 +236,7 @@ export function MobileBottomNav({
                 <Icon className={cn("w-5 h-5 transition-transform", active ? "stroke-[2.4]" : "stroke-[2]")} />
                 <span
                   className={cn(
-                    "text-[11px]",
+                    "text-xs",
                     active ? "font-semibold" : "font-medium"
                   )}
                 >
