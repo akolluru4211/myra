@@ -1,0 +1,20 @@
+.page {max-width: 72rem; margin-inline:auto}
+.grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr)); gap:1.25rem; margin-top:1.5rem; list-style:none; padding:0}
+.page .grid .card {display:flex; flex-direction:column; min-width:0; overflow:hidden; overflow-wrap:anywhere; background:#0c0b09!important; border:1px solid #644e24!important; border-radius:20px!important; padding:0}
+.card .banner {display:flex; align-items:center; justify-content:space-between; padding:22px; border-bottom:1px solid #624917; background:repeating-radial-gradient(circle at calc(100% - 54px) 50%,transparent 0 36px,#ffd26022 37px,transparent 38px 47px),linear-gradient(110deg,#100d06,#4b3509)!important}
+.banner .label {font-size:.75rem; letter-spacing:.22em}
+.banner time {display:block; margin-top:4px; font-size:1.4rem; font-weight:700}
+.body {display:flex; flex:1; flex-direction:column; gap:12px; padding:clamp(16px,3vw,22px); font-size:.95rem; line-height:1.55}
+.card .body h2 {font-size:1.35rem!important; line-height:1.22; letter-spacing:-.02em}
+.meta,.meta span,.row,.pdf,.action {display:flex; align-items:center; gap:8px}
+.meta {flex-wrap:wrap; justify-content:space-between}
+.meta,.row,.actions p {font-size:.875rem}
+.body svg {flex-shrink:0}
+.body .pdf,.body summary {font-weight:600; padding-block:10px; cursor:pointer}
+.body .pdf:hover,.body summary:hover {text-decoration:underline}
+.actions {margin-top:auto; border-top:1px solid #49391c; padding-top:16px}
+.page .card .actions .action {justify-content:center; width:100%; min-height:46px; border-radius:12px; background:#f5ca62!important; color:#100c03!important; -webkit-text-fill-color:#100c03!important; text-shadow:none!important; font-weight:700; padding:10px; text-align:center}
+.page .card .action svg {color:inherit!important}
+.actions p + .action,.actions p ~ button {margin-top:12px}
+.page .card .actions .action:hover {background:#ffde8d!important}
+.card :is(a,button,summary):focus-visible {outline:2px solid #ffd36b; outline-offset:3px}

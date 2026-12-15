@@ -1,3 +1,5 @@
+import { Trophy, CalendarPlus, MapPin, Clock, FileText, CheckCircle2, ArrowUpRight } from "lucide-react";
+import styles from "./events.module.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
@@ -89,39 +91,57 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
       else status = "pending";
     } catch { status = "pending"; }
   }
-  return <section className="mx-auto max-w-3xl">
-    <h1 className="text-3xl font-bold">EdThon</h1>
+  const dateFormat = new Intl.DateTimeFormat("en-IN", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  return <section className={styles.page}>
+    <h1 className="text-3xl font-bold">EdThon hackathons</h1>
     {status && status !== "registered" && Object.hasOwn(messages,status) &&
       <p role="status" className="my-4">{messages[status as keyof typeof messages]}</p>}
     {!rows.length && <p className="mt-6">No upcoming hackathons.</p>}
-    <ul className="mt-6 divide-y divide-amber-900">
-      {rows.map(event => <li key={event.id} className="space-y-3 py-5 [overflow-wrap:anywhere]">
-        <h2 className="text-xl font-semibold">{event.title}</h2>
-        <p><time dateTime={event.event_date}>{event.event_date}</time> · {event.venue} · {event.price_paise ? "₹"+event.price_paise/100+" per student" : "Free"}</p>
-        <p className="whitespace-pre-wrap">{event.description}</p>
-        <p className="text-sm text-amber-200">Registration deadline · {event.deadline} IST</p>
-        {event.has_pdf && <a href={"/api/edthon/material?kind=pdf&id="+event.id} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-semibold underline underline-offset-4">View problem statement (PDF) ↗</a>}
-        {event.terms && <details className="border-y border-amber-900 py-3">
-          <summary className="cursor-pointer font-semibold">Terms and conditions</summary>
-          <p className="mt-3 whitespace-pre-wrap leading-relaxed">{event.terms}</p>
-        </details>}
-        {event.refunded_at ? <p>Refunded</p> : event.registered_at ?
-          <section aria-label="Enrollment confirmation" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-700 bg-black p-5 text-amber-200">
-            <div className="min-w-0">
-              <p role="status" className="text-sm font-semibold text-amber-300">✓ Registered · You’re enrolled</p>
-              <h3 className="mt-1 text-lg font-bold">{event.title}</h3>
-              <p className="text-sm">{event.event_date} · {event.venue}</p>
+    <ul className={styles.grid}>
+      {rows.map(event => {
+        const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
+        return <li key={event.id} className={styles.card}>
+          <div className={styles.banner}>
+            <div>
+              <strong className={styles.label}>EDTHON</strong>
+              <time dateTime={event.event_date}>{dateFormat.format(new Date(event.event_date))}</time>
             </div>
-            <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className="rounded-lg bg-amber-300 px-4 py-3 font-semibold text-black">Add to calendar</a>
-          </section> : event.closed ? <p>Registration closed.</p> :
-          <form action={register}>
-            {event.price_paise>0 && <p className="mb-3 text-sm">Start checkout at least 16 minutes before the deadline.</p>}
-            <input type="hidden" name="event" value={event.id} />
-            <button className="min-h-11 rounded-lg bg-amber-300 px-5 py-2 font-semibold text-black">
-              {event.link_id ? "Check or resume payment" : event.price_paise ? "Pay ₹"+event.price_paise/100+" with Razorpay" : "Register free"}
-            </button>
-          </form>}
-      </li>)}
+            <Trophy size={62} strokeWidth={1.4} aria-hidden/>
+          </div>
+          <div className={styles.body}>
+            <h2>{event.title}</h2>
+            <div className={styles.meta}>
+              <span><MapPin size={17} aria-hidden/>{event.venue}</span>
+              <b>{fee}{event.price_paise ? " / student" : ""}</b>
+            </div>
+            <p className="whitespace-pre-wrap">{event.description}</p>
+            <p className={styles.row}><Clock size={17} aria-hidden/>Registration deadline · {event.deadline} IST</p>
+            {event.has_pdf && <a href={"/api/edthon/material?kind=pdf&id="+event.id} target="_blank" rel="noopener noreferrer" className={styles.pdf}>
+              <FileText size={18} aria-hidden/>Problem statement (PDF)<ArrowUpRight size={16} aria-hidden/>
+            </a>}
+            {event.terms && <details>
+              <summary>Terms and conditions</summary>
+              <p className="whitespace-pre-wrap">{event.terms}</p>
+            </details>}
+            <div className={styles.actions}>
+              {event.refunded_at ? <p>Refunded</p> : event.registered_at ?
+                <section aria-label="Enrollment confirmation">
+                  <p role="status" className={styles.row}><CheckCircle2 size={19} aria-hidden/>You’re enrolled</p>
+                  <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}>
+                    <CalendarPlus size={18} aria-hidden/>Add to calendar
+                  </a>
+                </section> : event.closed ? <p>Registration closed.</p> :
+                <form action={register}>
+                  {event.price_paise>0 && <p>Start checkout at least 16 minutes before the deadline.</p>}
+                  <input type="hidden" name="event" value={event.id} />
+                  <button className={styles.action}>
+                    {event.link_id ? "Check or resume payment" : event.price_paise ? "Pay "+fee+" with Razorpay" : "Register free"}
+                  </button>
+                </form>}
+            </div>
+          </div>
+        </li>;
+      })}
     </ul>
   </section>;
 }
