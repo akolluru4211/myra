@@ -15,18 +15,7 @@ export interface Opportunity {
   prize?: string;
 }
 
-const hackathons: (Opportunity & { deadline: string })[] = [
-  {
-    id: "pict-techfiesta-2027",
-    title: "TechFiesta 2027",
-    organization: "Pune Institute of Computer Technology",
-    location: "Pune, India",
-    url: "https://techfiesta.pict.edu/registration",
-    deadline: "2026-12-15T23:59:00+05:30",
-    teamSize: "1–6",
-    summary: "The team leader registers and pays ₹600 per team. Submit your idea presentation by 20 December.",
-  },
-];
+const hackathons: (Opportunity & { deadline: string })[] = [];
 
 export function getOpenHackathons() {
   const now = Date.now();
