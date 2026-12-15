@@ -35,7 +35,7 @@ export async function POST(req: Request) {
       where e.id=$1 and e.is_visible and e.team_size is not null and now()<e.ends_at
       and (e.invitee_id is null or e.invitee_id=$2)
       and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false
-      and r.event_id=e.id and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null
+      and r.final_result is null and r.event_id=e.id and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null
       and cardinality(r.teammates)=e.team_size-1 and (r.team_name is null or (select count(*) from public.edthon_members m where m.entry_id=r.id and m.verified_at is not null)=e.team_size)`;
     if (form.has("deck")) {
       const file = form.get("deck");

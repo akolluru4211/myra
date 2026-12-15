@@ -1,4 +1,6 @@
 "use server";
+import { edthonSender, edthonReply } from "@/lib/edthon-mail";
+
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -35,7 +37,7 @@ async function deliver(lead:string) {
   const results=await Promise.allSettled(rows.map(async (m, index)=>{
     if (index) await new Promise(resolve => setTimeout(resolve, 650 * index));
     const {data,error}=await resend.emails.send({
-      from:"EdThon <edthon@edworld.co.in>",to:m.email,replyTo:"office@edworld.co.in",
+      from:edthonSender,to:m.email,replyTo:edthonReply,
       subject:"Complete your EdThon 2027 team registration",
       text:"You have a team invitation for EdThon 2027, January 23–24. Sign in with this email and complete your details before January 23 at 6 PM IST.\n\n"+eventUrl+"\n\nIf you were not expecting this invitation, ignore this email."
     });
