@@ -1,0 +1,25 @@
+export function projectLink(input: string) {
+  try {
+    const url = new URL(input.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.href.length > 2048) return null;
+    if (url.hostname === "github.com" && /^\/[\w-]+\/[\w.-]+\/?$/.test(url.pathname)) return url.href;
+    if (/^[a-z0-9][a-z0-9-]*\.vercel\.app$/.test(url.hostname)) return url.href;
+  } catch {}
+  return null;
+}
+
+export function teammates(names: string[], size: number) {
+  const roster = names.map(name=>name.trim());
+  return roster.length === size-1 && roster.every(name=>name && name.length<=80) &&
+    new Set(roster.map(name=>name.toLowerCase())).size===roster.length ? roster : null;
+}
+
+export function deckType(name: string, bytes: Buffer) {
+  if (bytes.length > 4194304 || bytes.length < 512) return null;
+  if (/\.pptx$/i.test(name) && bytes.readUInt32LE(0)===0x04034b50 &&
+      bytes.includes("ppt/presentation.xml") && bytes.includes("[Content_Types].xml") &&
+      !bytes.includes("vbaProject.bin")) return "pptx";
+  if (/\.ppt$/i.test(name) && bytes.subarray(0,8).toString("hex")==="d0cf11e0a1b11ae1" &&
+      bytes.includes(Buffer.from("PowerPoint Document","utf16le"))) return "ppt";
+  return null;
+}

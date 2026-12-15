@@ -13,11 +13,11 @@ export async function GET(req: Request) {
     return new Response(null,{status:400});
   }
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
-  const {rows:[event]} = await queryDb(`select e.id,e.title,e.venue,e.event_date::text,
+  const {rows:[event]} = await queryDb(`select e.id,e.title,e.venue,e.starts_at,e.ends_at,e.event_date::text,
     case when $3='pdf' then e.problem_pdf end as pdf
     from public.edthon_events e where e.id=$1 and e.is_visible
     and (e.invitee_id is null or e.invitee_id=$2::uuid)
-    and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
+    and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now()
     and ($3='pdf' or exists(select 1 from public.edthon_entries r where r.event_id=e.id
       and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null))`,
     [id,session?.userId ?? null,kind]);

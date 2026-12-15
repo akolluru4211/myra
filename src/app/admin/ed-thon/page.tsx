@@ -88,7 +88,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     and registered_at is not null and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
   const selected = events.find(event => event.id === searchParams.members);
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
-  const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,
+  const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.teammates,r.deck is not null as uploaded,r.project_url,
     coalesce(nullif(to_jsonb(p)->>'display_name',''),nullif(p.name,''),u.email) as name,u.email
     from public.edthon_entries r join auth.users u on u.id=r.user_id
     left join public.profiles p on p.id=r.user_id
@@ -142,6 +142,11 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                   <ul className="divide-y divide-amber-900">
                     {members.map(member => <li key={member.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm [overflow-wrap:anywhere]">
                       <div><strong>{member.name}</strong>{member.name !== member.email && <p>{member.email}</p>}</div>
+                      {member.teammates && <div className="w-full space-y-2">
+                        <p>Teammates · {member.teammates.join(", ")}</p>
+                        {member.uploaded ? <a className="underline" href={"/api/edthon/submission?entry="+member.id}>Download slides</a> : <p>Awaiting slides</p>}
+                        {member.project_url && <a className="block underline" href={member.project_url} target="_blank" rel="noopener noreferrer">Open submitted project ↗</a>}
+                      </div>}
                       <div>{member.amount ? "Paid ₹"+member.amount/100 : "Free"} · {new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</div>
                     </li>)}
                   </ul>

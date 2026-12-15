@@ -1,3 +1,6 @@
+import Image from "next/image";
+import Deck from "./Deck";
+import { teammates } from "@/lib/edthon-submission";
 import { Trophy, CalendarPlus, MapPin, Clock, FileText, CheckCircle2, ArrowUpRight } from "lucide-react";
 import styles from "./events.module.css";
 import { cookies } from "next/headers";
@@ -11,26 +14,34 @@ export const metadata = { title: "EdThon" };
 export const dynamic = "force-dynamic";
 
 const messages = {
+  roster: "Enter three different teammate names, excluding yourself.",
+  uploaded: "Slides saved. Paste your project link below.",
+  submitted: "Project submitted.",
+  unavailable: "Submission unavailable. Check your enrollment and deadline.",
+  deckError: "Select a valid .ppt or .pptx file up to 4 MB.",
+  linkError: "Use an HTTPS GitHub repository or a public .vercel.app URL.",
   registered: "You're registered.",
   closed: "Registration is closed.",
   pending: "Payment is being verified. Check again before paying.",
   error: "Registration is temporarily unavailable. Please try again.",
 };
 
-async function checkout(userId: string, eventId: string) {
-  const {rows:[event]} = await queryDb(`select e.title,e.price_paise,
+async function checkout(userId: string, eventId: string, names: string[] = []) {
+  const {rows:[event]} = await queryDb(`select e.title,e.price_paise,e.team_size,
     extract(epoch from coalesce(e.registration_deadline,(e.event_date + 1)::timestamp at time zone 'Asia/Kolkata'))::bigint as deadline
     from public.edthon_events e join public.profiles p on p.id=$1
     where e.id=$2 and e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
     and (e.registration_deadline is null or now()<e.registration_deadline)
     and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false`, [userId,eventId]);
   if (!event) return "closed";
+  const roster = event.team_size ? teammates(names,event.team_size) : null;
+  if (event.team_size && !roster) return "roster";
   const amount = event.price_paise;
   if (amount && (!liveCheckoutConfigured() || amount < 100)) return "error";
   if (amount && event.deadline <= Math.floor(Date.now()/1000)+960) return "closed";
-  const {rows:[entry]} = await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,registered_at)
-    values ($1,$2,$3,case when $3::integer=0 then now() end)
-    on conflict(event_id,user_id) do update set event_id=excluded.event_id returning *`, [eventId,userId,amount]);
+  const {rows:[entry]} = await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,teammates,registered_at)
+    values ($1,$2,$3,$4,case when $3::integer=0 then now() end)
+    on conflict(event_id,user_id) do update set event_id=excluded.event_id returning *`, [eventId,userId,amount,roster]);
   if (entry.refunded_at || entry.amount !== amount) return "closed";
   if (entry.registered_at) return "registered";
   const api = gateway().paymentLink;
@@ -67,21 +78,22 @@ async function register(form: FormData) {
   if (!session) redirect("/login?redirectUrl=%2Fed-thon");
   const id = String(form.get("event"));
   if (!/^[a-f0-9-]{36}$/i.test(id)) redirect("/ed-thon?status=closed");
-  const result = await checkout(session.userId,id).catch(() => "error");
+  const result = await checkout(session.userId,id,form.getAll("teammate").map(String)).catch(() => "error");
   if (/^https:\/\/(?:rzp\.io|rzp\.co|razorpay\.com|rzp\.in)\//i.test(result)) redirect(result);
   redirect("/ed-thon?status=" + (Object.hasOwn(messages,result) ? result : "error"));
 }
 
 export default async function EdThonPage({searchParams}: {searchParams:{status?:string;razorpay_payment_link_id?:string}}) {
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
-  const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.event_date::text,e.price_paise,
+  const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
+    r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
     to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
     now() + case when e.price_paise>0 then interval '16 minutes' else interval '0 minutes' end >=
       coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata') as closed,
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
-    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date order by e.event_date`,[session?.userId ?? null]);
+    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() order by e.event_date`,[session?.userId ?? null]);
   const returned = rows.find(r => r.link_id && r.link_id === searchParams.razorpay_payment_link_id);
   let status = searchParams.status;
   if (returned && !returned.registered_at) {
@@ -92,6 +104,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
     } catch { status = "pending"; }
   }
   const dateFormat = new Intl.DateTimeFormat("en-IN", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  const timed = new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
   return <section className={styles.page}>
     <h1 className="text-3xl font-bold">EdThon hackathons</h1>
     {status && status !== "registered" && Object.hasOwn(messages,status) &&
@@ -101,15 +114,19 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
       {rows.map(event => {
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          <div className={styles.banner}>
+          {event.poster ? <a href={event.poster} target="_blank" rel="noopener noreferrer" aria-label="Open full event poster">
+            <Image src={event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
+          </a> : <div className={styles.banner}>
             <div>
               <strong className={styles.label}>EDTHON</strong>
               <time dateTime={event.event_date}>{dateFormat.format(new Date(event.event_date))}</time>
             </div>
             <Trophy size={62} strokeWidth={1.4} aria-hidden/>
-          </div>
+          </div>}
           <div className={styles.body}>
             <h2>{event.title}</h2>
+            {event.starts_at && <p>{timed.format(event.starts_at)} – {timed.format(event.ends_at)} IST</p>}
+            {event.team_size && <strong>Teams of {event.team_size}</strong>}
             <div className={styles.meta}>
               <span><MapPin size={17} aria-hidden/>{event.venue}</span>
               <b>{fee}{event.price_paise ? " / student" : ""}</b>
@@ -130,12 +147,37 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
                   <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}>
                     <CalendarPlus size={18} aria-hidden/>Add to calendar
                   </a>
+                  {event.team_size && <div className={styles.work}>
+                    <p>Team · You, {event.teammates?.join(", ")}</p>
+                    <p>Submit by {timed.format(event.ends_at)} IST</p>
+                    <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
+                      <input type="hidden" name="event" value={event.id}/>
+                      <strong>1. {event.uploaded ? "Presentation saved" : "Upload your presentation"}</strong>
+                      <Deck/>
+                      <button className={styles.action}>{event.uploaded ? "Replace slides" : "Upload slides"}</button>
+                    </form>
+                    {event.uploaded && <form action="/api/edthon/submission" method="post">
+                      <input type="hidden" name="event" value={event.id}/>
+                      <label>2. GitHub repository or Vercel deployment
+                        <input type="url" name="project" required defaultValue={event.project_url ?? ""} placeholder="https://github.com/team/project"/>
+                      </label>
+                      <button className={styles.action}>{event.project_url ? "Update link" : "Submit project"}</button>
+                      {event.project_url && <p role="status">✓ Project submitted</p>}
+                    </form>}
+                  </div>}
                 </section> : event.closed ? <p>Registration closed.</p> :
-                <form action={register}>
+                !session && event.team_size ? <a className={styles.action} href="/login?redirectUrl=%2Fed-thon">Sign in to register your team</a> :
+                <form action={register} className={styles.work}>
+                  {event.team_size && <fieldset>
+                    <legend>You’re the lead. Add your teammates.</legend>
+                    {Array.from({length:event.team_size-1},(_,i)=><label key={i}>Teammate {i+1}
+                      <input name="teammate" autoComplete="off" required maxLength={80} placeholder="Full name"/>
+                    </label>)}
+                  </fieldset>}
                   {event.price_paise>0 && <p>Start checkout at least 16 minutes before the deadline.</p>}
                   <input type="hidden" name="event" value={event.id} />
                   <button className={styles.action}>
-                    {event.link_id ? "Check or resume payment" : event.price_paise ? "Pay "+fee+" with Razorpay" : "Register free"}
+                    {event.link_id ? "Check or resume payment" : event.price_paise ? "Pay "+fee+" with Razorpay" : event.team_size ? "Register team for free" : "Register free"}
                   </button>
                 </form>}
             </div>

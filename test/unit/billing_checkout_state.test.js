@@ -156,3 +156,26 @@ test('EdThon material handler rejects missing records and serves PDF inline',asy
   assert.equal(pdf.headers.get('content-type'),'application/pdf');
   assert.equal(await pdf.text(),'%PDF-1.4');
 });
+
+test('EdThon requires three teammates for a four-person team',()=>{
+  const {teammates}=load('lib/edthon-submission',{});
+  assert.deepEqual(teammates([' A ','B','C'],4),['A','B','C']);
+  for(const names of [['a','b'],['a','A','b'],['a','b',' ']]) assert.equal(teammates(names,4),null);
+});
+test('EdThon accepts PowerPoint and restricts project links',()=>{
+  const {projectLink,deckType}=load('lib/edthon-submission',{});
+  for(const url of ['https://github.com/team/demo','https://team-demo.vercel.app/']) assert.equal(projectLink(url),url);
+  for(const url of ['https://github.com.bad.example/team/demo','javascript:1','https://github.com/me','https://user@demo.vercel.app']) assert.equal(projectLink(url),null);
+  const bytes=Buffer.alloc(800);
+  assert.equal(deckType('slides.pptx',bytes),null);
+  bytes.writeUInt32LE(0x04034b50);bytes.write('ppt/presentation.xml [Content_Types].xml',40);
+  assert.equal(deckType('slides.pptx',bytes),'pptx');
+  bytes.write('vbaProject.bin',150);
+  assert.equal(deckType('slides.pptx',bytes),null);
+});
+test('EdThon calendar includes both 6 PM IST boundaries',()=>{
+  const {calendar}=load('lib/edthon-calendar',{});
+  const text=calendar({id:'demo',title:'EdThon',venue:'Online',starts_at:new Date('2027-01-23T18:00:00+05:30'),ends_at:new Date('2027-01-24T18:00:00+05:30')});
+  assert.ok(text.includes('DTSTART:20270123T123000Z'));
+  assert.ok(text.includes('DTEND:20270124T123000Z'));
+});

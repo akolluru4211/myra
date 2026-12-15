@@ -1,0 +1,54 @@
+import { cookies } from "next/headers";
+import { resolveVerifiedSession } from "@/lib/auth/verified-session";
+import { queryDb } from "@/lib/db-server";
+import { hasAdminRole } from "@/lib/auth/admin-role";
+import { projectLink, deckType } from "@/lib/edthon-submission";
+
+export const dynamic = "force-dynamic";
+const uuid = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const session = () => resolveVerifiedSession(cookies().get("edworld_session")?.value);
+
+export async function GET(req: Request) {
+  const user = await session();
+  const id = new URL(req.url).searchParams.get("entry") || "";
+  if (!user || !uuid.test(id)) return new Response(null,{status:403});
+  const {rows:[profile]} = await queryDb("select role,to_jsonb(p)->'is_suspended' as suspended from public.profiles p where id=$1",[user.userId]);
+  if (!hasAdminRole(profile?.role) || profile.suspended) return new Response(null,{status:403});
+  const {rows:[row]} = await queryDb("select deck,deck_type from public.edthon_entries where id=$1 and registered_at is not null and refunded_at is null",[id]);
+  if (!row?.deck) return new Response(null,{status:404});
+  return new Response(new Uint8Array(row.deck),{headers:{
+    "Content-Type":"application/octet-stream","Cache-Control":"private, no-store",
+    "Content-Disposition":'attachment; filename="edthon-'+id+'.'+(row.deck_type==="ppt"?"ppt":"pptx")+'"'
+  }});
+}
+
+export async function POST(req: Request) {
+  const user = await session();
+  if (!user || req.headers.get("origin") !== new URL(req.url).origin) return new Response(null,{status:403});
+  const back = (status:string)=>Response.redirect(new URL("/ed-thon?status="+status,req.url),303);
+  if (Number(req.headers.get("content-length"))>4250000) return back("deckError");
+  try {
+    const form = await req.formData();
+    const id = String(form.get("event"));
+    if (!uuid.test(id)) return back("error");
+    const scope = ` from public.edthon_events e join public.profiles p on p.id=$2
+      where e.id=$1 and e.is_visible and e.team_size is not null and now()<e.ends_at
+      and (e.invitee_id is null or e.invitee_id=$2)
+      and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false
+      and r.event_id=e.id and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null
+      and cardinality(r.teammates)=e.team_size-1`;
+    if (form.has("deck")) {
+      const file = form.get("deck");
+      if (!file || typeof file==="string" || file.size>4194304) return back("deckError");
+      const bytes = Buffer.from(await file.arrayBuffer());
+      const type = deckType(file.name,bytes);
+      if (!type) return back("deckError");
+      const result = await queryDb("update public.edthon_entries r set deck=$3,deck_type=$4"+scope,[id,user.userId,bytes,type]);
+      return back(result.rowCount ? "uploaded" : "unavailable");
+    }
+    const url = projectLink(String(form.get("project")));
+    if (!url) return back("linkError");
+    const result = await queryDb("update public.edthon_entries r set project_url=$3,submitted_at=now()"+scope+" and r.deck is not null",[id,user.userId,url]);
+    return back(result.rowCount ? "submitted" : "unavailable");
+  } catch { return back("error"); }
+}

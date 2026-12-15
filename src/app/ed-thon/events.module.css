@@ -18,3 +18,9 @@
 .actions p + .action,.actions p ~ button {margin-top:12px}
 .page .card .actions .action:hover {background:#ffde8d!important}
 .card :is(a,button,summary):focus-visible {outline:2px solid #ffd36b; outline-offset:3px}
+
+.work,.work form {display:grid;gap:12px;min-width:0;margin-top:14px}
+.work fieldset,.work label {display:block;min-width:0;font-size:.9rem}
+.work label {margin-top:10px}
+.work input:not([type=hidden]) {display:block;margin-top:5px;width:100%;min-width:0;background:#090909;color:#ffdf91;padding:10px;border:1px solid #70531a;border-radius:9px;font-size:1rem}
+.work form {border-top:1px solid #604923;padding-top:16px}
