@@ -17,13 +17,15 @@ const messages = {
 
 async function checkout(userId: string, eventId: string) {
   const {rows:[event]} = await queryDb(`select e.title,e.price_paise,
-    extract(epoch from (e.event_date + 1)::timestamp at time zone 'Asia/Kolkata')::bigint as deadline
+    extract(epoch from coalesce(e.registration_deadline,(e.event_date + 1)::timestamp at time zone 'Asia/Kolkata'))::bigint as deadline
     from public.edthon_events e join public.profiles p on p.id=$1
     where e.id=$2 and e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date
+    and (e.registration_deadline is null or now()<e.registration_deadline)
     and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false`, [userId,eventId]);
   if (!event) return "closed";
   const amount = event.price_paise;
   if (amount && (!liveCheckoutConfigured() || amount < 100)) return "error";
+  if (amount && event.deadline <= Math.floor(Date.now()/1000)+960) return "closed";
   const {rows:[entry]} = await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,registered_at)
     values ($1,$2,$3,case when $3::integer=0 then now() end)
     on conflict(event_id,user_id) do update set event_id=excluded.event_id returning *`, [eventId,userId,amount]);
@@ -37,7 +39,6 @@ async function checkout(userId: string, eventId: string) {
     return link.short_url;
   }
   const now = Math.floor(Date.now()/1000);
-  if (event.deadline <= now + 960) return "closed";
   // Razorpay rejects empty customer objects. Let the payer enter details at checkout.
   const request = {
     amount, currency:"INR", accept_partial:false, reference_id:entry.id,
@@ -72,6 +73,10 @@ async function register(form: FormData) {
 export default async function EdThonPage({searchParams}: {searchParams:{status?:string;razorpay_payment_link_id?:string}}) {
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.event_date::text,e.price_paise,
+    e.terms,e.problem_pdf is not null as has_pdf,
+    to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
+    now() + case when e.price_paise>0 then interval '16 minutes' else interval '0 minutes' end >=
+      coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata') as closed,
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and e.event_date >= (now() at time zone 'Asia/Kolkata')::date order by e.event_date`,[session?.userId ?? null]);
@@ -94,8 +99,23 @@ export default async function EdThonPage({searchParams}: {searchParams:{status?:
         <h2 className="text-xl font-semibold">{event.title}</h2>
         <p><time dateTime={event.event_date}>{event.event_date}</time> · {event.venue} · {event.price_paise ? "₹"+event.price_paise/100+" per student" : "Free"}</p>
         <p className="whitespace-pre-wrap">{event.description}</p>
-        {event.refunded_at ? <p>Refunded</p> : event.registered_at ? <p role="status">✓ Registered</p> :
+        <p className="text-sm text-amber-200">Registration deadline · {event.deadline} IST</p>
+        {event.has_pdf && <a href={"/api/edthon/material?kind=pdf&id="+event.id} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-semibold underline underline-offset-4">View problem statement (PDF) ↗</a>}
+        {event.terms && <details className="border-y border-amber-900 py-3">
+          <summary className="cursor-pointer font-semibold">Terms and conditions</summary>
+          <p className="mt-3 whitespace-pre-wrap leading-relaxed">{event.terms}</p>
+        </details>}
+        {event.refunded_at ? <p>Refunded</p> : event.registered_at ?
+          <section aria-label="Enrollment confirmation" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-700 bg-black p-5 text-amber-200">
+            <div className="min-w-0">
+              <p role="status" className="text-sm font-semibold text-amber-300">✓ Registered · You’re enrolled</p>
+              <h3 className="mt-1 text-lg font-bold">{event.title}</h3>
+              <p className="text-sm">{event.event_date} · {event.venue}</p>
+            </div>
+            <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className="rounded-lg bg-amber-300 px-4 py-3 font-semibold text-black">Add to calendar</a>
+          </section> : event.closed ? <p>Registration closed.</p> :
           <form action={register}>
+            {event.price_paise>0 && <p className="mb-3 text-sm">Start checkout at least 16 minutes before the deadline.</p>}
             <input type="hidden" name="event" value={event.id} />
             <button className="min-h-11 rounded-lg bg-amber-300 px-5 py-2 font-semibold text-black">
               {event.link_id ? "Check or resume payment" : event.price_paise ? "Pay ₹"+event.price_paise/100+" with Razorpay" : "Register free"}

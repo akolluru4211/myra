@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { queryDb } from "@/lib/db-server";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
 import { hasAdminRole } from "@/lib/auth/admin-role";
+import Materials from "./Materials";
 import Fee from "./Fee";
 
 async function requireAdmin() {
@@ -12,6 +13,20 @@ async function requireAdmin() {
   if (!session) redirect("/auth/admin-login");
   const {rows:[profile]} = await queryDb("select role,to_jsonb(p)->'is_suspended' as suspended from public.profiles p where id=$1", [session.userId]);
   if (!hasAdminRole(profile?.role) || profile.suspended) redirect("/dashboard");
+}
+
+async function readMaterials(form: FormData) {
+  const terms = String(form.get("terms") ?? "").trim();
+  const deadline = String(form.get("deadline") ?? "");
+  if (terms.length>10000 || (deadline && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(deadline))) redirect("/admin/ed-thon?status=invalid");
+  const file = form.get("brief");
+  let pdf: Buffer | null = null;
+  if (file && typeof file !== "string" && file.name) {
+    if (!file.size || file.size>786432 || !/\.pdf$/i.test(file.name) || form.has("remove")) redirect("/admin/ed-thon?status=pdf");
+    pdf = Buffer.from(await file.arrayBuffer());
+    if (pdf.subarray(0,5).toString() !== "%PDF-" || !pdf.subarray(-1024).includes("%%EOF")) redirect("/admin/ed-thon?status=pdf");
+  }
+  return [terms || null, deadline ? deadline+"+05:30" : null, pdf];
 }
 
 export default async function EdThonAdminPage({ searchParams }: { searchParams: { status?: string; members?: string; page?: string } }) {
@@ -29,12 +44,26 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
         !/^\d+(?:\.\d{1,2})?$/.test(price) || Number(price) > 100000) {
       redirect("/admin/ed-thon?status=invalid");
     }
+    const materials = await readMaterials(form);
     try {
-      await queryDb("insert into public.edthon_events(title,description,venue,event_date,price_paise) values ($1,$2,$3,$4,$5)",
-        [title,description,venue,date,Math.round(Number(price)*100)]);
+      await queryDb("insert into public.edthon_events(title,description,venue,event_date,price_paise,terms,registration_deadline,problem_pdf) values ($1,$2,$3,$4,$5,$6,$7,$8)",
+        [title,description,venue,date,Math.round(Number(price)*100),...materials]);
     } catch { redirect("/admin/ed-thon?status=failed"); }
     revalidatePath("/ed-thon");
     redirect("/admin/ed-thon?status=draft");
+  }
+
+  async function updateMaterials(form: FormData) {
+    "use server";
+    await requireAdmin();
+    const materials = await readMaterials(form);
+    try {
+      const result = await queryDb("update public.edthon_events e set terms=$1, registration_deadline=case when exists(select 1 from public.edthon_entries where event_id=e.id) then e.registration_deadline else $2::timestamptz end, problem_pdf=case when $4 then null else coalesce($3::bytea,e.problem_pdf) end where e.id=$5",
+        [...materials,form.has("remove"),String(form.get("id"))]);
+      if (!result.rowCount) throw new Error("Missing event");
+    } catch { redirect("/admin/ed-thon?status=failed"); }
+    revalidatePath("/ed-thon");
+    redirect("/admin/ed-thon?status=updated");
   }
 
   async function setVisibility(form: FormData) {
@@ -53,7 +82,9 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
   }
 
   await requireAdmin();
-  const {rows: events} = await queryDb(`select e.*, (select count(*) from public.edthon_entries r where r.event_id=e.id
+  const {rows: events} = await queryDb(`select e.id,e.title,e.price_paise,e.is_visible,e.invitee_id,e.terms,e.event_date::text,
+    e.problem_pdf is not null as has_pdf,exists(select 1 from public.edthon_entries where event_id=e.id) as locked,
+    to_char(e.registration_deadline at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') as deadline, (select count(*) from public.edthon_entries r where r.event_id=e.id
     and registered_at is not null and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
   const selected = events.find(event => event.id === searchParams.members);
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
@@ -69,7 +100,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     <section className="max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Manage EdThon events</h1>
       <Link href="/ed-thon" className="text-sm font-semibold text-amber-300 hover:underline">View EdThon listings</Link>
-      {status && <p role="status">{status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check admin access and database setup."}</p>}
+      {status && <p role="status">{status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
       <form action={publish} className="space-y-4">
         <label className="block text-sm font-medium">Event title<input name="title" required maxLength={160} className={field} /></label>
         <label className="block text-sm font-medium">Venue or online platform<input name="venue" required maxLength={200} className={field} /></label>
@@ -78,6 +109,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
           <Fee />
         </div>
         <label className="block text-sm font-medium">Event details<textarea name="description" rows={6} required maxLength={5000} className={field} /></label>
+        <Materials field={field}/>
         <button className="rounded-lg bg-amber-300 px-4 py-2 font-semibold text-black hover:bg-amber-200">Save hidden draft</button>
       </form>
       <section id="events" aria-label="Saved events" className="space-y-3 border-t border-amber-900 pt-5">
@@ -86,7 +118,15 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
           <ul className="divide-y divide-amber-900">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{String(event.event_date).slice(0,15)} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} registered · {event.is_visible ? (event.invitee_id ? "Invite only" : "Visible") : "Hidden"}</p></div>
+                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{event.event_date} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} registered · {event.is_visible ? (event.invitee_id ? "Invite only" : "Visible") : "Hidden"}</p></div>
+                <details className="order-last w-full">
+                  <summary className="cursor-pointer py-2 text-amber-300">Edit deadline, terms &amp; PDF</summary>
+                  <form action={updateMaterials} className="space-y-3">
+                    <input type="hidden" name="id" value={event.id}/>
+                    <Materials field={field} deadline={event.deadline ?? ""} terms={event.terms ?? ""} hasPdf={event.has_pdf} locked={event.locked}/>
+                    <button className="rounded-lg bg-amber-300 px-4 py-3 font-semibold text-black">Save changes</button>
+                  </form>
+                </details>
                 <Link className="underline py-3" href={selected?.id === event.id ? "/admin/ed-thon#events" : "/admin/ed-thon?members="+event.id+"#members"}>
                   {selected?.id === event.id ? "Close members" : "View members"}
                 </Link>

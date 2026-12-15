@@ -100,14 +100,14 @@ test('EdThon requires a matching paid link and a captured, unrefunded payment', 
 });
 
 test('EdThon free entry skips checkout and paid entry reuses its personal link', async () => {
-  let amount = 0, linkId = null, calls = 0;
+  let amount = 0, linkId = null, calls = 0, deadline = Math.floor(Date.now()/1000)+3600;
   const file = fs.readFileSync('src/app/ed-thon/page.tsx','utf8').split('async function register(')[0];
   const js = ts.transpileModule(file+'\nexport {checkout}',{compilerOptions:{
     module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022
   }}).outputText;
   const modules = {
     '@/lib/db-server': {queryDb:async sql => {
-      if (sql.includes('select e.title')) return {rows:[{title:'QA',price_paise:amount,age_band:null,deadline:Date.now()}]};
+      if (sql.includes('select e.title')) return {rows:[{title:'QA',price_paise:amount,age_band:null,deadline}]};
       if (sql.startsWith('insert')) return {rows:[{id:'entry',amount,registered_at:!amount,link_id:linkId}]};
       linkId='plink_X';
     }},
@@ -122,6 +122,37 @@ test('EdThon free entry skips checkout and paid entry reuses its personal link',
   assert.equal(await api.checkout('student','event'),'registered');
   assert.equal(calls,0);
   amount=19900;
+  deadline -= 3000;
+  assert.equal(await api.checkout("student","event"),"closed");
+  assert.equal(calls,0);
+  deadline += 3000;
   for (let i=0;i<2;i++) assert.equal(await api.checkout('student','event'),'https://rzp.io/x');
   assert.equal(calls,1);
+});
+
+test('EdThon calendar escapes user text and keeps the local all-day date',()=>{
+  const {calendar}=load('lib/edthon-calendar',{});
+  const body=calendar({id:'example',title:'Build, test\nATTENDEE:example',venue:'世界'.repeat(60),event_date:'2026-12-16'});
+  assert.ok(body.includes('DTSTART;VALUE=DATE:20261216\r\n'));
+  assert.ok(body.includes('SUMMARY:Build\\, test\\nATTENDEE:example'));
+  assert.ok(body.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
+});
+test('EdThon material handler rejects missing records and serves PDF inline',async()=>{
+  const id='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const {GET}=load('app/api/edthon/material/route',{
+    'next/headers':{cookies:()=>({get:()=>undefined})},
+    '@/lib/auth/verified-session':{resolveVerifiedSession:async()=>({userId:'student'})},
+    '@/lib/db-server':{queryDb:async(sql,params)=>{
+      assert.match(sql,/invitee_id=\$2/);
+      assert.match(sql,/r.registered_at is not null and r.refunded_at is null/);
+      assert.equal(params[1],'student');
+      return {rows:params[2]==='pdf'?[{pdf:Buffer.from('%PDF-1.4')}]:[]};
+    }}
+  });
+  const get=kind=>GET(new Request('https://example.org/?id='+id+'&kind='+kind));
+  assert.equal((await get('calendar')).status,404);
+  assert.equal((await get('other')).status,400);
+  const pdf=await get('pdf');
+  assert.equal(pdf.headers.get('content-type'),'application/pdf');
+  assert.equal(await pdf.text(),'%PDF-1.4');
 });
