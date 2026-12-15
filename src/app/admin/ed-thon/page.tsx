@@ -38,7 +38,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     const admin = await requireAdmin();
     const decision = String(form.get("decision"));
     const event = String(form.get("event"));
-    if (event===eventId && ["winner","participation","retry"].includes(decision)) {
+    if (event===eventId && ["winner","participation","declineProject","retry"].includes(decision)) {
       const status=await recordResult(form,admin);
       revalidatePath("/ed-thon");
       revalidatePath("/ed-thon/2027");
@@ -191,6 +191,9 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                             <button name="decision" className="rounded-lg border border-amber-400 p-3" value={member.project_url?"winner":"participation"}>
                               {member.project_url?"Approve project as winner and send certificates":"Decline slides and send participation certificates"}
                             </button>
+                            {member.project_url && <button name="decision" value="declineProject" className="rounded-lg border border-amber-800 p-3">
+                              Decline final project and send participation certificates
+                            </button>}
                           </>}
                         </form>}
                       </div>}

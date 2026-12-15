@@ -107,7 +107,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
-  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.verified_at,m.sent_at,r.final_result,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
+  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.verified_at,m.sent_at,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
     from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
     where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
     order by m.verified_at nulls last,m.email`,[session.userId,eventId]) : {rows:[]};
@@ -172,7 +172,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                 <input type="hidden" name="invite" value={m.id}/>
                 <button className={styles.action}>Confirm my details</button>
               </form>)}
-              {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
+              {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
                 <p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
                 : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Slides unlock after everyone verifies."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">

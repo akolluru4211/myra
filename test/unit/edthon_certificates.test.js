@@ -19,9 +19,10 @@ test("Personalised EdThon images differ by student and award",async()=>{
   assert.notDeepEqual(a,await render.certificate("Sam & Aya","participation","sample"));
   assert.notDeepEqual(a,await render.certificate("Student B","winner","sample"));
 });
-for(const decision of ["winner","participation"]) test("EdThon "+decision+" sends individually and retries only missed recipients",async()=>{
+for(const decision of ["winner","participation","declineProject"]) test("EdThon "+decision+" sends individually and retries only missed recipients",async()=>{
+  const award=decision==="declineProject"?"participation":decision;
   const accepted=new Set(),sent=[];
-  const members=["1","2","3","4"].map(id=>({id,email:id+"@example.org",full_name:"Student "+id,final_result:decision}));
+  const members=["1","2","3","4"].map(id=>({id,email:id+"@example.org",full_name:"Student "+id,final_result:award,submitted:decision!=="participation"}));
   let locked=false;
   const {recordResult}=load("app/admin/ed-thon/results",{
     "@/lib/edthon-certificate":render,
@@ -31,6 +32,8 @@ for(const decision of ["winner","participation"]) test("EdThon "+decision+" send
       if(sql.includes("set final_result")) {
         assert.match(sql,/final_result is null/);
         assert.match(sql,/project_url=\$6/);
+        assert.equal(args[0],award);
+        assert.equal(args[6],decision!=="participation");
         if(locked)return {rowCount:0};
         locked=true;return {rowCount:1};
       }
@@ -45,7 +48,11 @@ for(const decision of ["winner","participation"]) test("EdThon "+decision+" send
       sent.push(mail.to);
       assert.equal(mail.from,"EdThon <ed-thon@edworld.co.in>");
       assert.equal(mail.attachments[0].content.subarray(1,4).toString(),"PNG");
-      assert.ok(opts.idempotencyKey.endsWith(decision));
+      assert.ok(opts.idempotencyKey.endsWith(award));
+      if(decision==="declineProject"){
+        assert.match(mail.text,/final project/);
+        assert.match(mail.attachments[0].filename,/participation/);
+      }
       if(sent.length===2)return {error:true};
       return {data:{id:"accepted"}};
     }}}}
