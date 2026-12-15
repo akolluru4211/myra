@@ -1580,6 +1580,11 @@ dialog.student-myra {
   .student-app-header {padding-inline:.75rem}
 
   .student-menu-scroll {min-height:0}
+  /* Keep the drawer's footer reachable and its background controls out of tab order. */
+  .student-workspace:has(.student-menu-sheet[aria-modal="true"]) .student-tab-bar {
+    visibility:hidden;
+    pointer-events:none;
+  }
   .student-main :is(input,select,textarea) {min-inline-size:0;max-inline-size:100%}
   .student-main :is(button,a):not(.whitespace-nowrap) {white-space:normal}
   .student-main :focus {scroll-margin-block:5rem}
