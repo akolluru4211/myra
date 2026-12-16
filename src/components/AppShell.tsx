@@ -11,6 +11,7 @@ import CookieConsentBanner from "@/components/ui/CookieConsentBanner";
 import SubscriptionExpiryBanner from "@/components/ui/SubscriptionExpiryBanner";
 import AegisClientShield from "@/components/security/AegisClientShield";
 import MobileBottomNav from "@/components/mobile/ui/MobileBottomNav";
+import MyraAssistantDrawer from "@/components/myra/MyraAssistantDrawer";
 import { cn } from "@/lib/utils";
 
 import StudentMyra from "./StudentMyra";
@@ -145,6 +146,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Autonomous Client Cyber-Defense & Anti-Bot Telemetry Shield */}
       <AegisClientShield />
+
+      {/* Global Everyday Student Assistant (Myra AI) */}
+      {user && !isLandingPage && <MyraAssistantDrawer />}
     </div>
   );
 }
