@@ -7,7 +7,7 @@ export interface Opportunity {
   location: string;
   url: string;
   deadline?: string;
-  source?: "Greenhouse" | "Ashby";
+  source?: "Greenhouse" | "Ashby" | "Unstop";
   employmentType?: "internship" | "job";
   summary?: string;
   eligibility?: string;
@@ -15,7 +15,52 @@ export interface Opportunity {
   prize?: string;
 }
 
-const hackathons: (Opportunity & { deadline: string })[] = [];
+const hackathons: (Opportunity & { deadline: string })[] = [
+  {
+    id: "defy27-vit-chennai",
+    title: "Defy’27",
+    organization: "Vellore Institute of Technology, Chennai",
+    location: "Online qualifiers · Chennai final",
+    url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
+    deadline: "2026-12-24T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "4–6",
+    eligibility: "Undergraduate and postgraduate students",
+  },
+  {
+    id: "asia-hackathon-2027",
+    title: "ASIA Hackathon 2027",
+    organization: "DevHarbour",
+    location: "Online",
+    url: "https://unstop.com/hackathons/asia-hackathon-2027-devharbour-1859609",
+    deadline: "2027-01-03T23:59:59+05:30",
+    source: "Unstop",
+    teamSize: "Individual",
+    eligibility: "Students, developers and technology enthusiasts",
+  },
+  {
+    id: "singularity-kmv",
+    title: "Singularity",
+    organization: "Keshav Mahavidyalaya, University of Delhi",
+    location: "Online qualifiers · Delhi final",
+    url: "https://unstop.com/hackathons/singularity-keshav-mahavidyalaya-kmv-university-of-delhi-du-delhi-1786997",
+    deadline: "2027-01-09T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "3–5",
+    eligibility: "Students from the same college",
+  },
+  {
+    id: "hacknovax27",
+    title: "HackNovax’27",
+    organization: "Saveetha School of Engineering",
+    location: "Online qualifiers · Chennai final",
+    url: "https://hacknovax27.tech/register",
+    deadline: "2027-01-24T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "1–3",
+    eligibility: "College students in India",
+  },
+];
 
 export function getOpenHackathons() {
   const now = Date.now();
