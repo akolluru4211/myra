@@ -17,12 +17,46 @@ export interface Opportunity {
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "loop-20-bvcoe",
+    title: "LOOP 2.0 National Level Hackathon",
+    organization: "Bharati Vidyapeeth College of Engineering, Navi Mumbai",
+    location: "See listing for venue",
+    url: "https://unstop.com/hackathons/loop-20-national-level-hackathon-bharati-vidyapeeth-college-of-engineering-bvcoe-navi-mumbai-1856859",
+    deadline: "2027-01-15T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "3–5",
+    eligibility: "Undergraduate and postgraduate students",
+  },
+  {
+    id: "acm-codenite-2027",
+    title: "ACM CodeNite 2027",
+    organization: "Madhav Institute of Technology and Science, Gwalior",
+    location: "India",
+    url: "https://unstop.com/hackathons/acm-codenite-2027-madhav-institute-of-technology-and-science-mits-gwalior-1859645",
+    deadline: "2027-01-03T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "3–4",
+    eligibility: "Undergraduate and postgraduate students in India",
+  },
+  {
+    id: "central-india-hackathon-40",
+    title: "Central India Hackathon 4.0",
+    organization: "Suryodaya College of Engineering & Technology, Nagpur",
+    location: "Online qualifiers · Nagpur final",
+    url: "https://unstop.com/hackathons/central-india-hackathon-40-suryodaya-college-of-engineering-technology-nagpur-1788753",
+    deadline: "2026-12-20",
+    source: "Unstop",
+    teamSize: "4",
+    eligibility: "See listing for eligibility",
+    summary: "Initial registration is free. A fee applies to shortlisted teams at the offline final.",
+  },
+  {
     id: "defy27-vit-chennai",
     title: "Defy’27",
     organization: "Vellore Institute of Technology, Chennai",
     location: "Online qualifiers · Chennai final",
     url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
-    deadline: "2026-12-24T23:59:00+05:30",
+    deadline: "2026-12-24T18:29:00+05:30",
     source: "Unstop",
     teamSize: "4–6",
     eligibility: "Undergraduate and postgraduate students",
@@ -33,7 +67,7 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "DevHarbour",
     location: "Online",
     url: "https://unstop.com/hackathons/asia-hackathon-2027-devharbour-1859609",
-    deadline: "2027-01-03T23:59:59+05:30",
+    deadline: "2027-01-03T00:00:00+05:30",
     source: "Unstop",
     teamSize: "Individual",
     eligibility: "Students, developers and technology enthusiasts",
@@ -65,9 +99,41 @@ const hackathons: (Opportunity & { deadline: string })[] = [
 export function getOpenHackathons() {
   const now = Date.now();
   const closingTime = (deadline: string) => Date.parse(
-    deadline.length === 10 ? deadline + "T23:59:59Z" : deadline,
+    deadline.length === 10 ? deadline + "T23:59:59+05:30" : deadline,
   );
   return hackathons
     .filter(({ deadline }) => closingTime(deadline) > now)
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
+}
+
+// Public listings checked against the organizer's Unstop posting on 18 December 2026.
+// Employer feeds remain the primary source for continuously updated openings.
+const curatedCareers: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-pulse-grid-software-intern-1869000",
+    title: "Software Developer Internship",
+    organization: "Pulse-Grid",
+    location: "Remote",
+    url: "https://unstop.com/internships/software-developer-internship-pulse-grid-1869000",
+    deadline: "2026-12-31T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    eligibility: "Students or recent graduates with JavaScript and basic SQL",
+    summary: "Six-month unpaid internship; see the listing for full terms.",
+  },
+  {
+    id: "unstop-polycab-pgt-sales-1755458",
+    title: "Polycab Hiring Challenge – PGT 2027",
+    organization: "Polycab",
+    location: "India",
+    url: "https://unstop.com/jobs/crp-campus-hiring-pgt-sales-2027-aarambh-polycab-1755458",
+    deadline: "2026-12-31T23:59:00+05:30",
+    source: "Unstop",
+    employmentType: "job",
+    eligibility: "2027 MBA students in marketing or sales with the specified engineering background",
+  },
+];
+
+export function getOpenCuratedCareers(now = Date.now()) {
+  return curatedCareers.filter(item => Date.parse(item.deadline) > now);
 }

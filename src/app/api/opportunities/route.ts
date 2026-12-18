@@ -1,6 +1,6 @@
 import { studentListingAllowed } from "@/lib/jobs/student-listing";
 import { NextResponse } from "next/server";
-import type { Opportunity } from "@/lib/data/opportunities";
+import { getOpenCuratedCareers, type Opportunity } from "@/lib/data/opportunities";
 
 const greenhouseBoards = [
   ["canonical", "Canonical"],
@@ -106,13 +106,13 @@ export async function GET() {
   const sources = [...greenhouseBoards.map(getGreenhouseJobs), ...ashbyBoards.map(getAshbyJobs)];
   const results = await Promise.allSettled(sources);
   const available = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
-  if (!available.length) {
+  if (!available.length && !getOpenCuratedCareers().length) {
     return NextResponse.json({ error: "Employer listings are temporarily unavailable." }, { status: 503 });
   }
 
   const feed = available.flat().sort((a, b) => b.updatedAt - a.updatedAt);
   const listings = feed.map(({ updatedAt: _updatedAt, ...job }) => job);
-  const uniqueJobs = Array.from(new Map(listings.map(job => [job.url, job])).values());
+  const uniqueJobs = Array.from(new Map([...listings, ...getOpenCuratedCareers()].map(job => [job.url, job])).values());
   return NextResponse.json(
     { jobs: uniqueJobs, sourcesAvailable: available.length, sourcesTotal: sources.length },
     { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" } },
