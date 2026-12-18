@@ -6,6 +6,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import AuthGuard from "@/components/auth/AuthGuard";
+import { useAuth } from "@/lib/auth-context";
+import { resolveOnboardingReturnDestination } from "@/lib/auth/redirect-validator";
 
 const ONBOARDING_OPTIONS = [
   { id: "manage_college_life", label: "Manage college life", desc: "Timetable, attendance & daily tasks" },
@@ -30,6 +32,7 @@ export default function OnboardingPage() {
 
 function OnboardingContent() {
   const router = useRouter();
+  const { role } = useAuth();
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +64,8 @@ function OnboardingContent() {
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error || "Could not save preferences");
       }
-      router.push("/dashboard");
+      const params = new URLSearchParams(window.location.search);
+      router.replace(resolveOnboardingReturnDestination(params, role || undefined));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to save");
       setSaving(false);
