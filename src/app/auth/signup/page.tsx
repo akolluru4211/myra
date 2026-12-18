@@ -22,11 +22,13 @@ import {
 } from "lucide-react";
 import FigmaAuthLayout from "@/components/auth/figma/FigmaAuthLayout";
 import { CareerStage } from "@/lib/types";
+import { getOnboardingEntryPath } from "@/lib/auth/redirect-validator";
 
 function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { signupWithEmail, sendOtp } = useAuth();
+  const resumeAfterSignup = searchParams?.get("redirectUrl") || searchParams?.get("next");
 
   const [careerStage] = useState<CareerStage>("STUDENT");
   const [name, setName] = useState("");
@@ -288,7 +290,7 @@ function SignupForm() {
       }
 
       setAccountCreated(true);
-      router.replace("/onboarding");
+      router.replace(getOnboardingEntryPath(resumeAfterSignup));
     } catch (err: any) {
       const friendlyMsg = translateAuthError(err);
       setError(friendlyMsg);
