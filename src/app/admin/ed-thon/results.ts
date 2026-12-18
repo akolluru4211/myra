@@ -14,7 +14,8 @@ export async function recordResult(form:FormData, admin:string) {
       set final_result=$1, decided_by=$2, decided_at=now()
       where r.id=$3 and event_id=$4 and deck_version=$5 and final_result is null
       and registered_at is not null and refunded_at is null and deck is not null
-      and (select count(*) from public.edthon_members where entry_id=r.id and verified_at is not null)=4
+      and (select count(*) from public.edthon_members where entry_id=r.id) between 1 and 4
+      and (select count(*) from public.edthon_members where entry_id=r.id and verified_at is not null)=(select count(*) from public.edthon_members where entry_id=r.id)
       and (($7::boolean and deck_review='approved' and project_url=$6 and submitted_at is not null)
         or (not $7::boolean and $1='participation' and deck_review is distinct from 'approved' and project_url is null))`,
       [action==="declineProject"?"participation":action,admin,entry,eventId,Number(form.get("version")),form.get("project"),action!=="participation"]);
@@ -43,6 +44,6 @@ export async function recordResult(form:FormData, admin:string) {
       if (data?.id && !error) await queryDb("update public.edthon_members set certificate_message_id=$1 where id=$2",[data.id,m.id]);
     } catch { /* Pending recipients remain eligible for admin retry. */ }
   }
-  const {rows:[result]}=await queryDb("select count(certificate_message_id)::int as sent from public.edthon_members where entry_id=$1 and event_id=$2",[entry,eventId]);
-  return result.sent===4 ? "sent" : "partial";
+  const {rows:[result]}=await queryDb("select count(certificate_message_id)::int as sent,count(*)::int as total from public.edthon_members where entry_id=$1 and event_id=$2",[entry,eventId]);
+  return result.total>0 && result.sent===result.total ? "sent" : "partial";
 }

@@ -15,6 +15,7 @@ import MyraAssistantDrawer from "@/components/myra/MyraAssistantDrawer";
 import { cn } from "@/lib/utils";
 
 import StudentMyra from "./StudentMyra";
+import EdThonSpotlight from "@/components/EdThonSpotlight";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -48,6 +49,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const handleReconsentAccept = async () => {
     setShowReconsent(false);
   };
+
+  if (pathname === "/ed-thon/2027") {
+    return <div className="min-h-screen bg-black text-[#f5d483]">{children}<AegisClientShield /></div>;
+  }
 
   // Dedicated standalone rendering for Mobile Prototype canvas
   if (isMobilePrototype) {
@@ -135,6 +140,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
 
       {user && !/^\/(employee|hr|founder|business)(\/|$)/.test(pathname || "") && <MobileBottomNav />}
+      {user && !pathname?.startsWith("/ed-thon") && <EdThonSpotlight popup inline={false}/>}
       {user && <StudentMyra key={user.uid} />}
       <ReconsentModal
         isOpen={showReconsent}

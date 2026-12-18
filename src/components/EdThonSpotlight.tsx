@@ -7,11 +7,11 @@ import { ArrowUpRight, X } from "lucide-react";
 import styles from "./EdThonSpotlight.module.css";
 
 type Event = {title:string; poster:string; deadline:string};
-const href = "/ed-thon/2027#registration";
+const href = "/ed-thon/2027";
 const key = "edthon-2027-seen";
 const day = 86_400_000;
 
-export default function EdThonSpotlight({popup=false}:{popup?:boolean}) {
+export default function EdThonSpotlight({popup=false,inline=true}:{popup?:boolean;inline?:boolean}) {
   const [event,setEvent]=useState<Event|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
 
@@ -44,15 +44,15 @@ export default function EdThonSpotlight({popup=false}:{popup?:boolean}) {
   const poster=<Image width={1600} height={1200} unoptimized src={event.poster}
     alt="EdThon 2027 · 23–24 January · Online hackathon" />;
   return <>
-    <Link className={styles.banner} href={href}>
+    {inline && <Link className={styles.banner} href={href}>
       {poster}
       <span className={styles.copy}>
         <strong>{event.title}</strong>
         <span>23–24 Jan · 6 PM IST · Online</span>
-        <span>Free entry · Teams of four</span>
+        <span>Free entry · Teams of 1–4</span>
         <span className={styles.cta}>View event <ArrowUpRight size={18}/></span>
       </span>
-    </Link>
+    </Link>}
     {popup && <dialog ref={dialog} aria-label={event.title} className={styles.modal}
       onClick={e=>{if(e.target===e.currentTarget) dialog.current?.close()}}>
       <div>

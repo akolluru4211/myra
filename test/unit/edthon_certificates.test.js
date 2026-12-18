@@ -41,7 +41,7 @@ for(const decision of ["winner","participation","declineProject"]) test("EdThon 
         assert.match(sql,/certificate_message_id is null/);
         return {rows:members.filter(m=>!accepted.has(m.id))};
       }
-      if(sql.startsWith("select count"))return {rows:[{sent:accepted.size}]};
+      if(sql.startsWith("select count"))return {rows:[{sent:accepted.size,total:members.length}]};
       accepted.add(args[1]);
     }},
     resend:{Resend:class {emails={send:async(mail,opts)=>{

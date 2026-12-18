@@ -39,6 +39,7 @@ const MAILS_SUBDOMAINS = [
 
 // Exact public pages (only match exact path)
 const EXACT_PUBLIC_PAGES = new Set([
+  "/ed-thon",
   "/ed-thon/2027",
   "/",
   "/login",
@@ -92,6 +93,7 @@ const EXACT_PUBLIC_APIS = new Set([
   "/api/health",
   "/api/landing",
   "/api/edthon/featured",
+  "/api/edthon/material",
   "/api/billing/webhook",
   "/api/jobs/maintenance",
   "/api/security/sentinel",
@@ -304,6 +306,11 @@ export async function middleware(req: NextRequest) {
   // ---------------------------------------------------------------------------
   const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
   const host = rawHost.toLowerCase().split(":")[0];
+  if (host === "edthon.edworld.co.in" && originalPathname === "/" && req.method === "GET") {
+    const target = new URL("https://www.edworld.co.in/ed-thon/2027");
+    target.search = req.nextUrl.search;
+    return applySecurityHeaders(NextResponse.redirect(target), requestId);
+  }
   const matchedSector = SUBDOMAIN_SECTOR_MAP[host];
 
   let effectivePathname = originalPathname;

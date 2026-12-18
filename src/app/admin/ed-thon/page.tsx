@@ -106,16 +106,18 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
   const {rows: events} = await queryDb(`select e.id,e.title,e.price_paise,e.is_visible,e.invitee_id,e.terms,e.event_date::text,
     e.problem_pdf is not null as has_pdf,exists(select 1 from public.edthon_entries where event_id=e.id) as locked,
     to_char(e.registration_deadline at time zone 'Asia/Kolkata','YYYY-MM-DD"T"HH24:MI') as deadline, (select count(*) from public.edthon_entries r where r.event_id=e.id
-    and registered_at is not null and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
+    and (registered_at is not null or team_name is not null) and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
   const selected = events.find(event => event.id === searchParams.members);
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
   const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.team_name,r.final_result,
     (select count(certificate_message_id)::int from public.edthon_members where entry_id=r.id) as sent,
     r.deck_version,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,
+    (select json_agg(json_build_object('email',m.email,'name',m.full_name,'institution',m.institution,'verified',m.verified_at is not null,'sent',m.sent_at is not null) order by m.verified_at nulls last,m.email)
+      from public.edthon_members m where m.entry_id=r.id) as roster,
     coalesce(nullif(to_jsonb(p)->>'display_name',''),nullif(p.name,''),u.email) as name,u.email
     from public.edthon_entries r join auth.users u on u.id=r.user_id
     left join public.profiles p on p.id=r.user_id
-    where r.event_id=$1 and r.registered_at is not null and r.refunded_at is null
+    where r.event_id=$1 and (r.registered_at is not null or r.team_name is not null) and r.refunded_at is null
     order by r.registered_at desc,r.id limit 25 offset $2`, [selected.id,(page-1)*25])).rows : [];
   const status = searchParams.status;
   const field = "mt-1 block w-full rounded-lg border border-amber-800 bg-black px-3 py-2 text-amber-200";
@@ -123,7 +125,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     <section className="max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Manage EdThon events</h1>
       <Link href="/ed-thon" className="text-sm font-semibold text-amber-300 hover:underline">View EdThon listings</Link>
-      {status && <p role="status">{status === "sent" ? "Resend accepted all four certificates." : status === "partial" ? "Result saved. Some emails are pending. Retry after two minutes." : status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
+      {status && <p role="status">{status === "sent" ? "Resend accepted all team certificates." : status === "partial" ? "Result saved. Some emails are pending. Retry after two minutes." : status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
       <form action={publish} className="space-y-4">
         <label className="block text-sm font-medium">Event title<input name="title" required maxLength={160} className={field} /></label>
         <label className="block text-sm font-medium">Venue or online platform<input name="venue" required maxLength={200} className={field} /></label>
@@ -160,12 +162,17 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                   </button>
                 </form>
                 {selected?.id === event.id && <section id="members" className="w-full min-w-0 scroll-mt-24">
-                  <h3 className="font-semibold">Registered members · {event.title}</h3>
-                  {!members.length && <p className="py-3">No confirmed entries yet.</p>}
+                  <h3 className="font-semibold">Teams and registrations · {event.title}</h3>
+                  {!members.length && <p className="py-3">No registrations yet.</p>}
                   <ul className="divide-y divide-amber-900">
                     {members.map(member => <li key={member.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm [overflow-wrap:anywhere]">
                       <div><strong>{member.name}</strong>{member.name !== member.email && <p>{member.email}</p>}</div>
-                      {member.teammates && <div className="w-full space-y-2">
+                      {!!member.roster?.length && <ul className="w-full space-y-1">
+                        {member.roster.map((m: {email:string;name:string|null;institution:string|null;verified:boolean;sent:boolean})=><li key={m.email}>
+                          {m.name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified ? "Verified" : m.sent ? "Invited" : "Pending invite"}
+                        </li>)}
+                      </ul>}
+                      {member.teammates && member.registered_at && <div className="w-full space-y-2">
                         <strong>{member.team_name}</strong>
                         <p>Teammates · {member.teammates.join(", ")}</p>
                         {member.uploaded ? <a className="underline" href={"/api/edthon/submission?entry="+member.id}>Download slides</a> : <p>Awaiting slides</p>}
@@ -184,10 +191,10 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                           <input type="hidden" name="version" value={member.deck_version}/>
                           <input type="hidden" name="project" value={member.project_url || ""}/>
                           {member.final_result ? <>
-                            <p>{member.final_result==="winner"?"Winner":"Not selected"} · {member.sent}/4 certificate emails accepted</p>
-                            {member.sent<4 && <button name="decision" value="retry">Retry pending emails</button>}
+                            <p>{member.final_result==="winner"?"Winner":"Not selected"} · {member.sent}/{member.roster?.length || 1} certificate emails accepted</p>
+                            {member.sent<(member.roster?.length || 1) && <button name="decision" value="retry">Retry pending emails</button>}
                           </> : (member.deck_review!=="approved" || member.project_url) && <>
-                            <label><input type="checkbox" required name="confirm"/> Final decision. Lock this submission and email all four members.</label>
+                            <label><input type="checkbox" required name="confirm"/> Final decision. Lock this submission and email all verified team members.</label>
                             <button name="decision" className="rounded-lg border border-amber-400 p-3" value={member.project_url?"winner":"participation"}>
                               {member.project_url?"Approve project as winner and send certificates":"Decline slides and send participation certificates"}
                             </button>
@@ -197,7 +204,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                           </>}
                         </form>}
                       </div>}
-                      <div>{member.amount ? "Paid ₹"+member.amount/100 : "Free"} · {new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</div>
+                      <div>{member.amount ? "Paid ₹"+member.amount/100 : "Free"} · {member.registered_at ? new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST" : "Awaiting verification"}</div>
                     </li>)}
                   </ul>
                   {page>1 && <Link className="mr-4 underline" href={"?members="+event.id+"&page="+(page-1)+"#members"}>Previous</Link>}

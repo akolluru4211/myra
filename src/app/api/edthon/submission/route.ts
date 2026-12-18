@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       and (e.invitee_id is null or e.invitee_id=$2)
       and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false
       and r.final_result is null and r.event_id=e.id and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null
-      and cardinality(r.teammates)=e.team_size-1 and (r.team_name is null or (select count(*) from public.edthon_members m where m.entry_id=r.id and m.verified_at is not null)=e.team_size)`;
+      and cardinality(r.teammates) between 0 and e.team_size-1 and (r.team_name is null or ((select count(*) from public.edthon_members m where m.entry_id=r.id) between 1 and e.team_size and (select count(*) from public.edthon_members m where m.entry_id=r.id and m.verified_at is not null)=(select count(*) from public.edthon_members m where m.entry_id=r.id)))`;
     if (form.has("deck")) {
       const file = form.get("deck");
       if (!file || typeof file==="string" || file.size>4194304) return back("deckError");

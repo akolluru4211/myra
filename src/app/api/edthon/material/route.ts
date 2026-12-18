@@ -19,7 +19,8 @@ export async function GET(req: Request) {
     and (e.invitee_id is null or e.invitee_id=$2::uuid)
     and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now()
     and ($3='pdf' or exists(select 1 from public.edthon_entries r where r.event_id=e.id
-      and r.user_id=$2 and r.registered_at is not null and r.refunded_at is null))`,
+      and (r.user_id=$2 or exists(select 1 from public.edthon_members m where m.entry_id=r.id and m.user_id=$2 and m.verified_at is not null))
+      and r.registered_at is not null and r.refunded_at is null))`,
     [id,session?.userId ?? null,kind]);
   const pdf = kind==="pdf";
   if (!event || (pdf && !event.pdf)) return new Response(null,{status:404});

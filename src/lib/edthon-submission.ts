@@ -26,6 +26,6 @@ export function deckType(name: string, bytes: Buffer) {
 
 export function teamEmails(input:string[],lead:string) {
   const emails=input.map(v=>v.trim().toLowerCase());
-  return emails.length===3 && new Set([...emails,lead.toLowerCase()]).size===4 &&
+  return emails.length<=3 && new Set([...emails,lead.toLowerCase()]).size===emails.length+1 &&
     emails.every(v=>v.length<=254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v)) ? emails : null;
 }

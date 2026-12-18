@@ -10,6 +10,6 @@ export const metadata = {
   twitter: { card: "summary_large_image", title, description: eventDescription, images },
 };
 
-export default function JanuaryEvent() {
-  return <EdThonPage searchParams={{event:"2027"}}/>;
+export default function JanuaryEvent({searchParams}:{searchParams:{invite?:string;status?:string}}) {
+  return <EdThonPage searchParams={{...searchParams,event:"2027"}}/>;
 }

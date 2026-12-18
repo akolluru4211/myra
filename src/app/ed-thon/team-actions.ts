@@ -39,7 +39,7 @@ async function deliver(lead:string) {
     const {data,error}=await resend.emails.send({
       from:edthonSender,to:m.email,replyTo:edthonReply,
       subject:"Complete your EdThon 2027 team registration",
-      text:"You have a team invitation for EdThon 2027, January 23–24. Sign in with this email and complete your details before January 23 at 6 PM IST.\n\n"+eventUrl+"\n\nIf you were not expecting this invitation, ignore this email."
+      text:"You have a team invitation for EdThon 2027, January 23–24. Sign in with this email and complete your details before January 23 at 6 PM IST.\n\n"+eventUrl+"?invite="+encodeURIComponent(m.id)+"\n\nIf you were not expecting this invitation, ignore this email."
     });
     if (error || !data?.id) throw new Error("Send failed");
     await queryDb("update public.edthon_members set sent_at=now() where id=$1",[m.id]);
@@ -55,12 +55,12 @@ export async function resendInvites() {
 export async function registerTeam(form:FormData) {
   const user=await identity();
   const name=value(form,"name"), school=value(form,"school"), team=value(form,"team");
-  const emails=teamEmails(form.getAll("email").map(String),user.email);
+  const emails=teamEmails(form.getAll("email").map(String).map(v=>v.trim()).filter(Boolean),user.email);
   if (!emails || [name,school,team].some(v=>!v || v.length>100)) return done("invalidTeam");
   try {
     const result=await queryDb(`with entry as (
-      insert into public.edthon_entries(event_id,user_id,amount,team_name,registered_at)
-      select id,$2,0,$3,null from public.edthon_events where id=$1 and team_size=4 and is_visible
+      insert into public.edthon_entries(event_id,user_id,amount,team_name,registered_at,teammates)
+      select id,$2,0,$3,case when cardinality($7::text[])=1 then now() end,case when cardinality($7::text[])=1 then ARRAY[]::text[] end from public.edthon_events where id=$1 and team_size=4 and is_visible
         and price_paise=0 and invitee_id is null and now()<registration_deadline
       returning id,event_id,user_id)
       insert into public.edthon_members(entry_id,event_id,email,user_id,full_name,institution,verified_at)
@@ -70,6 +70,9 @@ export async function registerTeam(form:FormData) {
       from entry e cross join unnest($7::text[]) as a(email)`,
       [eventId,user.id,team,user.email,name,school,[user.email,...emails]]);
     if (!result.rowCount) return done("closed");
+    if (!emails.length) {
+      return done("registered");
+    }
   } catch (err:any) {
     if (err?.code==="23505") return done("duplicate");
     if (err?.digest?.startsWith("NEXT_REDIRECT")) throw err;
@@ -93,8 +96,9 @@ export async function acceptTeam(form:FormData) {
     if (entry) {
       await client.query("update public.edthon_members set user_id=$1,full_name=$2,institution=$3,verified_at=now() where id=$4",[user.id,name,school,value(form,"invite")]);
       await client.query(`update public.edthon_entries r set registered_at=now(),
-        teammates=(select array_agg(full_name order by id) from public.edthon_members where entry_id=r.id and user_id<>r.user_id)
-        where r.id=$1 and 4=(select count(*) from public.edthon_members where entry_id=r.id and verified_at is not null)`,[entry.id]);
+        teammates=(select coalesce(array_agg(full_name order by id),ARRAY[]::text[]) from public.edthon_members where entry_id=r.id and user_id<>r.user_id)
+        where r.id=$1 and (select count(*) from public.edthon_members where entry_id=r.id) between 1 and 4
+        and (select count(*) from public.edthon_members where entry_id=r.id and verified_at is not null)=(select count(*) from public.edthon_members where entry_id=r.id)`,[entry.id]);
       status="joined";
     }
     await client.query("commit");

@@ -179,14 +179,16 @@ test('EdThon calendar includes both 6 PM IST boundaries',()=>{
   assert.ok(text.includes('DTSTART:20270123T123000Z'));
   assert.ok(text.includes('DTEND:20270124T123000Z'));
 });
-test('EdThon requires three distinct teammate addresses separate from the lead',()=>{
+test('EdThon accepts up to three distinct teammate addresses separate from the lead',()=>{
   const {teamEmails}=load('lib/edthon-submission',{});
   const emails=['a@example.org','b@example.org','c@example.org'];
   assert.deepEqual(teamEmails([' A@example.org ',...emails.slice(1)],'lead@example.org'),emails);
   for(const extra of ['A@example.org','lead@example.org','invalid','']) {
     assert.equal(teamEmails([...emails.slice(0,2),extra],'Lead@example.org'),null);
   }
-  assert.equal(teamEmails(emails.slice(1),'lead@example.org'),null);
+  assert.deepEqual(teamEmails(emails.slice(1),'lead@example.org'),emails.slice(1));
+  assert.deepEqual(teamEmails([],'lead@example.org'),[]);
+  assert.equal(teamEmails([...emails,'d@example.org'],'lead@example.org'),null);
 });
 
 test('EdThon project update is scoped to a fully verified lead with approved slides',async()=>{
