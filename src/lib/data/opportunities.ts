@@ -17,6 +17,30 @@ export interface Opportunity {
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "openverse-campus-code-1821473",
+    title: "OpenVerse ’26",
+    organization: "CampusCode",
+    location: "Online",
+    url: "https://unstop.com/hackathons/openverse-26-campus-code-1821473",
+    deadline: "2026-12-24",
+    source: "Unstop",
+    teamSize: "1–4",
+    eligibility: "Solo and inter-college teams allowed",
+    summary: "Free open-innovation hackathon. Shortlisted teams submit a prototype and demo.",
+  },
+  {
+    id: "codesolstice-nsut-1866438",
+    title: "The CodeSolstice",
+    organization: "Netaji Subhas University of Technology",
+    location: "Online",
+    url: "https://unstop.com/hackathons/the-codesolstice-netaji-subhas-university-of-technology-nsut-delhi-1866438",
+    deadline: "2026-12-20T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "2–4",
+    eligibility: "College students across years and colleges",
+    summary: "Free online event with an idea presentation and build sprint.",
+  },
+  {
     id: "loop-20-bvcoe",
     title: "LOOP 2.0 National Level Hackathon",
     organization: "Bharati Vidyapeeth College of Engineering, Navi Mumbai",
@@ -106,9 +130,45 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against the organizer's Unstop posting on 18 December 2026.
+// Public listings checked against organizer postings on 19 December 2026.
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-amarrthatech-fullstack-1869972",
+    title: "Full Stack Development Internship",
+    organization: "Amarrthatech Pvt. Ltd.",
+    location: "Remote",
+    url: "https://unstop.com/internships/full-stack-development-internship-amarrthatech-pvt-ltd-1869972",
+    deadline: "2026-12-31T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    eligibility: "Students or recent graduates with web development fundamentals",
+    summary: "Six months; the listing states ₹12,000 per month.",
+  },
+  {
+    id: "unstop-luxecurio-strategy-1856632",
+    title: "Commercial Strategy & Research Internship",
+    organization: "LuxeCurio Private Limited",
+    location: "Remote · India",
+    url: "https://unstop.com/internships/commercial-strategy-research-internship-luxecurio-private-limited-1856632",
+    deadline: "2026-12-25T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    eligibility: "MBA or PGDM students and recent graduates",
+    summary: "The listing states a ₹7,500 monthly stipend.",
+  },
+  {
+    id: "unstop-airasilicon-verification-1866847",
+    title: "Silicon Verification Engineer",
+    organization: "AiraSilicon",
+    location: "Hyderabad · On-site",
+    url: "https://unstop.com/jobs/silicon-verification-engineer-airasilicon-1866847",
+    deadline: "2026-12-30T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "job",
+    eligibility: "Fresh graduates with digital logic fundamentals",
+    summary: "Full-time silicon verification role; SystemVerilog knowledge is relevant.",
+  },
   {
     id: "unstop-pulse-grid-software-intern-1869000",
     title: "Software Developer Internship",
