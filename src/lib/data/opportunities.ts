@@ -17,6 +17,30 @@ export interface Opportunity {
 
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
+    id: "hirext-dsa-dangal-1874279",
+    title: "HireXt DSA Dangal",
+    organization: "HireXt Intelligence Private Limited",
+    location: "Online",
+    url: "https://unstop.com/hackathons/hirext-dsa-dangal-24-hour-dsa-hackathon-2027-hirext-intelligence-private-limited-1874279",
+    deadline: "2027-01-28T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "Individual",
+    eligibility: "Technical students and graduates who have completed 12th",
+    summary: "Free 24-hour DSA challenge on 30 January. A separate HireXt account is required.",
+  },
+  {
+    id: "kairos-sathyabama-1832179",
+    title: "Kairos 2027",
+    organization: "Sathyabama Institute of Science and Technology",
+    location: "Chennai · On-site",
+    url: "https://unstop.com/hackathons/kairos-2027-kairos-2027-sathyabama-institute-of-science-and-technology-chennai-tamil-nadu-1832179",
+    deadline: "2026-12-28T23:00:00+05:30",
+    source: "Unstop",
+    teamSize: "3–6",
+    eligibility: "Engineering undergraduate and postgraduate students with college ID",
+    summary: "48-hour event on 22–24 January. Organizer states a ₹400 registration fee and requires a separate RSVP.",
+  },
+  {
     id: "openverse-campus-code-1821473",
     title: "OpenVerse ’26",
     organization: "CampusCode",
@@ -80,7 +104,7 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "Vellore Institute of Technology, Chennai",
     location: "Online qualifiers · Chennai final",
     url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
-    deadline: "2026-12-24T18:29:00+05:30",
+    deadline: "2026-12-24T23:59:00+05:30",
     source: "Unstop",
     teamSize: "4–6",
     eligibility: "Undergraduate and postgraduate students",
@@ -130,9 +154,33 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against organizer postings on 19 December 2026.
+// Public listings checked against organizer postings on 20 December 2026.
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-codevx-business-development-1856824",
+    title: "Business Development Internship",
+    organization: "Codevx",
+    location: "Remote · Part-time",
+    url: "https://unstop.com/internships/business-development-internship-codevx-1856824",
+    deadline: "2026-12-25T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    eligibility: "Students and freshers interested in business development",
+    summary: "Research prospects, support outreach and coordinate sales follow-ups.",
+  },
+  {
+    id: "unstop-fortune-analytics-ml-1870932",
+    title: "Machine Learning Engineer Internship",
+    organization: "Fortune Analytics",
+    location: "Remote / hybrid / on-site",
+    url: "https://unstop.com/internships/machine-learning-engineer-internship-fortune-analytics-1870932",
+    deadline: "2026-12-31T00:00:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    eligibility: "Students or recent graduates in CS, AI, data science or related fields",
+    summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
+  },
   {
     id: "unstop-amarrthatech-fullstack-1869972",
     title: "Full Stack Development Internship",
