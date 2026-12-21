@@ -7,9 +7,9 @@ describe("Edworld Mobile Navigation Unit & Regression Suite", () => {
   const mobileNavPath = path.resolve(process.cwd(), "src/components/mobile/ui/MobileBottomNav.tsx");
   const navbarPath = path.resolve(process.cwd(), "src/components/layout/ModernEdworldNavbar.tsx");
   const appShellPath = path.resolve(process.cwd(), "src/components/AppShell.tsx");
-  const chatbotPath = path.resolve(process.cwd(), "src/components/ai/MyraChatbot.tsx");
+  const chatbotPath = path.resolve(process.cwd(), "src/components/StudentMyra.tsx");
 
-  test("1. MobileBottomNav renders the exact four labeled tabs: Home, Learn, Network, Menu", () => {
+  test("1. MobileBottomNav renders the primary mobile tabs", () => {
     const content = fs.readFileSync(mobileNavPath, "utf8");
     assert.ok(content.includes('href: "/dashboard"'), "Home tab must link to /dashboard");
     assert.ok(content.includes('label: "Home"'), "Home tab must be labeled 'Home'");
@@ -21,21 +21,19 @@ describe("Edworld Mobile Navigation Unit & Regression Suite", () => {
     assert.ok(content.includes("open-nav-drawer"), "Menu tab must trigger open-nav-drawer");
   });
 
-  test("2. Myra mascot is positioned above the Menu end of the dock with visible 'Myra' label", () => {
-    const content = fs.readFileSync(mobileNavPath, "utf8");
-    assert.ok(content.includes("/images/myra-avatar.png"), "Mascot must use /images/myra-avatar.png");
-    assert.ok(content.includes("open-myra-copilot"), "Mascot click must dispatch open-myra-copilot event");
-    assert.ok(content.includes("right-3"), "Mascot must be positioned toward the right/Menu end");
-    assert.ok(content.includes("-top-14"), "Mascot must float above the dock");
-    assert.ok(content.includes("Myra</span>"), "Mascot must display visible 'Myra' label");
+  const css = fs.readFileSync("src/app/globals.css", "utf8");
+  test("2. Myra is a labelled action within the mobile dock", () => {
+    const dock = fs.readFileSync(mobileNavPath, "utf8");
+    assert.match(dock, /label: "Myra",\s*icon: Sparkles,\s*isAction: true,\s*onClick: handleOpenMyra/);
+    assert.ok(dock.includes('dispatchEvent(new CustomEvent("open-myra-copilot"'));
+    assert.ok(dock.includes('aria-label={tab.label}'));
   });
 
-  test("3. Touch targets meet accessibility requirements and support safe-area insets", () => {
-    const content = fs.readFileSync(mobileNavPath, "utf8");
-    assert.ok(content.includes("min-h-[48px]"), "Dock touch targets must be at least 44px (48px provided)");
-    assert.ok(content.includes("min-w-[48px]"), "Dock touch targets must be at least 44px wide");
-    assert.ok(content.includes("safe-area-inset-bottom"), "Dock must handle safe-area-inset-bottom");
-    assert.ok(content.includes('aria-current={active ? "page" : undefined}'), "Current destination must be announced to assistive technology");
+  test("3. Buttons and links each have 48px targets and respect the safe area", () => {
+    const dock = fs.readFileSync(mobileNavPath, "utf8");
+    assert.equal(dock.match(/min-h-12 min-w-12/g)?.length, 2);
+    assert.match(css, /\.student-tab-bar\s*\{[^}]+padding-bottom: env\(safe-area-inset-bottom/);
+    assert.ok(dock.includes('aria-current={active ? "page" : undefined}'));
   });
 
   test("4. Navigation drawer includes required destinations, focus trap, and background scroll lock", () => {
@@ -55,18 +53,19 @@ describe("Edworld Mobile Navigation Unit & Regression Suite", () => {
 
   test("5. Top hamburger is hidden on mobile for signed-in users with the dock", () => {
     const navbarContent = fs.readFileSync(navbarPath, "utf8");
-    assert.ok(navbarContent.includes('Boolean(user) && "hidden lg:flex"'), "Top menu button must be hidden on mobile when user is signed in");
+    assert.match(css, /:has\(\.student-tab-bar\) \.student-app-header[^{}]+Open navigation menu[^{}]+\{display:none/);
   });
 
-  test("6. AppShell uses a compact signed-in footer and clears the mobile dock", () => {
-    const appShellContent = fs.readFileSync(appShellPath, "utf8");
-    assert.ok(appShellContent.includes("<ModernEdworldFooter compact={Boolean(user)} />"));
-    assert.ok(appShellContent.includes('Boolean(user && !isLandingPage) && "pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-6"'), "Main workspace must include bottom padding to clear the dock");
+  test("6. Only one mobile dock mounts and the main workspace clears it", () => {
+    const shell = fs.readFileSync(appShellPath, "utf8");
+    assert.equal(shell.match(/<MobileBottomNav/g)?.length, 1);
+    assert.doesNotMatch(fs.readFileSync("src/components/layout/CurvySideDock.tsx", "utf8"), /aria-label="Mobile navigation"|fixed bottom-0/);
+    assert.ok(css.includes('.student-workspace:has(.student-tab-bar) .student-main {padding-bottom:calc(5rem + env(safe-area-inset-bottom))}'));
   });
 
-  test("7. MyraChatbot restores the mobile dock when chat closes", () => {
+  test("7. StudentMyra restores the mobile dock when chat closes", () => {
     const chatbotContent = fs.readFileSync(chatbotPath, "utf8");
-    assert.ok(chatbotContent.includes("hidden lg:flex"), "Floating Ask Myra trigger button must be hidden on mobile");
+    assert.ok(chatbotContent.includes('aria-label="Close Myra"'));
     const navContent = fs.readFileSync(mobileNavPath, "utf8");
     assert.ok(chatbotContent.includes('dispatchEvent(new CustomEvent("close-myra-copilot"))'), "Closing chat must notify the dock");
     assert.ok(navContent.includes('addEventListener("close-myra-copilot", handleCloseChat)'), "Dock must listen for the close event");

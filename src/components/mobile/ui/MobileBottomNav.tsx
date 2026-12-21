@@ -210,7 +210,7 @@ export function MobileBottomNav({
                   type="button"
                   onClick={tab.onClick}
                   aria-label={tab.label}
-                  className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
+                  className="flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-neutral-700"
                 >
                   <Icon className="w-5 h-5 stroke-[2] transition-transform" />
                   <span className="text-xs font-medium">
@@ -227,7 +227,7 @@ export function MobileBottomNav({
                 aria-label={tab.label}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
+                  "flex min-h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-lg px-0.5 transition-colors focus-visible:ring-2 focus-visible:ring-neutral-700",
                   active
                     ? "text-blue-800"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"

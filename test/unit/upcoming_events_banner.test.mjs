@@ -53,36 +53,14 @@ describe("Upcoming Events Banner Strip Implementation", () => {
     );
   });
 
-  test("Dashboard page includes FeaturedEventsCarousel below welcome and quick actions", () => {
-    assert.ok(fs.existsSync(dashboardPath), "Dashboard page should exist");
+  test("Upcoming events follow Myra actions and link to the events page", () => {
     const content = fs.readFileSync(dashboardPath, "utf-8");
-
-    assert.ok(
-      content.includes("import FeaturedEventsCarousel"),
-      "Dashboard must import FeaturedEventsCarousel"
-    );
-    assert.ok(
-      content.includes("<FeaturedEventsCarousel"),
-      "Dashboard must render FeaturedEventsCarousel"
-    );
-
-    // Verify ordering: Greeting / Quick actions -> FeaturedEventsCarousel -> 4 Feature cards
-    const quickActionsIndex = content.indexOf("Ask Myra Copilot");
-    const carouselIndex = content.indexOf("<FeaturedEventsCarousel");
-    const featureCardsIndex = content.indexOf("Problem Arena");
-
-    assert.ok(quickActionsIndex !== -1, "Quick actions should exist");
-    assert.ok(carouselIndex !== -1, "Carousel should exist");
-    assert.ok(featureCardsIndex !== -1, "Feature cards should exist");
-
-    assert.ok(
-      quickActionsIndex < carouselIndex,
-      "Carousel must be placed below the welcome and quick actions row"
-    );
-    assert.ok(
-      carouselIndex < featureCardsIndex,
-      "Carousel must be placed before or above the lower feature sections"
-    );
+    const actions = content.indexOf("Ask Myra");
+    const events = content.indexOf("Upcoming Events");
+    assert.ok(actions > 0 && actions < events && events < content.indexOf('href="/opportunities"'));
+    assert.ok(content.includes('today.upcomingEvents.slice(0, 3).map'));
+    assert.ok(content.includes('href="/events"'));
+    assert.ok(content.includes("No upcoming events listed yet."));
   });
 
   test("Events API filters out expired events and orders by display_order then upcoming deadline", () => {
@@ -91,7 +69,7 @@ describe("Upcoming Events Banner Strip Implementation", () => {
 
     // Expired event filtering
     assert.ok(
-      content.includes("registration_deadline >= NOW() - INTERVAL '1 day'"),
+      content.includes("if (!includeExpired)") && content.includes("e.registration_deadline > NOW()") && content.includes('await workspace("events")'),
       "API must filter out expired events by default"
     );
 

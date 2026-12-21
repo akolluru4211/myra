@@ -30,7 +30,7 @@ async function runTests() {
   });
 
   assert.ok(confirmHtml.includes("Password Updated Successfully"), "Must include confirmation title");
-  assert.ok(confirmHtml.includes("edworld.eden@gmail.com"), "Must include master grievance email");
+  assert.ok(confirmHtml.includes("mailto:office@edworld.co.in"), "Must include master grievance email");
   console.log("  PASS: Confirmation email template verified.\n");
 
   // Test 3: Token Generation & SHA-256 Hashing

@@ -204,17 +204,15 @@ describe("EdWorld Email Template Pack Integration & Invariant Tests", () => {
       assert.ok(html.includes("width: 100% !important;"));
     });
 
-    it("uses bulletproof CSS monogram badge avoiding broken image placeholders", () => {
+    it("uses the public EdWorld logo with fallback text and fixed dimensions", () => {
       const html = renderBrandedEmailHtml({
         previewText: "Test",
         title: "Test",
         contentHtml: "<p>Test</p>",
       });
 
-      assert.ok(html.includes("monogram-badge"));
-      assert.ok(html.includes('E<span style="color: #059669;">.</span>'));
-      assert.ok(html.includes("EdWorld <span style=\"color: #059669;\">Co.</span>"));
-      assert.equal(/<img\b/i.test(html), false);
+      assert.match(html, /<img\s+src="https:\/\/[^"]+\/images\/edworld-logo\.png"\s+alt="EdWorld Co\."\s+width="52"\s+height="52"/);
+      assert.doesNotMatch(html, /src="https?:\/\/(localhost|127\.0\.0\.1)/);
     });
   });
 
