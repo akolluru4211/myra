@@ -13,12 +13,17 @@ async function run(){
   try{
     await client.query("begin");
     await client.query("set local lock_timeout='5s'");
-    for(const file of ["20261221000003_edthon_problem","20261221000004_event_viewers"]){
+    for(const file of ["20261221000003_edthon_problem","20261221000004_event_viewers","20261221000005_event_viewer_cleanup"]){
       await client.query(readFileSync("supabase/migrations/"+file+".sql","utf8"));
     }
     await client.query("select problem_id from public.edthon_entries limit 0");
     await client.query("select session_digest from edworld_private.event_viewers limit 0");
+    const remaining=await client.query("select 1 from edworld_private.event_viewers where email='access-447164aa-7@edworld.test'");
+    if(remaining.rowCount) throw Error("QA login is still present");
+    const report=await client.query("select title from edworld_private.employee_event_counts");
+    if(report.rows.some(row=>row.title==="Internal QA · ₹1 registration check")) throw Error("QA event still visible");
     await client.query("commit");
+    console.log("QA login absent. Employee event report verified:",report.rowCount,"visible events");
     console.log("EdThon problem and event viewer migrations verified");
   } finally {await client.end();}
 }

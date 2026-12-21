@@ -41,13 +41,8 @@ export default async function EmployeeView({searchParams}:{searchParams:{error?:
   const {rows:[total]}=await queryDb(`select count(*) as users from public.users u
     full join public.profiles p on p.id=u.id full join auth.users au on au.id=coalesce(u.id,p.id)
     where ${directoryFilter}`);
-  const {rows}=await queryDb(`select e.title,e.event_date::text as date,
-    count(r.id) as teams,count(r.id) filter(where r.project_url is not null) as projects,
-    coalesce(sum(greatest(1, (select count(*) from public.edthon_members m where m.entry_id=r.id and m.verified_at is not null)))
-      filter(where r.id is not null),0) as participants
-    from public.edthon_events e left join public.edthon_entries r on e.id=r.event_id
-      and r.registered_at is not null and r.refunded_at is null
-    group by e.id order by e.event_date desc`);
+  const {rows}=await queryDb(`select title,event_date::text as date,teams,participants,projects
+    from edworld_private.employee_event_counts order by event_date desc`);
   return <main className="mx-auto max-w-2xl space-y-6 px-5 py-10">
     <form action={logout} className="flex justify-between"><h1 className="text-2xl font-bold">EdThon</h1><button className="underline">Sign out</button></form>
     <p>Registered users <strong className="text-2xl">{total.users}</strong></p>
@@ -55,7 +50,7 @@ export default async function EmployeeView({searchParams}:{searchParams:{error?:
     {rows.map((event,i)=><section key={i} className="space-y-2 border-t py-4">
       <h2 className="text-xl font-semibold">{event.title}</h2>
       <p>{event.date}</p>
-      <p>{event.teams} teams · {event.participants} participants · {event.projects} projects</p>
+      <p>{event.teams} {Number(event.teams)===1 ? "team" : "teams"} Â· {event.participants} {Number(event.participants)===1 ? "participant" : "participants"} Â· {event.projects} {Number(event.projects)===1 ? "project" : "projects"}</p>
     </section>)}
   </main>;
 }
