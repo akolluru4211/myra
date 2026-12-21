@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import { join } from "node:path";
@@ -30,6 +31,8 @@ export async function certificate(name:string, award:"winner"|"participation", i
       <text x="110" y="891" text-anchor="start" font-size="23">EdWorld Co.   /   Organising team</text>
       <text x="1390" y="891" text-anchor="end" font-size="21">Certificate ID   ${xml(id)}</text>
     </g></svg>`;
-  const font=join(process.cwd(),"node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf");
+  const font=createRequire(join(process.cwd(),"package.json")).resolve("next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf");
+  // Refuse to issue a blank certificate when the font is missing.
+  if (!readFileSync(font).length) throw new Error("Empty certificate font");
   return new Resvg(svg,{font:{fontFiles:[font],loadSystemFonts:false}}).render().asPng();
 }

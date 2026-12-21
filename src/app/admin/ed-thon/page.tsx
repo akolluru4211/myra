@@ -1,4 +1,4 @@
-import { recordResult } from "./results";
+import { recordResult, emailReview } from "./results";
 import { eventId } from "@/app/ed-thon/january";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -38,6 +38,10 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     const admin = await requireAdmin();
     const decision = String(form.get("decision"));
     const event = String(form.get("event"));
+    if (event===eventId && decision==="notify") {
+      const status=await emailReview(String(form.get("entry")),Number(form.get("version")));
+      redirect("/admin/ed-thon?members="+event+"&status="+status+"#members");
+    }
     if (event===eventId && ["winner","participation","declineProject","retry"].includes(decision)) {
       const status=await recordResult(form,admin);
       revalidatePath("/ed-thon");
@@ -111,7 +115,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
   const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.team_name,r.final_result,
     (select count(certificate_message_id)::int from public.edthon_members where entry_id=r.id) as sent,
-    r.deck_version,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,
+    r.deck_type,r.deck_version,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,
     (select json_agg(json_build_object('email',m.email,'name',m.full_name,'institution',m.institution,'verified',m.verified_at is not null,'sent',m.sent_at is not null) order by m.verified_at nulls last,m.email)
       from public.edthon_members m where m.entry_id=r.id) as roster,
     coalesce(nullif(to_jsonb(p)->>'display_name',''),nullif(p.name,''),u.email) as name,u.email
@@ -125,7 +129,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     <section className="max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Manage EdThon events</h1>
       <Link href="/ed-thon" className="text-sm font-semibold text-amber-300 hover:underline">View EdThon listings</Link>
-      {status && <p role="status">{status === "sent" ? "Resend accepted all team certificates." : status === "partial" ? "Result saved. Some emails are pending. Retry after two minutes." : status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
+      {status && <p role="status">{status === "notified" ? "Resend accepted the review emails." : status === "mailError" ? "Some review emails could not be sent. Retry the notification." : status === "sent" ? "Resend accepted all team certificates." : status === "partial" ? "Result saved. Some emails are pending. Retry after two minutes." : status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
       <form action={publish} className="space-y-4">
         <label className="block text-sm font-medium">Event title<input name="title" required maxLength={160} className={field} /></label>
         <label className="block text-sm font-medium">Venue or online platform<input name="venue" required maxLength={200} className={field} /></label>
@@ -143,7 +147,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
           <ul className="divide-y divide-amber-900">
             {events.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{event.event_date} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} registered · {event.is_visible ? (event.invitee_id ? "Invite only" : "Visible") : "Hidden"}</p></div>
+                <div><p className="font-semibold">{event.title}</p><p className="text-sm text-amber-200">{event.event_date} · {event.price_paise ? "Paid · ₹" + event.price_paise/100 : "Free"} · {event.entrants} entries · {event.is_visible ? (event.invitee_id ? "Invite only" : "Visible") : "Hidden"}</p></div>
                 <details className="order-last w-full">
                   <summary className="cursor-pointer py-2 text-amber-300">Edit deadline, terms &amp; PDF</summary>
                   <form action={updateMaterials} className="space-y-3">
@@ -174,8 +178,8 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                       </ul>}
                       {member.teammates && member.registered_at && <div className="w-full space-y-2">
                         <strong>{member.team_name}</strong>
-                        <p>Teammates · {member.teammates.join(", ")}</p>
-                        {member.uploaded ? <a className="underline" href={"/api/edthon/submission?entry="+member.id}>Download slides</a> : <p>Awaiting slides</p>}
+                        <p>{member.teammates.length ? "Teammates · "+member.teammates.join(", ") : "Solo entry"}</p>
+                        {member.uploaded ? <a className="underline" href={"/api/edthon/submission?entry="+member.id}>Download {member.deck_type?.toUpperCase()} · v{member.deck_version}</a> : <p>Awaiting slides</p>}
                         {member.uploaded && !member.final_result && (member.deck_review==="approved" ? <p>Approved</p> :
                           <form action={review} className="flex flex-wrap gap-4">
                             <input type="hidden" name="entry" value={member.id}/>
@@ -184,6 +188,13 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                             <button name="decision" value="approved" className="rounded-lg bg-amber-300 px-4 py-2 text-black">Approve slides</button>
                             <button name="decision" value="revise">{member.deck_review==="revise" ? "Revision requested" : "Request changes"}</button>
                           </form>)}
+                        {event.id===eventId && !member.final_result && !member.project_url && ["approved","revise"].includes(member.deck_review) &&
+                          <form action={review}>
+                            <input type="hidden" name="event" value={event.id}/>
+                            <input type="hidden" name="entry" value={member.id}/>
+                            <input type="hidden" name="version" value={member.deck_version}/>
+                            <button className="underline py-2" name="decision" value="notify">Email review to verified teammates</button>
+                          </form>}
                         {member.project_url && <a className="block underline" href={member.project_url} target="_blank" rel="noopener noreferrer">Open submitted project ↗</a>}
                         {event.id===eventId && member.team_name && member.uploaded && <form action={review} className="grid gap-3 py-3">
                           <input type="hidden" name="event" value={event.id}/>
@@ -204,7 +215,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                           </>}
                         </form>}
                       </div>}
-                      <div>{member.amount ? "Paid ₹"+member.amount/100 : "Free"} · {member.registered_at ? new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST" : "Awaiting verification"}</div>
+                      <div>{member.amount ? (member.registered_at ? "Paid ₹" : "Unpaid ₹")+member.amount/100 : "Free"} · {member.registered_at ? new Date(member.registered_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST" : member.teammates && member.amount ? "Awaiting payment" : "Awaiting verification"}</div>
                     </li>)}
                   </ul>
                   {page>1 && <Link className="mr-4 underline" href={"?members="+event.id+"&page="+(page-1)+"#members"}>Previous</Link>}

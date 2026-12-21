@@ -36,3 +36,8 @@
 details.work {margin-top:14px}
 .work summary {cursor:pointer}
 .work form {max-width:38rem}
+
+.single .card .body {scroll-margin-top:6rem;max-width:900px;padding:32px 5% 72px}
+.single .card .actions .action {background:#caff38!important}
+.single .card .body h2 {font-size:clamp(28px,4vw,42px)}
+.single .work form {max-width:none}

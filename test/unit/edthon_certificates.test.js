@@ -67,3 +67,26 @@ for(const decision of ["winner","participation","declineProject"]) test("EdThon 
   assert.equal(await recordResult(f,"admin"),"sent");
   assert.deepEqual(sent,[...members.map(m=>m.email),members[1].email]);
 });
+
+test("Rejects mismatched or oversized PDF slides",()=>{
+  const {deckType}=load("lib/edthon-submission");
+  const pdf=Buffer.from("%PDF-1.7\n"+" ".repeat(512)+"%%EOF");
+  assert.equal(deckType("pitch.PDF",pdf),"pdf");
+  assert.equal(deckType("pitch.ppt",pdf),null);
+  assert.equal(deckType("pitch.pdf",Buffer.alloc(512)),null);
+  assert.equal(deckType("pitch.pdf",Buffer.concat([pdf,Buffer.alloc(4194304)])),null);
+});
+test("Review emails use individual recipients and stable retry keys",async()=>{
+  const sent=[];
+  const api=load("app/admin/ed-thon/results",{
+    "@/app/ed-thon/january":{eventId:"test"},
+    "@/lib/edthon-certificate":render,
+    "@/lib/edthon-mail":load("lib/edthon-mail"),
+    "@/lib/db-server":{queryDb:async()=>({rows:[1,2].map(id=>({id,email:id+"@example.test",deck_review:"approved"}))})},
+    resend:{Resend:class{emails={send:async(m,o)=>{sent.push([m.to,o.idempotencyKey]);return {data:{id:"mock"}}}}}}
+  });
+  assert.equal(await api.emailReview("test",1),"notified");
+  await api.emailReview("test",1);
+  assert.deepEqual(sent.slice(0,2),sent.slice(2));
+  assert.equal(new Set(sent.map(x=>x[0])).size,2);
+});

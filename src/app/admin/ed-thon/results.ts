@@ -47,3 +47,31 @@ export async function recordResult(form:FormData, admin:string) {
   const {rows:[result]}=await queryDb("select count(certificate_message_id)::int as sent,count(*)::int as total from public.edthon_members where entry_id=$1 and event_id=$2",[entry,eventId]);
   return result.total>0 && result.sent===result.total ? "sent" : "partial";
 }
+
+export async function emailReview(entry:string,version:number) {
+  if (!process.env.RESEND_API_KEY?.trim()) return "mailError";
+  const {rows}=await queryDb(`select m.id,m.email,r.deck_review from public.edthon_entries r
+    join public.edthon_members m on m.entry_id=r.id and m.event_id=r.event_id
+    join auth.users u on u.id=m.user_id and lower(u.email)=m.email
+    where r.id=$1 and r.event_id=$2 and r.deck_version=$3 and r.final_result is null
+    and r.deck_review in ('approved','revise') and r.project_url is null
+    and r.registered_at is not null and r.refunded_at is null and m.verified_at is not null
+    and u.deleted_at is null and u.email_confirmed_at is not null`,[entry,eventId,version]);
+  if (!rows.length) return "stale";
+  const resend=new Resend(process.env.RESEND_API_KEY.trim());
+  for (const m of rows) {
+    const approved=m.deck_review==="approved";
+    const action=approved ? "Your presentation was approved. Your team lead can now submit a GitHub repository or Vercel demo." :
+      "Please revise your presentation. Your team lead can upload a replacement before the deadline.";
+    try {
+      const result=await resend.emails.send({
+        from:edthonSender,replyTo:edthonReply,to:m.email,
+        subject:approved?"EdThon 2027 · Presentation approved":"EdThon 2027 · Changes requested",
+        text:action+"\n\nhttps://www.edworld.co.in/ed-thon/2027#registration"
+      },{idempotencyKey:"edthon-review-"+m.id+"-"+version+"-"+m.deck_review});
+      if(result.error || !result.data?.id) return "mailError";
+    } catch {return "mailError";}
+    await new Promise(resolve=>setTimeout(resolve,600));
+  }
+  return "notified";
+}

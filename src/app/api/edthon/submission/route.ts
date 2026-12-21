@@ -1,3 +1,4 @@
+import { eventId } from "@/app/ed-thon/january";
 import { cookies } from "next/headers";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
 import { queryDb } from "@/lib/db-server";
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   const {rows:[row]} = await queryDb("select deck,deck_type from public.edthon_entries where id=$1 and registered_at is not null and refunded_at is null",[id]);
   if (!row?.deck) return new Response(null,{status:404});
   return new Response(new Uint8Array(row.deck),{headers:{
-    "Content-Type":"application/octet-stream","Cache-Control":"private, no-store",
+    "X-Content-Type-Options":"nosniff","Content-Type":"application/octet-stream","Cache-Control":"private, no-store",
     "Content-Disposition":'attachment; filename="edthon-'+id+'.'+(row.deck_type==="ppt"?"ppt":"pptx")+'"'
   }});
 }
@@ -25,11 +26,13 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await session();
   if (!user || req.headers.get("origin") !== new URL(req.url).origin) return new Response(null,{status:403});
-  const back = (status:string)=>Response.redirect(new URL("/ed-thon?status="+status,req.url),303);
+  let january=false;
+  const back = (status:string)=>Response.redirect(new URL((january?"/ed-thon/2027":"/ed-thon")+"?status="+status+(january?"#registration":""),req.url),303);
   if (Number(req.headers.get("content-length"))>4250000) return back("deckError");
   try {
     const form = await req.formData();
     const id = String(form.get("event"));
+    january=id===eventId;
     if (!uuid.test(id)) return back("error");
     const scope = ` from public.edthon_events e join public.profiles p on p.id=$2
       where e.id=$1 and e.is_visible and e.team_size is not null and now()<e.ends_at
