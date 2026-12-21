@@ -1,3 +1,5 @@
+import { directoryFilter } from "@/lib/directory-filter";
+import { download } from "../export";
 import { NextRequest, NextResponse } from "next/server";
 import { queryDb } from "@/lib/db-server";
 import { workspace } from "@/lib/auth/workspace";
@@ -27,6 +29,8 @@ export async function GET(req: NextRequest) {
       !["all", "active", "suspended"].includes(status)) {
       return NextResponse.json({ success: false, error: "Invalid directory filters." }, { status: 400 });
     }
+    const format = searchParams.get("format");
+    if (format && !["csv","xml"].includes(format)) return new Response(null,{status:400});
     const pageSize = 50;
     const { rows } = await queryDb(`
       WITH registrations AS (
@@ -45,6 +49,7 @@ export async function GET(req: NextRequest) {
           COALESCE(au.created_at, u.created_at, p.created_at) AS created_at
         FROM public.users u FULL JOIN public.profiles p ON p.id = u.id
         FULL JOIN auth.users au ON au.id = COALESCE(u.id, p.id)
+        WHERE ${directoryFilter}
       )
       SELECT * FROM registrations
       WHERE ($1 = '' OR strpos(lower(name), lower($1)) > 0 OR strpos(lower(email), lower($1)) > 0 OR strpos(lower(college), lower($1)) > 0)
@@ -52,7 +57,8 @@ export async function GET(req: NextRequest) {
         AND ($3 = 'all' OR role = $3)
         AND ($4 = 'all' OR is_suspended = ($4 = 'suspended'))
       ORDER BY created_at DESC NULLS LAST, id DESC LIMIT $5 OFFSET $6`,
-      [search, college, role, status, pageSize + 1, (page - 1) * pageSize]);
+      [search, college, role, status, format ? null : pageSize + 1, format ? 0 : (page - 1) * pageSize]);
+    if (format) return download(format,"edworld-users",["id","name","email","college","role","is_suspended","created_at"],rows);
     return NextResponse.json({ success: true, users: rows.slice(0, pageSize), hasMore: rows.length > pageSize },
       { headers: { "Cache-Control": "private, no-store" } });
   } catch {

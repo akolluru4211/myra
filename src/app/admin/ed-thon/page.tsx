@@ -1,3 +1,4 @@
+import { problemLabel } from "@/app/ed-thon/briefs";
 import { recordResult, emailReview } from "./results";
 import { eventId } from "@/app/ed-thon/january";
 import Link from "next/link";
@@ -113,7 +114,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
     and (registered_at is not null or team_name is not null) and refunded_at is null) as entrants from public.edthon_events e order by created_at desc`);
   const selected = events.find(event => event.id === searchParams.members);
   const page = Math.max(1, Math.min(Math.ceil(Number(selected?.entrants || 0)/25), Number.parseInt(searchParams.page || "1",10) || 1));
-  const members = selected ? (await queryDb(`select r.id,r.amount,r.registered_at,r.team_name,r.final_result,
+  const members = selected ? (await queryDb(`select r.problem_id,r.id,r.amount,r.registered_at,r.team_name,r.final_result,
     (select count(certificate_message_id)::int from public.edthon_members where entry_id=r.id) as sent,
     r.deck_type,r.deck_version,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,
     (select json_agg(json_build_object('email',m.email,'name',m.full_name,'institution',m.institution,'verified',m.verified_at is not null,'sent',m.sent_at is not null) order by m.verified_at nulls last,m.email)
@@ -167,10 +168,12 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                 </form>
                 {selected?.id === event.id && <section id="members" className="w-full min-w-0 scroll-mt-24">
                   <h3 className="font-semibold">Teams and registrations · {event.title}</h3>
+                  <div className="flex flex-wrap gap-4 py-3">{["csv","xml"].map(format=><a className="underline" key={format} href={"/api/admin/edthon-export?event="+event.id+"&format="+format}>Download all participants ({format.toUpperCase()})</a>)}</div>
                   {!members.length && <p className="py-3">No registrations yet.</p>}
                   <ul className="divide-y divide-amber-900">
                     {members.map(member => <li key={member.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm [overflow-wrap:anywhere]">
                       <div><strong>{member.name}</strong>{member.name !== member.email && <p>{member.email}</p>}</div>
+                      {event.id===eventId && <p className="w-full">Problem statement: {problemLabel(member.problem_id)}</p>}
                       {!!member.roster?.length && <ul className="w-full space-y-1">
                         {member.roster.map((m: {email:string;name:string|null;institution:string|null;verified:boolean;sent:boolean})=><li key={m.email}>
                           {m.name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified ? "Verified" : m.sent ? "Invited" : "Pending invite"}

@@ -184,6 +184,7 @@ export default function AdminUsersDirectoryPage() {
             <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 mt-1">
               Authorized Student Profile Management
             </h1>
+            <div className="flex flex-wrap gap-4 py-2"><Link className="underline" href="/admin/event-staff">Employee logins</Link>{["csv","xml"].map(format=><a key={format} className="underline" href={"/api/admin/users?format="+format}>Download all users ({format.toUpperCase()})</a>)}</div>
           </div>
           <Link
             href="/admin"

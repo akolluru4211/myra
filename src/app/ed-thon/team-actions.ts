@@ -1,4 +1,5 @@
 "use server";
+import { briefs } from "./briefs";
 import { edthonSender, edthonReply } from "@/lib/edthon-mail";
 
 
@@ -55,12 +56,14 @@ export async function resendInvites() {
 export async function registerTeam(form:FormData) {
   const user=await identity();
   const name=value(form,"name"), school=value(form,"school"), team=value(form,"team");
+  const problem=value(form,"problem");
+  if (!briefs.some(([id])=>id===problem)) return done("invalidTeam");
   const emails=teamEmails(form.getAll("email").map(String).map(v=>v.trim()).filter(Boolean),user.email);
   if (!emails || [name,school,team].some(v=>!v || v.length>100)) return done("invalidTeam");
   try {
     const result=await queryDb(`with entry as (
-      insert into public.edthon_entries(event_id,user_id,amount,team_name,registered_at,teammates)
-      select id,$2,0,$3,case when cardinality($7::text[])=1 then now() end,case when cardinality($7::text[])=1 then ARRAY[]::text[] end from public.edthon_events where id=$1 and team_size=4 and is_visible
+      insert into public.edthon_entries(event_id,user_id,amount,team_name,problem_id,registered_at,teammates)
+      select id,$2,0,$3,$8,case when cardinality($7::text[])=1 then now() end,case when cardinality($7::text[])=1 then ARRAY[]::text[] end from public.edthon_events where id=$1 and team_size=4 and is_visible
         and price_paise=0 and invitee_id is null and now()<registration_deadline
       returning id,event_id,user_id)
       insert into public.edthon_members(entry_id,event_id,email,user_id,full_name,institution,verified_at)
@@ -68,7 +71,7 @@ export async function registerTeam(form:FormData) {
         case when a.email=$4 then $5::text end,case when a.email=$4 then $6::text end,
         case when a.email=$4 then now() end
       from entry e cross join unnest($7::text[]) as a(email)`,
-      [eventId,user.id,team,user.email,name,school,[user.email,...emails]]);
+      [eventId,user.id,team,user.email,name,school,[user.email,...emails],problem]);
     if (!result.rowCount) return done("closed");
     if (!emails.length) {
       return done("registered");

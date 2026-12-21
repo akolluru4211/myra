@@ -1,3 +1,4 @@
+import { briefs, problemLabel } from "./briefs";
 import {registerTeam,acceptTeam,resendInvites} from "./team-actions";
 
 import Campaign from "./Campaign";
@@ -101,7 +102,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   const single = searchParams.event === "2027";
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
-    r.final_result,r.team_name,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
+    r.problem_id,r.final_result,r.team_name,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
     to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
     now() + case when e.price_paise>0 then interval '16 minutes' else interval '0 minutes' end >=
@@ -109,7 +110,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
-  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.verified_at,m.sent_at,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
+  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.verified_at,m.sent_at,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
     from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
     where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
     order by m.verified_at nulls last,m.email`,[session.userId,eventId]) : {rows:[]};
@@ -168,6 +169,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               <p className="whitespace-pre-wrap">{event.terms}</p>
             </details>}
             <div className={styles.actions} style={{scrollMarginTop:"6rem"}}>
+              {event.id===eventId && (lead || members.length>0) && <p className="w-full break-words">Problem statement: <strong>{problemLabel(event.problem_id || members[0]?.problem_id)}</strong></p>}
               {lead && <details open={!event.registered_at} className={styles.work}>
                 <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/{members.length} verified</summary>
                 {members.map(m=><p key={m.id}>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>)}
@@ -211,6 +213,12 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                 event.id===eventId ? <details open={single} className={styles.work}>
                   <summary className={styles.action}>Register your team</summary>
                   <form action={registerTeam}>
+                    <label>Problem statement
+                      <select name="problem" required defaultValue="" className="block w-full min-w-0 max-w-full rounded-lg border bg-black p-3 text-amber-200">
+                        <option disabled value="">Choose a problem for your team</option>
+                        {briefs.map(([id,title])=><option key={id} value={id}>{id} - {title}</option>)}
+                      </select>
+                    </label>
                     <label>Team name<input name="team" required maxLength={100}/></label>
                     <Details/>
                     <p>Registration is free. Register alone or add up to three teammates. We’ll email each teammate a private invitation to confirm their details.</p>
