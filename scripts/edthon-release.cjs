@@ -17,7 +17,7 @@ async function migrate() {
     const before = await read();
     if (!before?.is_visible || before.team_size!==4 || ![0,4900].includes(before.price_paise)) throw Error("Unexpected event state");
     const history = (await db.query("select to_regclass('supabase_migrations.schema_migrations') as relation")).rows[0].relation;
-    for (const file of ["20261221000001_edthon_january_fee","20261221000002_edthon_pdf"]) {
+    for (const file of ["20261221000001_edthon_january_free","20261221000002_edthon_pdf"]) {
       const version = file.slice(0,14);
       if (history && (await db.query("select version from supabase_migrations.schema_migrations where version=$1",[version])).rowCount) continue;
       const sql = fs.readFileSync("supabase/migrations/"+file+".sql","utf8");
@@ -25,9 +25,9 @@ async function migrate() {
       if (history) await db.query("insert into supabase_migrations.schema_migrations(version,name,statements) values($1,$2,$3)",[version,file.slice(15),[sql]]);
     }
     const constraint = await db.query("select pg_get_constraintdef(oid) as rule from pg_constraint where conrelid='public.edthon_entries'::regclass and conname='edthon_entries_deck_type_check'");
-    if ((await read()).price_paise!==4900 || !constraint.rows[0]?.rule.includes("'pdf'")) throw Error("Migration validation failed");
+    if ((await read()).price_paise!==0 || !constraint.rows[0]?.rule.includes("'pdf'")) throw Error("Migration validation failed");
     await db.query("commit");
-    console.log("EdThon confirmed 4900 paise and PDF support");
+    console.log("EdThon confirmed free entry and PDF support");
   } catch (error) {
     await db.query("rollback");
     throw error;

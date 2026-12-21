@@ -2,7 +2,7 @@ import {registerTeam,acceptTeam,resendInvites} from "./team-actions";
 
 import Campaign from "./Campaign";
 import Share from "./Share";
-import { eventId, eventId as januaryId } from "./january";
+import { eventId } from "./january";
 import Image from "next/image";
 import Deck from "./Deck";
 import { teammates } from "@/lib/edthon-submission";
@@ -47,16 +47,15 @@ async function checkout(userId: string, eventId: string, names: string[] = []) {
     and (e.registration_deadline is null or now()<e.registration_deadline)
     and coalesce((to_jsonb(p)->>'is_suspended')::boolean,false)=false`, [userId,eventId]);
   if (!event) return "closed";
-  const january = eventId === januaryId;
-  const roster = !january && event.team_size ? teammates(names,event.team_size) : null;
-  if (!january && event.team_size && !roster) return "roster";
+  const roster = event.team_size ? teammates(names,event.team_size) : null;
+  if (event.team_size && !roster) return "roster";
   const amount = event.price_paise;
   if (amount && (!liveCheckoutConfigured() || amount < 100)) return "error";
   if (amount && event.deadline <= Math.floor(Date.now()/1000)+960) return "closed";
-  const {rows:[entry]} = january ? await queryDb(`select * from public.edthon_entries where event_id=$1 and user_id=$2 and team_name is not null and teammates is not null and amount>0`,[eventId,userId]) : await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,teammates,registered_at)
+  const {rows:[entry]} = await queryDb(`insert into public.edthon_entries(event_id,user_id,amount,teammates,registered_at)
     values ($1,$2,$3,$4,case when $3::integer=0 then now() end)
     on conflict(event_id,user_id) do update set event_id=excluded.event_id returning *`, [eventId,userId,amount,roster]);
-  if (!entry || entry.refunded_at || entry.amount !== amount) return "closed";
+  if (entry.refunded_at || entry.amount !== amount) return "closed";
   if (entry.registered_at) return "registered";
   const api = gateway().paymentLink;
   if (entry.link_id) {
@@ -92,10 +91,10 @@ async function register(form: FormData) {
   if (!session) redirect("/login?redirectUrl=%2Fed-thon");
   const id = String(form.get("event"));
   if (!/^[a-f0-9-]{36}$/i.test(id)) redirect("/ed-thon?status=closed");
-  if (id !== id.toLowerCase()) redirect("/ed-thon?status=invalidTeam");
+  if (id.toLowerCase() === eventId) redirect("/ed-thon?status=invalidTeam");
   const result = await checkout(session.userId,id,form.getAll("teammate").map(String)).catch(() => "error");
   if (/^https:\/\/(?:rzp\.io|rzp\.co|razorpay\.com|rzp\.in)\//i.test(result)) redirect(result);
-  redirect((id===eventId ? "/ed-thon/2027" : "/ed-thon")+"?status=" + (Object.hasOwn(messages,result) ? result : "error")+(id===eventId ? "#registration" : ""));
+  redirect("/ed-thon?status=" + (Object.hasOwn(messages,result) ? result : "error"));
 }
 
 export default async function EdThonPage({searchParams}: {searchParams:{event?:string;status?:string;invite?:string;razorpay_payment_link_id?:string}}) {
@@ -138,7 +137,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
         const outcome = event.final_result || (joined && joined.final_result);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          {single ? <Campaign fee={fee} closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
+          {single ? <Campaign closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
             <Image src={event.id===eventId ? "/edthon-poster.png" : event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
           </a> : <div className={styles.banner}>
             <div>
@@ -180,13 +179,9 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                 <button className={styles.action}>Confirm my details</button>
               </form>)}
               {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
-                <section><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Your lead will complete enrollment."}</p>
+                <section><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
                   {joined.registered_at && <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}><CalendarPlus size={18}/>Add to calendar</a>}</section>
-                : lead && !event.registered_at ? event.closed ? <p>Registration closed.</p> : event.teammates && event.amount>0 ?
-                  <form action={register}><input type="hidden" name="event" value={event.id}/>
-                    <p>One payment covers everyone. Start checkout at least 16 minutes before registration closes.</p>
-                    <button className={styles.action}>{event.link_id ? "Check or resume payment" : "Pay "+fee+" for your team"}</button>
-                  </form> : <p>Waiting for teammates to verify their details.</p> : event.registered_at ?
+                : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Waiting for teammates to verify their details."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">
                   <p role="status" className={styles.row}><CheckCircle2 size={19} aria-hidden/>You’re enrolled</p>
                   <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}>
@@ -218,7 +213,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                   <form action={registerTeam}>
                     <label>Team name<input name="team" required maxLength={100}/></label>
                     <Details/>
-                    <p>The lead pays once after everyone verifies. Register alone or add up to three teammates. We’ll email each teammate a private invitation to confirm their details.</p>
+                    <p>Registration is free. Register alone or add up to three teammates. We’ll email each teammate a private invitation to confirm their details.</p>
                     {[1,2,3].map(i=><label key={i}>Teammate {i} email (optional)<input name="email" type="email" autoComplete="off" maxLength={254}/></label>)}
                     <button className={styles.action}>Register and send invitations</button>
                   </form>

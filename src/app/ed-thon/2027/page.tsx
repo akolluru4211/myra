@@ -2,7 +2,7 @@ import EdThonPage from "../page";
 import { eventUrl, eventDescription } from "../january";
 
 export const dynamic = "force-dynamic";
-const title = "EdThon 2027 | Online hackathon";
+const title = "EdThon 2027 | Free online hackathon";
 const images = ["https://www.edworld.co.in/edthon-poster.png"];
 export const metadata = {
   title, description: eventDescription, alternates: { canonical: eventUrl },

@@ -156,7 +156,7 @@ function Countdown(){
   </div>;
 }
 
-export default function Campaign({fee,closed,enrolled}:{fee:string;closed:boolean;enrolled:boolean}){
+export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:boolean}){
   const [query,setQuery]=useState("");
   const matches=briefs.filter(row=>row.join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   return <div className={styles.campaign}>
@@ -167,7 +167,7 @@ export default function Campaign({fee,closed,enrolled}:{fee:string;closed:boolea
       <div className={styles.caption}>
         <strong>24 hours. One working demo.</strong>
         <p>23–24 January 2027 · 6 PM to 6 PM IST</p>
-        <p>Online · 1–4 students · {fee} per team</p>
+        <p>Online · 1–4 students · Free entry</p>
         <a href="#registration">{enrolled ? "View my team" : closed ? "Registration closed" : "Register your team"} ↓</a>
         <a className={styles.url} href="https://edthon.edworld.co.in">edthon.edworld.co.in ↗</a>
       </div>
@@ -189,10 +189,10 @@ export default function Campaign({fee,closed,enrolled}:{fee:string;closed:boolea
         <a href="#registration">Register your team ↓</a>
       </details>)}
       <h2 id="steps">How to enter</h2>
-      <ol><li>Register and invite your teammates by email. Each person confirms their details.</li><li>The lead pays {fee} once for the team. Start checkout at least 16 minutes before the deadline.</li><li>Upload a PowerPoint or PDF pitch. Include your problem ID (PS01–PS18). Explain the problem, your approach and what you’ll demonstrate.</li><li>After slide approval, submit your GitHub repository or Vercel demo.</li></ol>
+      <ol><li>Register and invite your teammates by email. Each person confirms their details.</li><li>Once everyone confirms, your team is enrolled for free.</li><li>Upload a PowerPoint or PDF pitch. Include your problem ID (PS01–PS18). Explain the problem, your approach and what you’ll demonstrate.</li><li>After slide approval, submit your GitHub repository or Vercel demo.</li></ol>
       <h2 id="faq">Before you register</h2>
-      <details><summary>Can I join solo?</summary><p>Yes. Enter a team name and leave the teammate emails blank. The same {fee} covers one to four people.</p></details>
-      <details><summary>When should we pay?</summary><p>Confirm every teammate first. The lead must start checkout before 5:44 PM IST on 23 January. Finish payment before 6 PM IST.</p></details>
+      <details><summary>Can I join solo?</summary><p>Yes. Enter a team name and leave the teammate emails blank. Registration is free for everyone.</p></details>
+      <details><summary>When does registration close?</summary><p>All teammates must confirm their details before 6 PM IST on 23 January 2027.</p></details>
       <details><summary>What files do we need?</summary><p>Prepare one .ppt, .pptx or .pdf up to 4 MB. After approval the lead can paste a GitHub repository or a live Vercel link. Submit before 6 PM IST on 24 January.</p></details>
       <details><summary>My invitation is missing. What can I do?</summary><p>Check spam and confirm the email address with your lead. The lead can resend pending invitations from the team section below.</p></details>
       <p>Need help? <a href="mailto:office@edworld.co.in">office@edworld.co.in</a></p>

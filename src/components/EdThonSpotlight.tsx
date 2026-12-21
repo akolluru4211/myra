@@ -49,7 +49,7 @@ export default function EdThonSpotlight({popup=false,inline=true}:{popup?:boolea
       <span className={styles.copy}>
         <strong>{event.title}</strong>
         <span>23–24 Jan · 6 PM IST · Online</span>
-        <span>₹49 per team · Teams of 1–4</span>
+        <span>Free entry · Teams of 1–4</span>
         <span className={styles.cta}>View event <ArrowUpRight size={18}/></span>
       </span>
     </Link>}
