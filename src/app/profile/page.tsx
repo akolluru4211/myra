@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { 
@@ -366,7 +367,7 @@ export default function ProfilePage() {
           <div className="flex min-w-0 flex-[1_1_21rem] items-start gap-4 sm:gap-5">
             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[var(--brand-wash)] text-[var(--brand)] font-bold text-2xl flex items-center justify-center shrink-0 overflow-hidden border border-border">
               {avatarUrl ? (
-                <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                <Image unoptimized width={128} height={128} src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
                 <span>{userInitial}</span>
               )}
@@ -585,7 +586,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-4">
                     <div className="w-16 h-16 rounded-2xl bg-white text-[#5C59E8] font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden border border-slate-200/80 shadow-xs">
                       {avatarUrl ? (
-                        <img src={avatarUrl} alt="Profile Photo" className="w-full h-full object-cover" />
+                        <Image unoptimized width={128} height={128} src={avatarUrl} alt="Profile Photo" className="w-full h-full object-cover" />
                       ) : (
                         <span>{userInitial}</span>
                       )}

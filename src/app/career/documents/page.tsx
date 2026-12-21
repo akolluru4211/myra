@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -31,7 +32,7 @@ export default function CareerDocumentsPage() {
   const [fileUrl, setFileUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchDocs = async () => {
+  const fetchDocs = useCallback(async () => {
     if (!user) return;
     try {
       setLoading(true);
@@ -45,13 +46,13 @@ export default function CareerDocumentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (user && isAdult) {
       fetchDocs();
     }
-  }, [user, isAdult]);
+  }, [user, isAdult, fetchDocs]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

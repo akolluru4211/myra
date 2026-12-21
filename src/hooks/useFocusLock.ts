@@ -76,7 +76,7 @@ export function useFocusLock() {
 
   // Timer interval
   useEffect(() => {
-    if (!session || !session.isActive || session.isCompleted || session.remainingSeconds <= 0) return;
+    if (!session?.isActive || session.isCompleted || session.remainingSeconds <= 0) return;
 
     const interval = setInterval(() => {
       setSession((prev) => {
@@ -110,9 +110,33 @@ export function useFocusLock() {
     return () => clearInterval(interval);
   }, [session?.isActive, session?.isCompleted, session?.remainingSeconds, broadcastToExtension]);
 
+  const triggerDistractionStrike = useCallback((reason: string) => {
+    setSession((prev) => {
+      if (!prev || !prev.isActive || prev.isCompleted) return prev;
+
+      const newStrikeCount = prev.strikeCount + 1;
+      const timestamp = new Date().toISOString();
+      strikeHistoryRef.current.push({ timestamp, reason });
+
+      const alertMsg = `Distraction Alert (Strike ${newStrikeCount} of ${prev.maxStrikes}): ${reason}. Stay focused on your study goal!`;
+
+      const updated: FocusSessionState = {
+        ...prev,
+        strikeCount: newStrikeCount,
+        activeDistractionAlert: alertMsg,
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch (_) {}
+
+      return updated;
+    });
+  }, []);
+
   // Tab switch & Window blur detection while focus lock is active
   useEffect(() => {
-    if (!session || !session.isActive || session.isCompleted) return;
+    if (!session?.isActive || session.isCompleted) return;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -145,33 +169,9 @@ export function useFocusLock() {
       window.removeEventListener("blur", handleWindowBlur);
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [session?.isActive, session?.isCompleted]);
+  }, [session?.isActive, session?.isCompleted, triggerDistractionStrike]);
 
   // Record a distraction strike
-  const triggerDistractionStrike = useCallback((reason: string) => {
-    setSession((prev) => {
-      if (!prev || !prev.isActive || prev.isCompleted) return prev;
-
-      const newStrikeCount = prev.strikeCount + 1;
-      const timestamp = new Date().toISOString();
-      strikeHistoryRef.current.push({ timestamp, reason });
-
-      const alertMsg = `Distraction Alert (Strike ${newStrikeCount} of ${prev.maxStrikes}): ${reason}. Stay focused on your study goal!`;
-
-      const updated: FocusSessionState = {
-        ...prev,
-        strikeCount: newStrikeCount,
-        activeDistractionAlert: alertMsg,
-      };
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch (_) {}
-
-      return updated;
-    });
-  }, []);
-
   // Dismiss active distraction alert
   const dismissDistractionAlert = useCallback(() => {
     setSession((prev) => {

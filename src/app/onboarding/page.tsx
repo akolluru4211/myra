@@ -5,6 +5,8 @@ export const dynamic = "force-dynamic";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { validateRedirectDestination } from "@/lib/auth/redirect-validator";
 import AuthGuard from "@/components/auth/AuthGuard";
 
 const ONBOARDING_OPTIONS = [
@@ -21,33 +23,61 @@ const ONBOARDING_OPTIONS = [
 ];
 
 export default function OnboardingPage() {
+  const { user } = useAuth();
   return (
     <AuthGuard>
-      <OnboardingContent />
+      <OnboardingContent key={user?.uid} />
     </AuthGuard>
   );
 }
 
 function OnboardingContent() {
   const router = useRouter();
+  const { user } = useAuth();
+  const draftKey = user ? `edworld_onboarding_draft_${user.uid}` : null;
+  const busy = React.useRef(false);
+  const edited = React.useRef(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/onboarding/preferences", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (j?.preferences?.goals) setSelected(j.preferences.goals);
+    if (!draftKey) return;
+    const restore = (goals: unknown) => {
+      if (!Array.isArray(goals) || edited.current || busy.current) return false;
+      setSelected(ONBOARDING_OPTIONS.filter(opt => goals.includes(opt.id)).map(opt => opt.id));
+      return true;
+    };
+    try {
+      if (restore(JSON.parse(localStorage.getItem(draftKey) || "null"))) return;
+    } catch { /* Storage may be disabled. */ }
+    const controller = new AbortController();
+    fetch("/api/onboarding/preferences", { credentials: "include", signal: controller.signal })
+      .then(async r => {
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        if (!controller.signal.aborted) restore(data.preferences?.goals);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {
+        if (!controller.signal.aborted && !edited.current) setError("Could not load your saved goals.");
+      });
+    return () => controller.abort();
+  }, [draftKey]);
 
   const toggle = (id: string) => {
-    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setError(null);
+    edited.current = true;
+    const next = selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id];
+    setSelected(next);
+    if (draftKey) {
+      try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Keep in memory. */ }
+    }
   };
 
   const handleSave = async (skipped: boolean) => {
+    if (busy.current || !draftKey) return;
+    if (!skipped && !selected.length) return setError("Choose a goal or skip for now.");
+    busy.current = true;
     setSaving(true);
     setError(null);
     try {
@@ -57,13 +87,14 @@ function OnboardingContent() {
         credentials: "include",
         body: JSON.stringify({ goals: skipped ? ["just_explore"] : selected, skipped }),
       });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j.error || "Could not save preferences");
-      }
-      router.push("/dashboard");
+      const result = await res.json().catch(() => null);
+      if (!res.ok || result?.success !== true) throw new Error(result?.error || "Could not save preferences");
+      try { localStorage.removeItem(draftKey); } catch { /* Storage may be disabled. */ }
+      const target = validateRedirectDestination(new URLSearchParams(window.location.search).get("resume"));
+      router.replace(target && !target.startsWith("/onboarding") ? target : "/dashboard");
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to save");
+      setError(e instanceof TypeError ? "Check your connection and try again." : e instanceof Error ? e.message : "Failed to save");
+      busy.current = false;
       setSaving(false);
     }
   };
@@ -81,7 +112,7 @@ function OnboardingContent() {
           </p>
         </div>
 
-        {error && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">{error}</div>}
+        {error && <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">{error}</div>}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {ONBOARDING_OPTIONS.map((opt) => {
@@ -90,6 +121,8 @@ function OnboardingContent() {
               <button
                 key={opt.id}
                 type="button"
+                disabled={saving}
+                aria-pressed={active}
                 onClick={() => toggle(opt.id)}
                 className={`p-4 rounded-xl border text-left transition-colors flex items-start justify-between gap-3 ${
                   active ? "border-emerald-600 bg-emerald-50" : "border-slate-200 bg-white hover:border-slate-300"
@@ -127,7 +160,7 @@ function OnboardingContent() {
             className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            Continue to EdToday <ArrowRight className="w-4 h-4" />
+            {error ? "Retry" : "Continue to EdToday"} <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>

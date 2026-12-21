@@ -56,40 +56,19 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     const progressSrc = readProjectFile("src/components/dashboard/StudentProgressWidget.tsx");
     const dsaWidgetSrc = readProjectFile("src/components/dashboard/ContinueDsaWidget.tsx");
 
-    it("T1.A1.1: Immediate localStorage hydration from edworld_user_profile fallback", () => {
-      // 1. Assert physical reading of the user profile cache key
-      assert(
-        dashboardSrc.includes('localStorage.getItem("edworld_user_profile")'),
-        "dashboard/page.tsx must read localStorage key 'edworld_user_profile'"
-      );
-
-      // 2. Assert extraction of student academic attributes
-      assert(
-        dashboardSrc.includes("parsed.name || parsed.displayName") &&
-        dashboardSrc.includes("parsed.targetRole") &&
-        (dashboardSrc.includes("parsed.degree") || dashboardSrc.includes("parsed.field_of_study")),
-        "dashboard/page.tsx must hydrate student name, targetRole, and degree from cache"
-      );
-
-      // 3. Assert onboarding completion status check
-      assert(
-        dashboardSrc.includes("parsed.onboarding_completed"),
-        "dashboard/page.tsx must inspect onboarding_completed status"
-      );
+    it("T1.A1.1: Scope cached display data to the authenticated student", () => {
+      assert(dashboardSrc.includes('const { user, profile } = useAuth()'));
+      assert(dashboardSrc.includes('"edtoday:display:" + user.uid'));
+      assert(dashboardSrc.includes("cached?.uid === user?.uid && !profile"));
+      assert(dashboardSrc.includes("sessionStorage.setItem(key, JSON.stringify({name: profile.name, targetRole: profile.targetRole})"));
+      assert(!dashboardSrc.includes('localStorage.getItem("edworld_user_profile")'));
+      const auth = readProjectFile("src/lib/auth-context.tsx");
+      assert(auth.includes("degree: profileData.degree") && auth.includes("onboarding_completed: profileData.onboarding_completed"));
     });
 
-    it("T1.A1.2: Dispatches open-myra-copilot CustomEvent on copilot button trigger", () => {
-      // 1. Assert handleOpenMyra implementation
-      assert(
-        dashboardSrc.includes('window.dispatchEvent(new CustomEvent("open-myra-copilot"))'),
-        "dashboard/page.tsx must dispatch CustomEvent 'open-myra-copilot'"
-      );
-
-      // 2. Assert binding to Ask Myra UI button
-      assert(
-        /onClick=\{handleOpenMyra\}[^>]*>\s*<Sparkles[^>]*\/> Ask Myra/.test(dashboardSrc),
-        "dashboard/page.tsx must bind handleOpenMyra to 'Ask Myra' button"
-      );
+    it("T1.A1.2: Ask Myra submits the entered prompt to the assistant drawer", () => {
+      assert(dashboardSrc.includes('window.dispatchEvent(new CustomEvent("edworld:open-myra", { detail: { prompt, quickAction } }))'));
+      assert.match(dashboardSrc, /<form\s+onSubmit=[\s\S]*?openMyra\(myraPrompt.trim\(\) \|\| undefined\)[\s\S]*?<button type="submit"[^>]*>\s*Ask Myra/);
     });
 
     it("T1.A1.3: Timetable slot toggle and persistence under edworld_timetable_${todayKey}", () => {
@@ -910,15 +889,13 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     });
 
     it("T2.4: Offline local storage fallback and null safety in dashboard hydration", () => {
-      // 1. Assert localStorage profile reading in dashboard
-      assert(
-        dashboardSource.includes('localStorage.getItem("edworld_user_profile")'),
-        "dashboard/page.tsx must read cached profile from localStorage"
-      );
+      // 1. Check the scoped session fallback
+      assert(dashboardSource.includes('sessionStorage.getItem(key)') &&
+        dashboardSource.includes('catch { setCached(null); }'), "Unavailable display cache must be safe");
 
       // 2. Assert safe fallbacks for missing student properties
       assert(
-        dashboardSource.includes('localData.name || profile?.name || user?.name || "Student"') &&
+        dashboardSource.includes('profile?.name || user?.name || fallback?.name || "Student"') &&
         !dashboardSource.includes('profile?.targetRole || "Software Engineer"') &&
         !dashboardSource.includes('profile?.careerStage || "Undergraduate"'),
         "dashboard/page.tsx must use a safe name without inventing a role or degree"
@@ -1096,9 +1073,9 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     it("T4.1: Scenario 1: The College Senior Job Seeker", () => {
       // 1. Senior student hydrates dashboard profile from local storage cache
       assert(
-        dashboardSource.includes('localStorage.getItem("edworld_user_profile")') &&
-        dashboardSource.includes("parsed.targetRole"),
-        "Senior student must be able to hydrate profile from local cache"
+        dashboardSource.includes('sessionStorage.getItem(key)') &&
+        dashboardSource.includes('parsed.targetRole') && dashboardSource.includes('fallback?.targetRole'),
+        "Senior student can see a cached goal during a profile outage"
       );
 
       // 2. Personalized timetable schedules slots for daily study
@@ -1226,11 +1203,10 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
         "ModernEdworldNavbar.tsx must support dispatching open-myra-copilot"
       );
 
-      // 2. Dashboard dispatches open-myra-copilot on Ask Myra button
-      assert(
-        dashboardSource.includes('window.dispatchEvent(new CustomEvent("open-myra-copilot"))'),
-        "dashboard/page.tsx must dispatch open-myra-copilot on button click"
-      );
+      // Dashboard sends prompt data to its mounted drawer.
+      assert(dashboardSource.includes('new CustomEvent("edworld:open-myra"'));
+      assert(readProjectFile("src/components/AppShell.tsx").includes("<MyraAssistantDrawer"));
+      assert(readProjectFile("src/components/myra/MyraAssistantDrawer.tsx").includes('addEventListener("edworld:open-myra", handler)'));
 
       // 3. Landing page dispatches open-myra-copilot with custom initial prompt
       assert(

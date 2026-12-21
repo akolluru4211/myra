@@ -170,7 +170,7 @@ export default function EdworldDigitalIdCard({
             {/* Avatar with Crisp Border */}
             <div className="relative shrink-0">
               {avatarUrl ? (
-                <img
+                <Image unoptimized width={80} height={80}
                   src={avatarUrl}
                   alt={displayName}
                   className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-indigo-100 shadow-sm"

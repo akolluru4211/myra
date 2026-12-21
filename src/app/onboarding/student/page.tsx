@@ -86,6 +86,7 @@ export default function StudentOnboardingPage() {
   };
 
   const handleFinish = async () => {
+    if (saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -110,8 +111,8 @@ export default function StudentOnboardingPage() {
       });
 
       router.push("/dashboard");
-    } catch (err: any) {
-      router.push("/dashboard");
+    } catch {
+      setError("Could not save your profile. Please try again.");
     } finally {
       setSaving(false);
     }

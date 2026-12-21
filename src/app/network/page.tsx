@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -463,8 +464,7 @@ export default function NetworkPage() {
                     <div className="-mt-12 mb-4 grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#151515] bg-[#2b2416] text-2xl font-semibold text-[#fae3a3] relative">
                       <span aria-hidden="true">{initials}</span>
                       {member.avatarUrl && (
-                        <img
-                          src={member.avatarUrl}
+                        <Image unoptimized src={member.avatarUrl}
                           alt=""
                           width={96}
                           height={96}

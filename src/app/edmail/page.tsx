@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -169,7 +170,7 @@ export default function EdMailWebmailPage() {
   // 2. Fetch Messages
   const requestId = React.useRef(0);
   const [mailError,setMailError] = useState(false);
-  const fetchMessages = async () => {
+  const fetchMessages = React.useCallback(async () => {
     const id = ++requestId.current;
     setMailError(false);
     if (mailboxStatus !== "ready") return;
@@ -193,13 +194,14 @@ export default function EdMailWebmailPage() {
     } finally {
       if (requestId.current === id) setLoadingMessages(false);
     }
-  };
+  }, [currentFolder, selectedLabel, mailboxStatus, searchQuery]);
 
   useEffect(() => {
     if (mailboxStatus === "ready") {
-      fetchMessages();
+      const timer = window.setTimeout(fetchMessages, searchQuery ? 300 : 0);
+      return () => window.clearTimeout(timer);
     }
-  }, [mailboxStatus, currentFolder, selectedLabel]);
+  }, [mailboxStatus, fetchMessages, searchQuery]);
 
   // 3. Fetch Records: Marks, Events, Documents
   const fetchEvents = async () => {
@@ -532,8 +534,7 @@ export default function EdMailWebmailPage() {
             </button>
             <Link href="/dashboard" className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-black overflow-hidden flex items-center justify-center shadow-xs border border-black shrink-0">
-                <img
-                  src="/images/edworld-logo.png"
+                <Image width={48} height={48} src="/images/edworld-logo.png"
                   alt="EdWorld Co. Logo"
                   className="w-full h-full object-cover bg-black"
                 />
@@ -590,8 +591,7 @@ export default function EdMailWebmailPage() {
             {mailbox && (
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-black overflow-hidden border border-black shrink-0 hidden sm:flex items-center justify-center">
-                  <img
-                    src="/images/edworld-logo.png"
+                  <Image width={48} height={48} src="/images/edworld-logo.png"
                     alt="EdMail Profile"
                     className="w-full h-full object-cover bg-black"
                   />
@@ -947,7 +947,6 @@ export default function EdMailWebmailPage() {
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && fetchMessages()}
                           placeholder="Search in mail..."
                           className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-blue-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
                         />

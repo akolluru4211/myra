@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatestEvent } from "@/hooks/useLatestEvent";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -86,20 +87,16 @@ export default function AptitudeStudioPage() {
     setTimerActive(true);
   };
 
+  const submitWhenExpired = useLatestEvent(() => handleSubmit());
   useEffect(() => {
-    if (!timerActive || result || timeRemaining <= 0) return;
-    const interval = setInterval(() => {
-      setTimeRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          handleSubmit();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timerActive, result, timeRemaining]);
+    if (!timerActive || result) return;
+    if (timeRemaining <= 0) {
+      void submitWhenExpired();
+      return;
+    }
+    const timer = setTimeout(() => setTimeRemaining(prev => Math.max(0, prev - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [timerActive, result, timeRemaining, submitWhenExpired]);
 
   const handleSelectOption = (qId: string, optId: string) => {
     if (result || isDisqualified) return;

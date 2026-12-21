@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -43,7 +44,7 @@ export default function AdminAmbassadorsManagementPage() {
   const [saving, setSaving] = useState(false);
   const [actionMsg, setActionMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const fetchRecords = async () => {
+  const fetchRecords = useCallback(async () => {
     try {
       setLoading(true);
       const url = `/api/ambassador/admin?status=${statusFilter}`;
@@ -58,11 +59,11 @@ export default function AdminAmbassadorsManagementPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
     fetchRecords();
-  }, [statusFilter]);
+  }, [statusFilter, fetchRecords]);
 
   const handleUpdateStatus = async (targetStatus: "active" | "suspended") => {
     if (!selectedAmbassador || !statusReason.trim()) {

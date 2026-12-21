@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
@@ -38,7 +39,7 @@ export default function ConnectionBirthdaysWidget({ userId }: ConnectionBirthday
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeWishRecipient, setActiveWishRecipient] = useState<{ id: string; name: string } | null>(null);
 
-  const fetchBirthdays = async () => {
+  const fetchBirthdays = useCallback(async () => {
     if (!userId) {
       setIsLoading(false);
       return;
@@ -55,11 +56,11 @@ export default function ConnectionBirthdaysWidget({ userId }: ConnectionBirthday
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     fetchBirthdays();
-  }, [userId]);
+  }, [userId, fetchBirthdays]);
 
   const handleWishSent = (recipientId: string) => {
     setBirthdays((prev) =>

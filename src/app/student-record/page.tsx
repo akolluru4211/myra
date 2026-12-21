@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -73,7 +74,7 @@ export default function StudentRecordPage() {
   const [certSaving, setCertSaving] = useState(false);
 
   // Fetch data
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === "events") {
@@ -100,11 +101,11 @@ export default function StudentRecordPage() {
     } catch {} finally {
       setLoading(false);
     }
-  };
+  }, [activeTab]);
 
   useEffect(() => {
     fetchData();
-  }, [activeTab]);
+  }, [activeTab, fetchData]);
 
   // Handlers
   const handleCreateEvent = async (e: React.FormEvent) => {

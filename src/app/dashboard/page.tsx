@@ -61,7 +61,26 @@ function EdTodayContent() {
     window.dispatchEvent(new CustomEvent("edworld:open-myra", { detail: { prompt, quickAction } }));
   };
 
-  const firstName = (profile?.name || user?.name || "Student").split(" ")[0];
+  // Display-only fallback. Never infer session, permissions or onboarding from storage.
+  const [cached, setCached] = useState<{uid: string; name: string; targetRole: string} | null>(null);
+  useEffect(() => {
+    if (!user?.uid) return;
+    const key = "edtoday:display:" + user.uid;
+    try {
+      if (profile) {
+        sessionStorage.setItem(key, JSON.stringify({name: profile.name, targetRole: profile.targetRole}));
+      }
+      const parsed = JSON.parse(sessionStorage.getItem(key) || "null");
+      setCached({
+        uid: user.uid,
+        name: typeof parsed?.name === "string" ? parsed.name : "",
+        targetRole: typeof parsed?.targetRole === "string" ? parsed.targetRole : "",
+      });
+    } catch { setCached(null); }
+  }, [user?.uid, profile]);
+  const fallback = cached?.uid === user?.uid && !profile ? cached : null;
+  const targetRole = profile?.targetRole || fallback?.targetRole;
+  const firstName = (profile?.name || user?.name || fallback?.name || "Student").split(" ")[0];
   const goals = today?.goals || [];
   const showCareer =
     goals.length === 0 ||
@@ -76,11 +95,11 @@ function EdTodayContent() {
           <div>
             <p className="text-xs font-semibold text-emerald-700 uppercase tracking-wider">EdToday · Your College Companion</p>
             <h1 className="text-2xl font-bold text-black mt-1">Hey {firstName}, welcome back</h1>
-            <p className="text-sm text-slate-600 mt-0.5">Your college life. Your people. Your future.</p>
+            <p className="text-sm text-slate-600 mt-0.5">{targetRole ? "Working toward " + targetRole : "Plan your day and pick up where you left off."}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/onboarding"
+              href="/onboarding?edit=goals"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" /> Personalize Feed
@@ -117,7 +136,7 @@ function EdTodayContent() {
               value={myraPrompt}
               onChange={(e) => setMyraPrompt(e.target.value)}
               placeholder="Explain a tough topic, plan exam revision, or calculate attendance..."
-              className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+              className="min-w-0 flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
             <button type="submit" className="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
               Ask Myra
@@ -211,6 +230,7 @@ function EdTodayContent() {
                 <Link href="/learn" className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-black hover:bg-slate-200">
                   EdLearn
                 </Link>
+                <Link href="/dsa" className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-black hover:bg-slate-200">DSA practice</Link>
                 <Link href="/focus" className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-black hover:bg-slate-200">
                   Focus Timer
                 </Link>

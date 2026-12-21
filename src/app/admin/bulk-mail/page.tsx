@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -384,8 +385,7 @@ export default function AdminBulkMailSenderPage() {
                 
                 {/* Header with Official Logo */}
                 <div className="pt-6 pb-2 text-center bg-white">
-                  <img
-                    src="/images/edworld-logo.png"
+                  <Image width={48} height={48} src="/images/edworld-logo.png"
                     alt="EdWorld Co."
                     className="w-12 h-12 mx-auto rounded-xl object-contain"
                   />

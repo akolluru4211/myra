@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatestEvent } from "@/hooks/useLatestEvent";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { 
   Video, 
@@ -154,18 +155,26 @@ export default function MediaRecorderStudio({
   useEffect(() => {
     if (useKeyboardMode) return;
 
+    let disposed = false;
+    let ownedStream: MediaStream | undefined;
     async function startMedia() {
       try {
         const userMedia = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        if (disposed) return userMedia.getTracks().forEach(track => track.stop());
+        ownedStream = userMedia;
         setStream(userMedia);
         setIsAudioOnly(false);
-        if (videoRef.current) videoRef.current.srcObject = userMedia;
+
       } catch (err) {
         try {
+          if (disposed) return;
           const audioMedia = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+          if (disposed) return audioMedia.getTracks().forEach(track => track.stop());
+          ownedStream = audioMedia;
           setStream(audioMedia);
           setIsAudioOnly(true);
         } catch (e) {
+          if (disposed) return;
           console.warn("[Media Permissions Note]:", e);
           setUseKeyboardMode(true);
         }
@@ -174,7 +183,8 @@ export default function MediaRecorderStudio({
     startMedia();
 
     return () => {
-      if (stream) stream.getTracks().forEach((t) => t.stop());
+      disposed = true;
+      ownedStream?.getTracks().forEach((t) => t.stop());
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch (e) {}
       }
@@ -183,6 +193,18 @@ export default function MediaRecorderStudio({
     };
   }, [useKeyboardMode]);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !stream || useKeyboardMode || isAudioOnly) return;
+    video.srcObject = stream;
+    return () => { video.srcObject = null; };
+  }, [stream, useKeyboardMode, isAudioOnly]);
+
+  const onSpeech = useLatestEvent(() => {
+    if (isMyraSpeaking) handleBargeIn();
+    if (!isThinkingPaused) resetSilenceDetection();
+  });
+  const shouldRestart = useLatestEvent(() => recordingState === "recording" && !useKeyboardMode);
   // 2. Setup Web Speech Recognition
   useEffect(() => {
     if (useKeyboardMode) return;
@@ -205,14 +227,7 @@ export default function MediaRecorderStudio({
           lastSpokenTimestampRef.current = Date.now();
           setAudioMeterLevel(Math.min(95, 30 + Math.floor(Math.random() * 55)));
 
-          // BARGE-IN: If candidate speaks while interviewer is speaking, halt interviewer immediately
-          if (isMyraSpeaking) {
-            handleBargeIn();
-          }
-
-          if (!isThinkingPaused) {
-            resetSilenceDetection();
-          }
+          onSpeech();
         };
 
         recog.onerror = (err: any) => {
@@ -220,18 +235,24 @@ export default function MediaRecorderStudio({
         };
 
         recog.onend = () => {
-          if (recordingState === "recording" && !useKeyboardMode) {
+          if (shouldRestart()) {
             try { recog.start(); } catch (e) {}
           }
         };
 
         recognitionRef.current = recog;
+        return () => {
+          recog.onend = null;
+          recog.onresult = null;
+          recognitionRef.current = null;
+          try { recog.abort(); } catch {}
+        };
       } else {
         console.warn("[Web Speech Not Supported - Switching to Typed Mode]");
         setUseKeyboardMode(true);
       }
     }
-  }, [isMyraSpeaking, recordingState, useKeyboardMode, isThinkingPaused]);
+  }, [useKeyboardMode, onSpeech, shouldRestart]);
 
   // 3. Trigger Question Speech
   const triggerQuestionSpeech = (promptToSpeak: string) => {
@@ -284,26 +305,22 @@ export default function MediaRecorderStudio({
   };
 
   // 6. Silence Detection Timer (~3.5s of silence after candidate has spoken)
+  const checkSilence = useLatestEvent(() => {
+    if (isThinkingPaused || recordingState !== "recording") return;
+    const elapsed = Date.now() - lastSpokenTimestampRef.current;
+    const words = liveTranscript.trim().split(/\s+/).filter(Boolean).length;
+    if (words < 6 || elapsed < 2200) return;
+    if (elapsed < 3800) return setSilenceCountdown(2);
+    if (silenceTimerRef.current) clearInterval(silenceTimerRef.current);
+    setSilenceCountdown(null);
+    void handleFinishAnswer();
+  });
   const resetSilenceDetection = useCallback(() => {
     if (silenceTimerRef.current) clearInterval(silenceTimerRef.current);
     setSilenceCountdown(null);
 
-    silenceTimerRef.current = setInterval(() => {
-      if (isThinkingPaused) return;
-
-      const elapsedSinceSpoken = Date.now() - lastSpokenTimestampRef.current;
-      const wordCount = liveTranscript.trim().split(/\s+/).filter(Boolean).length;
-
-      if (wordCount >= 6 && elapsedSinceSpoken >= 2200) {
-        setSilenceCountdown(2);
-        if (elapsedSinceSpoken >= 3800) {
-          clearInterval(silenceTimerRef.current!);
-          setSilenceCountdown(null);
-          handleFinishAnswer();
-        }
-      }
-    }, 500);
-  }, [liveTranscript, isThinkingPaused]);
+    silenceTimerRef.current = setInterval(checkSilence, 500);
+  }, [checkSilence]);
 
   // 7. Request Thinking Pause
   const handleRequestThinkingPause = () => {

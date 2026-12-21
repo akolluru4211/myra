@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -91,9 +92,9 @@ function EdBuildContent() {
 
   // Sync profile details
   useEffect(() => {
-    if (profile?.name && !leaderName) setLeaderName(profile.name);
-    if (profile?.email && !leaderEmail) setLeaderEmail(profile.email);
-    if (profile?.phone && !leaderPhone) setLeaderPhone(profile.phone);
+    setLeaderName(current => current || profile?.name || "");
+    setLeaderEmail(current => current || profile?.email || "");
+    setLeaderPhone(current => current || profile?.phone || "");
   }, [profile]);
 
   // Handle auto-population from query params (e.g. redirected from Project Studio)
@@ -451,7 +452,7 @@ function EdBuildContent() {
                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0F1422] hover:bg-white/10 text-[11px] text-slate-300 font-medium transition-all rounded-lg border border-white/10"
                               >
                                 {m.avatar_url ? (
-                                  <img src={m.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover border border-white/15" />
+                                  <Image unoptimized width={16} height={16} src={m.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover border border-white/15" />
                                 ) : (
                                   <User className="w-3.5 h-3.5 text-slate-400" />
                                 )}

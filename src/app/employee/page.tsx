@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -107,7 +108,7 @@ export default function EmployeeWorkspacePage() {
   }, [authLoading, isAuthorized, router]);
 
   const [problem,setProblem]=useState("");
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setProblem("");
     if (!user) return;
     try {
@@ -146,13 +147,13 @@ export default function EmployeeWorkspacePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (isAuthorized && user) {
       loadData();
     }
-  }, [isAuthorized, user]);
+  }, [isAuthorized, user, loadData]);
 
   const handleRunAiProductivity = async () => {
     if (!user) return;

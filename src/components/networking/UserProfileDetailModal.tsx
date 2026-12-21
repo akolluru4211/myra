@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
 import { PublicUserProfile } from "@/lib/types";
@@ -100,8 +101,7 @@ export default function UserProfileDetailModal({
               <div className="flex items-center gap-4 min-w-0">
                 <div className="relative">
                   {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
+                    <Image unoptimized width={80} height={80} src={user.avatarUrl}
                       alt={user.name}
                       className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl object-cover border border-white/15"
                     />

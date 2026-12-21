@@ -20,12 +20,12 @@ export default function AnimatedCounter({
   className = "",
 }: AnimatedCounterProps) {
   const [displayValue, setDisplayValue] = useState(0);
-  const startRef = useRef<number>(0);
+  const latest = useRef(0);
   const startTimeRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    startRef.current = displayValue;
+    const start = latest.current;
     startTimeRef.current = null;
 
     const easeOutExpo = (t: number): number => {
@@ -37,12 +37,14 @@ export default function AnimatedCounter({
       const progress = Math.min((time - startTimeRef.current) / duration, 1);
       const easeProgress = easeOutExpo(progress);
       
-      const current = startRef.current + (value - startRef.current) * easeProgress;
+      const current = start + (value - start) * easeProgress;
+      latest.current = current;
       setDisplayValue(current);
 
       if (progress < 1) {
         frameRef.current = requestAnimationFrame(animate);
       } else {
+        latest.current = value;
         setDisplayValue(value);
       }
     };

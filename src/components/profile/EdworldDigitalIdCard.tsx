@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { skillLabels } from "@/lib/skill-labels";
 import { useRef, useState } from "react";
 import { Check, Copy, Download, GraduationCap, ShieldCheck } from "lucide-react";
@@ -137,7 +138,7 @@ export default function EdworldDigitalIdCard({
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-[#e7bf61]/60 bg-[#2b2416] overflow-hidden flex items-center justify-center shrink-0 shadow-md">
             {avatarUrl ? (
-              <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
+              <Image unoptimized width={128} height={128} src={avatarUrl} alt={name} className="w-full h-full object-cover" />
             ) : (
               <span className="text-2xl sm:text-3xl font-black text-[#fae3a3]">{initial}</span>
             )}

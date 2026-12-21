@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -45,7 +46,7 @@ export default function InterviewExperiencesPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccessMsg, setSubmitSuccessMsg] = useState<string | null>(null);
 
-  const fetchExperiences = async () => {
+  const fetchExperiences = useCallback(async () => {
     setLoading(true);
     try {
       const query = new URLSearchParams();
@@ -64,11 +65,11 @@ export default function InterviewExperiencesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [searchCompany, searchRole, user]);
 
   useEffect(() => {
     fetchExperiences();
-  }, [searchCompany, searchRole, user]);
+  }, [searchCompany, searchRole, user, fetchExperiences]);
 
   const handleAddRound = () => {
     setFormRounds((prev) => [

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatestEvent } from "@/hooks/useLatestEvent";
 import React, { useState, useEffect, useRef } from "react";
 import { 
   Mic, 
@@ -57,19 +58,22 @@ export default function PreFlightAudioCheckModal({
   const micStreamRef = useRef<MediaStream | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
+  const requestVersion = useRef(0);
+  const startMic = useLatestEvent(() => requestMicAccess());
   useEffect(() => {
     if (!isOpen) {
       cleanupAudio();
       return;
     }
-    requestMicAccess();
+    void startMic();
 
     return () => {
       cleanupAudio();
     };
-  }, [isOpen]);
+  }, [isOpen, startMic]);
 
   const cleanupAudio = () => {
+    requestVersion.current++;
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     if (micStreamRef.current) {
       micStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -82,21 +86,26 @@ export default function PreFlightAudioCheckModal({
   };
 
   const requestMicAccess = async () => {
+    cleanupAudio();
+    const version = requestVersion.current;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !isAudioOnly });
+      if (version !== requestVersion.current) return stream.getTracks().forEach(track => track.stop());
       micStreamRef.current = stream;
       setMicPermission("granted");
       setupVolumeMeter(stream);
     } catch (err: any) {
+      if (version !== requestVersion.current) return;
       // Retry audio-only if video failed
       try {
         const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        micStreamRef.current = audioStream;
+        if (version !== requestVersion.current) return audioStream.getTracks().forEach(track => track.stop());
+      micStreamRef.current = audioStream;
         setIsAudioOnly(true);
         setMicPermission("granted");
         setupVolumeMeter(audioStream);
       } catch (audioErr) {
-        setMicPermission("denied");
+        if (version === requestVersion.current) setMicPermission("denied");
       }
     }
   };

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useEffect, useRef } from "react";
 import { PublicUserProfile, DirectMessage } from "@/lib/types";
 import { useAuth } from "@/lib/auth-context";
@@ -148,8 +149,7 @@ export default function DirectMessageModal({
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative">
                 {peer.avatarUrl ? (
-                  <img
-                    src={peer.avatarUrl}
+                  <Image unoptimized width={40} height={40} src={peer.avatarUrl}
                     alt={peer.name}
                     className="w-10 h-10 rounded-full object-cover border border-neutral-700"
                   />

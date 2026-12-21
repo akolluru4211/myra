@@ -51,7 +51,8 @@ export default function AuthGuard({
     }
 
     const isOnboardingPage = pathname === "/onboarding" || pathname?.startsWith("/onboarding/");
-    if (requireAuth && user && (!role || role === "CLIENT") && profile?.onboarding_completed && isOnboardingPage) {
+    const editingGoals = pathname === "/onboarding" && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("edit") === "goals";
+    if (!editingGoals && requireAuth && user && (!role || role === "CLIENT") && profile?.onboarding_completed && isOnboardingPage) {
       return "/dashboard";
     }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLatestEvent } from "@/hooks/useLatestEvent";
 import React, { useEffect, useState, useCallback } from "react";
 import {
   Lock,
@@ -40,6 +41,8 @@ export default function FullScreenLockdownModal({
     }
   }, []);
 
+  const warn = useLatestEvent((reason: string) => recordWarning(reason));
+
   // Monitor Fullscreen Change, Visibility Change, and Window Blur
   useEffect(() => {
     if (!isActive) return;
@@ -52,19 +55,19 @@ export default function FullScreenLockdownModal({
       setIsFullscreen(isNowFullscreen);
 
       if (!isNowFullscreen && isActive) {
-        recordWarning("Exited Fullscreen mode during live interview.");
+        warn("Exited Fullscreen mode during live interview.");
       }
     };
 
     const handleVisibilityChange = () => {
       if (document.hidden && isActive) {
-        recordWarning("Switched browser tabs / window lost visibility.");
+        warn("Switched browser tabs / window lost visibility.");
       }
     };
 
     const handleBlur = () => {
       if (isActive) {
-        recordWarning("Window lost focus / clicked outside.");
+        warn("Window lost focus / clicked outside.");
       }
     };
 
@@ -77,7 +80,7 @@ export default function FullScreenLockdownModal({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [isActive, enterFullscreen]);
+  }, [isActive, enterFullscreen, warn]);
 
   const recordWarning = (reason: string) => {
     const newWarning = {

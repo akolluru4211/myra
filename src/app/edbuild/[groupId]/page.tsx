@@ -2,6 +2,8 @@
 
 export const dynamic = "force-dynamic";
 
+import Image from "next/image";
+import { useCallback } from "react";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -308,10 +310,10 @@ export default function EdBuildWorkspacePage() {
       const rawDraft = localStorage.getItem(`edbuild_draft_${groupId}`);
       if (rawDraft) {
         const draft = JSON.parse(rawDraft);
-        if (draft.repoUrl && !repoUrl) setRepoUrl(draft.repoUrl);
-        if (draft.liveUrl && !liveUrl) setLiveUrl(draft.liveUrl);
-        if (draft.notes && !notes) setNotes(draft.notes);
-        if (draft.myContribution && !myContribution) setMyContribution(draft.myContribution);
+        if (typeof draft.repoUrl === "string") setRepoUrl(current => current || draft.repoUrl);
+        if (typeof draft.liveUrl === "string") setLiveUrl(current => current || draft.liveUrl);
+        if (typeof draft.notes === "string") setNotes(current => current || draft.notes);
+        if (typeof draft.myContribution === "string") setMyContribution(current => current || draft.myContribution);
         if (draft.mySkillsText) setMySkillsText(draft.mySkillsText);
       }
     } catch {}
@@ -328,7 +330,7 @@ export default function EdBuildWorkspacePage() {
     } catch {}
   }, [groupId, repoUrl, liveUrl, notes, myContribution, mySkillsText]);
 
-  const loadGroupDetails = async (signal?: AbortSignal) => {
+  const loadGroupDetails = useCallback(async (signal?: AbortSignal) => {
     try {
       const res = await fetch(`/api/edbuild/groups/${groupId}`, { cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000) });
       const data = await res.json();
@@ -344,11 +346,11 @@ export default function EdBuildWorkspacePage() {
         if (data.group.submission_live_url) setLiveUrl((prev) => prev || data.group.submission_live_url);
         if (data.group.submission_notes && !data.group.submission_notes.startsWith("Admin Feedback:")) setNotes((prev) => prev || data.group.submission_notes);
         if (userId && Array.isArray(data.members)) {
-          const me = data.members.find((m: GroupMember) => m.user_id === user.uid);
+          const me = data.members.find((m: GroupMember) => m.user_id === userId);
           if (me?.individual_contribution) {
             setMyContribution((previous) => previous || me.individual_contribution || "");
           }
-          if (Array.isArray(me?.contribution_skills) && me.contribution_skills.length > 0 && !mySkillsText) {
+          if (Array.isArray(me?.contribution_skills) && me.contribution_skills.length > 0) {
             setMySkillsText((previous) => previous || me.contribution_skills!.join(", "));
           }
         }
@@ -363,7 +365,7 @@ export default function EdBuildWorkspacePage() {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  };
+  }, [groupId, userId]);
 
   useEffect(() => {
     if (!groupId || !userId || authLoading) return;
@@ -378,7 +380,7 @@ export default function EdBuildWorkspacePage() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [groupId, userId, authLoading]);
+  }, [groupId, userId, authLoading, loadGroupDetails]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -704,8 +706,7 @@ export default function EdBuildWorkspacePage() {
                       title={`${m.name} (${m.role === "LEADER" ? "Leader" : "Contributor"}) • Online`}
                     >
                       {m.avatar_url ? (
-                        <img
-                          src={m.avatar_url}
+                        <Image unoptimized width={28} height={28} src={m.avatar_url}
                           alt={m.name}
                           className="w-7 h-7 rounded-full object-cover border-2 border-[#0C101A] ring-1 ring-white/20"
                         />
@@ -830,8 +831,7 @@ export default function EdBuildWorkspacePage() {
                           >
                             {/* Avatar */}
                             {msg.sender_avatar ? (
-                              <img
-                                src={msg.sender_avatar}
+                              <Image unoptimized width={28} height={28} src={msg.sender_avatar}
                                 alt=""
                                 className="w-7 h-7 rounded-full object-cover shrink-0 border border-white/10"
                               />
@@ -860,8 +860,7 @@ export default function EdBuildWorkspacePage() {
                                 {/* Photo / Image Media */}
                                 {msg.message_type === "image" && msg.media_url && (
                                   <div className="mt-2 rounded-lg overflow-hidden border border-white/10">
-                                    <img
-                                      src={msg.media_url}
+                                    <Image unoptimized width={640} height={640} src={msg.media_url}
                                       alt="Shared photo"
                                       className="max-h-60 w-auto object-contain rounded"
                                     />
@@ -934,7 +933,7 @@ export default function EdBuildWorkspacePage() {
                       {mediaUrlInput && (
                         <div className="flex items-center gap-1.5">
                           {mediaUrlInput.startsWith("data:image") ? (
-                            <img src={mediaUrlInput} alt="" className="w-7 h-7 rounded object-cover border border-white/10" />
+                            <Image unoptimized width={28} height={28} src={mediaUrlInput} alt="" className="w-7 h-7 rounded object-cover border border-white/10" />
                           ) : (
                             <span className="text-sm text-emerald-400 font-semibold">Ready to send</span>
                           )}
@@ -1213,8 +1212,7 @@ export default function EdBuildWorkspacePage() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {member.avatar_url ? (
-                          <img
-                            src={member.avatar_url}
+                          <Image unoptimized width={28} height={28} src={member.avatar_url}
                             alt=""
                             className="w-7 h-7 rounded-full object-cover shrink-0 border border-white/10"
                           />

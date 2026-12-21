@@ -130,7 +130,7 @@ describe("Global student shell", () => {
     assert.ok(dock.includes("border-r border-border bg-card text-foreground"));
   });
   it("exposes a 48px dashboard target and its active state", () => {
-    assert.match(dock, /href="\/dashboard"[\s\S]*?aria-current=\{isActive\("\/dashboard"\) \? "page" : undefined\}[\s\S]*?w-12 h-12/);
+    assert.match(dock, /href="\/dashboard"[\s\S]*?aria-current=\{pathname === "\/dashboard" \? "page" : undefined\}[\s\S]*?w-12 h-12/);
   });
   it("includes core workspaces as real navigation destinations", () => {
     for (const slug of ["daily", "leaderboard", "squads", "projects", "interviews", "resumes", "jobs", "internships"]) {
@@ -157,7 +157,7 @@ describe("Global student shell", () => {
     assert.ok(navbar.includes("{user && <RoleScopedNotifications />}"));
   });
   it("publishes the dashboard Myra event", () => {
-    assert.ok(read("app/dashboard/page.tsx").includes('window.dispatchEvent(new CustomEvent("open-myra-copilot"))'));
+    assert.ok(read("app/dashboard/page.tsx").includes('window.dispatchEvent(new CustomEvent("edworld:open-myra", { detail: { prompt, quickAction } }))'));
   });
   it("provides an accessible drawer with Escape dismissal", () => {
     assert.match(navbar, /if \(e.key === "Escape"\) \{\s*setIsRightDrawerOpen\(false\)/);

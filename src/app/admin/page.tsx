@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -127,7 +128,7 @@ export default function AdminHubPage() {
   };
 
   const [queueFailed, setQueueFailed] = useState(false);
-  const fetchQueue = async () => {
+  const fetchQueue = useCallback(async () => {
     try {
       setLoading(true);
       const url = `/api/admin/queue?status=${statusFilter}&type=${typeFilter}`;
@@ -152,11 +153,11 @@ export default function AdminHubPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter, typeFilter]);
 
   useEffect(() => {
     fetchQueue();
-  }, [statusFilter, typeFilter]);
+  }, [statusFilter, typeFilter, fetchQueue]);
 
   useEffect(() => {
     fetch("/api/admin/collab-metrics", { credentials: "include" })

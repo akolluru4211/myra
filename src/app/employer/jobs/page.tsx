@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -66,7 +67,7 @@ export default function EmployerStudioPage() {
   const isAdult = user ? user.ageBand === "18+" : true;
 
   // Load Employer Data from hardened APIs
-  const loadEmployerData = async () => {
+  const loadEmployerData = useCallback(async () => {
     if (!user || !isAdult) return;
     try {
       // 1. Fetch Employer's jobs
@@ -121,11 +122,11 @@ export default function EmployerStudioPage() {
     } catch (err) {
       console.warn("Failed to load employer data:", err);
     }
-  };
+  }, [isAdult, user]);
 
   useEffect(() => {
     loadEmployerData();
-  }, [user, isAdult]);
+  }, [user, isAdult, loadEmployerData]);
 
   // Handle Create Job with rate limit & source fields
   const handleCreateJob = async (e: React.FormEvent) => {

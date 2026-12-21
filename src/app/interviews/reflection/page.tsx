@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -36,7 +37,7 @@ export default function InterviewReflectionPage() {
   const [personalNotes, setPersonalNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchReflections = async () => {
+  const fetchReflections = useCallback(async () => {
     if (!user) return;
     try {
       setLoading(true);
@@ -50,13 +51,13 @@ export default function InterviewReflectionPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (user && isAdult) {
       fetchReflections();
     }
-  }, [user, isAdult]);
+  }, [user, isAdult, fetchReflections]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

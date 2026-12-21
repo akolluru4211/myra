@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import { skillLabels } from "@/lib/skill-labels";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -82,7 +83,7 @@ export default function CareerEvidencePage() {
     }
   };
 
-  const fetchEvidence = async () => {
+  const fetchEvidence = useCallback(async () => {
     if (!user) return;
     try {
       setLoading(true);
@@ -96,13 +97,13 @@ export default function CareerEvidencePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     if (user && isAdult) {
       fetchEvidence();
     }
-  }, [user, isAdult]);
+  }, [user, isAdult, fetchEvidence]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
@@ -48,7 +49,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
   const [expandedPhaseIndex, setExpandedPhaseIndex] = useState<number>(0);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  const fetchPlan = async () => {
+  const fetchPlan = useCallback(async () => {
     if (!userId) {
       setLoading(false);
       return;
@@ -68,11 +69,11 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     fetchPlan();
-  }, [userId]);
+  }, [userId, fetchPlan]);
 
   const handleToggleTaskStatus = async (task: DailyPlanTask, newStatus: "completed" | "in_progress" | "pending" | "skipped") => {
     if (!userId) return;

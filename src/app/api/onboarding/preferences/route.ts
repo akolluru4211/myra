@@ -56,13 +56,21 @@ export async function POST(req: NextRequest) {
     if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json().catch(() => ({}));
-    const rawGoals = sanitizeStringArray(body.goals, 12);
+    const rawGoals = sanitizeStringArray(body?.goals, 12);
     const goals = rawGoals.filter((g) => ALLOWED_ONBOARDING_GOALS.has(g));
-    const skipped = Boolean(body.skipped);
+    const skipped = body?.skipped === true;
+    if ((body?.skipped !== undefined && typeof body.skipped !== "boolean") ||
+        !Array.isArray(body?.goals) || !goals.length || goals.length !== body.goals.length ||
+        (skipped && (goals.length !== 1 || goals[0] !== "just_explore"))) {
+      return NextResponse.json({ success: false, error: "Choose a goal or skip for now." }, { status: 400 });
+    }
 
     const { rows } = await queryDb(
-      `INSERT INTO public.student_preferences (user_id, goals, onboarding_skipped, updated_at)
-       VALUES ($1::uuid, $2::jsonb, $3, NOW())
+      `WITH completed AS (
+         UPDATE public.profiles SET onboarding_completed = true WHERE id = $1::uuid RETURNING id
+       )
+       INSERT INTO public.student_preferences (user_id, goals, onboarding_skipped, updated_at)
+       SELECT id, $2::jsonb, $3, NOW() FROM completed WHERE true
        ON CONFLICT (user_id) DO UPDATE SET
          goals = EXCLUDED.goals,
          onboarding_skipped = EXCLUDED.onboarding_skipped,
@@ -71,11 +79,7 @@ export async function POST(req: NextRequest) {
       [auth.userId, JSON.stringify(goals), skipped]
     );
 
-    // Mark profile onboarding_completed if column exists so AuthGuard allows smooth navigation
-    await queryDb(
-      `UPDATE public.profiles SET onboarding_completed = true, updated_at = NOW() WHERE id = $1::uuid`,
-      [auth.userId]
-    ).catch(() => {});
+    if (!rows.length) return NextResponse.json({ success: false, error: "Profile unavailable. Please retry." }, { status: 409 });
 
     return NextResponse.json({ success: true, preferences: rows[0] });
   } catch (err) {

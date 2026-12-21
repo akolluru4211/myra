@@ -34,9 +34,9 @@ export default function SkillsGapPage() {
   const [loading, setLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
 
-  const handleAnalyze = async (role: string) => {
+  const handleAnalyze = React.useCallback(async (role: string) => {
     if (!user) return;
-    setSelectedRole(role);
+
     setLoading(true);
     try {
       const res = await fetch("/api/career/skills-gap", {
@@ -51,13 +51,13 @@ export default function SkillsGapPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
 
   React.useEffect(() => {
     if (user && isAdult) {
       handleAnalyze(selectedRole);
     }
-  }, [user, isAdult]);
+  }, [user, isAdult, handleAnalyze, selectedRole]);
 
   if (!isAdult && user) {
     return (
@@ -112,7 +112,7 @@ export default function SkillsGapPage() {
             {TARGET_ROLES.map(role => (
               <button
                 key={role}
-                onClick={() => handleAnalyze(role)}
+                onClick={() => setSelectedRole(role)}
                 className={`px-4 py-2 rounded-2xl text-xs font-black transition-all ${
                   selectedRole === role
                     ? "bg-[#5C38FF] text-white shadow-md scale-105"

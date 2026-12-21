@@ -2,6 +2,7 @@
 
 export const dynamic = "force-dynamic";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -46,7 +47,7 @@ export default function CampusAmbassadorPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [formMsg, setFormMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const fetchStatus = async () => {
+  const fetchStatus = useCallback(async () => {
     if (!user) return;
     try {
       setLoading(true);
@@ -80,7 +81,7 @@ export default function CampusAmbassadorPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [profile, user]);
 
   useEffect(() => {
     if (user) {
@@ -88,7 +89,7 @@ export default function CampusAmbassadorPage() {
     } else if (!authLoading) {
       setLoading(false);
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, fetchStatus]);
 
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();

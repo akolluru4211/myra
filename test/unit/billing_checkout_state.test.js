@@ -194,6 +194,7 @@ test('EdThon accepts up to three distinct teammate addresses separate from the l
 test('EdThon project update is scoped to a fully verified lead with approved slides',async()=>{
   let approved=false;
   const {POST}=load('app/api/edthon/submission/route',{
+    '@/app/ed-thon/january':load('app/ed-thon/january',{}),
     'next/headers':{cookies:()=>({get:()=>({value:'session'})})},
     '@/lib/auth/verified-session':{resolveVerifiedSession:async()=>({userId:'lead'})},
     '@/lib/edthon-submission':load('lib/edthon-submission',{}),
@@ -210,6 +211,7 @@ test('EdThon project update is scoped to a fully verified lead with approved sli
       method:'POST',headers:{origin:'https://example.org'},
       body:new URLSearchParams({event:'2e42bff1-4563-44de-859b-5ab001232027',project:'https://github.com/team/project'})
     }));
+    assert.equal(new URL(response.headers.get('location')).pathname,'/ed-thon/2027');
     assert.equal(new URL(response.headers.get('location')).searchParams.get('status'),approved?'submitted':'unavailable');
   }
 });

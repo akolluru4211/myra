@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -37,7 +38,7 @@ export default function LeaderboardPage() {
   // Check track eligibility (18+ Adult Career Track)
   const isMinor = user?.ageBand && user.ageBand !== "18+";
 
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     if (!user?.uid) return;
     setLoading(true);
     setError(null);
@@ -62,7 +63,7 @@ export default function LeaderboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.uid]);
 
   useEffect(() => {
     if (user?.uid) {
@@ -70,7 +71,7 @@ export default function LeaderboardPage() {
     } else {
       setLoading(false);
     }
-  }, [user?.uid]);
+  }, [user?.uid, fetchLeaderboard]);
 
   return (
     <AuthGuard>

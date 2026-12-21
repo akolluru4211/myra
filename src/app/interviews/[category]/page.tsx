@@ -183,7 +183,7 @@ export default function ActiveInterviewStudioPage() {
       setGeneratingStageIndex((prev) => (prev < generatingStages.length - 1 ? prev + 1 : prev));
     }, 1800);
     return () => clearInterval(interval);
-  }, [generating]);
+  }, [generating, generatingStages.length]);
 
   // Progress timer for scoring session
   useEffect(() => {
@@ -195,7 +195,7 @@ export default function ActiveInterviewStudioPage() {
       setScoringStageIndex((prev) => (prev < scoringStages.length - 1 ? prev + 1 : prev));
     }, 1800);
     return () => clearInterval(interval);
-  }, [isScoring]);
+  }, [isScoring, scoringStages.length]);
 
   // Fetch User's Saved Resumes from Supabase
   useEffect(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { 
@@ -32,7 +33,7 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   // Fetch events from API
-  const fetchEvents = async () => {
+  const fetchEvents = useCallback(async () => {
     try {
       setLoading(true);
       const url = userId ? `/api/events?userId=${encodeURIComponent(userId)}` : "/api/events";
@@ -48,11 +49,11 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     fetchEvents();
-  }, [userId]);
+  }, [userId, fetchEvents]);
 
   const updateScrollButtons = () => {
     if (!scrollContainerRef.current) return;

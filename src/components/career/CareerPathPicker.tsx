@@ -125,7 +125,7 @@ export default function CareerPathPicker({
     return () => {
       isMounted = false;
     };
-  }, [userId]);
+  }, [userId, initialSelectedIds.length]);
 
   // Sync prop changes
   useEffect(() => {

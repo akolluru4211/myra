@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -63,7 +64,7 @@ export default function MyraMemorySettingsPage() {
   const [isResetting, setIsResetting] = useState(false);
   const [resetSuccessMessage, setResetSuccessMessage] = useState<string | null>(null);
 
-  const fetchMemory = async () => {
+  const fetchMemory = useCallback(async () => {
     if (!user?.uid) return;
     setLoading(true);
     setError(null);
@@ -85,13 +86,13 @@ export default function MyraMemorySettingsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.uid]);
 
   useEffect(() => {
     if (user?.uid) {
       fetchMemory();
     }
-  }, [user?.uid]);
+  }, [user?.uid, fetchMemory]);
 
   const handleResetMemory = async () => {
     if (!user?.uid) return;
