@@ -18,7 +18,7 @@ export function deckType(name: string, bytes: Buffer) {
   if (bytes.length > 4194304 || bytes.length < 512) return null;
   if (/\.pdf$/i.test(name) && bytes.subarray(0,5).toString()==="%PDF-" &&
       bytes.subarray(-1024).toString("latin1").trimEnd().endsWith("%%EOF") &&
-      !/\/(JavaScript|JS|Launch|EmbeddedFile|OpenAction)\b/i.test(bytes.toString("latin1"))) return "pdf";
+      !/\/(JavaScript|JS|Launch|EmbeddedFile|OpenAction(?!\s*\[\s*\d+\s+\d+\s+R\s+\/FitH\s+null\s*\]))\b/i.test(bytes.toString("latin1"))) return "pdf";
   if (/\.pptx$/i.test(name) && bytes.readUInt32LE(0)===0x04034b50 &&
       bytes.includes("ppt/presentation.xml") && bytes.includes("[Content_Types].xml") &&
       !bytes.includes("vbaProject.bin")) return "pptx";

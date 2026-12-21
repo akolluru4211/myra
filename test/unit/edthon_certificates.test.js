@@ -72,6 +72,10 @@ test("Rejects mismatched or oversized PDF slides",()=>{
   const {deckType}=load("lib/edthon-submission");
   const pdf=Buffer.from("%PDF-1.7\n"+" ".repeat(512)+"%%EOF");
   assert.equal(deckType("pitch.PDF",pdf),"pdf");
+  const opening = action => deckType("pitch.pdf", Buffer.from(pdf.toString().replace("     ", "/OpenAction " + action)));
+  assert.equal(opening("[3 0 R /FitH null]"), "pdf");
+  assert.equal(opening("8 0 R"), null);
+  assert.equal(opening("[3 0 R /FitH null] /OpenAction << /S /JavaScript >>"), null);
   assert.equal(deckType("pitch.ppt",pdf),null);
   assert.equal(deckType("pitch.pdf",Buffer.alloc(512)),null);
   assert.equal(deckType("pitch.pdf",Buffer.concat([pdf,Buffer.alloc(4194304)])),null);

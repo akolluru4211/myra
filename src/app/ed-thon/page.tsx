@@ -188,7 +188,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                     <CalendarPlus size={18} aria-hidden/>Add to calendar
                   </a>
                   {event.team_size && <div className={styles.work}>
-                    <p>Team · You, {event.teammates?.join(", ")}</p>
+                    <p>Team · {["You", ...(event.teammates ?? [])].join(", ")}</p>
                     <p>Submit by {timed.format(event.ends_at)} IST</p>
                     {event.uploaded && <p role="status">{event.deck_review==="approved" ? "Slides approved" : event.deck_review==="revise" ? "Changes requested. Upload revised slides." : "Slides submitted. Waiting for admin review."}</p>}
                     {event.deck_review!=="approved" && <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
