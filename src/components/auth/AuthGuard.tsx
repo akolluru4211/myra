@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { UserRole } from "@/lib/types";
 import PageLoadingScreen from "@/components/ui/PageLoadingScreen";
+import { resolveOnboardingReturnDestination } from "@/lib/auth/redirect-validator";
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -52,7 +53,8 @@ export default function AuthGuard({
 
     const isOnboardingPage = pathname === "/onboarding" || pathname?.startsWith("/onboarding/");
     if (requireAuth && user && (!role || role === "CLIENT") && profile?.onboarding_completed && isOnboardingPage) {
-      return "/dashboard";
+      const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+      return resolveOnboardingReturnDestination(params, role || undefined);
     }
 
     return null;

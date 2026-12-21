@@ -57,6 +57,7 @@ export function validateRedirectDestination(candidate?: string | null): string |
   }
 
   const pathname = parsedUrl.pathname.toLowerCase();
+  if (pathname.startsWith("//")) return null;
 
   // Reject external scheme / protocol spoofing
   if (parsedUrl.origin !== "http://localhost") {
@@ -74,6 +75,29 @@ export function validateRedirectDestination(candidate?: string | null): string |
   // Return the path + search + hash relative string
   const validPath = `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
   return validPath;
+}
+
+/** Build the onboarding URL used by email signup and incomplete sign-in. */
+export function getOnboardingEntryPath(candidate?: string | null): string {
+  const target = validateRedirectDestination(candidate);
+  if (!target || target === "/dashboard" || /^\/onboarding(?:[/?#]|$)/i.test(target)) {
+    return "/onboarding";
+  }
+  return `/onboarding?resume=${encodeURIComponent(target)}`;
+}
+
+/** Apply the normal role and redirect policy after onboarding has been saved. */
+export function resolveOnboardingReturnDestination(
+  params: Pick<URLSearchParams, "get">,
+  role?: UserRole | string,
+): string {
+  const candidate = params.get("resume") || params.get("redirectUrl") || params.get("next");
+  const target = validateRedirectDestination(candidate);
+  return resolvePostSignInDestination({
+    onboardingCompleted: true,
+    role,
+    requestedDestination: target && !/^\/onboarding(?:[/?#]|$)/i.test(target) ? target : null,
+  }).destination;
 }
 
 /**
@@ -136,10 +160,7 @@ export function resolvePostSignInDestination(params: {
   // Incomplete required onboarding gate
   if (isStudentOrClient && onboardingCompleted === false) {
     // Preserve valid destination as query parameter to resume after onboarding
-    let onboardingUrl = "/onboarding";
-    if (validTarget && validTarget !== "/dashboard" && validTarget !== "/onboarding") {
-      onboardingUrl = `/onboarding?resume=${encodeURIComponent(validTarget)}`;
-    }
+    const onboardingUrl = getOnboardingEntryPath(validTarget);
     return {
       destination: onboardingUrl,
       requiresOnboarding: true,
@@ -150,7 +171,7 @@ export function resolvePostSignInDestination(params: {
   // If a valid destination was requested
   if (validTarget) {
     // If the valid target is an admin/portal page but user is just a student, enforce RBAC fallback
-    const targetPath = validTarget.split("?")[0].toLowerCase();
+    const targetPath = validTarget.split(/[?#]/)[0].toLowerCase();
     const isAdminTarget = targetPath === "/admin" || targetPath.startsWith("/admin/");
     const isHrTarget = targetPath === "/hr" || targetPath.startsWith("/hr/");
     const isFounderTarget = targetPath === "/founder" || targetPath.startsWith("/founder/");
