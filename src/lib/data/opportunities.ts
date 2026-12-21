@@ -46,23 +46,11 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "CampusCode",
     location: "Online",
     url: "https://unstop.com/hackathons/openverse-26-campus-code-1821473",
-    deadline: "2026-12-24",
+    deadline: "2026-12-24T23:59:00+05:30",
     source: "Unstop",
     teamSize: "1–4",
     eligibility: "Solo and inter-college teams allowed",
     summary: "Free open-innovation hackathon. Shortlisted teams submit a prototype and demo.",
-  },
-  {
-    id: "codesolstice-nsut-1866438",
-    title: "The CodeSolstice",
-    organization: "Netaji Subhas University of Technology",
-    location: "Online",
-    url: "https://unstop.com/hackathons/the-codesolstice-netaji-subhas-university-of-technology-nsut-delhi-1866438",
-    deadline: "2026-12-20T23:59:00+05:30",
-    source: "Unstop",
-    teamSize: "2–4",
-    eligibility: "College students across years and colleges",
-    summary: "Free online event with an idea presentation and build sprint.",
   },
   {
     id: "loop-20-bvcoe",
@@ -81,22 +69,10 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "Madhav Institute of Technology and Science, Gwalior",
     location: "India",
     url: "https://unstop.com/hackathons/acm-codenite-2027-madhav-institute-of-technology-and-science-mits-gwalior-1859645",
-    deadline: "2027-01-03T23:59:00+05:30",
+    deadline: "2027-01-03T00:00:00+05:30",
     source: "Unstop",
     teamSize: "3–4",
     eligibility: "Undergraduate and postgraduate students in India",
-  },
-  {
-    id: "central-india-hackathon-40",
-    title: "Central India Hackathon 4.0",
-    organization: "Suryodaya College of Engineering & Technology, Nagpur",
-    location: "Online qualifiers · Nagpur final",
-    url: "https://unstop.com/hackathons/central-india-hackathon-40-suryodaya-college-of-engineering-technology-nagpur-1788753",
-    deadline: "2026-12-20",
-    source: "Unstop",
-    teamSize: "4",
-    eligibility: "See listing for eligibility",
-    summary: "Initial registration is free. A fee applies to shortlisted teams at the offline final.",
   },
   {
     id: "defy27-vit-chennai",
@@ -104,7 +80,7 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "Vellore Institute of Technology, Chennai",
     location: "Online qualifiers · Chennai final",
     url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
-    deadline: "2026-12-24T23:59:00+05:30",
+    deadline: "2026-12-24T18:29:00+05:30",
     source: "Unstop",
     teamSize: "4–6",
     eligibility: "Undergraduate and postgraduate students",
@@ -154,7 +130,7 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against organizer postings on 20 December 2026.
+// Public listings checked against organizer postings on 21 December 2026.
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
   {
@@ -180,18 +156,6 @@ const curatedCareers: (Opportunity & { deadline: string })[] = [
     employmentType: "internship",
     eligibility: "Students or recent graduates in CS, AI, data science or related fields",
     summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
-  },
-  {
-    id: "unstop-amarrthatech-fullstack-1869972",
-    title: "Full Stack Development Internship",
-    organization: "Amarrthatech Pvt. Ltd.",
-    location: "Remote",
-    url: "https://unstop.com/internships/full-stack-development-internship-amarrthatech-pvt-ltd-1869972",
-    deadline: "2026-12-31T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    eligibility: "Students or recent graduates with web development fundamentals",
-    summary: "Six months; the listing states ₹12,000 per month.",
   },
   {
     id: "unstop-luxecurio-strategy-1856632",
