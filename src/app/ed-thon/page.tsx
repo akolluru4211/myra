@@ -6,8 +6,9 @@ import Share from "./Share";
 import { eventId } from "./january";
 import Image from "next/image";
 import Deck from "./Deck";
+import CalendarMenu from "./CalendarMenu";
 import { teammates } from "@/lib/edthon-submission";
-import { Trophy, CalendarPlus, MapPin, Clock, FileText, CheckCircle2, ArrowUpRight } from "lucide-react";
+import { Trophy, MapPin, Clock, FileText, CheckCircle2, ArrowUpRight } from "lucide-react";
 import styles from "./events.module.css";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -188,13 +189,11 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
                 <section><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
                   {!joined.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={joined.id}/><button className="underline">Retry confirmation email to team lead</button></form>}
-                  {joined.registered_at && <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}><CalendarPlus size={18}/>Add to calendar</a>}</section>
+                  {joined.registered_at && <CalendarMenu eventId={event.id}/>}</section>
                 : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Waiting for teammates to verify their details."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">
                   <p role="status" className={styles.row}><CheckCircle2 size={19} aria-hidden/>You’re enrolled</p>
-                  <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}>
-                    <CalendarPlus size={18} aria-hidden/>Add to calendar
-                  </a>
+                  <CalendarMenu eventId={event.id}/>
                   {event.team_size && <div className={styles.work}>
                     <p>Team · {["You", ...(event.teammates ?? [])].join(", ")}</p>
                     <p>Submit by {timed.format(event.ends_at)} IST</p>

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
 import { queryDb } from "@/lib/db-server";
-import { calendar } from "@/lib/edthon-calendar";
+import { calendar, calendarLink, type CalendarProvider } from "@/lib/edthon-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,11 @@ export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const id = params.get("id") ?? "";
   const kind = params.get("kind");
+  const provider = params.get("provider");
   if (!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) || !["calendar","pdf"].includes(kind ?? "")) {
+    return new Response(null,{status:400});
+  }
+  if(provider && (kind!=="calendar" || !["google","outlook","office365"].includes(provider))) {
     return new Response(null,{status:400});
   }
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
@@ -24,6 +28,7 @@ export async function GET(req: Request) {
     [id,session?.userId ?? null,kind]);
   const pdf = kind==="pdf";
   if (!event || (pdf && !event.pdf)) return new Response(null,{status:404});
+  if(provider) return new Response(null,{status:302,headers:{Location:calendarLink(event,provider as CalendarProvider),"Cache-Control":"private, no-store"}});
   return new Response(pdf ? new Uint8Array(event.pdf) : calendar(event),{headers:{
     "Content-Type": pdf ? "application/pdf" : "text/calendar; charset=utf-8",
     "Content-Disposition": pdf ? 'inline; filename="problem-statement.pdf"' : 'attachment; filename="edthon.ics"',

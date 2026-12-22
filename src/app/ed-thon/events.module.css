@@ -41,3 +41,10 @@ details.work {margin-top:14px}
 .single .card .actions .action {background:#caff38!important}
 .single .card .body h2 {font-size:clamp(28px,4vw,42px)}
 .single .work form {max-width:none}
+.calendar {margin-block:12px;max-width:36rem;min-width:0}
+.calendar summary {display:flex;align-items:center;gap:8px;min-height:46px;color:#f5ca62;cursor:pointer}
+.calendar nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.calendar nav a {padding:12px;border:1px solid #70531a;border-radius:8px;color:#ffdf91;overflow-wrap:anywhere;line-height:1.4;min-height:44px}
+.calendar nav a:hover {background:#221b0b}
+.calendar p {margin-top:10px;line-height:1.5}
+@media(max-width:380px){.calendar nav{grid-template-columns:1fr}}
