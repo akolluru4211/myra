@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main, staging ]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -105,84 +108,88 @@ jobs:
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_yMDIL5s3D-bmR65upYpUdg_7H_TkXdn' }}
           NODE_ENV: production
 
-  # ============================================================================
-  # STAGE 3: Continuous Deployment to Staging
-  # ============================================================================
   deploy-staging:
-    name: Auto-Deploy to Staging
+    name: Stage and verify Vercel release
     needs: test-matrix
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment:
       name: staging
-      url: https://staging.edworld.co
+      url: ${{ steps.deploy.outputs.url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Build & Tag Container Image
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require Vercel deployment credentials
         run: |
-          IMAGE_TAG="staging-${{ github.sha }}"
-          echo "Building container image: edworld-registry.azurecr.io/edworld-app:$IMAGE_TAG"
-          # docker build -t edworld-registry.azurecr.io/edworld-app:$IMAGE_TAG .
-          # docker push edworld-registry.azurecr.io/edworld-app:$IMAGE_TAG
-
-      - name: Apply Staging Schema Migrations
+          for key in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!key}" ]; then
+              echo "::error::Missing GitHub Actions secret $key"
+              exit 1
+            fi
+          done
+      - name: Install pinned Vercel CLI
+        run: npm install --global vercel@67.0.0
+      - name: Build a staged production release on Vercel
+        id: deploy
         run: |
-          echo "Applying pending Supabase migrations to Staging DB..."
-          # npx supabase db push --db-url ${{ secrets.STAGING_DATABASE_URL }}
+          mkdir -p .vercel
+          vercel deploy --prod --skip-domain --yes --json \
+            --meta githubCommitSha="$GITHUB_SHA" \
+            --meta githubCommitRef="$GITHUB_REF_NAME" > .vercel/release.json
+          node scripts/verify-vercel-release.mjs output .vercel/release.json
+      - name: Verify staged EdThon page
+        env:
+          RELEASE_URL: ${{ steps.deploy.outputs.url }}
+        run: node scripts/verify-vercel-release.mjs smoke "$RELEASE_URL"
 
-      - name: Deploy to Staging Kubernetes Cluster
-        run: |
-          echo "Updating deployment image on Staging cluster..."
-          # kubectl set image deployment/edworld-app edworld-next-server=edworld-registry.azurecr.io/edworld-app:staging-${{ github.sha }} -n edworld-staging
-          # kubectl rollout status deployment/edworld-app -n edworld-staging --timeout=180s
-
-      - name: Run Synthetic Uptime & Health Probe on Staging
-        run: |
-          echo "Validating staging deployment health..."
-          # SYNTHETIC_TARGET_URL=https://staging.edworld.co node scripts/uptime_synthetic_monitor.js
-
-  # ============================================================================
-  # STAGE 4: Manual Approval Gate & Production Deployment
-  # ============================================================================
   deploy-production:
-    name: Production Deployment (Manual Approval Required)
+    name: Promote verified Vercel release
     needs: deploy-staging
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: production
-      url: https://app.edworld.co
+      url: https://www.edworld.co.in/ed-thon/2027
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      RELEASE_URL: ${{ needs.deploy-staging.outputs.url }}
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Build Versioned Production Image
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Vercel CLI
+        run: npm install --global vercel@67.0.0
+      - name: Record current production release
+        id: previous
         run: |
-          PROD_TAG="prod-release-${{ github.sha }}"
-          echo "Building production image with immutable tag: $PROD_TAG"
-          # docker build -t edworld-registry.azurecr.io/edworld-app:$PROD_TAG .
-          # docker push edworld-registry.azurecr.io/edworld-app:$PROD_TAG
-
-      - name: Apply Production Database Migrations
-        run: |
-          echo "Applying production schema migrations with transactional safety..."
-          # npx supabase db push --db-url ${{ secrets.PROD_DATABASE_URL }}
-
-      - name: Rolling Deploy to Production Kubernetes Cluster
-        run: |
-          echo "Initiating rolling zero-downtime deployment (maxSurge=1, maxUnavailable=0)..."
-          # kubectl set image deployment/edworld-app edworld-next-server=edworld-registry.azurecr.io/edworld-app:prod-release-${{ github.sha }} -n edworld-prod
-          # kubectl rollout status deployment/edworld-app -n edworld-prod --timeout=300s
-
-      - name: Post-Deploy Health Check & Automated Rollback Guard
-        run: |
-          echo "Running post-deploy synthetic health probe..."
-          # If probe fails, initiate automated rollback to previous release
-          # SYNTHETIC_TARGET_URL=https://app.edworld.co node scripts/uptime_synthetic_monitor.js || {
-          #   echo "CRITICAL: Post-deploy health probe failed! Initiating automated rollback..."
-          #   kubectl rollout undo deployment/edworld-app -n edworld-prod
-          #   kubectl rollout status deployment/edworld-app -n edworld-prod
-          #   exit 1
-          # }
+          mkdir -p .vercel
+          vercel inspect https://www.edworld.co.in --json > .vercel/previous-release.json
+          node scripts/verify-vercel-release.mjs output .vercel/previous-release.json
+      - name: Promote the checked release
+        id: promote
+        run: vercel promote "$RELEASE_URL" --yes
+      - name: Verify live EdThon
+        id: live
+        run: node scripts/verify-vercel-release.mjs smoke https://www.edworld.co.in
+      - name: Restore previous release if live verification fails
+        if: failure() && steps.promote.outcome == 'success' && steps.live.outcome == 'failure'
+        env:
+          PREVIOUS_RELEASE_URL: ${{ steps.previous.outputs.url }}
+        run: vercel rollback "$PREVIOUS_RELEASE_URL" --yes
