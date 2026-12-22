@@ -24,6 +24,7 @@ test("EdThon teams of one to four verify by invited account",async()=>{
  try{
  await pg.exec("create schema auth; create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),deleted_at timestamptz); create table public.profiles(id uuid primary key); create table edthon_events(id uuid primary key,team_size int,is_visible boolean,price_paise int,invitee_id uuid,registration_deadline timestamptz); create table edthon_entries(id uuid primary key default gen_random_uuid(),event_id uuid,user_id uuid,amount int,team_name text,problem_id text,registered_at timestamptz,teammates text[],refunded_at timestamptz,unique(event_id,user_id)); create table edthon_members(id uuid primary key default gen_random_uuid(),entry_id uuid,event_id uuid,email text,user_id uuid,full_name text,institution text,verified_at timestamptz,attempted_at timestamptz,sent_at timestamptz,unique(entry_id,email),unique(event_id,user_id));");
  for(let i=0;i<ids.length;i++){await query("insert into auth.users(id,email) values($1,$2)",[ids[i],String(i)+"@example.test"]);await query("insert into profiles values($1)",[ids[i]]);}
+ await pg.exec(fs.readFileSync('supabase/migrations/20261222000001_edthon_team_updates.sql','utf8'));
  await query("insert into edthon_events values($1,4,true,0,null,now()+interval '1 day')",[event]);
  process.env.RESEND_API_KEY="test";
  modules["./briefs"]=load("src/app/ed-thon/briefs.ts");
@@ -41,9 +42,20 @@ test("EdThon teams of one to four verify by invited account",async()=>{
  const invites=(await query("select id,email from edthon_members where verified_at is null order by email")).rows;
  actor=ids[2];const accept=form("Member");accept.set("invite",invites[0].id);
  await outcome(actions.acceptTeam(accept),"joined");
+ assert.equal(sent.length,3);
+ assert.equal(sent[2].to,'1@example.test');
+ assert.match(sent[2].text,/Member has confirmed/);
+ assert.match(sent[2].text,/remaining invitations/);
  assert.equal((await query("select registered_at from edthon_entries where user_id=$1",[ids[1]])).rows[0].registered_at,null);
  actor=ids[3];const last=form("Last");last.set("invite",invites[1].id);
  await outcome(actions.acceptTeam(last),"joined");
+ assert.equal(sent.length,4);
+ assert.match(sent[3].text,/You can now upload/);
+ await outcome(actions.acceptTeam(last),"unavailable");
+ assert.equal(sent.length,4);
+ const retry=new FormData();retry.set('member',invites[1].id);
+ await outcome(actions.retryJoinNotice(retry),'joined');
+ assert.equal(sent.length,4);
  assert.ok((await query("select registered_at from edthon_entries where user_id=$1",[ids[1]])).rows[0].registered_at);
  actor=ids[0];await outcome(actions.acceptTeam(last),"unavailable");
  }finally{await pg.close();}

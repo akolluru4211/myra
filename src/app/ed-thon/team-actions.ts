@@ -53,6 +53,40 @@ export async function resendInvites() {
   done(await deliver(user.id));
 }
 
+async function notifyLead(memberId:string) {
+  const key=process.env.RESEND_API_KEY?.trim();
+  if (!key) return false;
+  const {rows:[notice]}=await queryDb(`update public.edthon_members m set joined_notice_attempted_at=now()
+    from public.edthon_entries r,auth.users u
+    where m.id=$1 and m.entry_id=r.id and r.event_id=$2 and r.user_id=u.id
+    and m.verified_at is not null and m.user_id<>r.user_id and r.refunded_at is null
+    and u.deleted_at is null and u.email_confirmed_at is not null and m.joined_notice_message_id is null
+    and (m.joined_notice_attempted_at is null or m.joined_notice_attempted_at<now()-interval '2 minutes')
+    returning m.id,m.full_name,m.email,m.institution,u.email as lead_email,r.team_name,r.registered_at`,[memberId,eventId]);
+  if (!notice) return true;
+  try {
+    const {data,error}=await new Resend(key).emails.send({
+      from:edthonSender,replyTo:edthonReply,to:notice.lead_email,
+      subject:"EdThon 2027 · A teammate joined your team",
+      text:notice.full_name+" has confirmed their details for "+notice.team_name+".\n\nEmail: "+notice.email+
+        "\nCollege or organisation: "+notice.institution+"\n\n"+
+        (notice.registered_at?"Everyone is verified. Your team is enrolled. You can now upload your PowerPoint or PDF pitch. After admin approval, submit your GitHub repository or Vercel demo, with optional team roles and contribution remarks.":"Your team is waiting for the remaining invitations to be confirmed. Uploads unlock once everyone is verified.")+
+        "\n\nView your team: "+eventUrl+"#registration"
+    },{idempotencyKey:"edthon-joined-"+notice.id});
+    if(error || !data?.id) return false;
+    await queryDb("update public.edthon_members set joined_notice_message_id=$1 where id=$2",[data.id,notice.id]);
+    return true;
+  } catch {return false;}
+}
+
+export async function retryJoinNotice(form:FormData) {
+  const user=await identity();
+  const {rows:[member]}=await queryDb(`select m.id from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id
+    where m.id=$1 and r.event_id=$2 and (r.user_id=$3 or m.user_id=$3) and m.user_id<>r.user_id and m.verified_at is not null`,
+    [value(form,"member"),eventId,user.id]);
+  done(member && await notifyLead(member.id)?"joined":"joinNoticePending");
+}
+
 export async function registerTeam(form:FormData) {
   const user=await identity();
   const name=value(form,"name"), school=value(form,"school"), team=value(form,"team");
@@ -109,5 +143,6 @@ export async function acceptTeam(form:FormData) {
     await client.query("rollback");
     status=err.code==="23505"?"duplicate":"error";
   } finally {client.release();}
+  if(status==="joined" && !await notifyLead(value(form,"invite"))) status="joinNoticePending";
   done(status);
 }

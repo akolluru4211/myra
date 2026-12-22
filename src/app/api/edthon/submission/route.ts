@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { resolveVerifiedSession } from "@/lib/auth/verified-session";
 import { queryDb } from "@/lib/db-server";
 import { hasAdminRole } from "@/lib/auth/admin-role";
-import { projectLink, deckType } from "@/lib/edthon-submission";
+import { projectLink, deckType, projectContributions } from "@/lib/edthon-submission";
 
 export const dynamic = "force-dynamic";
 const uuid = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   if (!row?.deck) return new Response(null,{status:404});
   return new Response(new Uint8Array(row.deck),{headers:{
     "X-Content-Type-Options":"nosniff","Content-Type":"application/octet-stream","Cache-Control":"private, no-store",
-    "Content-Disposition":'attachment; filename="edthon-'+id+'.'+(row.deck_type==="ppt"?"ppt":"pptx")+'"'
+    "Content-Disposition":'attachment; filename="edthon-'+id+'.'+(row.deck_type==="ppt"?"ppt":row.deck_type==="pdf"?"pdf":"pptx")+'"'
   }});
 }
 
@@ -51,7 +51,12 @@ export async function POST(req: Request) {
     }
     const url = projectLink(String(form.get("project")));
     if (!url) return back("linkError");
-    const result = await queryDb("update public.edthon_entries r set project_url=$3,submitted_at=now()"+scope+" and r.deck is not null and r.deck_review='approved'",[id,user.userId,url]);
+    const {rows:roster}=await queryDb(`select m.id from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id
+      where r.event_id=$1 and r.user_id=$2 and m.verified_at is not null`,[id,user.userId]);
+    const notes=projectContributions(form.getAll("member").map(String),form.getAll("projectRole").map(String),
+      form.getAll("contribution").map(String),roster.map(m=>m.id));
+    if(!notes) return back("contributionError");
+    const result = await queryDb("update public.edthon_entries r set project_url=$3,team_contributions=$4::jsonb,submitted_at=now()"+scope+" and r.deck is not null and r.deck_review='approved'",[id,user.userId,url,JSON.stringify(notes)]);
     return back(result.rowCount ? "submitted" : "unavailable");
   } catch { return back("error"); }
 }

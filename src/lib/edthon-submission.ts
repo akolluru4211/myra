@@ -32,3 +32,11 @@ export function teamEmails(input:string[],lead:string) {
   return emails.length<=3 && new Set([...emails,lead.toLowerCase()]).size===emails.length+1 &&
     emails.every(v=>v.length<=254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v)) ? emails : null;
 }
+
+export function projectContributions(ids: string[], roles: string[], remarks: string[], roster: string[]) {
+  if (roster.length <= 1) return ids.length || roles.length || remarks.length ? null : [];
+  if (ids.length !== roster.length || roles.length !== ids.length || remarks.length !== ids.length ||
+      new Set(ids).size !== ids.length || ids.some(id => !roster.includes(id))) return null;
+  const notes = ids.map((memberId, i) => ({memberId, role: roles[i].trim(), remarks: remarks[i].trim()}));
+  return notes.some(n => n.role.length > 100 || n.remarks.length > 1000) ? null : notes;
+}

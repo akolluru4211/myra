@@ -1,5 +1,5 @@
 import { briefs, problemLabel } from "./briefs";
-import {registerTeam,acceptTeam,resendInvites} from "./team-actions";
+import {registerTeam,acceptTeam,resendInvites,retryJoinNotice} from "./team-actions";
 
 import Campaign from "./Campaign";
 import Share from "./Share";
@@ -24,6 +24,8 @@ const messages = {
   invited:"Invitations sent. Each teammate must sign in with the invited email.",
   delivery:"Your team was saved, but some invitations could not be sent. Retry in five minutes.",
   joined:"Your details are verified.",
+  joinNoticePending:"Your details are verified. The email to your team lead is pending. You can retry below.",
+  contributionError:"Check each team member’s role (up to 100 characters) and remarks (up to 1,000 characters).",
   cooldown:"Retry failed invites after five minutes. Sent invitations can be resent after 24 hours.",
   verify:"Verify your account email first.",
   duplicate:"This account already belongs to a team.",
@@ -102,7 +104,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   const single = searchParams.event === "2027";
   const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
-    r.problem_id,r.final_result,r.team_name,r.deck_review,r.teammates,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
+    r.problem_id,r.final_result,r.team_name,r.deck_review,r.teammates,r.team_contributions,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
     to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
     now() + case when e.price_paise>0 then interval '16 minutes' else interval '0 minutes' end >=
@@ -110,7 +112,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
-  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.verified_at,m.sent_at,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
+  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.verified_at,m.sent_at,m.joined_notice_message_id,m.user_id<>r.user_id as teammate,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
     from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
     where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
     order by m.verified_at nulls last,m.email`,[session.userId,eventId]) : {rows:[]};
@@ -172,7 +174,10 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               {event.id===eventId && (lead || members.length>0) && <p className="w-full break-words">Problem statement: <strong>{problemLabel(event.problem_id || members[0]?.problem_id)}</strong></p>}
               {lead && <details open={!event.registered_at} className={styles.work}>
                 <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/{members.length} verified</summary>
-                {members.map(m=><p key={m.id}>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>)}
+                {members.map(m=><div key={m.id} className="py-2 break-words"><p>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>
+                  {m.full_name && <p>{m.email}</p>}
+                  {m.teammate && m.verified_at && !m.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={m.id}/><button className="underline">Retry team confirmation email</button></form>}
+                </div>)}
                 {!event.registered_at && !event.closed && <form action={resendInvites}><button className="underline">Resend pending invites</button></form>}
               </details>}
               {event.id===eventId && !lead && !joined && !event.closed && members.filter(m=>!searchParams.invite || m.id===searchParams.invite).map(m=><form className={styles.work} key={m.id} action={acceptTeam}>
@@ -182,6 +187,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               </form>)}
               {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
                 <section><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
+                  {!joined.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={joined.id}/><button className="underline">Retry confirmation email to team lead</button></form>}
                   {joined.registered_at && <a href={"/api/edthon/material?kind=calendar&id="+event.id} download="edthon.ics" className={styles.action}><CalendarPlus size={18}/>Add to calendar</a>}</section>
                 : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Waiting for teammates to verify their details."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">
@@ -204,6 +210,17 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                       <label>2. GitHub repository or Vercel deployment
                         <input type="url" name="project" required defaultValue={event.project_url ?? ""} placeholder="https://github.com/team/project"/>
                       </label>
+                      {members.length>1 && <fieldset className="space-y-4"><legend>Team contributions (optional)</legend>
+                        <p>Describe each person’s work so reviewers can understand your team’s contribution.</p>
+                        {members.map(m=>{
+                          const note=(event.team_contributions as {memberId:string;role:string;remarks:string}[] || []).find(n=>n.memberId===m.id);
+                          return <div key={m.id} className="space-y-2 border-t border-amber-900 py-3">
+                            <strong>{m.full_name || m.email}</strong><input type="hidden" name="member" value={m.id}/>
+                            <label>Project role<input name="projectRole" maxLength={100} defaultValue={note?.role ?? ""} placeholder="For example, design or development"/></label>
+                            <label>Contribution remarks<textarea name="contribution" rows={3} maxLength={1000} defaultValue={note?.remarks ?? ""} className="block w-full rounded border border-amber-900 bg-black p-3 text-amber-200"/></label>
+                          </div>;
+                        })}
+                      </fieldset>}
                       <button className={styles.action}>{event.project_url ? "Update link" : "Submit project"}</button>
                       {event.project_url && <p role="status">✓ Project submitted</p>}
                     </form>}
