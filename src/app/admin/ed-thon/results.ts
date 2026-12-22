@@ -13,11 +13,11 @@ export async function recordResult(form:FormData, admin:string) {
     const result=await queryDb(`update public.edthon_entries r
       set final_result=$1, decided_by=$2, decided_at=now()
       where r.id=$3 and event_id=$4 and deck_version=$5 and final_result is null
-      and registered_at is not null and refunded_at is null and deck is not null
+      and registered_at is not null and refunded_at is null
       and (select count(*) from public.edthon_members where entry_id=r.id) between 1 and 4
       and (select count(*) from public.edthon_members where entry_id=r.id and verified_at is not null)=(select count(*) from public.edthon_members where entry_id=r.id)
-      and (($7::boolean and deck_review='approved' and project_url=$6 and submitted_at is not null)
-        or (not $7::boolean and $1='participation' and deck_review is distinct from 'approved' and project_url is null))`,
+      and (($7::boolean and deck is not null and deck_review='approved' and project_url=$6 and submitted_at is not null)
+        or (not $7::boolean and $1='participation' and project_url is null))`,
       [action==="declineProject"?"participation":action,admin,entry,eventId,Number(form.get("version")),form.get("project"),action!=="participation"]);
     if (!result.rowCount) return "stale";
   }
@@ -38,7 +38,7 @@ export async function recordResult(form:FormData, admin:string) {
       const {data,error}=await resend.emails.send({
         from:edthonSender,replyTo:edthonReply,to:m.email,
         subject:won?"You won EdThon 2027!":"Your EdThon 2027 participation certificate",
-        text:"Hello "+m.full_name+",\n\n"+(won?"Congratulations! Your project was approved as an EdThon 2027 winner. Your winner certificate is attached.":m.submitted?"Thank you for submitting your final project. It was not selected as a winner. Your personal participation certificate is attached.":"Thank you for presenting your idea. Your team was not selected for the next round. Your participation certificate is attached.")+"\n\nEdWorld Co.",
+        text:"Hello "+m.full_name+",\n\n"+(won?"Congratulations! Your project was approved as an EdThon 2027 winner. Your winner certificate is attached.":m.submitted?"Thank you for submitting your final project. It was not selected as a winner. Your personal participation certificate is attached.":"Thank you for taking part in EdThon 2027. Your participation certificate is attached.")+"\n\nEdWorld Co.",
         attachments:[{filename:"EdThon-2027-"+m.final_result+".png",content:png}]
       },{idempotencyKey:"edthon-2027-"+m.id+"-"+m.final_result});
       if (data?.id && !error) await queryDb("update public.edthon_members set certificate_message_id=$1 where id=$2",[data.id,m.id]);

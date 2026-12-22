@@ -200,7 +200,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                             <button className="underline py-2" name="decision" value="notify">Email review to verified teammates</button>
                           </form>}
                         {member.project_url && <a className="block underline" href={member.project_url} target="_blank" rel="noopener noreferrer">Open submitted project ↗</a>}
-                        {event.id===eventId && member.team_name && member.uploaded && <form action={review} className="grid gap-3 py-3">
+                        {event.id===eventId && member.team_name && member.registered_at && <form action={review} className="grid gap-3 py-3">
                           <input type="hidden" name="event" value={event.id}/>
                           <input type="hidden" name="entry" value={member.id}/>
                           <input type="hidden" name="version" value={member.deck_version}/>
@@ -208,10 +208,10 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                           {member.final_result ? <>
                             <p>{member.final_result==="winner"?"Winner":"Not selected"} · {member.sent}/{member.roster?.length || 1} certificate emails accepted</p>
                             {member.sent<(member.roster?.length || 1) && <button name="decision" value="retry">Retry pending emails</button>}
-                          </> : (member.deck_review!=="approved" || member.project_url) && <>
+                          </> : <>
                             <label><input type="checkbox" required name="confirm"/> Final decision. Lock this submission and email all verified team members.</label>
                             <button name="decision" className="rounded-lg border border-amber-400 p-3" value={member.project_url?"winner":"participation"}>
-                              {member.project_url?"Approve project as winner and send certificates":"Decline slides and send participation certificates"}
+                              {member.project_url?"Approve project as winner and send certificates":member.uploaded && member.deck_review!=="approved"?"Decline slides and send participation certificates":"Send participation certificates"}
                             </button>
                             {member.project_url && <button name="decision" value="declineProject" className="rounded-lg border border-amber-800 p-3">
                               Decline final project and send participation certificates

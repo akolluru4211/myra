@@ -25,7 +25,7 @@ export async function certificate(name:string, award:"winner"|"participation", i
       <text x="750" y="455" font-size="29">Presented to</text>
       ${lines.map((line,i)=>'<text x="750" y="'+(lines.length===1?580:535+65*i)+'" font-size="'+Math.min(84,Math.floor(1200/Math.max(1,Array.from(line).length)))+'" fill="#ffe8b3">'+xml(line)+'</text>').join("")}
       <path stroke="#b38b44" d="M280 640H1220"/>
-      <text x="750" y="715" font-size="33">${won?"For a winning project at EdThon 2027":submitted?"For submitting a final project at EdThon 2027":"For participating in the EdThon 2027 presentation round"}</text>
+      <text x="750" y="715" font-size="33">${won?"For a winning project at EdThon 2027":submitted?"For submitting a final project at EdThon 2027":"For participating in EdThon 2027"}</text>
       <text x="750" y="770" font-size="27">24-hour online hackathon   ·   23–24 January 2027</text>
       <text x="110" y="891" text-anchor="start" font-size="23">EdWorld Co.   /   Organising team</text>
       <text x="1390" y="891" text-anchor="end" font-size="21">Certificate ID   ${xml(id)}</text>

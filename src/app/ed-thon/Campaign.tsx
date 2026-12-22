@@ -47,7 +47,7 @@ export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:bool
     </div>
     <Countdown/>
     <nav className={styles.links} aria-label="EdThon sections">
-      <a href="#challenges">Challenges</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
+      <a href="#challenges">Challenges</a><a href="#rewards">What you get</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
     </nav>
     <div className={styles.briefs}>
       <h2 id="challenges">Pick a problem</h2>
@@ -61,6 +61,12 @@ export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:bool
         <p><b>Example</b> {example}</p>
         <a href="#registration">Register your team ↓</a>
       </details>)}
+      <h2 id="rewards">What you get</h2>
+      <ul>
+        <li><strong>For every verified participant</strong> — a personalised EdWorld Co. participation certificate, emailed after the organiser records the final result.</li>
+        <li><strong>For winners</strong> — a winner certificate and ChatGPT Plus, provided by the EdWorld organising team.</li>
+      </ul>
+      <p>The organising team will contact winners with the ChatGPT Plus redemption details.</p>
       <h2 id="steps">How to enter</h2>
       <ol><li>Register and invite your teammates by email. Each person confirms their details.</li><li>Once everyone confirms, your team is enrolled for free.</li><li>Upload a PowerPoint or PDF pitch. Include your problem ID (PS01–PS18). Explain the problem, your approach and what you’ll demonstrate.</li><li>After slide approval, submit your GitHub repository or Vercel demo.</li></ol>
       <h2 id="faq">Before you register</h2>

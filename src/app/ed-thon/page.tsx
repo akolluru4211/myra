@@ -227,7 +227,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                   </div>}
                 </section> : event.closed ? <p>Registration closed.</p> :
                 !session && event.team_size ? <a className={styles.action} href={"/login?redirectUrl="+encodeURIComponent(single ? "/ed-thon/2027"+(searchParams.invite ? "?invite="+encodeURIComponent(searchParams.invite) : "")+"#registration" : "/ed-thon")}>Sign in to register or join with your invited email</a> :
-                event.id===eventId ? <details open={single} className={styles.work}>
+                event.id===eventId && members.length>0 ? null : event.id===eventId ? <details open={single} className={styles.work}>
                   <summary className={styles.action}>Register your team</summary>
                   <form action={registerTeam}>
                     <label>Problem statement
