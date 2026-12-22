@@ -78,6 +78,7 @@ jobs:
       - name: 2. Unit Tests (Scoring, Myra Allowlist, Entitlements, Age Band, DB RLS)
         run: |
           npm test
+          npm run test:edthon
           node test/unit/database_migration_rls.test.mjs
 
       - name: 3. Integration Tests (Auth Onboarding, RLS Enforcement, Razorpay HMAC, Full Pipeline)

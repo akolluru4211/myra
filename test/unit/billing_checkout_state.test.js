@@ -199,10 +199,17 @@ test('EdThon project update is scoped to a fully verified lead with approved sli
     '@/lib/auth/verified-session':{resolveVerifiedSession:async()=>({userId:'lead'})},
     '@/lib/edthon-submission':load('lib/edthon-submission',{}),
     '@/lib/db-server':{queryDb:async(sql,args)=>{
+      if(sql.startsWith('select m.id')) {
+        assert.match(sql,/r.user_id=\$2/);
+        assert.match(sql,/m.verified_at is not null/);
+        assert.equal(args[1],'lead');
+        return {rows:[{id:'solo-member'}]};
+      }
       assert.match(sql,/r.user_id=\$2/);
       assert.match(sql,/m.verified_at is not null/);
       assert.match(sql,/r.deck_review='approved'/);
       assert.equal(args[1],'lead');
+      assert.equal(args[3],'[]');
       return {rowCount:approved?1:0};
     }}
   });
