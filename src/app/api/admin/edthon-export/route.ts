@@ -2,6 +2,7 @@ import { workspace } from "@/lib/auth/workspace";
 import { queryDb } from "@/lib/db-server";
 import { problemLabel } from "@/app/ed-thon/briefs";
 import { download } from "../export";
+import { groupEdthonParticipants } from "@/lib/edthon-export";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +26,9 @@ export async function GET(request:Request) {
       where r.event_id=$1 and (r.registered_at is not null or r.team_name is not null)
       and r.refunded_at is null order by r.team_name,r.id,m.email`,[event]);
     return download(format,"edthon-"+event,[
-      "entry_id","team_name","problem_id","problem_statement","registered_at","role","name","email",
+      "team_number","team_name","entry_id","team_size","verified_members","lead_name","lead_email","problem_id","problem_statement","registered_at","role","name","email",
       "institution","verified","deck_review","project_url","final_result","certificate_accepted"
-    ],rows.map(row=>({...row,problem_statement:problemLabel(row.problem_id)})));
+    ],groupEdthonParticipants(rows).map(row=>({...row,problem_statement:problemLabel(typeof row.problem_id === "string" ? row.problem_id : null)})));
   } catch {
     return new Response("Could not export registrations. Please retry.",{status:503});
   }

@@ -129,6 +129,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
   return (
     <section className="max-w-3xl space-y-5">
       <h1 className="text-2xl font-bold">Manage EdThon events</h1>
+      <Link href="/admin/bulk-mail" className="inline-flex px-4 py-3 border rounded-lg">Email registered participants</Link>
       <Link href="/ed-thon" className="text-sm font-semibold text-amber-300 hover:underline">View EdThon listings</Link>
       {status && <p role="status">{status === "notified" ? "Resend accepted the review emails." : status === "mailError" ? "Some review emails could not be sent. Retry the notification." : status === "sent" ? "Resend accepted all team certificates." : status === "partial" ? "Result saved. Some emails are pending. Retry after two minutes." : status === "reviewed" ? "Review saved." : status === "stale" ? "Refresh and check the latest slides." : status === "updated" ? "Event materials updated." : status === "pdf" ? "Choose a valid PDF up to 768 KB or remove the existing file." : status === "draft" ? "Draft saved. Select Show when it’s ready for students." : status === "shown" ? "Event is visible to students." : status === "hidden" ? "Event is hidden from students." : status === "invalid" ? "Check the event details and price." : "Could not save. Check that the deadline is on or before the event date."}</p>}
       <form action={publish} className="space-y-4">

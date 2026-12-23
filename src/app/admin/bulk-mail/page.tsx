@@ -28,12 +28,14 @@ export default function AdminBulkMailSenderPage() {
     onboardedStudents: 0,
     totalUsers: 0,
   });
+  const [events, setEvents] = useState<{id:string;title:string}[]>([]);
   const [hasResendKey, setHasResendKey] = useState(false);
   const [recentBroadcasts, setRecentBroadcasts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Composer Form
-  const [audience, setAudience] = useState<"all_students" | "onboarded_students" | "all_users">("all_students");
+  const [audience, setAudience] = useState<"all_students" | "onboarded_students" | "all_users" | "edthon">("all_students");
+  const [eventId, setEventId] = useState("2e42bff1-4563-44de-859b-5ab001232027");
   const [subject, setSubject] = useState("");
   const [headline, setHeadline] = useState("");
   const [message, setMessage] = useState("");
@@ -58,6 +60,7 @@ export default function AdminBulkMailSenderPage() {
         }
         return;
       }
+      if (Array.isArray(data.events)) setEvents(data.events);
       if (data.counts) setCounts(data.counts);
       setHasResendKey(data.hasResendKey || false);
       if (data.recentBroadcasts) setRecentBroadcasts(data.recentBroadcasts);
@@ -89,6 +92,7 @@ export default function AdminBulkMailSenderPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           audience,
+          eventId,
           subject: subject.trim(),
           headline: headline.trim() || subject.trim(),
           message: message.trim(),
@@ -267,6 +271,10 @@ export default function AdminBulkMailSenderPage() {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <button type="button" onClick={()=>setAudience("edthon")} aria-pressed={audience==="edthon"} className="px-4 py-3 border rounded-lg">Email EdThon participants</button>
+              {audience==="edthon" && <><label className="block">EdThon<select aria-label="EdThon" value={eventId} onChange={e=>setEventId(e.target.value)} className="block w-full p-3 bg-black text-white border rounded-lg"><option value="">Choose an event</option>{events.map(event=><option key={event.id} value={event.id}>{event.title}</option>)}</select></label><p>Send individually to verified, enrolled participants from ed-thon@edworld.co.in.</p></>}
+            </div>
             {/* Subject */}
             <div className="space-y-1">
               <label className="font-bold text-black uppercase text-[10px] tracking-wider">Email Subject Line *</label>

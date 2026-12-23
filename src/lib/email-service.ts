@@ -54,6 +54,7 @@ function getResendClient(): Resend | null {
 
 export interface EmailDispatchPayload {
   from?: string;
+  replyTo?: string;
   to?: string | string[];
   cc?: string | string[];
   bcc?: string | string[];
@@ -100,7 +101,7 @@ export async function sendEmailNotification(payload: EmailDispatchPayload): Prom
         const fromAddress = payload.from || DEFAULT_FROM_EMAIL;
         const { data, error } = await resend.emails.send({
           from: fromAddress,
-          replyTo: OFFICE_REPLY_TO,
+          replyTo: payload.replyTo || OFFICE_REPLY_TO,
           to: recipients,
           bcc: bccList.length > 0 ? bccList : undefined,
           subject: payload.subject,

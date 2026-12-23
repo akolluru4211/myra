@@ -76,7 +76,7 @@ export function exportResumeToHtml(title: string, c: ResumeStructuredContent): s
   const p = c.personalInfo || {};
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${esc(p.fullName || title)}</title>
-<style>body{font-family:Arial,sans-serif;max-width:800px;margin:32px auto;color:#111;line-height:1.5}h1{margin-bottom:4px}h2{border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:20px;font-size:14px;text-transform:uppercase}</style>
+<style>body{font-family:Times New Roman,serif;max-width:700px;margin:32px auto;color:#111;line-height:1.5}h1{text-align:center;margin-bottom:4px}h1+p{text-align:center}h2{border-bottom:1px solid #ccc;padding-bottom:4px;margin-top:20px;font-size:14px;text-transform:uppercase}</style>
 </head><body>
 <h1>${esc(p.fullName || title)}</h1>
 <p>${esc([p.email, p.phone, p.location, p.linkedin, p.github].filter(Boolean).join(" | "))}</p>
@@ -131,19 +131,23 @@ export async function exportResumeToDocxBuffer(title: string, c: ResumeStructure
 
 export function exportResumeToPdfBuffer(title: string, c: ResumeStructuredContent): Buffer {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
-  const text = exportResumeToText(title, c);
-  const lines = doc.splitTextToSize(text, 515);
-  let y = 48;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  for (const line of lines) {
-    if (y > 790) {
-      doc.addPage();
-      y = 48;
-    }
-    doc.text(line, 40, y);
-    y += 14;
-  }
-  const ab = doc.output("arraybuffer");
-  return Buffer.from(ab);
+  const margin=48, width=499, bottom=790;
+  let y=48;
+  const room=(height:number)=>{if(y+height>bottom){doc.addPage();y=48;}};
+  const line=(text:string,bold=false,center=false,size=11)=>{
+    doc.setFont("times",bold?"bold":"normal");doc.setFontSize(size);
+    const lines=doc.splitTextToSize(text,width) as string[];
+    for(const value of lines){room(14);doc.text(value,center?297.5:margin,y,center?{align:"center"}:undefined);y+=14;}
+  };
+  const section=(label:string)=>{room(45);y+=10;line(label,true);doc.setDrawColor(0);doc.setLineWidth(.5);doc.line(margin,y-9,margin+width,y-9);y+=5;};
+  const p=c.personalInfo||{};
+  line(p.fullName||title,true,true,16);
+  line([p.location,p.email,p.phone].filter(Boolean).join(" | "),false,true,10);
+  if(p.linkedin||p.github)line([p.linkedin,p.github].filter(Boolean).join(" | "),false,true,10);
+  if(c.summary){section("Professional Summary");line(c.summary);}
+  if(c.skills?.length){section("Technical Skills");line(c.skills.join(", "));}
+  if(c.experience?.length){section("Professional Experience");for(const e of c.experience){room(42);line(e.company,true);line([e.role,e.duration].filter(Boolean).join(" | "));for(const b of e.bullets||[])line("- "+b);y+=5;}}
+  if(c.projects?.length){section("Portfolio Projects");for(const p of c.projects){room(42);line(p.name,true);if(p.techStack?.length)line("Tech Stack: "+p.techStack.join(" | "));if(p.description)line(p.description);for(const b of p.bullets||[])line("- "+b);y+=5;}}
+  if(c.education?.length){section("Education");for(const e of c.education){room(28);line(e.institution,true);line([e.degree,e.year].filter(Boolean).join(" | "));}}
+  return Buffer.from(doc.output("arraybuffer"));
 }

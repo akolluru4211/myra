@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { createClient } from "@/lib/supabase/server";
-import { validateSession } from "@/lib/otp-service";
+import { workspace } from "@/lib/auth/workspace";
+import { edthonSender, edthonReply } from "@/lib/edthon-mail";
 import { sendEmailNotification, PRIMARY_ADMIN_EMAIL } from "@/lib/email-service";
 import { renderBrandedEmailHtml } from "@/lib/email-templates";
 import { queryDb } from "@/lib/db-server";
@@ -17,75 +17,9 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
-const ALLOWED_ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN", "FOUNDER", "EXECUTIVE"];
 
-async function verifyAdminClearance(req: NextRequest): Promise<boolean> {
-  try {
-    // 1. Supabase SSR auth
-    const supabaseServer = createClient();
-    const { data: { user } } = await supabaseServer.auth.getUser();
-    if (user?.id) {
-      const dbRes = await queryDb(
-        `SELECT is_admin, role FROM public.profiles WHERE id = $1`,
-        [user.id]
-      );
-      const profile = dbRes.rows[0];
-      if (profile?.is_admin || ALLOWED_ADMIN_ROLES.includes((profile?.role || "").toUpperCase())) {
-        return true;
-      }
-    }
-
-    // 2. Cookie or Bearer header session
-    const sessionToken =
-      req.cookies.get("edworld_session")?.value ||
-      req.headers.get("authorization")?.replace("Bearer ", "");
-
-    if (sessionToken) {
-      const sess = validateSession(sessionToken);
-      if (sess.valid && sess.role && ALLOWED_ADMIN_ROLES.includes(sess.role.toUpperCase())) {
-        return true;
-      }
-
-      // If sess.userId exists (e.g. from raw user ID/UUID in session token), check database clearance
-      const effectiveId = sess.userId || (sessionToken.startsWith("usr_") || /^[0-9a-f-]{36}$/i.test(sessionToken) ? sessionToken : null);
-      if (effectiveId) {
-        // Query profiles and users table using direct Postgres connection (immune to RLS)
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(effectiveId);
-        if (isUuid) {
-          const profileCheck = await queryDb(
-            `SELECT is_admin, role FROM public.profiles WHERE id = $1`,
-            [effectiveId]
-          );
-          const p = profileCheck.rows[0];
-          if (p?.is_admin || ALLOWED_ADMIN_ROLES.includes((p?.role || "").toUpperCase())) {
-            return true;
-          }
-
-          const userCheck = await queryDb(
-            `SELECT is_admin, role FROM auth.users WHERE id = $1`,
-            [effectiveId]
-          );
-          const u = userCheck.rows[0];
-          if (u?.is_admin || ALLOWED_ADMIN_ROLES.includes((u?.role || "").toUpperCase())) {
-            return true;
-          }
-        } else {
-          // Non-uuid user identifier (e.g. usr_...)
-          const profileByCustomId = await queryDb(
-            `SELECT is_admin, role FROM public.profiles WHERE email ILIKE $1 OR id::text = $1`,
-            [effectiveId]
-          );
-          const p = profileByCustomId.rows[0];
-          if (p?.is_admin || ALLOWED_ADMIN_ROLES.includes((p?.role || "").toUpperCase())) {
-            return true;
-          }
-        }
-      }
-    }
-  } catch (err) {
-    console.error("[Bulk Mail Auth Error]:", err);
-  }
-  return false;
+async function verifyAdminClearance(_req: NextRequest): Promise<boolean> {
+  return Boolean(await workspace("admin"));
 }
 
 export async function GET(req: NextRequest) {
@@ -121,8 +55,10 @@ export async function GET(req: NextRequest) {
       !process.env.RESEND_API_KEY.includes("your-key")
     );
 
+    const {rows: events} = await queryDb("select id,title from public.edthon_events order by created_at desc limit 100");
     return NextResponse.json({
       success: true,
+      events,
       counts: {
         allStudents: students.length,
         onboardedStudents: onboardedStudents.length,
@@ -156,9 +92,10 @@ export async function POST(req: NextRequest) {
       ctaLabel,
       ctaUrl,
       isTest = false,
+      eventId,
     } = body;
 
-    if (!subject?.trim() || !message?.trim()) {
+    if (typeof subject !== "string" || typeof message !== "string" || !subject.trim() || !message.trim()) {
       return NextResponse.json({ error: "Subject and Message body are required." }, { status: 400 });
     }
 
@@ -171,11 +108,21 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    if (!["all_students", "onboarded_students", "all_users", "edthon", "test_admin"].includes(audience) || typeof subject !== "string" || subject.length > 200 || typeof message !== "string" || message.length > 10000) return NextResponse.json({error:"Invalid message or audience."},{status:400});
     // 1. Resolve recipients
     let recipientEmails: string[] = [];
 
     if (isTest || audience === "test_admin") {
       return NextResponse.json({success:false,error:"No matching recipients."},{status:422});
+    } else if (audience === "edthon") {
+      if (typeof eventId !== "string" || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(eventId)) return NextResponse.json({error:"Select an EdThon."},{status:400});
+      const {rows} = await queryDb<{email:string}>(`select distinct lower(a.email) as email
+        from public.edthon_entries r
+        join auth.users a on (a.id=r.user_id or exists(select 1 from public.edthon_members m where m.entry_id=r.id and m.user_id=a.id and m.verified_at is not null))
+        where r.event_id=$1 and r.registered_at is not null and r.refunded_at is null
+          and a.deleted_at is null
+          and (a.banned_until is null or a.banned_until<=now())`,[eventId]);
+      recipientEmails = rows.map(row=>row.email);
     } else {
       const { data: profiles } = await supabase
         .from("profiles")
@@ -202,7 +149,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (recipientEmails.length === 0) {
-      recipientEmails = [PRIMARY_ADMIN_EMAIL];
+      return NextResponse.json({error:"No matching recipients."},{status:422});
     }
 
     const cleanHeadline = escapeHtml(headline || subject);
@@ -235,14 +182,17 @@ export async function POST(req: NextRequest) {
 
     // 2. Batch dispatch via Resend SDK
     // To handle Resend limits, batch into slices of 50
-    const BATCH_SIZE = 50;
+    recipientEmails = Array.from(new Set(recipientEmails.map(email=>email.toLowerCase())));
+    const BATCH_SIZE = 1;
     let deliveredCount = 0;
     const errors: string[] = [];
 
     for (let i = 0; i < recipientEmails.length; i += BATCH_SIZE) {
       const chunk = recipientEmails.slice(i, i + BATCH_SIZE);
       try {
-        await sendEmailNotification({
+        const result = await sendEmailNotification({
+          from: audience === "edthon" ? edthonSender : undefined,
+          replyTo: audience === "edthon" ? edthonReply : undefined,
           to: chunk.length === 1 ? chunk[0] : chunk,
           bcc: [PRIMARY_ADMIN_EMAIL],
           subject,
@@ -254,6 +204,7 @@ export async function POST(req: NextRequest) {
             isTest,
           }
         });
+        if (!result.success || result.isMock) throw new Error(result.error || "Mail was not accepted by Resend.");
         deliveredCount += chunk.length;
       } catch (err: any) {
         errors.push(err.message || "Failed dispatch for chunk");
@@ -276,13 +227,15 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({
-      success: true,
+      success: errors.length === 0,
+      errors,
+      error: errors.length ? `${deliveredCount} messages accepted; ${errors.length} failed. Do not resend to everyone without checking the accepted messages.` : undefined,
       deliveredCount,
       audience,
       isTest,
       notice: isTest
         ? `Test preview sent successfully to ${PRIMARY_ADMIN_EMAIL}`
-        : `Dispatched announcement to ${deliveredCount} students via Resend.`,
+        : `Resend accepted ${deliveredCount} messages. Inbox delivery is not yet confirmed.`,
     });
   } catch (err: any) {
     console.error("[Bulk Mail POST Error]:", err);
