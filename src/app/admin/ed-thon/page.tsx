@@ -176,7 +176,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                       <div><strong>{member.name}</strong>{member.name !== member.email && <p>{member.email}</p>}</div>
                       {event.id===eventId && <p className="w-full">Problem statement: {problemLabel(member.problem_id)}</p>}
                       {!!member.roster?.length && <ul className="w-full space-y-1">
-                        {member.roster.map((m: {id:string;email:string;name:string|null;institution:string|null;verified:boolean;sent:boolean})=><li key={m.email}>
+                        {member.roster.map((m: {id:string;email:string;name:string|null;institution:string|null;phone:string|null;area:string|null;verified:boolean;sent:boolean})=><li key={m.email}>
                           {m.name || m.email}{m.institution ? " · "+m.institution : ""}{m.phone ? " · "+m.phone : ""}{m.area ? " · "+m.area : ""} · {m.verified ? "Verified" : m.sent ? "Invited" : "Pending invite"}
                           {(member.team_contributions as {memberId:string;role:string;remarks:string}[] || []).filter(n=>n.memberId===m.id).map(n=><p className="whitespace-pre-wrap break-words" key={n.memberId}>{n.role}{n.role && n.remarks ? " · " : ""}{n.remarks}</p>)}
                         </li>)}
