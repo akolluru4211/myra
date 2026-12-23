@@ -199,7 +199,7 @@ export default function AdminBulkMailSenderPage() {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
             <h2 className="text-lg font-black text-black">Compose Broadcast</h2>
             <span className="text-xs font-mono font-bold text-neutral-500">
-              Target: {recipientCount} Recipients
+              Target: {audience === "edthon" ? "Verified participants in the selected EdThon" : `${recipientCount} recipients`}
             </span>
           </div>
 
@@ -358,7 +358,7 @@ export default function AdminBulkMailSenderPage() {
                 <span>
                   {dispatching 
                     ? "Transmitting via Resend..." 
-                    : `Send to All ${recipientCount} Students`}
+                    : audience === "edthon" ? "Send to EdThon participants" : `Send to All ${recipientCount} Students`}
                 </span>
               </button>
             </div>
@@ -381,7 +381,7 @@ export default function AdminBulkMailSenderPage() {
             <div className="rounded-2xl border border-neutral-200 bg-neutral-100 p-3 sm:p-4 space-y-3 text-xs font-sans shadow-sm">
               <div className="space-y-1 border-b border-neutral-200 pb-2.5 text-[11px]">
                 <div className="text-neutral-500">
-                  <span className="font-bold text-neutral-800">From:</span> EdWorld Co. &lt;notifications@edworld.co.in&gt;
+                  <span className="font-bold text-neutral-800">From:</span> {audience === "edthon" ? "EdThon <ed-thon@edworld.co.in>" : "EdWorld Co. <notifications@edworld.co.in>"}
                 </div>
                 <div className="text-neutral-500 truncate">
                   <span className="font-bold text-neutral-800">Subject:</span> {subject || "Subject line will appear here..."}
