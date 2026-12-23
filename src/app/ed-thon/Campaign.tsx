@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import { Instagram, ArrowUpRight } from "lucide-react";
 import styles from "./campaign.module.css";
 
 import { briefs } from "./briefs";
@@ -49,6 +50,12 @@ export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:bool
     <nav className={styles.links} aria-label="EdThon sections">
       <a href="#challenges">Challenges</a><a href="#rewards">What you get</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
     </nav>
+    <aside className={styles.social} aria-label="EdThon Instagram updates">
+      <div><strong>Follow the EdThon journey</strong><p>Find event updates on Instagram. Following is optional.</p></div>
+      <a href="https://www.instagram.com/edworld.co.in/" target="_blank" rel="noopener noreferrer">
+        <Instagram size={20} aria-hidden="true"/> Follow @edworld.co.in <ArrowUpRight size={18} aria-hidden="true"/>
+      </a>
+    </aside>
     <div className={styles.briefs}>
       <h2 id="challenges">Pick a problem</h2>
       <p>Build solo or bring up to three teammates. Choose one challenge and show how your prototype handles the tricky part.</p>
