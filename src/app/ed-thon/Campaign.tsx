@@ -30,7 +30,7 @@ function Countdown(){
   </div>;
 }
 
-export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:boolean}){
+export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enrolled:boolean;rubric?:{version:number;criteria:{key:string;label:string;weight:number}[]}|null}){
   const [query,setQuery]=useState("");
   const matches=briefs.filter(row=>row.join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   return <div className={styles.campaign}>
@@ -48,7 +48,7 @@ export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:bool
     </div>
     <Countdown/>
     <nav className={styles.links} aria-label="EdThon sections">
-      <a href="#challenges">Challenges</a><a href="#rewards">What you get</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
+      <a href="#challenges">Challenges</a><a href="#rewards">What you get</a><a href="#judging">Judging criteria</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
     </nav>
     <aside className={styles.social} aria-label="EdThon Instagram updates">
       <div><strong>Follow the EdThon journey</strong><p>Find event updates on Instagram. Following is optional.</p></div>
@@ -74,6 +74,8 @@ export default function Campaign({closed,enrolled}:{closed:boolean;enrolled:bool
         <li><strong>For winners</strong> — a winner certificate and ChatGPT Plus, provided by the EdWorld organising team.</li>
       </ul>
       <p>The organising team will contact winners with the ChatGPT Plus redemption details.</p>
+      <h2 id="judging">Judging criteria</h2>
+      {rubric ? <><p>Published rubric version {rubric.version}. Project scores assess the team submission. Individual contribution reviews are separate.</p><ul>{rubric.criteria.map(c=><li key={c.key}>{c.label}: {c.weight}%</li>)}</ul><p>Each criterion is scored 0–5: 0 = no evidence, 1 = limited, 2 = developing, 3 = adequate, 4 = strong, 5 = exceptional.</p><p>Total out of 100 = sum((score / 5) × criterion weight). Scores do not automatically determine awards.</p></> : <p>The organiser has not published judging criteria for this event yet.</p>}
       <h2 id="steps">How to enter</h2>
       <ol><li>Register and invite your teammates by email. Each person confirms their details.</li><li>Once everyone confirms, your team is enrolled for free.</li><li>Upload a PowerPoint or PDF pitch. Include your problem ID (PS01–PS18). Explain the problem, your approach and what you’ll demonstrate.</li><li>After slide approval, submit your GitHub repository or Vercel demo.</li></ol>
       <h2 id="faq">Before you register</h2>

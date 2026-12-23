@@ -128,6 +128,8 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
       else status = "pending";
     } catch { status = "pending"; }
   }
+  let publishedRubric=null;
+  if(single){try{publishedRubric=(await queryDb("select version,criteria from public.edthon_rubrics where event_id=$1 and published_at is not null",[eventId])).rows[0]??null;}catch{/* Existing event remains available before the optional workflow migration. */}}
   const dateFormat = new Intl.DateTimeFormat("en-IN", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
   const timed = new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
   return <section className={styles.page+(single?" "+styles.single:"")}>
@@ -142,7 +144,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
         const outcome = event.final_result || (joined && joined.final_result);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          {single ? <Campaign closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
+          {single ? <Campaign rubric={publishedRubric} closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
             <Image src={event.id===eventId ? "/edthon-poster.png" : event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
           </a> : <div className={styles.banner}>
             <div>
@@ -174,6 +176,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
             </details>}
             <div className={styles.actions} style={{scrollMarginTop:"6rem"}}>
               {event.id===eventId && (lead || members.length>0) && <p className="w-full break-words">Problem statement: <strong>{problemLabel(event.problem_id || members[0]?.problem_id)}</strong></p>}
+              {event.id===eventId && members.some(m=>m.self && m.verified_at) && <a href="/ed-thon/career" className={styles.action}>My contribution and Career Passport</a>}
               {event.id===eventId && members.filter(m=>m.self && m.verified_at).map(m=><details key={m.id} open={!m.phone || !m.area} className={styles.work}>
                 <summary>Update my registration details</summary>
                 <form action={updateContact}><Details participant={m}/><button className={styles.action}>Save my details</button></form>

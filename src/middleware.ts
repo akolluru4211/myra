@@ -146,6 +146,7 @@ const RESERVED_USERNAME_ROOTS = new Set([
  * Uses exact matching for standalone pages and strict segment-boundary matching for page families.
  */
 function isPublicPagePath(path: string): boolean {
+  if (/^\/ed-thon\/passports\/[a-f0-9]{64}$/.test(path)) return true;
   if (EXACT_PUBLIC_PAGES.has(path)) {
     return true;
   }

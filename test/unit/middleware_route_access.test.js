@@ -224,3 +224,11 @@ describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
     assert.equal(privateApi.status, 401);
   });
 });
+
+it("EdThon sharing routes expose only token-bound public pages", async()=>{
+ const mw=createMiddlewareInstance({env:{COMING_SOON_MODE:"false",NEXT_PUBLIC_COMING_SOON:"false"}});
+ const shared=await mw.middleware(new NextRequest("https://www.edworld.co.in/ed-thon/passports/"+"a".repeat(64)));
+ assert.equal(shared.status,200);
+ const privatePage=await mw.middleware(new NextRequest("https://www.edworld.co.in/ed-thon/career"));
+ assert.notEqual(privatePage.status,200);
+});

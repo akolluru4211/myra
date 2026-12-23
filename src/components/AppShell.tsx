@@ -50,7 +50,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setShowReconsent(false);
   };
 
-  if (pathname === "/ed-thon/2027") {
+  if (pathname === "/ed-thon/2027" || pathname === "/ed-thon/career" || pathname === "/ed-thon/reviews" || pathname?.startsWith("/ed-thon/passports/")) {
     return <div className="min-h-screen bg-black text-[#f5d483]">{children}<AegisClientShield /></div>;
   }
 
