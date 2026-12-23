@@ -13,6 +13,12 @@ import { teamEmails } from "@/lib/edthon-submission";
 
 const done = (status:string):never=>redirect("/ed-thon/2027?status="+status+"#registration");
 const value = (form:FormData,key:string)=>String(form.get(key)??"").trim();
+function validContact(form:FormData,email:string) {
+  const phone=value(form,"phone"),area=value(form,"area");
+  return value(form,"participantEmail").toLowerCase()===email.toLowerCase()
+    && /^[+()0-9 .-]{7,25}$/.test(phone) && phone.replace(/\D/g,"").length>=7
+    && phone.replace(/\D/g,"").length<=15 && area.length>=2 && area.length<=120;
+}
 async function identity() {
   const session=await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   if (!session) redirect("/login?redirectUrl=%2Fed-thon%2F2027");
@@ -91,6 +97,8 @@ export async function registerTeam(form:FormData) {
   const user=await identity();
   const name=value(form,"name"), school=value(form,"school"), team=value(form,"team");
   const problem=value(form,"problem");
+  const phone=value(form,"phone"),area=value(form,"area");
+  if (!validContact(form,user.email)) return done("invalidTeam");
   if (!briefs.some(([id])=>id===problem)) return done("invalidTeam");
   const emails=teamEmails(form.getAll("email").map(String).map(v=>v.trim()).filter(Boolean),user.email);
   if (!emails || [name,school,team].some(v=>!v || v.length>100)) return done("invalidTeam");
@@ -100,12 +108,13 @@ export async function registerTeam(form:FormData) {
       select id,$2,0,$3,$8,case when cardinality($7::text[])=1 then now() end,case when cardinality($7::text[])=1 then ARRAY[]::text[] end from public.edthon_events where id=$1 and team_size=4 and is_visible
         and price_paise=0 and invitee_id is null and now()<registration_deadline
       returning id,event_id,user_id)
-      insert into public.edthon_members(entry_id,event_id,email,user_id,full_name,institution,verified_at)
+      insert into public.edthon_members(entry_id,event_id,email,user_id,full_name,institution,phone,area,verified_at)
       select e.id,e.event_id,a.email,case when a.email=$4 then e.user_id end,
         case when a.email=$4 then $5::text end,case when a.email=$4 then $6::text end,
+        case when a.email=$4 then $9::text end,case when a.email=$4 then $10::text end,
         case when a.email=$4 then now() end
       from entry e cross join unnest($7::text[]) as a(email)`,
-      [eventId,user.id,team,user.email,name,school,[user.email,...emails],problem]);
+      [eventId,user.id,team,user.email,name,school,[user.email,...emails],problem,phone,area]);
     if (!result.rowCount) return done("closed");
     if (!emails.length) {
       return done("registered");
@@ -121,6 +130,8 @@ export async function registerTeam(form:FormData) {
 export async function acceptTeam(form:FormData) {
   const user=await identity();
   const name=value(form,"name"),school=value(form,"school");
+  const phone=value(form,"phone"),area=value(form,"area");
+  if (!validContact(form,user.email)) return done("invalidTeam");
   if ([name,school].some(v=>!v || v.length>100)) return done("invalidTeam");
   const client=await getDbPool().connect();
   let status="unavailable";
@@ -131,7 +142,7 @@ export async function acceptTeam(form:FormData) {
       and e.id=$3 and e.is_visible and now()<e.registration_deadline and r.refunded_at is null for update of r,m`,
       [value(form,"invite"),user.email,eventId]);
     if (entry) {
-      await client.query("update public.edthon_members set user_id=$1,full_name=$2,institution=$3,verified_at=now() where id=$4",[user.id,name,school,value(form,"invite")]);
+      await client.query("update public.edthon_members set user_id=$1,full_name=$2,institution=$3,phone=$5,area=$6,verified_at=now() where id=$4",[user.id,name,school,value(form,"invite"),phone,area]);
       await client.query(`update public.edthon_entries r set registered_at=now(),
         teammates=(select coalesce(array_agg(full_name order by id),ARRAY[]::text[]) from public.edthon_members where entry_id=r.id and user_id<>r.user_id)
         where r.id=$1 and (select count(*) from public.edthon_members where entry_id=r.id) between 1 and 4

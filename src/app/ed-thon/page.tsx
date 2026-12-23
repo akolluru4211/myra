@@ -30,7 +30,7 @@ const messages = {
   cooldown:"Retry failed invites after five minutes. Sent invitations can be resent after 24 hours.",
   verify:"Verify your account email first.",
   duplicate:"This account already belongs to a team.",
-  invalidTeam:"Check your details and enter up to three different teammate emails, excluding your own.",
+  invalidTeam:"Enter your full name, college, phone number, area and signed-in email. Add up to three different teammate emails, excluding your own.",
   roster: "Enter three different teammate names, excluding yourself.",
   uploaded: "Slides saved for admin review.",
   submitted: "Project submitted.",
@@ -113,7 +113,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
     where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
-  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.verified_at,m.sent_at,m.joined_notice_message_id,m.user_id<>r.user_id as teammate,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
+  const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.phone,m.area,m.verified_at,m.sent_at,m.joined_notice_message_id,m.user_id<>r.user_id as teammate,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
     from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
     where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
     order by m.verified_at nulls last,m.email`,[session.userId,eventId]) : {rows:[]};
@@ -176,7 +176,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
               {lead && <details open={!event.registered_at} className={styles.work}>
                 <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/{members.length} verified</summary>
                 {members.map(m=><div key={m.id} className="py-2 break-words"><p>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>
-                  {m.full_name && <p>{m.email}</p>}
+                  {m.full_name && <p>{m.email}{m.phone ? " · "+m.phone : ""}{m.area ? " · "+m.area : ""}</p>}
                   {m.teammate && m.verified_at && !m.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={m.id}/><button className="underline">Retry team confirmation email</button></form>}
                 </div>)}
                 {!event.registered_at && !event.closed && <form action={resendInvites}><button className="underline">Resend pending invites</button></form>}
@@ -265,7 +265,10 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
 
 function Details() {
   return <>
+    <label>Email address (same as your signed-in account)<input name="participantEmail" type="email" required maxLength={254} autoComplete="email"/></label>
+    <label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={25} autoComplete="tel"/></label>
+    <label>Area / city<input name="area" required minLength={2} maxLength={120} autoComplete="address-level2"/></label>
     <label>Full name<input name="name" required maxLength={100} autoComplete="name"/></label>
-    <label>College or organisation<input name="school" required maxLength={100} autoComplete="organization"/></label>
+    <label>College name<input name="school" required maxLength={100} autoComplete="organization"/></label>
   </>;
 }

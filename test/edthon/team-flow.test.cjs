@@ -25,15 +25,18 @@ test("EdThon teams of one to four verify by invited account",async()=>{
  await pg.exec("create schema auth; create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),deleted_at timestamptz); create table public.profiles(id uuid primary key); create table edthon_events(id uuid primary key,team_size int,is_visible boolean,price_paise int,invitee_id uuid,registration_deadline timestamptz); create table edthon_entries(id uuid primary key default gen_random_uuid(),event_id uuid,user_id uuid,amount int,team_name text,problem_id text,registered_at timestamptz,teammates text[],refunded_at timestamptz,unique(event_id,user_id)); create table edthon_members(id uuid primary key default gen_random_uuid(),entry_id uuid,event_id uuid,email text,user_id uuid,full_name text,institution text,verified_at timestamptz,attempted_at timestamptz,sent_at timestamptz,unique(entry_id,email),unique(event_id,user_id));");
  for(let i=0;i<ids.length;i++){await query("insert into auth.users(id,email) values($1,$2)",[ids[i],String(i)+"@example.test"]);await query("insert into profiles values($1)",[ids[i]]);}
  await pg.exec(fs.readFileSync('supabase/migrations/20261222000001_edthon_team_updates.sql','utf8'));
+ await pg.exec(fs.readFileSync('supabase/migrations/20261223000001_edthon_contact_details.sql','utf8'));
  await query("insert into edthon_events values($1,4,true,0,null,now()+interval '1 day')",[event]);
  process.env.RESEND_API_KEY="test";
  modules["./briefs"]=load("src/app/ed-thon/briefs.ts");
  const actions=load("src/app/ed-thon/team-actions.ts");
- const form=(name,emails=[])=>{const f=new FormData();f.set("name",name);f.set("school","College");f.set("team",name);f.set("problem","PS07");for(const e of emails)f.append("email",e);return f;};
+ const form=(name,emails=[])=>{const f=new FormData();f.set("name",name);f.set("phone","9876543210");f.set("area","Hyderabad");f.set("participantEmail",ids.indexOf(actor)+"@example.test");f.set("school","College");f.set("team",name);f.set("problem","PS07");for(const e of emails)f.append("email",e);return f;};
  async function outcome(p,status){await assert.rejects(p,e=>e.message.includes("status="+status));}
  const bad=form("Bad");bad.set("problem","PS99");
  await outcome(actions.registerTeam(bad),"invalidTeam");
  bad.delete("problem");await outcome(actions.registerTeam(bad),"invalidTeam");
+ const missing=form("Missing");missing.delete("phone");await outcome(actions.registerTeam(missing),"invalidTeam");
+ const wrong=form("Wrong");wrong.set("participantEmail","other@example.test");await outcome(actions.registerTeam(wrong),"invalidTeam");
  await outcome(actions.registerTeam(form("Solo")),"registered");
  assert.equal((await query("select problem_id from edthon_entries")).rows[0].problem_id,"PS07");
  actor=ids[1];
@@ -57,6 +60,6 @@ test("EdThon teams of one to four verify by invited account",async()=>{
  await outcome(actions.retryJoinNotice(retry),'joined');
  assert.equal(sent.length,4);
  assert.ok((await query("select registered_at from edthon_entries where user_id=$1",[ids[1]])).rows[0].registered_at);
- actor=ids[0];await outcome(actions.acceptTeam(last),"unavailable");
+ actor=ids[0];last.set("participantEmail","0@example.test");await outcome(actions.acceptTeam(last),"unavailable");
  }finally{await pg.close();}
 });

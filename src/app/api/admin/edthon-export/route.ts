@@ -17,7 +17,7 @@ export async function GET(request:Request) {
     const {rows} = await queryDb(`select r.id as entry_id,r.team_name,r.problem_id,r.registered_at,
       case when m.id is null or m.user_id=r.user_id then 'Lead' else 'Member' end as role,
       case when m.id is null then p.name else m.full_name end as name,
-      coalesce(m.email,u.email) as email,m.institution,
+      coalesce(m.email,u.email) as email,m.institution,m.phone,m.area,
       case when m.id is null then r.registered_at is not null else m.verified_at is not null end as verified,
       r.deck_review,r.project_url,r.final_result,m.certificate_message_id is not null as certificate_accepted
       from public.edthon_entries r join auth.users u on u.id=r.user_id
@@ -27,7 +27,7 @@ export async function GET(request:Request) {
       and r.refunded_at is null order by r.team_name,r.id,m.email`,[event]);
     return download(format,"edthon-"+event,[
       "team_number","team_name","entry_id","team_size","verified_members","lead_name","lead_email","problem_id","problem_statement","registered_at","role","name","email",
-      "institution","verified","deck_review","project_url","final_result","certificate_accepted"
+      "institution","phone","area","verified","deck_review","project_url","final_result","certificate_accepted"
     ],groupEdthonParticipants(rows).map(row=>({...row,problem_statement:problemLabel(typeof row.problem_id === "string" ? row.problem_id : null)})));
   } catch {
     return new Response("Could not export registrations. Please retry.",{status:503});

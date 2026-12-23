@@ -117,7 +117,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
   const members = selected ? (await queryDb(`select r.problem_id,r.id,r.amount,r.registered_at,r.team_name,r.final_result,
     (select count(certificate_message_id)::int from public.edthon_members where entry_id=r.id) as sent,
     r.deck_type,r.deck_version,r.deck_review,r.teammates,r.team_contributions,r.deck is not null as uploaded,r.project_url,
-    (select json_agg(json_build_object('id',m.id,'email',m.email,'name',m.full_name,'institution',m.institution,'verified',m.verified_at is not null,'sent',m.sent_at is not null) order by m.verified_at nulls last,m.email)
+    (select json_agg(json_build_object('id',m.id,'email',m.email,'name',m.full_name,'institution',m.institution,'phone',m.phone,'area',m.area,'verified',m.verified_at is not null,'sent',m.sent_at is not null) order by m.verified_at nulls last,m.email)
       from public.edthon_members m where m.entry_id=r.id) as roster,
     coalesce(nullif(to_jsonb(p)->>'display_name',''),nullif(p.name,''),u.email) as name,u.email
     from public.edthon_entries r join auth.users u on u.id=r.user_id
@@ -177,7 +177,7 @@ export default async function EdThonAdminPage({ searchParams }: { searchParams: 
                       {event.id===eventId && <p className="w-full">Problem statement: {problemLabel(member.problem_id)}</p>}
                       {!!member.roster?.length && <ul className="w-full space-y-1">
                         {member.roster.map((m: {id:string;email:string;name:string|null;institution:string|null;verified:boolean;sent:boolean})=><li key={m.email}>
-                          {m.name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified ? "Verified" : m.sent ? "Invited" : "Pending invite"}
+                          {m.name || m.email}{m.institution ? " · "+m.institution : ""}{m.phone ? " · "+m.phone : ""}{m.area ? " · "+m.area : ""} · {m.verified ? "Verified" : m.sent ? "Invited" : "Pending invite"}
                           {(member.team_contributions as {memberId:string;role:string;remarks:string}[] || []).filter(n=>n.memberId===m.id).map(n=><p className="whitespace-pre-wrap break-words" key={n.memberId}>{n.role}{n.role && n.remarks ? " · " : ""}{n.remarks}</p>)}
                         </li>)}
                       </ul>}
