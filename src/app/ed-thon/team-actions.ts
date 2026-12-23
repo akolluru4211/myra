@@ -157,3 +157,13 @@ export async function acceptTeam(form:FormData) {
   if(status==="joined" && !await notifyLead(value(form,"invite"))) status="joinNoticePending";
   done(status);
 }
+
+export async function updateContact(form:FormData) {
+  const user=await identity();
+  const name=value(form,"name"),school=value(form,"school");
+  if (!validContact(form,user.email) || [name,school].some(v=>!v || v.length>100)) return done("invalidTeam");
+  const result=await queryDb(`update public.edthon_members m set full_name=$3,institution=$4,phone=$5,area=$6
+    from public.edthon_entries r where m.entry_id=r.id and m.event_id=$1 and m.user_id=$2
+      and m.verified_at is not null and r.refunded_at is null`,[eventId,user.id,name,school,value(form,"phone"),value(form,"area")]);
+  done(result.rowCount?"contactSaved":"unavailable");
+}

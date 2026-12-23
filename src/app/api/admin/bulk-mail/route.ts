@@ -108,20 +108,23 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    if (!["all_students", "onboarded_students", "all_users", "edthon", "test_admin"].includes(audience) || typeof subject !== "string" || subject.length > 200 || typeof message !== "string" || message.length > 10000) return NextResponse.json({error:"Invalid message or audience."},{status:400});
+    if (!["all_students", "onboarded_students", "all_users", "edthon", "edthon_missing", "test_admin"].includes(audience) || typeof subject !== "string" || subject.length > 200 || typeof message !== "string" || message.length > 10000) return NextResponse.json({error:"Invalid message or audience."},{status:400});
     // 1. Resolve recipients
     let recipientEmails: string[] = [];
 
     if (isTest || audience === "test_admin") {
       return NextResponse.json({success:false,error:"No matching recipients."},{status:422});
-    } else if (audience === "edthon") {
+    } else if (audience.startsWith("edthon")) {
       if (typeof eventId !== "string" || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(eventId)) return NextResponse.json({error:"Select an EdThon."},{status:400});
       const {rows} = await queryDb<{email:string}>(`select distinct lower(a.email) as email
         from public.edthon_entries r
         join auth.users a on (a.id=r.user_id or exists(select 1 from public.edthon_members m where m.entry_id=r.id and m.user_id=a.id and m.verified_at is not null))
         where r.event_id=$1 and r.registered_at is not null and r.refunded_at is null
           and a.deleted_at is null
-          and (a.banned_until is null or a.banned_until<=now())`,[eventId]);
+          and (a.banned_until is null or a.banned_until<=now())
+          and ($2=false or (r.id<>'08be4929-7a98-48cf-aae6-75d53e771ce4'::uuid and exists(
+            select 1 from public.edthon_members own where own.entry_id=r.id and own.user_id=a.id
+            and (nullif(trim(own.phone),'') is null or nullif(trim(own.area),'') is null))))`,[eventId,audience==="edthon_missing"]);
       recipientEmails = rows.map(row=>row.email);
     } else {
       const { data: profiles } = await supabase
@@ -191,8 +194,8 @@ export async function POST(req: NextRequest) {
       const chunk = recipientEmails.slice(i, i + BATCH_SIZE);
       try {
         const result = await sendEmailNotification({
-          from: audience === "edthon" ? edthonSender : undefined,
-          replyTo: audience === "edthon" ? edthonReply : undefined,
+          from: audience.startsWith("edthon") ? edthonSender : undefined,
+          replyTo: audience.startsWith("edthon") ? edthonReply : undefined,
           to: chunk.length === 1 ? chunk[0] : chunk,
           bcc: [PRIMARY_ADMIN_EMAIL],
           subject,

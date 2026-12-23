@@ -1,5 +1,5 @@
 import { briefs, problemLabel } from "./briefs";
-import {registerTeam,acceptTeam,resendInvites,retryJoinNotice} from "./team-actions";
+import {updateContact,registerTeam,acceptTeam,resendInvites,retryJoinNotice} from "./team-actions";
 
 import Campaign from "./Campaign";
 import Share from "./Share";
@@ -21,6 +21,7 @@ export const metadata = { title: "EdThon" };
 export const dynamic = "force-dynamic";
 
 const messages = {
+  contactSaved:"Your registration details have been updated.",
   checkout:"Team saved. Complete payment to enroll.",
   invited:"Invitations sent. Each teammate must sign in with the invited email.",
   delivery:"Your team was saved, but some invitations could not be sent. Retry in five minutes.",
@@ -173,6 +174,10 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
             </details>}
             <div className={styles.actions} style={{scrollMarginTop:"6rem"}}>
               {event.id===eventId && (lead || members.length>0) && <p className="w-full break-words">Problem statement: <strong>{problemLabel(event.problem_id || members[0]?.problem_id)}</strong></p>}
+              {event.id===eventId && members.filter(m=>m.self && m.verified_at).map(m=><details key={m.id} open={!m.phone || !m.area} className={styles.work}>
+                <summary>Update my registration details</summary>
+                <form action={updateContact}><Details participant={m}/><button className={styles.action}>Save my details</button></form>
+              </details>)}
               {lead && <details open={!event.registered_at} className={styles.work}>
                 <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/{members.length} verified</summary>
                 {members.map(m=><div key={m.id} className="py-2 break-words"><p>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>
@@ -263,12 +268,12 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
   </section>;
 }
 
-function Details() {
+function Details({participant}:{participant?:{email?:string;full_name?:string;institution?:string;phone?:string;area?:string}} = {}) {
   return <>
-    <label>Email address (same as your signed-in account)<input name="participantEmail" type="email" required maxLength={254} autoComplete="email"/></label>
-    <label>Phone number<input name="phone" type="tel" required minLength={7} maxLength={25} autoComplete="tel"/></label>
-    <label>Area / city<input name="area" required minLength={2} maxLength={120} autoComplete="address-level2"/></label>
-    <label>Full name<input name="name" required maxLength={100} autoComplete="name"/></label>
-    <label>College name<input name="school" required maxLength={100} autoComplete="organization"/></label>
+    <label>Email address (same as your signed-in account)<input name="participantEmail" defaultValue={participant?.email ?? ""} type="email" required maxLength={254} autoComplete="email"/></label>
+    <label>Phone number<input name="phone" defaultValue={participant?.phone ?? ""} type="tel" required minLength={7} maxLength={25} autoComplete="tel"/></label>
+    <label>Area / city<input name="area" defaultValue={participant?.area ?? ""} required minLength={2} maxLength={120} autoComplete="address-level2"/></label>
+    <label>Full name<input name="name" defaultValue={participant?.full_name ?? ""} required maxLength={100} autoComplete="name"/></label>
+    <label>College name<input name="school" defaultValue={participant?.institution ?? ""} required maxLength={100} autoComplete="organization"/></label>
   </>;
 }

@@ -34,7 +34,7 @@ export default function AdminBulkMailSenderPage() {
   const [loading, setLoading] = useState(true);
 
   // Composer Form
-  const [audience, setAudience] = useState<"all_students" | "onboarded_students" | "all_users" | "edthon">("all_students");
+  const [audience, setAudience] = useState<"all_students" | "onboarded_students" | "all_users" | "edthon" | "edthon_missing">("all_students");
   const [eventId, setEventId] = useState("2e42bff1-4563-44de-859b-5ab001232027");
   const [subject, setSubject] = useState("");
   const [headline, setHeadline] = useState("");
@@ -199,7 +199,7 @@ export default function AdminBulkMailSenderPage() {
           <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
             <h2 className="text-lg font-black text-black">Compose Broadcast</h2>
             <span className="text-xs font-mono font-bold text-neutral-500">
-              Target: {audience === "edthon" ? "Verified participants in the selected EdThon" : `${recipientCount} recipients`}
+              Target: {audience.startsWith("edthon") ? "Verified participants in the selected EdThon" : `${recipientCount} recipients`}
             </span>
           </div>
 
@@ -272,8 +272,10 @@ export default function AdminBulkMailSenderPage() {
             </div>
 
             <div className="space-y-2">
-              <button type="button" onClick={()=>setAudience("edthon")} aria-pressed={audience==="edthon"} className="px-4 py-3 border rounded-lg">Email EdThon participants</button>
-              {audience==="edthon" && <><label className="block">EdThon<select aria-label="EdThon" value={eventId} onChange={e=>setEventId(e.target.value)} className="block w-full p-3 bg-black text-white border rounded-lg"><option value="">Choose an event</option>{events.map(event=><option key={event.id} value={event.id}>{event.title}</option>)}</select></label><p>Send individually to verified, enrolled participants from ed-thon@edworld.co.in.</p></>}
+              <button type="button" onClick={()=>setAudience("edthon")} aria-pressed={audience.startsWith("edthon")} className="px-4 py-3 border rounded-lg">Email EdThon participants</button>
+              <button type="button" onClick={()=>setAudience("edthon_missing")} aria-pressed={audience==="edthon_missing"} className="px-4 py-3 border rounded-lg">Remind participants with missing contact details</button>
+              {audience==="edthon_missing" && <p>Only participants missing phone or area. The known QA registration is excluded.</p>}
+              {audience.startsWith("edthon") && <><label className="block">EdThon<select aria-label="EdThon" value={eventId} onChange={e=>setEventId(e.target.value)} className="block w-full p-3 bg-black text-white border rounded-lg"><option value="">Choose an event</option>{events.map(event=><option key={event.id} value={event.id}>{event.title}</option>)}</select></label><p>Send individually to verified, enrolled participants from ed-thon@edworld.co.in.</p></>}
             </div>
             {/* Subject */}
             <div className="space-y-1">
@@ -358,7 +360,7 @@ export default function AdminBulkMailSenderPage() {
                 <span>
                   {dispatching 
                     ? "Transmitting via Resend..." 
-                    : audience === "edthon" ? "Send to EdThon participants" : `Send to All ${recipientCount} Students`}
+                    : audience.startsWith("edthon") ? "Send to EdThon participants" : `Send to All ${recipientCount} Students`}
                 </span>
               </button>
             </div>
@@ -381,7 +383,7 @@ export default function AdminBulkMailSenderPage() {
             <div className="rounded-2xl border border-neutral-200 bg-neutral-100 p-3 sm:p-4 space-y-3 text-xs font-sans shadow-sm">
               <div className="space-y-1 border-b border-neutral-200 pb-2.5 text-[11px]">
                 <div className="text-neutral-500">
-                  <span className="font-bold text-neutral-800">From:</span> {audience === "edthon" ? "EdThon <ed-thon@edworld.co.in>" : "EdWorld Co. <notifications@edworld.co.in>"}
+                  <span className="font-bold text-neutral-800">From:</span> {audience.startsWith("edthon") ? "EdThon <ed-thon@edworld.co.in>" : "EdWorld Co. <notifications@edworld.co.in>"}
                 </div>
                 <div className="text-neutral-500 truncate">
                   <span className="font-bold text-neutral-800">Subject:</span> {subject || "Subject line will appear here..."}

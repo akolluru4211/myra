@@ -60,6 +60,10 @@ test("EdThon teams of one to four verify by invited account",async()=>{
  await outcome(actions.retryJoinNotice(retry),'joined');
  assert.equal(sent.length,4);
  assert.ok((await query("select registered_at from edthon_entries where user_id=$1",[ids[1]])).rows[0].registered_at);
+ actor=ids[0];const update=form("Updated lead");update.set("phone","+91 9876543210");
+ await outcome(actions.updateContact(update),"contactSaved");
+ assert.equal((await query("select phone from edthon_members where user_id=$1",[actor])).rows[0].phone,"+91 9876543210");
+ assert.equal((await query("select phone from edthon_members where user_id=$1",[ids[1]])).rows[0].phone,"9876543210");
  actor=ids[0];last.set("participantEmail","0@example.test");await outcome(actions.acceptTeam(last),"unavailable");
  }finally{await pg.close();}
 });
