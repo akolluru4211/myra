@@ -15,9 +15,21 @@ export interface Opportunity {
   prize?: string;
 }
 
-// Organizer listings verified on 27 December 2026.
+// Organizer listings verified on 28 December 2026 (Asia/Kolkata).
 // ASIA Hackathon is omitted while its registration deadlines conflict.
 const hackathons: (Opportunity & { deadline: string })[] = [
+  {
+    id: "versehack-buildverse-1845342",
+    title: "VerseHack 1.0 – Open Innovation Hackathon",
+    organization: "BuildVerse Community",
+    location: "Online",
+    url: "https://unstop.com/hackathons/versehack-10-open-innovation-hackathon-buildverse-community-1845342",
+    deadline: "2027-01-03T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "1–2",
+    eligibility: "Students from all colleges and universities; inter-college teams allowed",
+    summary: "Free entry. Submit up to eight slides by 3 January; online finals are 10 January. A separate Craftora registration is needed for eligible platform certificates and sponsored benefits.",
+  },
   {
     id: "hirext-dsa-dangal-1874279",
     title: "HireXt DSA Dangal",
@@ -113,7 +125,7 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against organizer postings on 27 December 2026.
+// Public listings checked against organizer postings on 28 December 2026 (Asia/Kolkata).
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
   {
