@@ -67,7 +67,13 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
     // Recovery tokens are opaque, fixed-length hex. The reset endpoint validates them.
     const isRecoveryToken = req.method === "GET" && pathname === "/auth/reset-password" &&
       key === "token" && /^[a-f0-9]{64}$/.test(val) && searchParams.getAll(key).length === 1;
-    queryObj[key] = isRecoveryToken ? "[password reset token]" : val;
+    // Passport share keys are random hex, not encoded prompts. Only mask the
+    // exact field on its two GET consumers; ownership/revocation is checked there.
+    const isPassportToken = req.method === "GET" &&
+      (pathname === "/ed-thon/career" || pathname === "/api/edthon/career") &&
+      key === "share" && /^[a-f0-9]{64}$/.test(val) && searchParams.getAll(key).length === 1;
+    queryObj[key] = isRecoveryToken ? "[password reset token]" :
+      isPassportToken ? "[passport share token]" : val;
   });
 
   // Collect request ID

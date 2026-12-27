@@ -26,3 +26,15 @@ test('Duplicate or unrelated signature fields are still inspected',()=>{
   assert.equal(inspect(url+'&razorpay_signature='+'b'.repeat(64)).blocked,true);
   assert.equal(inspect(url.replace('/ed-thon?', '/dashboard?')).blocked,true);
 });
+
+test('Passport sharing accepts its opaque key without bypassing other inspection',()=>{
+  const token='abcdef0123456789'.repeat(4);
+  for (const path of ['/ed-thon/career','/api/edthon/career']) {
+    const valid='https://www.edworld.co.in'+path+'?status=saved&share='+token;
+    assert.equal(inspect(valid).blocked,false);
+    assert.equal(inspect(valid+'&other='+encodeURIComponent('<script>alert(1)</script>')).blocked,true);
+    assert.equal(inspect(valid+'&share='+token).blocked,true);
+  }
+  assert.equal(inspect('https://www.edworld.co.in/dashboard?share='+token).blocked,true);
+  assert.equal(inspect('https://www.edworld.co.in/ed-thon/career?share='+encodeURIComponent('<script>alert(1)</script>')).blocked,true);
+});
