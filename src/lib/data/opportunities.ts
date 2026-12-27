@@ -15,6 +15,8 @@ export interface Opportunity {
   prize?: string;
 }
 
+// Organizer listings verified on 27 December 2026.
+// ASIA Hackathon is omitted while its registration deadlines conflict.
 const hackathons: (Opportunity & { deadline: string })[] = [
   {
     id: "hirext-dsa-dangal-1874279",
@@ -41,60 +43,28 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     summary: "48-hour event on 22–24 January. Organizer states a ₹400 registration fee and requires a separate RSVP.",
   },
   {
-    id: "openverse-campus-code-1821473",
-    title: "OpenVerse ’26",
-    organization: "CampusCode",
-    location: "Online",
-    url: "https://unstop.com/hackathons/openverse-26-campus-code-1821473",
-    deadline: "2026-12-24T23:59:00+05:30",
-    source: "Unstop",
-    teamSize: "1–4",
-    eligibility: "Solo and inter-college teams allowed",
-    summary: "Free open-innovation hackathon. Shortlisted teams submit a prototype and demo.",
-  },
-  {
     id: "loop-20-bvcoe",
     title: "LOOP 2.0 National Level Hackathon",
     organization: "Bharati Vidyapeeth College of Engineering, Navi Mumbai",
-    location: "See listing for venue",
+    location: "Online qualifiers · Navi Mumbai final",
     url: "https://unstop.com/hackathons/loop-20-national-level-hackathon-bharati-vidyapeeth-college-of-engineering-bvcoe-navi-mumbai-1856859",
     deadline: "2027-01-15T23:59:00+05:30",
     source: "Unstop",
     teamSize: "3–5",
     eligibility: "Undergraduate and postgraduate students",
+    summary: "Free registration; shortlisted finale teams pay ₹1,199 per team. Idea decks are due 25 January.",
   },
   {
     id: "acm-codenite-2027",
     title: "ACM CodeNite 2027",
     organization: "Madhav Institute of Technology and Science, Gwalior",
-    location: "India",
+    location: "Online qualifiers · Gwalior final",
     url: "https://unstop.com/hackathons/acm-codenite-2027-madhav-institute-of-technology-and-science-mits-gwalior-1859645",
     deadline: "2027-01-03T00:00:00+05:30",
     source: "Unstop",
     teamSize: "3–4",
     eligibility: "Undergraduate and postgraduate students in India",
-  },
-  {
-    id: "defy27-vit-chennai",
-    title: "Defy’27",
-    organization: "Vellore Institute of Technology, Chennai",
-    location: "Online qualifiers · Chennai final",
-    url: "https://unstop.com/hackathons/defy27-vellore-institute-of-technology-vit-chennai-1806122",
-    deadline: "2026-12-24T23:59:00+05:30",
-    source: "Unstop",
-    teamSize: "4–6",
-    eligibility: "Undergraduate and postgraduate students",
-  },
-  {
-    id: "asia-hackathon-2027",
-    title: "ASIA Hackathon 2027",
-    organization: "DevHarbour",
-    location: "Online",
-    url: "https://unstop.com/hackathons/asia-hackathon-2027-devharbour-1859609",
-    deadline: "2027-01-03T00:00:00+05:30",
-    source: "Unstop",
-    teamSize: "Individual",
-    eligibility: "Students, developers and technology enthusiasts",
+    summary: "Registration closes at the start of 3 January IST; the PPT round closes that evening. Shortlisted teams attend the 17 January finale.",
   },
   {
     id: "singularity-kmv",
@@ -110,13 +80,26 @@ const hackathons: (Opportunity & { deadline: string })[] = [
   {
     id: "hacknovax27",
     title: "HackNovax’27",
-    organization: "Saveetha School of Engineering",
+    organization: "Department of Industrial Mathematics, SIMATS Engineering",
     location: "Online qualifiers · Chennai final",
     url: "https://hacknovax27.tech/register",
     deadline: "2027-01-24T23:59:00+05:30",
     source: "Unstop",
     teamSize: "1–3",
     eligibility: "College students in India",
+    summary: "₹100 preliminary fee per participant. Register individually, then form a team; pitch decks are due 30 January and finals are 12–13 February.",
+  },
+  {
+    id: "cloudathon-thiran-2027-1858130",
+    title: "Cloudathon 2027",
+    organization: "Sri Eshwar College of Engineering",
+    location: "Online qualifiers · Coimbatore final",
+    url: "https://cloudathon-thiran.vercel.app/register",
+    deadline: "2027-01-08T23:59:00+05:30",
+    source: "Unstop",
+    teamSize: "5–6",
+    eligibility: "Engineering undergraduate and postgraduate students in India",
+    summary: "Build a cloud solution aligned with a UN Sustainable Development Goal. A pitch deck and an individual ticket for each member are required; finals are 28 January.",
   },
 ];
 
@@ -130,21 +113,9 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against organizer postings on 21 December 2026.
+// Public listings checked against organizer postings on 27 December 2026.
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
-  {
-    id: "unstop-codevx-business-development-1856824",
-    title: "Business Development Internship",
-    organization: "Codevx",
-    location: "Remote · Part-time",
-    url: "https://unstop.com/internships/business-development-internship-codevx-1856824",
-    deadline: "2026-12-25T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    eligibility: "Students and freshers interested in business development",
-    summary: "Research prospects, support outreach and coordinate sales follow-ups.",
-  },
   {
     id: "unstop-fortune-analytics-ml-1870932",
     title: "Machine Learning Engineer Internship",
@@ -156,18 +127,6 @@ const curatedCareers: (Opportunity & { deadline: string })[] = [
     employmentType: "internship",
     eligibility: "Students or recent graduates in CS, AI, data science or related fields",
     summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
-  },
-  {
-    id: "unstop-luxecurio-strategy-1856632",
-    title: "Commercial Strategy & Research Internship",
-    organization: "LuxeCurio Private Limited",
-    location: "Remote · India",
-    url: "https://unstop.com/internships/commercial-strategy-research-internship-luxecurio-private-limited-1856632",
-    deadline: "2026-12-25T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    eligibility: "MBA or PGDM students and recent graduates",
-    summary: "The listing states a ₹7,500 monthly stipend.",
   },
   {
     id: "unstop-airasilicon-verification-1866847",
