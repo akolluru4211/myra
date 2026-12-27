@@ -37,4 +37,10 @@ test('Passport sharing accepts its opaque key without bypassing other inspection
   }
   assert.equal(inspect('https://www.edworld.co.in/dashboard?share='+token).blocked,true);
   assert.equal(inspect('https://www.edworld.co.in/ed-thon/career?share='+encodeURIComponent('<script>alert(1)</script>')).blocked,true);
+  const post=value=>evaluateFirewall(new NextRequest(value,{method:'POST',headers:{'user-agent':'Mozilla/5.0 Chrome/135.0 Safari/537.36'}}));
+  const action='https://www.edworld.co.in/ed-thon/career?share='+token;
+  assert.equal(post(action).blocked,false);
+  assert.equal(post(action+'&other='+encodeURIComponent('<script>alert(1)</script>')).blocked,true);
+  assert.equal(post(action+'&share='+token).blocked,true);
+  assert.equal(post(action.replace('/ed-thon/career','/api/edthon/career')).blocked,true);
 });

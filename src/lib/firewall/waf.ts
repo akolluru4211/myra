@@ -68,9 +68,12 @@ export function evaluateFirewall(req: NextRequest): FirewallResult {
     const isRecoveryToken = req.method === "GET" && pathname === "/auth/reset-password" &&
       key === "token" && /^[a-f0-9]{64}$/.test(val) && searchParams.getAll(key).length === 1;
     // Passport share keys are random hex, not encoded prompts. Only mask the
-    // exact field on its two GET consumers; ownership/revocation is checked there.
-    const isPassportToken = req.method === "GET" &&
-      (pathname === "/ed-thon/career" || pathname === "/api/edthon/career") &&
+    // exact field on its consumers, including career form POSTs retaining the
+    // generated query string. Ownership/revocation is checked by the handlers.
+    const passportConsumer =
+      (pathname === "/ed-thon/career" && (req.method === "GET" || req.method === "POST")) ||
+      (pathname === "/api/edthon/career" && req.method === "GET");
+    const isPassportToken = passportConsumer &&
       key === "share" && /^[a-f0-9]{64}$/.test(val) && searchParams.getAll(key).length === 1;
     queryObj[key] = isRecoveryToken ? "[password reset token]" :
       isPassportToken ? "[passport share token]" : val;
