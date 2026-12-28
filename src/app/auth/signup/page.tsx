@@ -21,6 +21,7 @@ import {
   RotateCw
 } from "lucide-react";
 import FigmaAuthLayout from "@/components/auth/figma/FigmaAuthLayout";
+import { validateRedirectDestination } from "@/lib/auth/redirect-validator";
 import { CareerStage } from "@/lib/types";
 
 function SignupForm() {
@@ -288,7 +289,7 @@ function SignupForm() {
       }
 
       setAccountCreated(true);
-      router.replace("/onboarding");
+      router.replace(validateRedirectDestination(searchParams?.get("next") || searchParams?.get("redirectUrl")) || "/onboarding");
     } catch (err: any) {
       const friendlyMsg = translateAuthError(err);
       setError(friendlyMsg);
@@ -300,8 +301,9 @@ function SignupForm() {
   return (
     <FigmaAuthLayout
       title="Create your account"
-      subtitle="Use your email to set up your student account."
+      subtitle="One verified account for learning, hiring and freelance work."
       activeTab="signup"
+      loginHref={validateRedirectDestination(searchParams?.get('next')||searchParams?.get('redirectUrl')) ? '/login?next='+encodeURIComponent(validateRedirectDestination(searchParams?.get('next')||searchParams?.get('redirectUrl'))!) : undefined}
     >
       <div className="space-y-4">
 
@@ -315,7 +317,7 @@ function SignupForm() {
               Welcome to Edworld, {name.split(" ")[0]}!
             </h3>
             <p className="text-xs sm:text-sm text-emerald-800 max-w-sm mx-auto">
-              Your account has been verified. Redirecting to onboarding...
+              Your account has been verified. Opening your workspace…
             </p>
             <div className="pt-2">
               <Loader2 className="w-5 h-5 animate-spin text-emerald-600 mx-auto" />

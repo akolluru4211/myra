@@ -28,11 +28,17 @@ export async function POST(req: NextRequest) {
   ]);
   const topic = course?.course_slug?.replace(/^visual\//, "").replace(/[-_]/g, " ");
   const project = work?.title?.slice(0, 120);
+  if(body.ai!==true && /my tasks|my action list|what should i do today/i.test(question)) {
+    const task=await lookup("SELECT (SELECT title FROM public.myra_personal_tasks WHERE user_id=$1 AND archived_at IS NULL AND completed_at IS NULL ORDER BY due_date NULLS LAST,created_at LIMIT 1) title");
+    return NextResponse.json({mode:'Guide',text:task?.title ? 'Your next saved action is: '+task.title+'. Break it into one small step you can finish, then mark it done in your Myra workspace.' : task ? 'You have no open saved task. Add one practical next action in your Myra workspace.' : 'Your saved tasks could not be read. Open your Myra workspace to try again.',action:{href:'/myra',label:'Open my tasks'}});
+  }
   const goal = role ? " for " + role : "";
   const requestedGoal = question.match(/^Help me get unstuck on my (build|learn|apply) goal:/i)?.[1].toLowerCase() ?? body.goal;
   const focus = requestedGoal === "apply" || requestedGoal === "build" ? requestedGoal : "learn";
   const interview = work?.id ? "/interviews?evidence=" + encodeURIComponent(work.id) : "/interviews";
   const plans = [
+    [/^help me plan this task:/i, '/myra', 'Open my tasks', 'Write down what finished looks like. Choose one 15-minute first step, gather what you need, and check the result before continuing. Save a due date in your task list if it helps.'],
+    [/gig|freelance|hire|client brief|paid project/i, "/freelance", "Open EdGig", "Write a clear scope: what needs to be delivered, the budget, deadline and revision limit. For work, choose a listing that matches your skills and link to an example you can explain. EdWorld reviews requests and matches applicants. Do not offer to complete graded assignments or exams for someone else."],
     [/^plan my next step|^help me get unstuck/i,
       focus === "build" ? "/edbuild/teams" : focus === "apply" ? "/resumes" : "/learn",
       focus === "build" ? "Open EdBuild" : focus === "apply" ? "Edit résumé" : "Open EdLearn",

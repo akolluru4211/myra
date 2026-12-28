@@ -1,4 +1,5 @@
 "use client";
+import WorkspaceChoice from "../WorkspaceChoice";
 
 import React from "react";
 import Link from "next/link";
@@ -105,7 +106,8 @@ export default function FigmaAuthLayout({
         </div>
 
         {/* Form Content */}
-        <div className="w-full">{children}</div>
+        <div className="w-full">{activeTab !== "reset" && <WorkspaceChoice />}
+          {children}</div>
       </div>
     </div>
   );

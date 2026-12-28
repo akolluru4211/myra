@@ -1,0 +1,25 @@
+'use client';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import Link from 'next/link';
+type Task={id:string;title:string;detail:string;area:string;due_date:string|null;completed_at:string|null};
+const destinations={study:'/learn',career:'/resumes',project:'/edbuild',gig:'/freelance',personal:'/student-record'};
+export default function PersonalMyra(){
+ const [tasks,setTasks]=useState<Task[]>([]),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState('');const requestKey=useRef('');
+ const [workspace,setWorkspace]=useState('student');
+ useEffect(()=>{let active=true;fetch('/api/workspace').then(async r=>{if(r.ok&&active)setWorkspace((await r.json()).workspace);}).catch(()=>{});return()=>{active=false;};},[]);
+ const load=useCallback(async()=>{setError('');try{const r=await fetch('/api/myra/tasks');const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not open your tasks.');setTasks(d.tasks);}catch(e){setError(e instanceof Error?e.message:'Could not open your tasks.');}finally{setLoading(false);}},[]);
+ useEffect(()=>{void load();},[load]);
+ async function run(action:()=>Promise<void>){setBusy(true);setError('');try{await action();await load();}catch(e){setError(e instanceof Error?e.message:'Could not save this change.');}finally{setBusy(false);}}
+ async function update(t:Task,action:string){const r=await fetch('/api/myra/tasks',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id,action})});if(!r.ok)throw new Error((await r.json()).error);}
+ return <div className="personal-myra mx-auto max-w-5xl p-4 sm:p-8 space-y-7"><header><h1 className="text-3xl font-semibold">Myra, your personal workspace</h1><p className="mt-3 text-ink-muted">Plan your studies, projects and next career step. Keep the actions you choose in one place.</p>
+ <button className="btn-primary mt-4" onClick={()=>window.dispatchEvent(new CustomEvent('open-myra-copilot',{detail:{prompt:'What should I do today? Show my tasks.',mode:'guide'}}))}>Plan with Myra</button></header>
+ <nav aria-label="Your workspaces" className="flex flex-wrap gap-3">{Object.entries(destinations).filter(([label])=>workspace!=='freelancer'||label==='gig').map(([label,url])=><Link key={label} href={url} className="btn-secondary capitalize">{label==='gig'?'EdGig · hire or find work':label}</Link>)}</nav>
+ {error&&<div role="alert" className="border border-border p-4 rounded-lg">{error}<button className="ml-3 underline min-h-11" onClick={()=>void load()}>Retry</button></div>}
+ <section className="grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><form className="space-y-4" onChange={()=>{if(!busy)requestKey.current='';}} onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const f=new FormData(form);if(!requestKey.current)requestKey.current=crypto.randomUUID();void run(async()=>{
+ const r=await fetch('/api/myra/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:f.get('title'),detail:f.get('detail'),area:f.get('area'),dueDate:f.get('dueDate'),requestKey:requestKey.current})});if(!r.ok)throw new Error((await r.json()).error);requestKey.current='';form.reset();});}}>
+ <h2 className="text-xl font-semibold">Add your next action</h2><label className="block">Task<input className="block mt-2 w-full border rounded-lg p-3" name="title" maxLength={160} required/></label>
+ <label className="block">Details<textarea className="block mt-2 w-full border rounded-lg p-3" name="detail" maxLength={2000} rows={3}/></label>
+ <div className="grid grid-cols-2 gap-3"><label>Area<select className="block mt-2 w-full border rounded-lg p-3" name="area">{Object.keys(destinations).map(a=><option key={a}>{a}</option>)}</select></label><label>Due date (optional)<input className="block mt-2 w-full border rounded-lg p-3" name="dueDate" type="date"/></label></div><button className="btn-primary" disabled={busy}>Save task</button>
+ </form><section><h2 className="text-xl font-semibold mb-4">Your tasks</h2>{loading?<p role="status">Loading your tasks…</p>:!tasks.length?<p>No tasks yet. Start with one action you can finish today.</p>:<ul className="space-y-4">{tasks.map(t=><li key={t.id} className="border-b border-border pb-4 min-w-0"><h3 className="font-semibold break-words">{t.title}</h3><p className="text-sm text-ink-muted">{t.area} {t.due_date?'· '+String(t.due_date).slice(0,10):''} · {t.completed_at?'Done':'To do'}</p>{t.detail&&<p className="mt-2 whitespace-pre-wrap break-words">{t.detail}</p>}
+ <div className="flex flex-wrap gap-2 mt-3"><button className="btn-secondary" disabled={busy} onClick={()=>void run(()=>update(t,t.completed_at?'reopen':'complete'))}>{t.completed_at?'Reopen':'Mark done'}</button><button className="btn-secondary" onClick={()=>window.dispatchEvent(new CustomEvent('open-myra-copilot',{detail:{prompt:'Help me plan this task: '+t.title,mode:'guide'}}))}>Ask Myra</button><button className="px-3 min-h-11 underline" disabled={busy} onClick={()=>void run(()=>update(t,'archive'))}>Archive</button></div></li>)}</ul>}</section></section></div>;
+}

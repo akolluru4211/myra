@@ -153,6 +153,8 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
 // Navigation catalog for the right-side slide-over drawer
   const learningItems = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, desc: "Overview, streaks & progress" },
+    { href: "/myra", label: "Myra personal agent", icon: LayoutDashboard, desc: "Your study, career and project tasks" },
+    { href: "/freelance", label: "EdGig · Freelance", icon: LayoutDashboard, desc: "Post a requirement or find work" },
     { href: "/learn", label: "EdLearn courses", icon: BookOpen, desc: "CS tracks & verified certs" },
     { href: "/dsa", label: "DSA practice", icon: Code2, desc: "1,000+ algorithmic challenges" },
     { href: "/daily", label: "Daily Challenge", icon: Zap, desc: "Practice with a new challenge" },

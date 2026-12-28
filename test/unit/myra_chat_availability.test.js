@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const ts = require('typescript');
 
-function route({auth=true,provider=true,failDatabase=false,failProvider=false}={}) {
+function route({auth=true,provider=true,failDatabase=false,failProvider=false,personalize=false}={}) {
   const calls=[];
   class Unavailable extends Error {}
   const exports={};
@@ -28,7 +28,7 @@ function route({auth=true,provider=true,failDatabase=false,failProvider=false}={
   new Function('exports','require',ts.transpileModule(fs.readFileSync('src/app/api/myra/chat/route.ts','utf8'),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
   }).outputText)(exports,requireMock);
-  return {post:()=>exports.POST({json:async()=>({message:'Plan a study session'})}),calls};
+  return {post:()=>exports.POST({json:async()=>({message:'Plan a study session',personalize})}),calls};
 }
 
 test('Myra treats exhausted or unavailable AI as 503 without saving a fabricated assistant answer',async()=>{
@@ -47,4 +47,10 @@ test('Myra saves and returns the actual provider answer when available',async()=
   const fixture=route();const result=await fixture.post();
   assert.equal(result.status,200);assert.equal(result.body.reply.content,'A real provider response');
   assert.ok(fixture.calls.some(sql=>sql.includes("'assistant'")));
+  assert.ok(!fixture.calls.some(sql=>sql.includes('select title,area')),'private task context stays off by default');
+});
+test('Myra reads optional context only after the student opts in',async()=>{
+ const fixture=route({personalize:true});assert.equal((await fixture.post()).status,200);
+ assert.ok(fixture.calls.some(sql=>sql.includes('select title,area')));
+ assert.ok(fixture.calls.some(sql=>sql.includes('where p.id=$1::uuid')));
 });

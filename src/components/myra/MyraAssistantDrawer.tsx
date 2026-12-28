@@ -35,6 +35,7 @@ export default function MyraAssistantDrawer() {
   const [quickAction, setQuickAction] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [personalize,setPersonalize]=useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const messageLog = useRef<HTMLDivElement>(null);
@@ -114,7 +115,7 @@ export default function MyraAssistantDrawer() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         signal: controller.signal,
-        body: JSON.stringify({ conversationId: activeConvId, message: text, quickAction }),
+        body: JSON.stringify({ conversationId: activeConvId, message: text, quickAction, personalize }),
       });
       const json = await res.json();
       if (!res.ok || !json.reply?.content) throw new Error(json.error || "Myra AI is unavailable right now.");
@@ -255,6 +256,7 @@ export default function MyraAssistantDrawer() {
 
             {/* Composer */}
             <form onSubmit={handleSend} className={styles.composer}>
+              <label className={styles.context}><input type="checkbox" checked={personalize} disabled={sending} onChange={e=>setPersonalize(e.target.checked)}/><span>Use my role, course progress and open task titles to tailor answers.</span></label>
               <label htmlFor="myra-assistant-message" className="sr-only">Message Myra assistant</label>
               <textarea
                 ref={composer}

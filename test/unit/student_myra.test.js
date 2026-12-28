@@ -40,3 +40,8 @@ test("AI mode uses student context and returns the provider response", async () 
   const ask = setup({userId:"owner"}, async ({prompt}) => ({text:JSON.parse(prompt).project}));
   assert.equal((await (await ask({question:"review",ai:true})).json()).text,"Library app");
 });
+test('Myra provides an honest gig guide with a real EdGig destination',async()=>{
+ let calls=0;const ask=setup({userId:'owner'},async()=>calls++);
+ const result=await (await ask({question:'Find freelance gig work'})).json();
+ assert.equal(result.mode,'Guide');assert.equal(result.action.href,'/freelance');assert.match(result.text,/graded assignments/);assert.equal(calls,0);
+});

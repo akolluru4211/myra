@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, translateAuthError } from "@/lib/auth-context";
 import { resolvePostSignInDestination, validateRedirectDestination } from "@/lib/auth/redirect-validator";
-import { 
-  ArrowRight, 
-  AlertCircle, 
+import {
+  ArrowRight,
+  AlertCircle,
   Lock,
   Eye,
   EyeOff,
@@ -51,7 +51,7 @@ function LoginForm() {
 
   // Retrieve sanitized explicit redirect parameter (preserves query & fragment)
   const explicitRedirect = searchParams?.get("redirectUrl") || searchParams?.get("next");
-  const validatedRedirect = validateRedirectDestination(explicitRedirect);
+  const validatedRedirect = validateRedirectDestination(explicitRedirect) || "/workspace";
 
   // Countdown timer effect
   useEffect(() => {
@@ -184,7 +184,7 @@ function LoginForm() {
 
     try {
       const res = await verifyOtp(identifier.trim(), fullOtp, "login");
-      
+
       // Centralized post-sign-in resolution
       const { destination } = resolvePostSignInDestination({
         role: res.role || "CLIENT",
@@ -263,7 +263,7 @@ function LoginForm() {
       signupHref={validatedRedirect ? `/auth/signup?redirectUrl=${encodeURIComponent(validatedRedirect)}` : undefined}
     >
       <div className="space-y-5">
-        
+
         {/* Google OAuth Button */}
         <button
           type="button"
@@ -313,7 +313,7 @@ function LoginForm() {
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div className="space-y-1.5 flex-1">
               <div>{error}</div>
-              
+
               {isProfileErrorRetryable && (
                 <div className="pt-1">
                   <button
@@ -499,7 +499,7 @@ function LoginForm() {
         {/* PASSWORD FLOW */}
         {authMethod === "password" && (
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            
+
             {/* Email Address */}
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">

@@ -7,25 +7,26 @@ import { usePathname, useRouter } from "next/navigation";
 import AuthGuard from "@/components/auth/AuthGuard";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
 import { useAuth } from "@/lib/auth-context";
-import { 
+import {
   LayoutDashboard,
   Bot,
   Bell,
   Hammer,
-  Users, 
-  Briefcase, 
-  Award, 
-  Mail, 
-  ShieldCheck, 
+  Users,
+  Briefcase,
+  Award,
+  Mail,
+  ShieldCheck,
   Activity,
-  ArrowLeft, 
+  ArrowLeft,
   LogOut,
-  Menu, 
+  Menu,
   X,
   ExternalLink
 } from "lucide-react";
 
 const ADMIN_NAV_LINKS = [
+  { href: "/admin/freelance", label: "EdGig requests", icon: Briefcase },
   { href: "/admin/events", label: "Publish events", icon: Bell },
   { href: "/admin/edads", label: "Ad reviews", icon: Briefcase },
   { href: "/admin/billing-settlements", label: "Billing Settlements", icon: Briefcase },
@@ -93,12 +94,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <AuthGuard allowedRoles={["ADMIN", "SUPER_ADMIN", "FOUNDER"]}>
       <ErrorBoundary moduleName="Admin Operations Portal" fallbackTitle="Admin Hub Notice">
         <div className="min-h-screen bg-white text-black flex flex-col font-sans selection:bg-brand-wash selection:text-white">
-          
+
           {/* Top Dedicated Admin Navigation Header (Pure SaaS Minimal) */}
           <header className="sticky top-0 z-40 bg-white border-b border-blue-200 shadow-2xs">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex items-center justify-between h-16 gap-4">
-                
+
                 {/* Brand & Admin Badge */}
                 <div className="flex items-center gap-3 shrink-0">
                   <Link href="/admin" className="flex items-center gap-2.5 group">
@@ -127,8 +128,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <nav className="hidden xl:flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
                   {ADMIN_NAV_LINKS.map((item) => {
                     const Icon = item.icon;
-                    const isActive = item.exact 
-                      ? pathname === item.href 
+                    const isActive = item.exact
+                      ? pathname === item.href
                       : pathname === item.href || pathname.startsWith(item.href + "/");
 
                     return (
@@ -150,7 +151,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                 {/* Right Controls: Identity, App Switcher, Sign Out */}
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  
+
                   {/* Identity Badge */}
                   <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-xs">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -199,8 +200,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="hidden md:flex xl:hidden border-t border-blue-200 bg-white px-4 sm:px-6 lg:px-8 py-2 overflow-x-auto no-scrollbar gap-1">
               {ADMIN_NAV_LINKS.map((item) => {
                 const Icon = item.icon;
-                const isActive = item.exact 
-                  ? pathname === item.href 
+                const isActive = item.exact
+                  ? pathname === item.href
                   : pathname === item.href || pathname.startsWith(item.href + "/");
 
                 return (
@@ -228,8 +229,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </div>
                 {ADMIN_NAV_LINKS.map((item) => {
                   const Icon = item.icon;
-                  const isActive = item.exact 
-                    ? pathname === item.href 
+                  const isActive = item.exact
+                    ? pathname === item.href
                     : pathname === item.href || pathname.startsWith(item.href + "/");
 
                   return (

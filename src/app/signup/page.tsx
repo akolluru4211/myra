@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AuthPage({ searchParams }: { searchParams: { next?: string; redirectUrl?: string; error?: string } }) {
-  if (!searchParams.error) await redirectSignedInUser(searchParams.redirectUrl || searchParams.next);
+  if (!searchParams.error) await redirectSignedInUser(searchParams.redirectUrl || searchParams.next || "/workspace");
   return <SignupPage />;
 }

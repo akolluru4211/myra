@@ -24,6 +24,8 @@ interface NavItem {
 }
 
 const TOOLS: NavItem[] = [
+  { href: "/myra", label: "Myra personal agent", icon: User, matchPrefixes: ["/myra"] },
+  { href: "/freelance", label: "EdGig · Freelance", icon: Briefcase, matchPrefixes: ["/freelance"] },
   { href: "/daily", label: "Daily practice", icon: Calendar, matchPrefixes: ["/daily"] },
   { href: "/dsa", label: "DSA practice", icon: Code2, matchPrefixes: ["/dsa"] },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, matchPrefixes: ["/leaderboard"] },

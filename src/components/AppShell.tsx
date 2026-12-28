@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import Link from 'next/link';
 import { useAuth } from "@/lib/auth-context";
 import { CURRENT_TOS_VERSION, CURRENT_PRIVACY_VERSION } from "@/lib/types";
 import ReconsentModal from "@/components/legal/ReconsentModal";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 import StudentMyra from "./StudentMyra";
 import EdThonSpotlight from "@/components/EdThonSpotlight";
+import WorkspaceRouting from './WorkspaceRouting';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -52,6 +54,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (pathname === "/ed-thon/2027" || pathname === "/ed-thon/career" || pathname === "/ed-thon/reviews" || pathname?.startsWith("/ed-thon/passports/")) {
     return <div className="edthon-workspace min-h-screen bg-background text-foreground">{children}<AegisClientShield /></div>;
+  }
+
+  if(pathname==='/myra') {
+    return <div className="bg-background text-foreground min-h-screen"><header className="mx-auto max-w-5xl px-4 sm:px-8 py-4 border-b border-border"><Link className="inline-flex items-center min-h-11 underline" href="/workspace">← Back to your workspace</Link></header>{children}{user&&<StudentMyra key={user.uid}/>}<CookieConsentBanner/><AegisClientShield/></div>;
+  }
+  if (pathname === "/freelance" || pathname?.startsWith("/freelance/")) {
+    return <div className="bg-background text-foreground min-h-screen">{children}{user && <StudentMyra key={user.uid}/>}<CookieConsentBanner/><AegisClientShield/></div>;
   }
 
   // Dedicated standalone rendering for Mobile Prototype canvas
@@ -114,6 +123,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         Skip to main content
       </a>
 
+      <WorkspaceRouting/>
       {/* Curvy Floating Side Navigation Dock for Desktop */}
       <CurvySideDock expanded={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} />
 

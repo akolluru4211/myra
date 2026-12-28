@@ -39,6 +39,7 @@ const MAILS_SUBDOMAINS = [
 
 // Exact public pages (only match exact path)
 const EXACT_PUBLIC_PAGES = new Set([
+  "/freelance",
   "/ed-thon",
   "/ed-thon/2027",
   "/",
@@ -67,6 +68,8 @@ const EXACT_PUBLIC_PAGES = new Set([
 
 // Segment-aware public page prefixes (must match exact segment boundary, e.g. /auth/..., /u/...)
 const SEGMENT_PUBLIC_PREFIXES = [
+  "/freelance/auth/",
+  "/freelance/policies/",
   "/auth/",
   "/for/",
   "/sector/",
@@ -80,6 +83,8 @@ const SEGMENT_PUBLIC_PREFIXES = [
 
 // Exact public API endpoints
 const EXACT_PUBLIC_APIS = new Set([
+  "/api/freelance/webhook",
+  "/api/freelance/policies",
   "/api/auth/login",
   "/api/auth/signup",
   "/api/auth/otp/send",
@@ -307,6 +312,11 @@ export async function middleware(req: NextRequest) {
   // ---------------------------------------------------------------------------
   const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
   const host = rawHost.toLowerCase().split(":")[0];
+  if (host === "freelance.edworld.co.in" && originalPathname === "/" && req.method === "GET") {
+    const target = new URL("https://www.edworld.co.in/freelance");
+    target.search = req.nextUrl.search;
+    return applySecurityHeaders(NextResponse.redirect(target), requestId);
+  }
   if (host === "edthon.edworld.co.in" && originalPathname === "/" && req.method === "GET") {
     const target = new URL("https://www.edworld.co.in/ed-thon/2027");
     target.search = req.nextUrl.search;

@@ -32,7 +32,9 @@
 .status {color:var(--muted-ink);}
 .error {padding:.75rem;background:var(--brand-wash);border:1px solid var(--brand);border-radius:.625rem;color:var(--brand-deep);}
 .guideButton {display:inline-flex;align-items:center;gap:.5rem;margin-top:.375rem;font-weight:600;text-decoration:underline;text-underline-offset:.2em;text-align:left;color:var(--brand-deep);}
-.composer {display:flex;align-items:flex-end;gap:.5rem;flex-shrink:0;min-width:0;border-top:1px solid var(--border);padding:.75rem 1rem max(.75rem,env(safe-area-inset-bottom));background:var(--card);}
+.composer {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:.5rem;flex-shrink:0;min-width:0;border-top:1px solid var(--border);padding:.75rem 1rem max(.75rem,env(safe-area-inset-bottom));background:var(--card);}
+.context {grid-column:1/-1;display:flex;align-items:flex-start;gap:.5rem;font-size:.8125rem;line-height:1.45;color:var(--muted-ink);}
+.context input {margin-top:.15rem;width:18px;height:18px;flex-shrink:0;accent-color:var(--brand);}
 .composer textarea {flex:1;min-width:0;width:100%;resize:vertical;max-height:25dvh;min-height:48px;padding:.625rem .75rem;border:1px solid var(--input-border);border-radius:.75rem;font:inherit;font-size:1rem;line-height:1.4;}
 .send {display:grid;place-items:center;min-width:44px;width:44px;height:44px;flex-shrink:0;border-radius:.75rem;}
 @media (min-width:1024px) {.launcher {right:1.5rem;bottom:1.5rem;}}

@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "test:edthon": "node --test test/edthon/*.test.cjs",
-    "test": "node --test test/unit/*.test.js test/security/*.test.js test/e2e/*.test.js"
+    "test:freelance": "node --test test/freelance/*.test.cjs",
+    "test": "node --test test/unit/*.test.js test/security/*.test.js test/e2e/*.test.js test/freelance/*.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.126.0",
