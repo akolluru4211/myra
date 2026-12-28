@@ -15,7 +15,7 @@ export async function identity() {
   if (!session || !/^[0-9a-f-]{36}$/i.test(session.userId)) fail(401, "Sign in with a verified Edworld account.");
   const host = (headers().get("x-forwarded-host") || headers().get("host") || "").split(":")[0].toLowerCase();
   const adminHost = ["admin.edworld.co.in", "edworld.co.in", "www.edworld.co.in", "admin.localhost", "localhost", "127.0.0.1"].includes(host);
-  const { rows } = await getDbPool().query (`select p.role, p.is_suspended, a.email,to_jsonb(p)->>'age_band' age_band,
+  const { rows } = await getDbPool().query (`select p.role, coalesce((to_jsonb(p)->>'is_suspended')::boolean,false) is_suspended, a.email,to_jsonb(p)->>'age_band' age_band,
     exists(select 1 from public.freelance_admins f where f.user_id=p.id) allowlisted
     from public.profiles p join auth.users a on a.id=p.id
     where p.id=$1 and a.email_confirmed_at is not null and a.deleted_at is null

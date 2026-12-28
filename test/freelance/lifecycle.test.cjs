@@ -34,6 +34,10 @@ test("freelance request, assignment, payment, delivery and access controls",asyn
    if(id==="@supabase/supabase-js")return {createClient:()=>({storage:{from:()=>bucket}})};
    if(id==="@/lib/freelance/server" || id==="./server")return load("src/lib/freelance/server.ts");
    if(id==="@/lib/freelance/payment")return load("src/lib/freelance/payment.ts");
+   if(id==="@/lib/freelance/payment-events")return load("src/lib/freelance/payment-events.ts");
+   if(id==="./payment")return load("src/lib/freelance/payment.ts");
+   if(id==="@/lib/billing/edthon")return {syncEntry:async()=>{throw new Error('Unexpected EdThon payment');}};
+   if(id==="@/lib/billing/settlement")return {recordCapturedPayment:async()=>{throw new Error('Freelance payment sent to subscription billing');},orderIdPattern:/^order_[A-Za-z0-9]+$/,paymentIdPattern:/^pay_[A-Za-z0-9]+$/};
    return require(id);
   };
   new Function("exports","require","module",js)(exports,req,{exports});return exports;
@@ -52,6 +56,8 @@ test("freelance request, assignment, payment, delivery and access controls",asyn
   process.env.RAZORPAY_KEY_ID="rzp_test_example";process.env.RAZORPAY_KEY_SECRET="testsecret";
   process.env.FREELANCE_RAZORPAY_WEBHOOK_SECRET="webhooksecret";process.env.FREELANCE_RAZORPAY_MODE="test";
   const api=load("src/app/api/freelance/route.ts"), files=load("src/app/api/freelance/files/route.ts"), payment=load("src/app/api/freelance/payment/route.ts"), webhook=load("src/app/api/freelance/webhook/route.ts");
+  // Production profiles predate the optional suspension column. Auth bans still apply.
+  await query('alter table public.profiles drop column is_suspended');
   const request=(body)=>new Request("http://localhost/api/freelance",{method:"POST",headers:{origin:"http://localhost",host:"localhost","content-type":"application/json"},body:JSON.stringify(body)});
   async function post(handler,body,status=200){const r=await handler.POST(request(body));const d=await r.json();assert.equal(r.status,status,JSON.stringify(d));return d;}
   await post(api,{action:"profile",name:"X"},401);
@@ -101,6 +107,14 @@ test("freelance request, assignment, payment, delivery and access controls",asyn
    await post(payment,{action:"verify",projectId:id,orderId:order.orderId,paymentId:"pay_test123",signature:"0".repeat(64)},403);
    const signature=createHmac("sha256","testsecret").update("order_test123|pay_test123").digest("hex");
    await post(payment,{action:"verify",projectId:id,orderId:order.orderId,paymentId:"pay_test123",signature});
+   // The existing signed billing webhook also routes EdGig capture events safely.
+   process.env.RAZORPAY_WEBHOOK_SECRET='shared-webhook';
+   const shared=load('src/app/api/billing/webhook/route.ts');
+   const capture=JSON.stringify({event:'payment.captured',payload:{payment:{entity:{id:'pay_test123',order_id:order.orderId}}}});
+   const sharedRequest=sig=>new Request('http://localhost/api/billing/webhook',{method:'POST',headers:{'x-razorpay-signature':sig},body:capture});
+   assert.equal((await shared.POST(sharedRequest('0'.repeat(64)))).status,400);
+   const sharedResponse=await shared.POST(sharedRequest(createHmac('sha256','shared-webhook').update(capture).digest('hex')));
+   assert.equal(sharedResponse.status,200);assert.equal((await sharedResponse.json()).freelance,true);
    actor=ids[1];await act("start");
    async function upload(){
     const f=new FormData();f.set("projectId",id);f.set("file",new Blob(["%PDF-1.4 test"],{type:"application/pdf"}),"delivery.pdf");

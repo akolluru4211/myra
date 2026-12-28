@@ -8,6 +8,7 @@ export async function POST(req: NextRequest) {
   try {
     const signature = req.headers.get("x-razorpay-signature");
     const rawBody = await req.text();
+    if (rawBody.length > 1000000) return NextResponse.json({error:"Webhook too large."},{status:413});
     if (!signature) {
       return NextResponse.json({ error: "Missing x-razorpay-signature header." }, { status: 400 });
     }
@@ -32,6 +33,10 @@ export async function POST(req: NextRequest) {
 
     const payload = JSON.parse(rawBody || "{}");
     const event = payload.event;
+    if(['payment.captured','order.paid','refund.processed'].includes(event)) {
+      const {processVerifiedFreelanceEvent}=await import('@/lib/freelance/payment-events');
+      if(await processVerifiedFreelanceEvent(payload)) return NextResponse.json({received:true,freelance:true});
+    }
     const entryId = payload.payload?.payment_link?.entity?.notes?.edthonEntry ||
       payload.payload?.payment?.entity?.notes?.edthonEntry;
     if (entryId && ["payment_link.paid","payment.captured","order.paid"].includes(event)) {

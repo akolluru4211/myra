@@ -33,7 +33,7 @@ export function RequestGuide({categories,submit,fee,busy}:{categories:Row[];subm
     ["description","deliverables"].includes(k)?<textarea name={k} value={values[k]||""} onChange={e=>set(k,e.target.value)} required maxLength={k==="description"?6000:4000}/>:
     <input name={k} type={k==="budget"||k==="revisions"?"number":k==="deadline"?"date":"text"} min={k==="revisions"?0:k==="budget"?1:undefined} max={k==="revisions"?10:undefined} step={k==="budget"?"0.01":undefined} value={values[k]??(k==="revisions"?"2":"")} onChange={e=>set(k,e.target.value)} required/>}</label>)}
    <label>Brief attachment (PDF, PNG, JPEG)<input type="file" name="attachment" accept="application/pdf,image/png,image/jpeg"/></label>
-   <p>Platform fee: {(fee/100).toFixed(2)}%. Review the total before payment.</p>
+   <div className="fr-panel" aria-live="polite"><h3>Price estimate</h3><p>Project price: ₹{Math.max(0,Number(values.budget)||0).toFixed(2)}</p><p>Platform fee ({(fee/100).toFixed(2)}%): ₹{(Math.round(Math.max(0,Number(values.budget)||0)*100*fee/10000)/100).toFixed(2)}</p><strong>Total: ₹{((Math.round(Math.max(0,Number(values.budget)||0)*100)+Math.round(Math.max(0,Number(values.budget)||0)*100*fee/10000))/100).toFixed(2)}</strong><p>No payment now. Pay only after review and assignment. Your confirmed project shows the final total before checkout.</p></div>
    <button type="button" className="fr-outline" onClick={()=>void save({action:"draft",content:Object.fromEntries(keys.map(k=>[k,values[k]??(k==="revisions"?"2":"")]))})}>Save draft</button>
    <button className="fr-primary" disabled={busy}>Submit request</button>
   </form>

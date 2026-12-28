@@ -87,7 +87,9 @@ export async function resolveAuthenticatedUser(
     try {
       const pool = getDbPool();
       const profRes = await pool.query(
-        `SELECT email, role, age_band, is_admin, is_teacher FROM public.profiles WHERE id = $1::uuid LIMIT 1;`,
+        `SELECT p.email, p.role, p.age_band, p.is_admin,
+          coalesce((to_jsonb(p)->>'is_teacher')::boolean,false) is_teacher
+          FROM public.profiles p WHERE p.id = $1::uuid LIMIT 1;`,
         [userId]
       );
       if (profRes.rows.length > 0) {

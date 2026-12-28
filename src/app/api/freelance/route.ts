@@ -46,7 +46,7 @@ export async function GET() {
     const paymentMode=process.env.FREELANCE_RAZORPAY_MODE || "test";
     const paymentConfigured=["test","live"].includes(paymentMode) && (process.env.VERCEL_ENV!=="production" || paymentMode==="live") &&
       !!process.env.RAZORPAY_KEY_ID?.startsWith("rzp_"+paymentMode+"_") &&
-      !!process.env.RAZORPAY_KEY_SECRET && !!process.env.FREELANCE_RAZORPAY_WEBHOOK_SECRET;
+      !!process.env.RAZORPAY_KEY_SECRET && !!(process.env.FREELANCE_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET);
     return reply({ user, paymentMode, paymentConfigured, profile:profile.rows[0] || null, categories:categories.rows, feeBps:settings.rows[0]?.fee_bps || 0,
       projects:visible, policies:policies.rows, events:events.rows, files:files.rows, applications:applications.rows,
       reviews:reviews.rows, support:support.rows, profiles:profiles.rows, orders:orders.rows });

@@ -4,7 +4,7 @@ export function paymentConfig() {
   const key=process.env.RAZORPAY_KEY_ID, secret=process.env.RAZORPAY_KEY_SECRET;
   const mode=process.env.FREELANCE_RAZORPAY_MODE || "test";
   if (process.env.VERCEL_ENV==="production" && mode!=="live") fail(503,"Test payments are disabled in production.");
-  if (!key || !secret || !process.env.FREELANCE_RAZORPAY_WEBHOOK_SECRET || !["test","live"].includes(mode) || !key.startsWith("rzp_"+mode+"_")) fail(503,"Razorpay is not configured for this environment.");
+  if (!key || !secret || !(process.env.FREELANCE_RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_WEBHOOK_SECRET) || !["test","live"].includes(mode) || !key.startsWith("rzp_"+mode+"_")) fail(503,"Razorpay is not configured for this environment.");
   return {key,secret,mode};
 }
 export function signatureValid(raw:string, signature:string, secret:string) {
