@@ -68,7 +68,7 @@ export default function CompanyResearchPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0E0F15] text-slate-100 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-background text-slate-100 p-4 sm:p-8 font-sans">
       <div className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/interview-experiences"
@@ -100,7 +100,7 @@ export default function CompanyResearchPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/5 text-xs">
             <div className="edworld-blue-card p-4 rounded-2xl  border border-white/5 space-y-2">
-              <span className="font-mono text-[10px] uppercase font-bold text-[#D7FC51]">Company Culture &amp; Values</span>
+              <span className="font-mono text-[10px] uppercase font-bold text-brand">Company Culture &amp; Values</span>
               <p className="text-slate-300 leading-relaxed">{companyData.cultureNotes}</p>
             </div>
             <div className="edworld-blue-card p-4 rounded-2xl  border border-white/5 space-y-2">
@@ -134,7 +134,7 @@ export default function CompanyResearchPage() {
             <h2 className="text-sm font-black text-white uppercase tracking-wider">
               Active Openings at {companyName} ({activeJobs.length})
             </h2>
-            <Link href="/jobs" className="text-xs text-[#D7FC51] font-bold hover:underline">
+            <Link href="/jobs" className="text-xs text-brand font-bold hover:underline">
               View All Platform Jobs &rarr;
             </Link>
           </div>
@@ -153,7 +153,7 @@ export default function CompanyResearchPage() {
                   </div>
                   <Link
                     href={"/jobs/" + j.id}
-                    className="px-3 py-1 rounded-lg bg-[#D7FC51] text-slate-950 text-xs font-bold hover:bg-[#cbf13f]"
+                    className="px-3 py-1 rounded-lg bg-brand text-slate-950 text-xs font-bold hover:bg-brand"
                   >
                     Apply
                   </Link>

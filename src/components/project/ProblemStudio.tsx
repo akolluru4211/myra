@@ -20,15 +20,15 @@ export default function ProblemStudio() {
         <p className="mt-1 text-sm">Choose a real-world problem, build a prototype, and test how it scales.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,auto)]">
-        <input aria-label="Search problem briefs" placeholder="Search problem briefs" value={query} onChange={(event) => setQuery(event.target.value)} className="min-h-11 rounded-lg border border-[#e7bf61]/40 px-3" />
-        <select aria-label="Filter by sector" value={domain} onChange={(event) => setDomain(event.target.value)} className="min-h-11 rounded-lg border border-[#e7bf61]/40 px-3">
+        <input aria-label="Search problem briefs" placeholder="Search problem briefs" value={query} onChange={(event) => setQuery(event.target.value)} className="min-h-11 rounded-lg border border-border/40 px-3" />
+        <select aria-label="Filter by sector" value={domain} onChange={(event) => setDomain(event.target.value)} className="min-h-11 rounded-lg border border-border/40 px-3">
           <option value="">All sectors</option>
           {PROBLEM_DOMAINS.map((sector) => <option key={sector}>{sector}</option>)}
         </select>
       </div>
       <p role="status" className="text-sm">{briefs.length} briefs</p>
       {briefs.length === 0 && <p className="text-sm">No briefs match your filters.</p>}
-      <div className="divide-y divide-[#e7bf61]/25 border-y border-[#e7bf61]/25">
+      <div className="divide-y divide-border/25 border-y border-border/25">
         {briefs.map((brief) => (
           <details key={brief.id} className="py-3">
             <summary className="min-h-11 cursor-pointer py-2 font-semibold">

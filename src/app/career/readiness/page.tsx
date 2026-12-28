@@ -66,31 +66,31 @@ export default function CareerReadinessPage() {
   }, [user?.uid, selectedRole, retry]);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#D7FC51] selection:text-black">
+    <div className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-brand-wash selection:text-black">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 border-[#E8ECF2] border-b">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 border-border border-b">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E0FAF6] text-[#00D2B4] text-xs font-bold font-mono">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-background text-brand text-xs font-bold font-mono">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>CAREER REPORT</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-display text-[#13141B] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black font-display text-foreground tracking-tight">
               Skills to practise
             </h1>
-            <p className="text-xs sm:text-sm text-[#5E6573]">
+            <p className="text-xs sm:text-sm text-foreground">
               Compare your saved work with a role. Missing evidence means we need more information.
             </p>
           </div>
 
           {/* Target Role Selector */}
           <div className="flex items-center gap-2">
-            <label className="text-xs font-bold text-[#8E95A5] whitespace-nowrap">Target Role:</label>
+            <label className="text-xs font-bold text-foreground whitespace-nowrap">Target Role:</label>
             <select
               value={selectedRole}
               aria-label="Target role" style={{ minWidth: 0, maxWidth: "100%" }} onChange={(e) => { setChanged(true); setSelectedRole(e.target.value); }}
-              className="px-3.5 py-2 rounded-2xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs font-bold text-[#13141B] focus:outline-none"
+              className="px-3.5 py-2 rounded-2xl bg-background border border-border text-xs font-bold text-foreground focus:outline-none"
             >
               {TARGET_ROLES.map(role => (
                 <option key={role} value={role}>{role}</option>
@@ -100,45 +100,45 @@ export default function CareerReadinessPage() {
         </div>
 
         {!loading && !readiness ? <div role="alert">Couldn’t load your report. <button className="min-h-11 underline" onClick={() => setRetry(n => n + 1)}>Try again</button></div> : !readiness ? (
-          <div className="p-16 border-[#E8ECF2] text-center space-y-3 border-b">
-            <Loader2 className="w-8 h-8 text-[#7B57FF] animate-spin mx-auto" />
-            <p className="text-xs text-[#5E6573] font-bold">Checking your evidence…</p>
+          <div className="p-16 border-border text-center space-y-3 border-b">
+            <Loader2 className="w-8 h-8 text-brand animate-spin mx-auto" />
+            <p className="text-xs text-foreground font-bold">Checking your evidence…</p>
           </div>
         ) : (
           <div className="space-y-6">
             
             {/* Overview Banner Card */}
-            <div className="p-6 sm:p-8 border-[#E8ECF2] space-y-4 border-b">
+            <div className="p-6 sm:p-8 border-border space-y-4 border-b">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
                     readiness.overallHealth === "on_track"
-                      ? "bg-[#E0FAF6] text-[#00D2B4]"
-                      : "bg-[#FFF3E8] text-[#FF7A50]"
+                      ? "bg-background text-brand"
+                      : "bg-background text-brand"
                   }`}>
                     <Target className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-black text-[#13141B]">
+                    <h3 className="text-lg font-black text-foreground">
                       {selectedRole} Readiness
                     </h3>
-                    <p className="text-xs text-[#5E6573]">
-                      Status: <span className="font-bold text-[#13141B] uppercase">{readiness.overallHealth.replace("_", " ")}</span>
+                    <p className="text-xs text-foreground">
+                      Status: <span className="font-bold text-foreground uppercase">{readiness.overallHealth.replace("_", " ")}</span>
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Link href="/career">
-                    <button className="px-4 py-2 rounded-2xl bg-[#13141B] hover:bg-[#2A2C38] text-white text-xs font-bold transition-all flex items-center gap-2">
-                      <Sparkles className="w-3.5 h-3.5 text-[#D7FC51]" />
+                    <button className="px-4 py-2 rounded-2xl bg-background hover:bg-background text-white text-xs font-bold transition-all flex items-center gap-2">
+                      <Sparkles className="w-3.5 h-3.5 text-brand" />
                       <span>Ask Copilot</span>
                     </button>
                   </Link>
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-[#5E6573] leading-relaxed bg-[#F4F6FB] p-4 rounded-2xl border border-[#E8ECF2]">
+              <p className="text-xs sm:text-sm text-foreground leading-relaxed bg-background p-4 rounded-2xl border border-border">
                 {readiness.summaryNarrative}
               </p>
             </div>
@@ -151,11 +151,11 @@ export default function CareerReadinessPage() {
                 return (
                   <div
                     key={dim.key}
-                    className="bg-white rounded-3xl p-6 border border-[#E8ECF2] hover:border-[#13141B]/20 shadow-sm flex flex-col justify-between space-y-4 transition-all"
+                    className="bg-white rounded-3xl p-6 border border-border hover:border-border/20 shadow-sm flex flex-col justify-between space-y-4 transition-all"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#8E95A5]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-foreground">
                           {dim.title}
                         </span>
                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -169,7 +169,7 @@ export default function CareerReadinessPage() {
                         </span>
                       </div>
 
-                      <p className="text-xs text-[#13141B] font-medium leading-relaxed">
+                      <p className="text-xs text-foreground font-medium leading-relaxed">
                         {dim.statusExplanation}
                       </p>
 
@@ -178,7 +178,7 @@ export default function CareerReadinessPage() {
                           {dim.evidenceItems.slice(0, 3).map((item, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-0.5 rounded-lg bg-[#F4F6FB] border border-[#E8ECF2] text-[10px] text-[#5E6573] font-mono"
+                              className="px-2 py-0.5 rounded-lg bg-background border border-border text-[10px] text-foreground font-mono"
                             >
                               {item}
                             </span>
@@ -187,10 +187,10 @@ export default function CareerReadinessPage() {
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-[#E8ECF2]">
+                    <div className="pt-3 border-t border-border">
                       <Link
                         href={dim.recommendedNextAction.href}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7B57FF] hover:text-[#13141B] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-foreground transition-colors"
                       >
                         <span>{dim.recommendedNextAction.label}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -203,10 +203,10 @@ export default function CareerReadinessPage() {
 
             {/* Detailed Skill Gap Analysis */}
             {gapAnalysis && (
-              <div className="p-6 sm:p-8 border-[#E8ECF2] space-y-6 border-b">
+              <div className="p-6 sm:p-8 border-border space-y-6 border-b">
                 <div className="space-y-1">
-                  <h3 className="text-xl font-black text-[#13141B]">Target Skill Gap Deep-Dive</h3>
-                  <p className="text-xs text-[#5E6573]">
+                  <h3 className="text-xl font-black text-foreground">Target Skill Gap Deep-Dive</h3>
+                  <p className="text-xs text-foreground">
                     Granular breakdown of verified competencies vs role requirements.
                   </p>
                 </div>
@@ -215,11 +215,11 @@ export default function CareerReadinessPage() {
                   {gapAnalysis.skillGaps.map((gap) => (
                     <div
                       key={gap.skillId}
-                      className="p-4 rounded-2xl bg-[#F4F6FB] border border-[#E8ECF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="p-4 rounded-2xl bg-background border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-black text-[#13141B]">{gap.skillName}</h4>
+                          <h4 className="text-xs font-black text-foreground">{gap.skillName}</h4>
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                             gap.currentState === "strong"
                               ? "bg-emerald-100 text-emerald-800"
@@ -230,7 +230,7 @@ export default function CareerReadinessPage() {
                             {gap.currentState.replace("_", " ")}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#5E6573]">{gap.gapReason}</p>
+                        <p className="text-[11px] text-foreground">{gap.gapReason}</p>
                       </div>
 
                       <div className="min-w-0 sm:max-w-[45%]">

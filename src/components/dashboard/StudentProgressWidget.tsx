@@ -46,7 +46,7 @@ export default function StudentProgressWidget({ onOpenMyra }: StudentProgressWid
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E40AF] bg-[#EFF6FF] px-3 py-0.5 rounded-full font-display">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-brand bg-background px-3 py-0.5 rounded-full font-display">
               Learning Progress
             </span>
           </div>
@@ -63,7 +63,7 @@ export default function StudentProgressWidget({ onOpenMyra }: StudentProgressWid
         <div className="flex flex-col justify-between border-b border-blue-100 pb-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-600">Daily Study Goal</span>
-            <div className="w-7 h-7 rounded-lg bg-[#EFF6FF] flex items-center justify-center text-[#2563EB]">
+            <div className="w-7 h-7 rounded-lg bg-background flex items-center justify-center text-brand">
               <Clock className="w-3.5 h-3.5 stroke-[2]" />
             </div>
           </div>
@@ -80,12 +80,12 @@ export default function StudentProgressWidget({ onOpenMyra }: StudentProgressWid
             {/* Circular Gauge */}
             <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
               <svg className="w-14 h-14 -rotate-90" viewBox="0 0 76 76">
-                <circle cx="38" cy="38" r={ringRadius} stroke="#E2E8F0" strokeWidth="5.5" fill="none" />
+                <circle cx="38" cy="38" r={ringRadius} stroke="var(--foreground)" strokeWidth="5.5" fill="none" />
                 <circle
                   cx="38"
                   cy="38"
                   r={ringRadius}
-                  stroke="#5C59E8"
+                  stroke="var(--brand)"
                   strokeWidth="5.5"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={dailyOffset}

@@ -27,8 +27,8 @@ export default function FigmaAuthLayout({
     const isActive = activeTab === tab;
     const className = `flex-1 sm:flex-none text-center px-5 py-2 rounded-xl text-xs transition-all cursor-pointer ${
       isActive
-        ? "bg-gradient-to-r from-[#fae3a3] via-[#e7bf61] to-[#d5a749] text-[#17120a] font-extrabold shadow-[0_0_16px_rgba(231,191,97,0.35)]"
-        : "bg-transparent text-[#c2a878] hover:text-[#fae3a3] font-semibold"
+        ? "bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground font-extrabold shadow-[0_0_16px_rgba(231,191,97,0.35)]"
+        : "bg-transparent text-foreground hover:text-foreground font-semibold"
     }`;
 
     if (onTabChange) {
@@ -51,18 +51,18 @@ export default function FigmaAuthLayout({
   };
 
   return (
-    <div className="student-auth min-h-screen w-full bg-[#0a0a0a] text-[#f3d58e] font-sans selection:bg-[#e7bf61] selection:text-[#17120a] flex flex-col justify-center items-center px-4 py-5 sm:py-8 sm:px-8 relative overflow-hidden">
+    <div className="student-auth min-h-screen w-full bg-background text-brand font-sans selection:bg-brand-wash selection:text-white flex flex-col justify-center items-center px-4 py-5 sm:py-8 sm:px-8 relative overflow-hidden">
       {/* Subtle ambient gold glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full bg-[#e7bf61]/10 blur-3xl"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full bg-brand-wash/10 blur-3xl"
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-3xl bg-[#151515] border border-[#39352c] shadow-[0_0_40px_rgba(231,191,97,0.12)] p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
+      <div className="relative z-10 w-full max-w-md rounded-3xl bg-background border border-border shadow-[0_0_40px_rgba(231,191,97,0.12)] p-6 sm:p-8 space-y-6 animate-in fade-in duration-200">
         {/* Top Brand Logo + Sign In / Sign Up Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#39352c]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black flex items-center justify-center border border-[#e7bf61]/50 shadow-[0_0_14px_rgba(231,191,97,0.25)] group-hover:scale-105 transition-transform shrink-0">
+            <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black flex items-center justify-center border border-border/50 shadow-[0_0_14px_rgba(231,191,97,0.25)] group-hover:scale-105 transition-transform shrink-0">
               <Image
                 src="/images/edworld-mark.png"
                 alt="Edworld Co. Logo"
@@ -74,21 +74,21 @@ export default function FigmaAuthLayout({
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 leading-none">
-                <span className="font-black text-lg text-[#fae3a3] tracking-tight">
+                <span className="font-black text-lg text-brand tracking-tight">
                   EdWorld
                 </span>
-                <span className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a]">
+                <span className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded-md bg-gradient-to-r from-brand-wash to-brand-wash text-foreground">
                   CO.
                 </span>
               </div>
-              <span className="font-semibold text-[10px] uppercase tracking-wider text-[#c2a878] mt-1">
+              <span className="font-semibold text-[10px] uppercase tracking-wider text-brand mt-1">
                 Skills &amp; Career OS
               </span>
             </div>
           </Link>
 
           {/* Sign In / Sign Up Switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-2xl bg-[#0e0e0e] border border-[#39352c]">
+          <div className="flex items-center gap-1 p-1 rounded-2xl bg-background border border-border">
             {renderTabButton("login", "Sign In", loginHref || "/auth/login")}
             {renderTabButton("signup", "Sign Up", signupHref || "/auth/signup")}
           </div>
@@ -96,10 +96,10 @@ export default function FigmaAuthLayout({
 
         {/* Form Header */}
         <div className="space-y-1.5">
-          <h1 className="font-display font-black text-2xl sm:text-3xl text-[#fae3a3] tracking-tight [text-shadow:var(--gold-text-glow)]">
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-brand tracking-tight [text-shadow:var(--gold-text-glow)]">
             {title}
           </h1>
-          <p className="text-xs sm:text-sm text-[#c2a878] leading-relaxed">
+          <p className="text-xs sm:text-sm text-brand leading-relaxed">
             {subtitle}
           </p>
         </div>

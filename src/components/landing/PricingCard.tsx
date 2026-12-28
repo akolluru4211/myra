@@ -31,8 +31,8 @@ export const PricingCard: React.FC<PricingPlanData> = ({
     <div
       className={`relative rounded-2xl p-7 flex flex-col justify-between transition-all duration-200 border ${
         isPopular
-          ? "border-[#13141B] shadow-md bg-white ring-1 ring-[#13141B]"
-          : "border-[#EBECEF] shadow-xs bg-white hover:border-[#D1D5DC]"
+          ? "border-border shadow-md bg-white ring-1 ring-brand"
+          : "border-border shadow-xs bg-white hover:border-border"
       }`}
     >
       {badge && (

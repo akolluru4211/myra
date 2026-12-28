@@ -173,22 +173,22 @@ export default function AptitudeStudioPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex flex-col items-center justify-center p-6 text-[#111827]">
-        <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-[#2563EB] flex items-center justify-center animate-spin mb-4">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-foreground">
+        <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-brand flex items-center justify-center animate-spin mb-4">
           <Brain className="w-6 h-6" />
         </div>
-        <h2 className="text-base font-bold text-[#111827]">Loading aptitude questions…</h2>
+        <h2 className="text-base font-bold text-foreground">Loading aptitude questions…</h2>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] text-[#111827] p-4 sm:p-8 lg:p-10 font-sans select-none" onContextMenu={(e) => e.preventDefault()}>
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-8 lg:p-10 font-sans select-none" onContextMenu={(e) => e.preventDefault()}>
       
       {/* 1. STRICT PROCTORING VIOLATION MODAL */}
       {activeWarning && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="max-w-md w-full p-6 sm:p-8 border-[#E5E7EB] text-center space-y-4 border-b">
+          <div className="max-w-md w-full p-6 sm:p-8 border-border text-center space-y-4 border-b">
             <div className={`w-14 h-14 rounded-2xl mx-auto flex items-center justify-center border ${
               isDisqualified ? "bg-rose-50 border-rose-200 text-rose-600" : "bg-amber-50 border-amber-200 text-amber-600"
             }`}>
@@ -201,15 +201,15 @@ export default function AptitudeStudioPage() {
               }`}>
                 {isDisqualified ? "Disqualification Triggered" : "Lockdown Violation Detected"}
               </span>
-              <h2 className="text-xl font-bold text-[#111827]">
+              <h2 className="text-xl font-bold text-foreground">
                 {isDisqualified ? "Exam Session Terminated" : "Tab or Window Switch Detected"}
               </h2>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
+              <p className="text-xs text-foreground leading-relaxed">
                 {activeWarning}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] text-[11px] text-[#111827] font-mono">
+            <div className="p-3 rounded-xl bg-background border border-border text-[11px] text-foreground font-mono">
               Strikes: {Math.min(violationCount, maxViolations + 1)} / {maxViolations + 1} &bull; Fullscreen Required
             </div>
 
@@ -217,7 +217,7 @@ export default function AptitudeStudioPage() {
               <button
                 type="button"
                 onClick={dismissWarning}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#111827] hover:bg-black text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-background hover:bg-black text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
                 Return to Exam &bull; Resume Fullscreen
               </button>
@@ -239,24 +239,24 @@ export default function AptitudeStudioPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Top Header Card */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 border-[#E5E7EB] border-b">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 border-border border-b">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-[#2563EB] border border-blue-200 flex items-center justify-center font-bold">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-brand border border-blue-200 flex items-center justify-center font-bold">
               <Brain className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-[#111827]">Daily Aptitude Sprint</h1>
+                <h1 className="text-lg sm:text-xl font-bold text-foreground">Daily Aptitude Sprint</h1>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                   +50 XP
                 </span>
                 {examStarted && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[#F7F8FA] text-[#111827] border border-[#E5E7EB] flex items-center gap-1">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-background text-foreground border border-border flex items-center gap-1">
                     <ShieldCheck className="w-3 h-3 text-emerald-600" /> {violationCount}/{maxViolations + 1} strikes
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#6B7280] font-normal">
+              <p className="text-xs text-foreground font-normal">
                 Quantitative, logical, and verbal reasoning
               </p>
             </div>
@@ -271,7 +271,7 @@ export default function AptitudeStudioPage() {
             )}
             <Link
               href="/dashboard"
-              className="px-3.5 py-1.5 rounded-xl bg-[#F7F8FA] hover:bg-gray-100 border border-[#E5E7EB] text-xs font-semibold text-[#111827] transition-colors"
+              className="px-3.5 py-1.5 rounded-xl bg-background hover:bg-gray-100 border border-border text-xs font-semibold text-foreground transition-colors"
             >
               Exit
             </Link>
@@ -280,8 +280,8 @@ export default function AptitudeStudioPage() {
 
         {/* 2. PRE-FLIGHT LOCKDOWN PROCTORING SCREEN */}
         {!examStarted && !result ? (
-          <div className="p-4 sm:p-8 border-[#E5E7EB] text-center max-w-2xl mx-auto space-y-6 border-b">
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#2563EB] border border-blue-200 flex items-center justify-center mx-auto">
+          <div className="p-4 sm:p-8 border-border text-center max-w-2xl mx-auto space-y-6 border-b">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-brand border border-blue-200 flex items-center justify-center mx-auto">
               <Lock className="w-8 h-8" />
             </div>
 
@@ -289,41 +289,41 @@ export default function AptitudeStudioPage() {
               <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                 Proctored session
               </span>
-              <h2 className="text-2xl font-bold text-[#111827] tracking-tight">
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">
                 Before you begin
               </h2>
-              <p className="text-xs sm:text-sm text-[#6B7280] max-w-md mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-foreground max-w-md mx-auto leading-relaxed">
                 Stay in fullscreen and keep this tab open during the sprint.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-              <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#111827]">
-                  <Maximize2 className="w-3.5 h-3.5 text-[#2563EB]" />
+              <div className="p-3.5 rounded-xl bg-background border border-border space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                  <Maximize2 className="w-3.5 h-3.5 text-brand" />
                   <span>Fullscreen Lock</span>
                 </div>
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-[11px] text-foreground">
                   Leaving fullscreen can add a strike. The sprint submits on strike {maxViolations + 1}.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#111827]">
+              <div className="p-3.5 rounded-xl bg-background border border-border space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
                   <span>10-minute timer</span>
                 </div>
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-[11px] text-foreground">
                   Your answers submit when time runs out. One attempt per day.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-1">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#111827]">
+              <div className="p-3.5 rounded-xl bg-background border border-border space-y-1">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Question display</span>
                 </div>
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-[11px] text-foreground">
                   Questions are displayed on a canvas.
                 </p>
               </div>
@@ -332,7 +332,7 @@ export default function AptitudeStudioPage() {
             <button
               type="button"
               onClick={startExam}
-              className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#111827] hover:bg-black text-white font-bold text-sm shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 mx-auto"
+              className="w-full sm:w-auto px-8 py-3 rounded-xl bg-background hover:bg-black text-white font-bold text-sm shadow-xs transition-colors cursor-pointer flex items-center justify-center gap-2 mx-auto"
             >
               <Maximize2 className="w-4 h-4" />
               <span>Enter Fullscreen &amp; Start Sprint</span>
@@ -341,7 +341,7 @@ export default function AptitudeStudioPage() {
         ) : result ? (
           /* Results View */
           <div className="space-y-6">
-            <div className="p-6 sm:p-10 border-[#E5E7EB] space-y-6 text-center border-b">
+            <div className="p-6 sm:p-10 border-border space-y-6 text-center border-b">
               <div className={`inline-flex p-3 rounded-2xl border ${
                 result.passed ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-rose-50 border-rose-200 text-rose-700"
               }`}>
@@ -358,14 +358,14 @@ export default function AptitudeStudioPage() {
                 }`}>
                   {result.disqualified ? "Disqualified" : result.passed ? "Sprint Passed" : "Needs Practice"}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#111827]">
+                <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
                   {result.disqualified 
                     ? "Session Terminated: Prohibited Activity" 
                     : result.passed 
                     ? "Exceptional Performance!" 
                     : "Good Effort, Keep Practicing"}
                 </h2>
-                <p className="text-xs sm:text-sm text-[#6B7280] max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-foreground max-w-md mx-auto">
                   {result.disqualified 
                     ? `Exam disqualified: ${result.disqualificationReason}`
                     : `You scored ${result.score} out of ${result.totalQuestions} questions correctly (${result.percentage}%).`}
@@ -386,16 +386,16 @@ export default function AptitudeStudioPage() {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-[#E5E7EB]">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-border">
                 <Link
                   href="/dashboard"
-                  className="px-4 py-2 rounded-xl bg-[#F7F8FA] hover:bg-gray-100 border border-[#E5E7EB] text-[#111827] text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-background hover:bg-gray-100 border border-border text-foreground text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors"
                 >
                   Return to Dashboard
                 </Link>
                 <Link
                   href="/practice"
-                  className="px-5 py-2 rounded-xl bg-[#111827] text-white text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-black transition-colors shadow-xs"
+                  className="px-5 py-2 rounded-xl bg-background text-white text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-black transition-colors shadow-xs"
                 >
                   <span>Practice More Problems</span>
                   <ArrowRight className="w-4 h-4" />
@@ -405,18 +405,18 @@ export default function AptitudeStudioPage() {
 
             {/* Answer breakdown */}
             <div className="space-y-4">
-              <h3 className="text-base font-bold text-[#111827] flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-[#2563EB]" />
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-brand" />
                 <span>Sprint Breakdown &amp; Solutions</span>
               </h3>
 
               {result.breakdown?.map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className={"p-5 rounded-2xl border space-y-3 shadow-xs " + (item.isCorrect ? "bg-white border-[#E5E7EB]" : "bg-white border-rose-200")}
+                  className={"p-5 rounded-2xl border space-y-3 shadow-xs " + (item.isCorrect ? "bg-white border-border" : "bg-white border-rose-200")}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#6B7280]">
+                    <span className="text-xs font-bold text-foreground">
                       Question {idx + 1} &bull; {item.category}
                     </span>
                     {item.isCorrect ? (
@@ -430,7 +430,7 @@ export default function AptitudeStudioPage() {
                     )}
                   </div>
 
-                  <p className="text-xs sm:text-sm font-semibold text-[#111827] leading-relaxed">{item.question}</p>
+                  <p className="text-xs sm:text-sm font-semibold text-foreground leading-relaxed">{item.question}</p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {item.options?.map((opt: any) => {
@@ -444,10 +444,10 @@ export default function AptitudeStudioPage() {
                               ? "bg-emerald-50 border-emerald-300 text-emerald-900 font-bold"
                               : isSelectedOpt
                               ? "bg-rose-50 border-rose-300 text-rose-900 line-through"
-                              : "bg-[#F8F9FA] border-[#E5E7EB] text-[#6B7280]"
+                              : "bg-background border-border text-foreground"
                           )}
                         >
-                          <span className="w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center bg-white border border-[#E5E7EB]">
+                          <span className="w-5 h-5 rounded-md font-mono text-[10px] font-bold flex items-center justify-center bg-white border border-border">
                             {opt.id}
                           </span>
                           <span>{opt.text}</span>
@@ -457,9 +457,9 @@ export default function AptitudeStudioPage() {
                   </div>
 
                   {item.explanation && (
-                    <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] text-xs text-[#6B7280] space-y-1">
-                      <span className="font-bold text-[#111827] flex items-center gap-1">
-                        <HelpCircle className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <div className="p-3.5 rounded-xl bg-background border border-border text-xs text-foreground space-y-1">
+                      <span className="font-bold text-foreground flex items-center gap-1">
+                        <HelpCircle className="w-3.5 h-3.5 text-brand" />
                         Explanation:
                       </span>
                       <p>{item.explanation}</p>
@@ -472,8 +472,8 @@ export default function AptitudeStudioPage() {
         ) : (
           <div className="space-y-6">
             {/* Progress indicators */}
-            <div className="p-4 border-[#E5E7EB] space-y-3 border-b">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#6B7280]">
+            <div className="p-4 border-border space-y-3 border-b">
+              <div className="flex items-center justify-between text-xs font-semibold text-foreground">
                 <span>Question {currentIdx + 1} of {questions.length}</span>
                 <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">{answeredCount} of {questions.length} Answered</span>
               </div>
@@ -488,10 +488,10 @@ export default function AptitudeStudioPage() {
                       onClick={() => setCurrentIdx(idx)}
                       className={`h-8 rounded-lg text-xs font-semibold font-mono transition-all flex items-center justify-center cursor-pointer ${
                         isCurrent
-                          ? "bg-[#111827] text-white"
+                          ? "bg-background text-white"
                           : isAnswered
                           ? "bg-blue-50 text-blue-700 border border-blue-200"
-                          : "bg-[#F8F9FA] text-[#6B7280] border border-[#E5E7EB] hover:bg-gray-100"
+                          : "bg-background text-foreground border border-border hover:bg-gray-100"
                       }`}
                     >
                       {idx + 1}
@@ -503,12 +503,12 @@ export default function AptitudeStudioPage() {
 
             {/* Question card */}
             {currentQ && (
-              <div className="p-6 sm:p-8 border-[#E5E7EB] space-y-6 border-b">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
-                  <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#F8F9FA] text-[#6B7280] border border-[#E5E7EB] uppercase">
+              <div className="p-6 sm:p-8 border-border space-y-6 border-b">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <span className="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-background text-foreground border border-border uppercase">
                     {currentQ.category}
                   </span>
-                  <span className="text-xs font-mono font-semibold text-[#6B7280]">
+                  <span className="text-xs font-mono font-semibold text-foreground">
                     Difficulty: {currentQ.difficulty}/5
                   </span>
                 </div>
@@ -529,15 +529,15 @@ export default function AptitudeStudioPage() {
                         onClick={() => handleSelectOption(currentQ.id, opt.id)}
                         className={`w-full text-left p-4 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center gap-3.5 cursor-pointer ${
                           isSelected
-                            ? "bg-[#111827] text-white border-[#111827] shadow-xs"
-                            : "bg-[#F8F9FA] hover:bg-gray-100 border-[#E5E7EB] text-[#111827]"
+                            ? "bg-background text-white border-border shadow-xs"
+                            : "bg-background hover:bg-gray-100 border-border text-foreground"
                         }`}
                       >
                         <span
                           className={`w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 border ${
                             isSelected
-                              ? "bg-white text-[#111827] border-white"
-                              : "bg-white text-[#6B7280] border-[#E5E7EB]"
+                              ? "bg-white text-foreground border-white"
+                              : "bg-white text-foreground border-border"
                           }`}
                         >
                           {opt.id}
@@ -549,11 +549,11 @@ export default function AptitudeStudioPage() {
                   })}
                 </div>
 
-                <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
+                <div className="pt-4 border-t border-border flex items-center justify-between gap-3">
                   <button
                     disabled={currentIdx === 0}
                     onClick={() => setCurrentIdx((prev) => prev - 1)}
-                    className="px-4 py-2 rounded-xl bg-white hover:bg-[#F8F9FA] border border-[#E5E7EB] text-xs font-semibold text-[#111827] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white hover:bg-background border border-border text-xs font-semibold text-foreground disabled:opacity-40 flex items-center gap-1.5 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -563,7 +563,7 @@ export default function AptitudeStudioPage() {
                     {currentIdx < questions.length - 1 ? (
                       <button
                         onClick={() => setCurrentIdx((prev) => prev + 1)}
-                        className="px-4 py-2 rounded-xl bg-[#111827] hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        className="px-4 py-2 rounded-xl bg-background hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
                       >
                         <span>Next</span>
                         <ChevronRight className="w-4 h-4" />
@@ -572,7 +572,7 @@ export default function AptitudeStudioPage() {
                       <button
                         onClick={handleSubmit}
                         disabled={submitting}
-                        className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+                        className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
                       >
                         <ShieldCheck className="w-4 h-4" />
                         <span>{submitting ? "Submitting..." : "Submit Sprint"}</span>

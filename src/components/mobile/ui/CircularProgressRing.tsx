@@ -26,7 +26,7 @@ export const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
   return (
     <div
       className={cn(
-        "flex items-center gap-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-white to-orange-50/60 dark:from-indigo-950/40 dark:via-[#161922] dark:to-orange-950/30 border border-indigo-100 dark:border-indigo-900/50 shadow-sm",
+        "flex items-center gap-3.5 p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50/80 via-white to-orange-50/60 dark:from-indigo-950/40 dark:via-brand-wash dark:to-orange-950/30 border border-indigo-100 dark:border-indigo-900/50 shadow-sm",
         className
       )}
     >
@@ -58,8 +58,8 @@ export const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
           />
           <defs>
             <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#3D3BF3" />
-              <stop offset="100%" stopColor="#FF6B00" />
+              <stop offset="0%" stopColor="var(--brand)" />
+              <stop offset="100%" stopColor="var(--brand)" />
             </linearGradient>
           </defs>
         </svg>
@@ -78,7 +78,7 @@ export const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
           <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
             Profile Strength
           </span>
-          <span className="text-[10px] font-semibold text-[#FF6B00] bg-[#FF6B00]/10 px-1.5 py-0.2 rounded">
+          <span className="text-[10px] font-semibold text-brand bg-brand-wash/10 px-1.5 py-0.2 rounded">
             +30% left
           </span>
         </div>
@@ -88,7 +88,7 @@ export const CircularProgressRing: React.FC<CircularProgressRingProps> = ({
         <button
           type="button"
           onClick={onCompleteClick}
-          className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#3D3BF3] dark:text-[#5856FF] hover:underline cursor-pointer group"
+          className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-brand dark:text-brand hover:underline cursor-pointer group"
         >
           <span>Complete now</span>
           <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />

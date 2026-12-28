@@ -59,7 +59,7 @@ const TABLET_STAGES: Record<StageKey, TabletStageConfig> = {
     key: "pro",
     badge: "Working Professionals",
     badgeClass: "bg-amber-50 text-amber-900 border-amber-200",
-    accentClass: "text-[#D7FC51]",
+    accentClass: "text-foreground",
     title: "Working Professional OS",
     subtitle: "ATS Resumes, STAR Drills & Telemetry",
     description: "Single-column ATS resume maker, multimodal STAR AI mock interview studio, and verified public showcase profiles.",
@@ -78,7 +78,7 @@ export default function TabletLandingView() {
   const StageIcon = stage.icon;
 
   return (
-    <div className="hidden sm:block lg:hidden w-full bg-[#FAFAF8] text-[#13141B] min-h-screen selection:bg-[#D7FC51] selection:text-[#13141B]">
+    <div className="hidden sm:block lg:hidden w-full bg-background text-foreground min-h-screen selection:bg-brand-wash selection:text-white">
       
       {/* Tablet Header */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-6 h-18 flex items-center justify-between">
@@ -86,7 +86,7 @@ export default function TabletLandingView() {
           <EdworldLogo size="sm" showText={false} />
           <div>
             <span className="font-black text-lg text-slate-900">
-              Edworld <span className="text-[#00D2B4]">Co.</span>
+              Edworld <span className="text-brand">Co.</span>
             </span>
             <span className="block text-[8px] font-mono font-bold uppercase tracking-widest text-slate-400">
               SKILLS &amp; CAREER OS
@@ -103,7 +103,7 @@ export default function TabletLandingView() {
           </Link>
           <Link
             href="/auth/signup"
-            className="px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 text-[#D7FC51] shadow-sm transition-transform active:scale-95"
+            className="px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 text-brand shadow-sm transition-transform active:scale-95"
           >
             Get Started
           </Link>
@@ -141,7 +141,7 @@ export default function TabletLandingView() {
                   isSelected
                     ? key === "student"
                       ? "bg-emerald-600 text-white shadow-sm font-black"
-                      : "bg-slate-950 text-[#D7FC51] shadow-sm font-black"
+                      : "bg-slate-950 text-brand shadow-sm font-black"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
@@ -187,7 +187,7 @@ export default function TabletLandingView() {
               <div className="flex items-center gap-3 pt-3">
                 <Link
                   href={stage.ctaUrl}
-                  className="flex-1 py-3 px-4 rounded-xl bg-slate-950 hover:bg-black text-[#D7FC51] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95"
+                  className="flex-1 py-3 px-4 rounded-xl bg-slate-950 hover:bg-black text-brand text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-95"
                 >
                   <span>Explore Stage Portal</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -271,7 +271,7 @@ export default function TabletLandingView() {
               href="/auth/signup?track=pro&stage=professional"
               className="p-4 rounded-2xl bg-slate-950 text-white shadow-xs hover:bg-black transition-colors space-y-1 block"
             >
-              <div className="flex items-center justify-between text-[#D7FC51]">
+              <div className="flex items-center justify-between text-brand">
                 <Briefcase className="w-4 h-4" />
                 <ChevronRight className="w-3.5 h-3.5" />
               </div>

@@ -77,7 +77,7 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
     <section
       className={
         compact
-          ? "w-full min-w-0 overflow-hidden rounded-3xl border border-[#e7bf61]/30 bg-[#151515] p-4 space-y-3"
+          ? "w-full min-w-0 overflow-hidden rounded-3xl border border-border/30 bg-background p-4 space-y-3"
           : "w-full min-w-0 rounded-3xl border border-blue-100 bg-white p-6 space-y-4 shadow-xs"
       }
     >
@@ -86,8 +86,8 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
           <span
             className={
               compact
-                ? "text-[10px] font-mono uppercase tracking-wider text-[#e7bf61] font-bold"
-                : "text-[11px] font-mono uppercase tracking-wider text-[#2563EB] font-bold"
+                ? "text-[10px] font-mono uppercase tracking-wider text-brand font-bold"
+                : "text-[11px] font-mono uppercase tracking-wider text-brand font-bold"
             }
           >
             EdWorld Execution Advantage
@@ -95,7 +95,7 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
           <h2
             className={
               compact
-                ? "text-sm font-extrabold text-[#fae3a3]"
+                ? "text-sm font-extrabold text-brand"
                 : "text-lg font-black font-display text-slate-900"
             }
           >
@@ -106,8 +106,8 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
           href="/jobs"
           className={
             compact
-              ? "text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1"
-              : "text-xs font-bold text-[#2563EB] hover:underline inline-flex items-center gap-1"
+              ? "text-[11px] font-bold text-brand inline-flex items-center gap-1"
+              : "text-xs font-bold text-brand hover:underline inline-flex items-center gap-1"
           }
         >
           <span>Explore Jobs</span>
@@ -124,16 +124,16 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
               href={item.href}
               className={
                 compact
-                  ? "w-full min-w-0 rounded-2xl bg-[#0e0e0e] border border-[#39352c] hover:border-[#e7bf61]/60 p-3 flex items-center justify-between gap-2 transition-colors"
-                  : "rounded-2xl bg-[#F8FAFC] border border-slate-200/80 hover:border-blue-300 hover:bg-white p-4 flex flex-col justify-between gap-3 transition-all group"
+                  ? "w-full min-w-0 rounded-2xl bg-background border border-border hover:border-border/60 p-3 flex items-center justify-between gap-2 transition-colors"
+                  : "rounded-2xl bg-background border border-slate-200/80 hover:border-blue-300 hover:bg-white p-4 flex flex-col justify-between gap-3 transition-all group"
               }
             >
               <div className="flex items-start gap-3 min-w-0 flex-1 overflow-hidden">
                 <div
                   className={
                     compact
-                      ? "w-8 h-8 rounded-xl bg-[#2b2416] text-[#e7bf61] flex items-center justify-center shrink-0"
-                      : "w-9 h-9 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center shrink-0"
+                      ? "w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center shrink-0"
+                      : "w-9 h-9 rounded-xl bg-background text-brand flex items-center justify-center shrink-0"
                   }
                 >
                   <Icon className="w-4 h-4" />
@@ -143,8 +143,8 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
                   <h3
                     className={
                       compact
-                        ? "text-xs font-bold text-[#f3d58e] break-words"
-                        : "text-sm font-bold text-slate-900 group-hover:text-[#2563EB] transition-colors"
+                        ? "text-xs font-bold text-brand break-words"
+                        : "text-sm font-bold text-slate-900 group-hover:text-brand transition-colors"
                     }
                   >
                     {item.title}
@@ -158,8 +158,8 @@ export default function EdworldCompeteHub({ compact = false }: { compact?: boole
               <span
                 className={
                   compact
-                    ? "text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1 shrink-0"
-                    : "text-xs font-bold text-[#2563EB] inline-flex items-center gap-1"
+                    ? "text-[11px] font-bold text-brand inline-flex items-center gap-1 shrink-0"
+                    : "text-xs font-bold text-brand inline-flex items-center gap-1"
                 }
               >
                 <span>{item.cta}</span>

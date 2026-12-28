@@ -16,44 +16,44 @@ export default function Clay3dAlphabetBlocks({ className = "w-12 h-12" }: Clay3d
         <defs>
           {/* Block A (Red) Gradients */}
           <linearGradient id="redTop" x1="20" y1="20" x2="60" y2="40" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fca5a5" />
-            <stop offset="100%" stopColor="#ef4444" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="redFront" x1="20" y1="40" x2="20" y2="75" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ef4444" />
-            <stop offset="100%" stopColor="#b91c1c" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="redSide" x1="50" y1="40" x2="70" y2="75" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#dc2626" />
-            <stop offset="100%" stopColor="#7f1d1d" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           {/* Block B (Yellow/Gold) Gradients */}
           <linearGradient id="yellowTop" x1="45" y1="10" x2="85" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="100%" stopColor="#facc15" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="yellowFront" x1="45" y1="30" x2="45" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#facc15" />
-            <stop offset="100%" stopColor="#ca8a04" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="yellowSide" x1="70" y1="30" x2="90" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#eab308" />
-            <stop offset="100%" stopColor="#854d0e" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           {/* Block C (Cyan/Teal) Gradients */}
           <linearGradient id="cyanTop" x1="10" y1="50" x2="45" y2="70" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#a5f3fc" />
-            <stop offset="100%" stopColor="#06b6d4" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="cyanFront" x1="10" y1="65" x2="10" y2="92" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#06b6d4" />
-            <stop offset="100%" stopColor="#0e7490" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="cyanSide" x1="30" y1="65" x2="50" y2="92" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0891b2" />
-            <stop offset="100%" stopColor="#155e75" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <filter id="blockShadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -62,7 +62,7 @@ export default function Clay3dAlphabetBlocks({ className = "w-12 h-12" }: Clay3d
         </defs>
 
         {/* Ambient Ground Shadow */}
-        <ellipse cx="50" cy="88" rx="38" ry="8" fill="#000000" fillOpacity="0.14" />
+        <ellipse cx="50" cy="88" rx="38" ry="8" fill="var(--foreground)" fillOpacity="0.14" />
 
         {/* BLOCK B (Upper Right, Behind A & C) */}
         <g filter="url(#blockShadow)">

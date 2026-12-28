@@ -77,11 +77,11 @@ export default function MobileDeviceRestriction({
   }
 
   return (
-    <div className="fixed inset-0 z-[999999] bg-[#F4F6FB] flex flex-col justify-between p-6 font-sans selection:bg-[#D7FC51] selection:text-black overflow-y-auto">
+    <div className="fixed inset-0 z-[999999] bg-background flex flex-col justify-between p-6 font-sans selection:bg-brand-wash selection:text-black overflow-y-auto">
       {/* Top Header Brand */}
       <div className="flex items-center justify-between">
         <EdworldLogo />
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFEFEA] text-[#FF7A50] text-[11px] font-bold border border-[#FF7A50]/20">
+        <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-background text-brand text-[11px] font-bold border border-border/20">
           <AlertOctagon className="w-3.5 h-3.5" />
           <span>Mobile Phone Restricted</span>
         </div>
@@ -89,7 +89,7 @@ export default function MobileDeviceRestriction({
 
       {/* Main Switch Notice Card */}
       <div className="my-auto py-6">
-        <div className="card-quixel rounded-3xl p-6 sm:p-8 bg-white border border-[#E8ECF2] shadow-2xl text-center space-y-5 max-w-sm mx-auto">
+        <div className="card-quixel rounded-3xl p-6 sm:p-8 bg-white border border-border shadow-2xl text-center space-y-5 max-w-sm mx-auto">
           
           {/* Visual Device Switch Graphic */}
           <div className="relative w-24 h-20 mx-auto flex items-center justify-center">
@@ -103,12 +103,12 @@ export default function MobileDeviceRestriction({
             </div>
 
             {/* Arrow Switch */}
-            <div className="mx-1 text-[#7B57FF]">
+            <div className="mx-1 text-brand">
               <ArrowRight className="w-6 h-6 animate-pulse" />
             </div>
 
             {/* Tablet / Laptop (Supported) */}
-            <div className="relative w-16 h-12 rounded-xl bg-[#13141B] text-[#D7FC51] flex items-center justify-center shadow-lg border border-slate-800 transform rotate-6">
+            <div className="relative w-16 h-12 rounded-xl bg-background text-brand flex items-center justify-center shadow-lg border border-slate-800 transform rotate-6">
               <Laptop className="w-7 h-7" />
               <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-black shadow-sm">
                 ✓
@@ -118,26 +118,26 @@ export default function MobileDeviceRestriction({
 
           {/* Heading & Context */}
           <div className="space-y-2">
-            <h2 className="text-xl font-black font-display text-[#13141B] tracking-tight">
+            <h2 className="text-xl font-black font-display text-foreground tracking-tight">
               {title}
             </h2>
-            <p className="text-xs text-[#5E6573] leading-relaxed">
+            <p className="text-xs text-foreground leading-relaxed">
               {message}
             </p>
           </div>
 
           {/* Supported Devices Grid */}
-          <div className="p-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E8ECF2] text-[11px] text-[#13141B] space-y-2">
-            <div className="font-bold text-[10px] uppercase tracking-wider text-[#8E95A5]">
+          <div className="p-3.5 rounded-2xl bg-background border border-border text-[11px] text-foreground space-y-2">
+            <div className="font-bold text-[10px] uppercase tracking-wider text-foreground">
               Supported Form Factors:
             </div>
             <div className="grid grid-cols-2 gap-2 text-left">
-              <div className="p-2 rounded-xl bg-white border border-[#E8ECF2] flex items-center gap-2">
-                <Laptop className="w-4 h-4 text-[#7B57FF]" />
+              <div className="p-2 rounded-xl bg-white border border-border flex items-center gap-2">
+                <Laptop className="w-4 h-4 text-brand" />
                 <span className="font-bold text-[11px]">Laptop / PC</span>
               </div>
-              <div className="p-2 rounded-xl bg-white border border-[#E8ECF2] flex items-center gap-2">
-                <Tablet className="w-4 h-4 text-[#00D2B4]" />
+              <div className="p-2 rounded-xl bg-white border border-border flex items-center gap-2">
+                <Tablet className="w-4 h-4 text-brand" />
                 <span className="font-bold text-[11px]">iPad / Tablet</span>
               </div>
             </div>
@@ -148,11 +148,11 @@ export default function MobileDeviceRestriction({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-full py-3.5 px-4 rounded-2xl bg-[#13141B] hover:bg-[#2A2C38] text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 cursor-pointer uppercase tracking-wider"
+              className="w-full py-3.5 px-4 rounded-2xl bg-background hover:bg-background text-white font-black text-xs flex items-center justify-center gap-2 shadow-md transition-all active:scale-98 cursor-pointer uppercase tracking-wider"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-[#D7FC51]" />
+                  <Check className="w-4 h-4 text-brand" />
                   <span>Link Copied to Clipboard!</span>
                 </>
               ) : (
@@ -166,9 +166,9 @@ export default function MobileDeviceRestriction({
             <button
               type="button"
               onClick={handleEmailLink}
-              className="w-full py-3 px-4 rounded-2xl bg-[#F4F6FB] hover:bg-[#E8ECF2] border border-[#E8ECF2] text-[#13141B] font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-background hover:bg-background border border-border text-foreground font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              <Mail className="w-4 h-4 text-[#7B57FF]" />
+              <Mail className="w-4 h-4 text-brand" />
               <span>Email Link to Open on Laptop</span>
             </button>
           </div>
@@ -177,7 +177,7 @@ export default function MobileDeviceRestriction({
       </div>
 
       {/* Footer Branding */}
-      <div className="text-center text-[11px] text-[#8E95A5]">
+      <div className="text-center text-[11px] text-foreground">
         EdWorld Co. • Built for comprehensive engineering &amp; career development
       </div>
     </div>

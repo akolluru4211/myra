@@ -67,8 +67,8 @@ export default function AuthGuard({
     return (
       <main className="grid min-h-[50vh] place-items-center p-6 text-center">
         <div>
-          <p role="alert" className="text-[#f3d58e]">We couldn’t verify your session. Try again in a moment.</p>
-          <button onClick={retrySessionCheck} className="mt-4 rounded-lg min-h-11 bg-[#e7bf61] px-4 py-2 font-semibold text-[#151515]">
+          <p role="alert" className="text-brand">We couldn’t verify your session. Try again in a moment.</p>
+          <button onClick={retrySessionCheck} className="mt-4 rounded-lg min-h-11 bg-brand px-4 py-2 font-semibold text-foreground">
             Retry
           </button>
         </div>

@@ -150,10 +150,10 @@ export default function SectorLandingPage({
   const ctaHref = getMainAppUrl(data.cta_href);
 
   return (
-    <div className={`min-h-screen ${isMaximalist ? "bg-[#F4F6FB] text-[#13141B]" : "bg-[#0B0F17] text-slate-100"} selection:bg-[#D7FC51] selection:text-black font-sans`}>
-      
+    <div className={`min-h-screen ${isMaximalist ? "bg-background text-foreground" : "bg-background text-slate-100"} selection:bg-brand-wash selection:text-black font-sans`}>
+
       {/* 1. Sector Top Bar & Global Header */}
-      <header className={`border-b sticky top-0 z-50 backdrop-blur-md ${isMaximalist ? "bg-white/90 border-[#E8ECF2]" : "bg-[#0B0F17]/90 border-slate-800"}`}>
+      <header className={`border-b sticky top-0 z-50 backdrop-blur-md ${isMaximalist ? "bg-white/90 border-border" : "bg-background/90 border-slate-800"}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <Link href={getMainAppUrl("/")} className="flex items-center gap-2">
@@ -161,9 +161,9 @@ export default function SectorLandingPage({
             </Link>
             <div className="hidden md:flex items-center gap-2 pl-4 border-l border-slate-300 dark:border-slate-800">
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                isMaximalist 
-                  ? "bg-[#EDE8FD] text-[#7B57FF]" 
-                  : "bg-white/10 text-[#D7FC51] border border-white/10"
+                isMaximalist
+                  ? "bg-background text-brand"
+                  : "bg-white/10 text-brand border border-white/10"
               }`}>
                 {meta.targetAudience}
               </span>
@@ -175,7 +175,7 @@ export default function SectorLandingPage({
               href={loginHref}
               className={`text-xs font-bold px-4 py-2 rounded-xl transition-all ${
                 isMaximalist
-                  ? "text-[#5E6573] hover:text-[#13141B] hover:bg-[#F4F6FB]"
+                  ? "text-foreground hover:text-foreground hover:bg-background"
                   : "text-slate-300 hover:text-white hover:bg-slate-800"
               }`}
             >
@@ -185,8 +185,8 @@ export default function SectorLandingPage({
               href={ctaHref}
               className={`text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-sm active:scale-95 ${
                 isMaximalist
-                  ? "bg-[#13141B] text-white hover:bg-[#2A2C38]"
-                  : "bg-[#D7FC51] text-black hover:bg-[#cbf738]"
+                  ? "bg-background text-white hover:bg-background"
+                  : "bg-brand text-black hover:bg-brand"
               }`}
             >
               <span>Get Started</span>
@@ -224,14 +224,14 @@ export default function SectorLandingPage({
 
           {/* Headline */}
           <h1 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight ${
-            isMaximalist ? "text-[#13141B]" : "text-white"
+            isMaximalist ? "text-foreground" : "text-white"
           }`}>
             {data.hero_headline}
           </h1>
 
           {/* Subtext */}
           <p className={`max-w-3xl mx-auto text-sm sm:text-base lg:text-lg leading-relaxed ${
-            isMaximalist ? "text-[#5E6573]" : "text-slate-300"
+            isMaximalist ? "text-foreground" : "text-slate-300"
           }`}>
             {data.hero_subtext}
           </p>
@@ -242,8 +242,8 @@ export default function SectorLandingPage({
               href={ctaHref}
               className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-sm tracking-wide uppercase transition-all flex items-center justify-center gap-2 shadow-xl hover:scale-105 active:scale-95 ${
                 isMaximalist
-                  ? "bg-[#13141B] text-white hover:bg-[#2A2C38]"
-                  : "bg-[#D7FC51] text-black hover:bg-[#cbf738]"
+                  ? "bg-background text-white hover:bg-background"
+                  : "bg-brand text-black hover:bg-brand"
               }`}
             >
               <span>{data.cta_label}</span>
@@ -254,7 +254,7 @@ export default function SectorLandingPage({
               href={loginHref}
               className={`w-full sm:w-auto px-6 py-4 rounded-2xl font-bold text-xs transition-all border ${
                 isMaximalist
-                  ? "bg-white border-[#E8ECF2] text-[#13141B] hover:bg-[#F4F6FB]"
+                  ? "bg-white border-border text-foreground hover:bg-background"
                   : "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800"
               }`}
             >
@@ -262,7 +262,7 @@ export default function SectorLandingPage({
             </Link>
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-xs text-[#5E6573] dark:text-slate-300">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-xs text-foreground dark:text-slate-300">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
               100% Free Starter Tier
@@ -290,17 +290,17 @@ export default function SectorLandingPage({
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
         <div className="text-center space-y-3">
           <span className={`text-xs font-black uppercase tracking-wider ${
-            isMaximalist ? "text-[#7B57FF]" : "text-[#D7FC51]"
+            isMaximalist ? "text-brand" : "text-brand"
           }`}>
             Tailored Capabilities
           </span>
           <h2 className={`text-2xl sm:text-4xl font-black tracking-tight ${
-            isMaximalist ? "text-[#13141B]" : "text-white"
+            isMaximalist ? "text-foreground" : "text-white"
           }`}>
             Everything built for your exact stage
           </h2>
           <p className={`text-xs sm:text-sm max-w-2xl mx-auto ${
-            isMaximalist ? "text-[#5E6573]" : "text-slate-400"
+            isMaximalist ? "text-foreground" : "text-slate-400"
           }`}>
             Curated tools designed to solve real challenges with verifiable outcomes.
           </p>
@@ -315,7 +315,7 @@ export default function SectorLandingPage({
                 key={feat.id || idx}
                 className={`rounded-3xl p-7 transition-all duration-300 flex flex-col justify-between border ${
                   isMaximalist
-                    ? "bg-white border-[#E8ECF2] shadow-sm hover:shadow-xl hover:-translate-y-1"
+                    ? "bg-white border-border shadow-sm hover:shadow-xl hover:-translate-y-1"
                     : "bg-slate-900/80 border-slate-800 shadow-md hover:border-slate-700 hover:bg-slate-900"
                 }`}
               >
@@ -324,8 +324,8 @@ export default function SectorLandingPage({
                     <div
                       className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
                         isMaximalist
-                          ? "bg-[#EDE8FD] text-[#7B57FF]"
-                          : "bg-white/5 text-[#D7FC51] border border-white/10"
+                          ? "bg-background text-brand"
+                          : "bg-white/5 text-brand border border-white/10"
                       }`}
                     >
                       <IconComponent className="w-6 h-6" />
@@ -337,12 +337,12 @@ export default function SectorLandingPage({
 
                   <div className="space-y-1.5">
                     <h3 className={`text-lg font-black tracking-tight ${
-                      isMaximalist ? "text-[#13141B]" : "text-white"
+                      isMaximalist ? "text-foreground" : "text-white"
                     }`}>
                       {feat.title}
                     </h3>
                     <p className={`text-xs leading-relaxed ${
-                      isMaximalist ? "text-[#5E6573]" : "text-slate-300"
+                      isMaximalist ? "text-foreground" : "text-slate-300"
                     }`}>
                       {feat.description}
                     </p>
@@ -356,7 +356,7 @@ export default function SectorLandingPage({
                   <Link
                     href={ctaHref}
                     className={`text-xs font-bold flex items-center gap-1 transition-transform group-hover:translate-x-1 ${
-                      isMaximalist ? "text-[#7B57FF] hover:underline" : "text-[#D7FC51] hover:underline"
+                      isMaximalist ? "text-brand hover:underline" : "text-brand hover:underline"
                     }`}
                   >
                     <span>Try tool</span>
@@ -373,12 +373,12 @@ export default function SectorLandingPage({
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
         <div className={`rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden shadow-2xl border ${
           isMaximalist
-            ? "bg-gradient-to-br from-[#13141B] via-[#212330] to-[#13141B] text-white border-white/10"
+            ? "bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash text-white border-white/10"
             : "bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-slate-800"
         }`}>
           <div className="relative z-10 space-y-6 max-w-2xl mx-auto">
             <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${
-              isMaximalist ? "bg-[#EDE8FD] text-[#7B57FF]" : "bg-white/10 text-[#D7FC51]"
+              isMaximalist ? "bg-background text-brand" : "bg-white/10 text-brand"
             }`}>
               <Sparkles className="w-3.5 h-3.5" />
               <span>Join EdWorld {meta.targetAudience}</span>
@@ -397,8 +397,8 @@ export default function SectorLandingPage({
                 href={ctaHref}
                 className={`w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-sm uppercase tracking-wider transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center justify-center gap-2 ${
                   isMaximalist
-                    ? "bg-[#D7FC51] text-black hover:bg-[#cbf738]"
-                    : "bg-[#D7FC51] text-black hover:bg-[#cbf738]"
+                    ? "bg-brand text-black hover:bg-brand"
+                    : "bg-brand text-black hover:bg-brand"
                 }`}
               >
                 <span>{data.cta_label}</span>
@@ -411,7 +411,7 @@ export default function SectorLandingPage({
 
       {/* 5. Minimal Footer */}
       <footer className={`border-t py-8 px-4 sm:px-6 lg:px-8 text-center text-xs ${
-        isMaximalist ? "bg-white border-[#E8ECF2] text-[#8E95A5]" : "bg-[#0B0F17] border-slate-800 text-slate-500"
+        isMaximalist ? "bg-white border-border text-foreground" : "bg-background border-slate-800 text-slate-500"
       }`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">

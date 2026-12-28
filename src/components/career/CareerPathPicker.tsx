@@ -304,7 +304,7 @@ export default function CareerPathPicker({
       <>
         {parts.map((part, i) =>
           part.toLowerCase() === query.toLowerCase() ? (
-            <mark key={i} className="bg-blue-100 text-[#2563EB] px-0.5 rounded font-semibold">
+            <mark key={i} className="bg-blue-100 text-brand px-0.5 rounded font-semibold">
               {part}
             </mark>
           ) : (

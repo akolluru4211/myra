@@ -72,7 +72,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-24">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-24">
       {/* Top Hero Banner */}
       <div className={cn("relative h-44 w-full bg-gradient-to-r p-4 text-white flex flex-col justify-between", opportunity.heroBannerGradient)}>
         {/* Floating Top Nav */}
@@ -100,7 +100,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
               onClick={() => setIsBookmarked(!isBookmarked)}
               className={cn(
                 "w-10 h-10 rounded-xl bg-black/60 border border-white/20 flex items-center justify-center transition-colors cursor-pointer",
-                isBookmarked ? "text-[#FF6B00]" : "text-white hover:bg-black/80"
+                isBookmarked ? "text-brand" : "text-white hover:bg-black/80"
               )}
               aria-label="Bookmark"
             >
@@ -115,7 +115,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
             {opportunity.type}
           </span>
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/60 border border-white/20 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-[#FF6B00]" /> {opportunity.deadlineText}
+            <Clock className="w-3 h-3 text-brand" /> {opportunity.deadlineText}
           </span>
         </div>
       </div>
@@ -123,7 +123,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
       {/* Main Body */}
       <div className="px-4">
         {/* Header Card (overlapping banner) */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.06)] -mt-8 relative z-20">
+        <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.06)] -mt-8 relative z-20">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-2xl flex-shrink-0 shadow-xs">
               {opportunity.organizerLogo}
@@ -135,7 +135,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                   {opportunity.organizer}
                 </span>
                 {opportunity.verified && (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#3D3BF3] dark:text-[#5856FF] flex-shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-brand dark:text-brand flex-shrink-0" />
                 )}
               </div>
               <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100 mt-0.5 leading-snug">
@@ -146,16 +146,16 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
 
           {/* Social Proof Strip */}
           <div className="mt-3 p-2.5 rounded-xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-100 dark:border-orange-900/40 flex items-center gap-2 text-xs">
-            <Flame className="w-4 h-4 text-[#FF6B00] fill-current flex-shrink-0 animate-pulse" />
+            <Flame className="w-4 h-4 text-brand fill-current flex-shrink-0 animate-pulse" />
             <span className="font-semibold text-slate-800 dark:text-slate-200">
-              Registered by <span className="font-extrabold text-[#FF6B00]">{opportunity.socialProofCount.toLocaleString()}</span> students across 180+ colleges
+              Registered by <span className="font-extrabold text-brand">{opportunity.socialProofCount.toLocaleString()}</span> students across 180+ colleges
             </span>
           </div>
 
           {/* Info Chips Grid */}
           <div className="mt-3.5 grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#3D3BF3]" />
+              <MapPin className="w-3.5 h-3.5 text-brand" />
               <div>
                 <span className="block text-[10px] text-slate-400">Mode</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200">{opportunity.mode}</span>
@@ -163,7 +163,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
             </div>
 
             <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 flex items-center gap-2">
-              <Users className="w-3.5 h-3.5 text-[#FF6B00]" />
+              <Users className="w-3.5 h-3.5 text-brand" />
               <div>
                 <span className="block text-[10px] text-slate-400">Team Size</span>
                 <span className="font-bold text-slate-800 dark:text-slate-200">{opportunity.teamSize}</span>
@@ -174,7 +174,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
               <Trophy className="w-3.5 h-3.5 text-amber-500" />
               <div>
                 <span className="block text-[10px] text-slate-400">Prize Pool</span>
-                <span className="font-bold text-[#3D3BF3] dark:text-[#5856FF]">{opportunity.prizeOrStipend}</span>
+                <span className="font-bold text-brand dark:text-brand">{opportunity.prizeOrStipend}</span>
               </div>
             </div>
 
@@ -189,8 +189,8 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
         </div>
 
         {/* Sticky 5-Tab Bar */}
-        <div className="sticky top-0 z-30 bg-[#F8F9FD] dark:bg-[#0E1017] pt-4 pb-2">
-          <div className="flex items-center gap-1 p-1 bg-white dark:bg-[#161922] rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-x-auto no-scrollbar">
+        <div className="sticky top-0 z-30 bg-background dark:bg-background pt-4 pb-2">
+          <div className="flex items-center gap-1 p-1 bg-white dark:bg-background rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-x-auto no-scrollbar">
             {[
               { id: "details", label: "Details" },
               { id: "timeline", label: "Timeline" },
@@ -205,7 +205,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                 className={cn(
                   "px-3 py-1.5 text-xs font-bold rounded-xl whitespace-nowrap transition-all min-h-[36px] cursor-pointer",
                   activeTab === tab.id
-                    ? "bg-[#3D3BF3] text-white shadow-xs"
+                    ? "bg-brand text-white shadow-xs"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
                 )}
               >
@@ -220,7 +220,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
           {/* TAB 1: DETAILS */}
           {activeTab === "details" && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800">
+              <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
                   About the Opportunity
                 </h3>
@@ -229,7 +229,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800">
+              <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
                   Tags & Skills
                 </h3>
@@ -237,7 +237,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                   {opportunity.tags.map((tag, idx) => (
                     <span
                       key={idx}
-                      className="text-xs bg-indigo-50 dark:bg-indigo-950/60 text-[#3D3BF3] dark:text-[#5856FF] font-semibold px-2.5 py-1 rounded-lg"
+                      className="text-xs bg-indigo-50 dark:bg-indigo-950/60 text-brand dark:text-brand font-semibold px-2.5 py-1 rounded-lg"
                     >
                       {tag}
                     </span>
@@ -245,7 +245,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800">
+              <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
                   Eligibility Criteria
                 </h3>
@@ -258,7 +258,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
 
           {/* TAB 2: TIMELINE (Round-by-round stepper) */}
           {activeTab === "timeline" && (
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800">
+            <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
                 Round-by-Round Timeline
               </h3>
@@ -271,9 +271,9 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                       {/* Stepper Dot */}
                       <span
                         className={cn(
-                          "absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#161922]",
+                          "absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-brand",
                           isActive
-                            ? "bg-[#FF6B00] text-white shadow-sm shadow-[#FF6B00]/40"
+                            ? "bg-brand-wash text-white shadow-sm shadow-brand/40"
                             : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400"
                         )}
                       >
@@ -286,12 +286,12 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                             {round.title}
                           </h4>
                           {isActive && (
-                            <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-[#FF6B00]">
+                            <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-brand">
                               Active Now
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] font-semibold text-[#3D3BF3] dark:text-[#5856FF] mt-0.5">
+                        <p className="text-[11px] font-semibold text-brand dark:text-brand mt-0.5">
                           {round.dates}
                         </p>
                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
@@ -311,7 +311,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
               {opportunity.rewards.map((reward, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-xs"
+                  className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-xs"
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-3xl">{reward.icon}</span>
@@ -319,7 +319,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                       <span className="text-xs font-bold text-slate-500 uppercase tracking-tight">
                         {reward.place}
                       </span>
-                      <h4 className="text-base font-black text-[#3D3BF3] dark:text-[#5856FF]">
+                      <h4 className="text-base font-black text-brand dark:text-brand">
                         {reward.amount}
                       </h4>
                     </div>
@@ -346,7 +346,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                 return (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800"
+                    className="p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800"
                   >
                     <button
                       type="button"
@@ -377,12 +377,12 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                   placeholder="Ask a question or find teammates..."
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
-                  className="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161922] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3D3BF3]"
+                  className="flex-1 text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-background text-slate-900 dark:text-slate-100 focus:outline-none focus:border-border"
                 />
                 <button
                   type="submit"
                   disabled={!newComment.trim()}
-                  className="p-2.5 rounded-xl bg-[#3D3BF3] text-white disabled:opacity-50 flex items-center justify-center min-w-[44px] cursor-pointer"
+                  className="p-2.5 rounded-xl bg-brand text-white disabled:opacity-50 flex items-center justify-center min-w-[44px] cursor-pointer"
                   aria-label="Send comment"
                 >
                   <Send className="w-4 h-4" />
@@ -394,11 +394,11 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                 {comments.map((c) => (
                   <div
                     key={c.id}
-                    className="p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800"
+                    className="p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 text-[#3D3BF3] flex items-center justify-center text-xs font-bold">
+                        <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-950 text-brand flex items-center justify-center text-xs font-bold">
                           {c.avatar}
                         </div>
                         <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -413,10 +413,10 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
                     </p>
 
                     <div className="mt-2.5 flex items-center gap-4 text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-                      <button type="button" className="flex items-center gap-1 hover:text-[#3D3BF3]">
+                      <button type="button" className="flex items-center gap-1 hover:text-brand">
                         <ThumbsUp className="w-3.5 h-3.5" /> {c.likes}
                       </button>
-                      <button type="button" className="flex items-center gap-1 hover:text-[#3D3BF3]">
+                      <button type="button" className="flex items-center gap-1 hover:text-brand">
                         <MessageSquare className="w-3.5 h-3.5" /> {c.replies} replies
                       </button>
                     </div>
@@ -429,7 +429,7 @@ export const OpportunityDetailScreen: React.FC<OpportunityDetailScreenProps> = (
       </div>
 
       {/* Sticky Bottom CTA */}
-      <div className="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto p-3.5 bg-white dark:bg-[#161922] border-t border-slate-200 dark:border-slate-800 z-40 flex items-center justify-between gap-3 shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto p-3.5 bg-white dark:bg-background border-t border-slate-200 dark:border-slate-800 z-40 flex items-center justify-between gap-3 shadow-lg">
         <div>
           <span className="block text-[10px] text-slate-400 uppercase font-semibold">
             Registration Status

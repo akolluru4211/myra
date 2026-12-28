@@ -171,7 +171,7 @@ export default function EdLearnHubPage() {
                 aria-pressed={selectedTrack === track.id} onClick={() => setSelectedTrack(track.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   selectedTrack === track.id
-                    ? "bg-[#2563EB] text-white shadow-xs"
+                    ? "bg-brand text-white shadow-xs"
                     : "bg-slate-50 hover:bg-slate-100 text-slate-600 border border-blue-200/60"
                 }`}
               >
@@ -188,7 +188,7 @@ export default function EdLearnHubPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search concepts or skills..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-blue-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-[#2563EB]"
+              className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-blue-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-border"
             />
           </div>
         </div>
@@ -245,7 +245,7 @@ export default function EdLearnHubPage() {
                       {course.track} Track
                     </span>
                     <span className="flex items-center gap-1 text-[11px] text-slate-500">
-                      <Clock className="w-3 h-3 text-[#2563EB]" />
+                      <Clock className="w-3 h-3 text-brand" />
                       <span>{course.estimatedHours} hrs</span>
                     </span>
                   </div>
@@ -259,7 +259,7 @@ export default function EdLearnHubPage() {
                       {getTrackIcon(course.icon)}
                     </div>
                     <div>
-                      <h2 className="text-base font-black font-display text-slate-900 group-hover:text-[#2563EB] transition-colors leading-snug">
+                      <h2 className="text-base font-black font-display text-slate-900 group-hover:text-brand transition-colors leading-snug">
                         {course.title}
                       </h2>
                       <p className="text-xs text-slate-500 line-clamp-2 mt-1">
@@ -297,7 +297,7 @@ export default function EdLearnHubPage() {
                   {/* Action Link */}
                   <Link
                     href={`/learn/${course.slug}`}
-                    className="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-[#2563EB] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                    className="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-brand text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                   >
                     <span>{course.progress.percentage > 0 ? "Continue Course" : "Start Course"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

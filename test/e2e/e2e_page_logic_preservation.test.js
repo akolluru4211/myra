@@ -408,7 +408,7 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
       );
     });
 
-    it("T1.A3.4: Top 3 podium assigns gold, silver, bronze badges to ranks 1, 2, 3", () => {
+    it("T1.A3.4: Top 3 podium preserves numbered rank labels in the shared palette", () => {
       // 1. Assert descending sort and rank assignment in route
       assert(
         routeSrc.includes("if (b.weeklyPoints !== a.weeklyPoints) return b.weeklyPoints - a.weeklyPoints;") &&
@@ -418,10 +418,10 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
 
       // 2. Assert podium color classes in GamificationHUD
       assert(
-        hudSrc.includes('item.rank === 1 ? "text-[#FFB800]') &&
-        hudSrc.includes('item.rank === 2 ? "text-[#8E95A5]') &&
-        hudSrc.includes('item.rank === 3 ? "text-[#FF7A50]'),
-        "GamificationHUD.tsx must assign gold, silver, bronze accent styling to ranks 1, 2, and 3"
+        hudSrc.includes('item.rank === 1 ? "text-brand') &&
+        hudSrc.includes('item.rank === 2 ? "text-foreground') &&
+        hudSrc.includes('item.rank === 3 ? "text-brand'),
+        "GamificationHUD.tsx must preserve rank-specific styling to ranks 1, 2, and 3"
       );
     });
 
@@ -1189,8 +1189,8 @@ describe("Page Logic Preservation & Functional Flow Test Suite (Tiers 1 - 4)", (
     });
 
     it("T4.4: Scenario 4: Visual Design System Consistency Sweep", () => {
-      assert.ok(tailwindSource.includes('canvas: { DEFAULT: "#0a0a0a"'));
-      assert.ok(tailwindSource.includes('500: "#e7bf61"'));
+      assert.ok(tailwindSource.includes('canvas: { DEFAULT: "var(--background)"'));
+      assert.ok(tailwindSource.includes('600: "#0f6b5b"'));
       assert.ok(appShellSource.includes("bg-background text-foreground"));
       assert.ok(curvyDockSource.includes('aria-current={active ? "page" : undefined}'));
       assert.ok(navbarSource.includes("student-app-header"));

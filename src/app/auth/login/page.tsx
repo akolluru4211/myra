@@ -280,19 +280,19 @@ function LoginForm() {
             <>
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
-                  fill="#4285F4"
+                  fill="var(--brand)"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                 />
                 <path
-                  fill="#34A853"
+                  fill="var(--brand)"
                   d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
                 />
                 <path
-                  fill="#FBBC05"
+                  fill="var(--brand)"
                   d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
                 />
                 <path
-                  fill="#EA4335"
+                  fill="var(--brand)"
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
@@ -342,7 +342,7 @@ function LoginForm() {
                 <div className="pt-0.5">
                   <Link
                     href={`/auth/forgot-password?email=${encodeURIComponent(email)}`}
-                    className="inline-flex items-center gap-1 font-bold text-[#292825] hover:text-[#44403c] hover:underline"
+                    className="inline-flex items-center gap-1 font-bold text-foreground hover:text-foreground hover:underline"
                   >
                     Forgot your password? Reset it here <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -388,7 +388,7 @@ function LoginForm() {
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="student@university.edu"
                       disabled={loading || googleLoading}
-                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
+                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all disabled:opacity-60"
                     />
                   </div>
                 </div>
@@ -438,7 +438,7 @@ function LoginForm() {
                       onPaste={handlePaste}
                       disabled={loading || profileLoading}
                       aria-label={`Digit ${idx + 1} of 6`}
-                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-neutral-300 text-slate-900 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all shadow-2xs disabled:opacity-60"
+                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-neutral-300 text-slate-900 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all shadow-2xs disabled:opacity-60"
                     />
                   ))}
                 </div>
@@ -466,7 +466,7 @@ function LoginForm() {
                       type="button"
                       onClick={handleResendOtp}
                       disabled={loading || profileLoading}
-                      className="font-bold text-[#292825] hover:text-[#44403c] transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                      className="font-bold text-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-60"
                     >
                       <RotateCw className="w-3 h-3" />
                       <span>Resend OTP</span>
@@ -514,7 +514,7 @@ function LoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
                   disabled={loading || profileLoading}
-                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
+                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all disabled:opacity-60"
                 />
               </div>
             </div>
@@ -527,7 +527,7 @@ function LoginForm() {
                 </label>
                 <Link
                   href={`/auth/forgot-password?email=${encodeURIComponent(email)}`}
-                  className="text-xs font-bold text-[#292825] hover:text-[#44403c] hover:underline"
+                  className="text-xs font-bold text-foreground hover:text-foreground hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -543,7 +543,7 @@ function LoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   disabled={loading || profileLoading}
-                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all disabled:opacity-60"
+                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -581,7 +581,7 @@ function LoginForm() {
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
                   disabled={loading || profileLoading}
-                  className="w-4 h-4 rounded border-neutral-300 text-[#292825] focus:ring-[#57534e] cursor-pointer"
+                  className="w-4 h-4 rounded border-neutral-300 text-foreground focus:ring-brand cursor-pointer"
                 />
                 <span className="text-xs text-slate-600 font-medium">Keep me signed in for 30 days</span>
               </label>
@@ -619,9 +619,9 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center">
+        <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="p-6 border-neutral-200 flex items-center gap-3 border-b">
-            <Loader2 className="w-5 h-5 animate-spin text-[#292825]" />
+            <Loader2 className="w-5 h-5 animate-spin text-foreground" />
             <span className="text-sm font-semibold text-slate-800">Loading sign in...</span>
           </div>
         </div>

@@ -23,15 +23,15 @@ export const MobileCard = React.forwardRef<HTMLDivElement, MobileCardProps>(
 
     const variantClasses = {
       default:
-        "bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]",
+        "bg-white dark:bg-brand-wash border border-slate-100 dark:border-slate-800 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]",
       elevated:
-        "bg-white dark:bg-[#161922] border border-slate-100/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.4)]",
+        "bg-white dark:bg-brand-wash border border-slate-100/80 dark:border-slate-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.4)]",
       flat:
         "bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/60",
       bordered:
         "bg-transparent border-2 border-slate-200 dark:border-slate-700/80",
       gradient:
-        "bg-gradient-to-br from-indigo-50/70 via-white to-orange-50/50 dark:from-[#161922] dark:via-[#1a1e2b] dark:to-[#161922] border border-indigo-100/60 dark:border-indigo-900/40 shadow-sm",
+        "bg-gradient-to-br from-indigo-50/70 via-white to-orange-50/50 dark:from-brand-wash dark:via-brand-wash dark:to-brand-wash border border-indigo-100/60 dark:border-indigo-900/40 shadow-sm",
     }[variant];
 
     const interactiveClasses = interactive

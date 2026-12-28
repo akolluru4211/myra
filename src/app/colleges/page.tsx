@@ -214,21 +214,21 @@ export default function CollegesPlacementHubPage() {
 
   return (
     <AuthGuard allowedRoles={["COLLEGE_ADMIN", "PLACEMENT_OFFICER", "ADMIN", "SUPER_ADMIN"]}>
-      <div className="min-h-screen bg-[#F7F8FA] text-[#111827] p-4 sm:p-6 lg:p-8 xl:px-10 space-y-8 max-w-[1536px] mx-auto font-sans">
+      <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 xl:px-10 space-y-8 max-w-[1536px] mx-auto font-sans">
       
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#E5E7EB] border-b">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-border border-b">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-[#2563EB] border border-blue-100">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-brand border border-blue-100">
               College &amp; university hub
             </span>
-            <span className="text-xs text-[#6B7280]">Institutional placement management</span>
+            <span className="text-xs text-foreground">Institutional placement management</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Colleges &amp; placement operations
           </h1>
-          <p className="text-xs sm:text-sm text-[#6B7280] max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-foreground max-w-2xl leading-relaxed">
             Coordinate campus drives, track student placement radars, align academic syllabus with industry standards, and manage partner companies.
           </p>
         </div>
@@ -254,19 +254,19 @@ export default function CollegesPlacementHubPage() {
 
       {/* Placement Insight Agent */}
       {aiInsights.length > 0 && (
-        <div className="p-5 border-[#E5E7EB] space-y-3 border-b">
-          <div className="flex items-center gap-2 text-[#2563EB]">
+        <div className="p-5 border-border space-y-3 border-b">
+          <div className="flex items-center gap-2 text-brand">
             <Sparkles className="w-4 h-4" />
             <span className="text-xs font-medium">Placement insight telemetry</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {aiInsights.map((insight) => (
-              <div key={insight.id} className="p-3.5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-                <span className="text-xs font-medium capitalize px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-100">
+              <div key={insight.id} className="p-3.5 rounded-xl bg-background border border-border space-y-1">
+                <span className="text-xs font-medium capitalize px-2 py-0.5 rounded bg-blue-50 text-brand border border-blue-100">
                   {insight.category}
                 </span>
-                <h4 className="text-xs font-semibold text-[#111827] mt-1">{insight.headline}</h4>
-                <p className="text-xs text-[#6B7280] leading-snug">{insight.detail}</p>
+                <h4 className="text-xs font-semibold text-foreground mt-1">{insight.headline}</h4>
+                <p className="text-xs text-foreground leading-snug">{insight.detail}</p>
               </div>
             ))}
           </div>
@@ -274,7 +274,7 @@ export default function CollegesPlacementHubPage() {
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-3 overflow-x-auto touch-scroll-x">
+      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto touch-scroll-x">
         {[
           { id: "drives", label: "Campus Drives Scheduler", icon: Building2 },
           { id: "student_radar", label: "Student Placement Radar", icon: Users },
@@ -291,8 +291,8 @@ export default function CollegesPlacementHubPage() {
               onClick={() => setActiveTab(tab.id as any)}
               className={`px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer border ${
                 isActive
-                  ? "bg-[#2563EB] text-white border-[#2563EB] font-semibold shadow-xs"
-                  : "bg-white text-[#6B7280] border-[#E5E7EB] hover:text-[#111827] hover:border-[#D1D5DB]"
+                  ? "bg-brand text-white border-border font-semibold shadow-xs"
+                  : "bg-white text-foreground border-border hover:text-foreground hover:border-border"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -306,36 +306,36 @@ export default function CollegesPlacementHubPage() {
       {activeTab === "drives" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111827]">Active Campus Placement Drives ({drives.length})</h2>
-            <span className="text-xs text-[#6B7280]">Placement Cell Verified</span>
+            <h2 className="text-base font-bold text-foreground">Active Campus Placement Drives ({drives.length})</h2>
+            <span className="text-xs text-foreground">Placement Cell Verified</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {drives.map((d) => (
-              <div key={d.id} className="p-5 border-[#E5E7EB] space-y-4 hover:border-[#2563EB]/40 transition-colors border-b">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <div key={d.id} className="p-5 border-border space-y-4 hover:border-border/40 transition-colors border-b">
+                <div className="flex items-center justify-between border-b border-border pb-3">
                   <div>
-                    <h3 className="text-base font-bold text-[#111827]">{d.companyName}</h3>
-                    <span className="text-xs text-[#6B7280]">{d.role}</span>
+                    <h3 className="text-base font-bold text-foreground">{d.companyName}</h3>
+                    <span className="text-xs text-foreground">{d.role}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-xl font-bold text-[#2563EB]">₹{d.packageLpa} LPA</span>
-                    <span className="text-[10px] text-[#6B7280] block font-medium">{d.status}</span>
+                    <span className="text-xl font-bold text-brand">₹{d.packageLpa} LPA</span>
+                    <span className="text-[10px] text-foreground block font-medium">{d.status}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs text-[#6B7280]">
+                <div className="grid grid-cols-2 gap-3 text-xs text-foreground">
                   <div>
                     <span>Drive Date:</span>
-                    <strong className="text-[#111827] block font-medium">{d.driveDate}</strong>
+                    <strong className="text-foreground block font-medium">{d.driveDate}</strong>
                   </div>
                   <div>
                     <span>Location:</span>
-                    <strong className="text-[#111827] block font-medium">{d.location}</strong>
+                    <strong className="text-foreground block font-medium">{d.location}</strong>
                   </div>
                   <div>
                     <span>Eligibility:</span>
-                    <strong className="text-[#111827] block font-medium">{d.eligibilityCriteria.minCgpa}+ CGPA ({d.eligibilityCriteria.allowedBranches.join(", ")})</strong>
+                    <strong className="text-foreground block font-medium">{d.eligibilityCriteria.minCgpa}+ CGPA ({d.eligibilityCriteria.allowedBranches.join(", ")})</strong>
                   </div>
                   <div>
                     <span>Application Deadline:</span>
@@ -343,12 +343,12 @@ export default function CollegesPlacementHubPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] flex items-center justify-between text-xs">
+                <div className="p-3 rounded-xl bg-background border border-border flex items-center justify-between text-xs">
                   <div className="flex items-center gap-3">
-                    <span className="text-[#6B7280]">Registered: <strong className="text-[#111827]">{d.registeredCount}</strong></span>
-                    <span className="text-[#6B7280]">Shortlisted: <strong className="text-[#2563EB]">{d.shortlistedCount}</strong></span>
+                    <span className="text-foreground">Registered: <strong className="text-foreground">{d.registeredCount}</strong></span>
+                    <span className="text-foreground">Shortlisted: <strong className="text-brand">{d.shortlistedCount}</strong></span>
                   </div>
-                  <span className="text-[10px] text-[#6B7280]">Coordinator: {d.coordinatorName}</span>
+                  <span className="text-[10px] text-foreground">Coordinator: {d.coordinatorName}</span>
                 </div>
               </div>
             ))}
@@ -358,30 +358,30 @@ export default function CollegesPlacementHubPage() {
 
       {/* TAB 2: STUDENT RADAR */}
       {activeTab === "student_radar" && (
-        <div className="p-6 border-[#E5E7EB] space-y-4 border-b">
+        <div className="p-6 border-border space-y-4 border-b">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#111827]">Student placement funnel radar</h2>
-            <span className="text-xs text-[#6B7280] tabular-nums">{students.length} tracked candidates</span>
+            <h2 className="text-base font-semibold text-foreground">Student placement funnel radar</h2>
+            <span className="text-xs text-foreground tabular-nums">{students.length} tracked candidates</span>
           </div>
 
           <div className="space-y-3">
             {students.map((stu) => (
-              <div key={stu.id} className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div key={stu.id} className="p-4 rounded-xl bg-background border border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[#111827]">{stu.fullName}</span>
-                    <span className="text-xs text-[#6B7280]">({stu.rollNo})</span>
-                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-white border border-[#E5E7EB] text-[#2563EB]">
+                    <span className="text-xs font-semibold text-foreground">{stu.fullName}</span>
+                    <span className="text-xs text-foreground">({stu.rollNo})</span>
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-white border border-border text-brand">
                       {stu.branch} &bull; CGPA {stu.cgpa}
                     </span>
                   </div>
-                  <span className="text-xs text-[#6B7280]">
+                  <span className="text-xs text-foreground">
                     Applied Drives: {stu.appliedDrivesCount} {stu.placedCompany ? `&bull; Placed at ${stu.placedCompany} (₹${stu.packageOfferedLpa} LPA)` : ""}
                   </span>
                 </div>
 
                 <div>
-                  <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium ${stu.currentStage === "SELECTED" || stu.currentStage === "PLACED" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-blue-50 text-[#2563EB] border border-blue-200"}`}>
+                  <span className={`px-2.5 py-0.5 rounded-md text-xs font-medium ${stu.currentStage === "SELECTED" || stu.currentStage === "PLACED" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-blue-50 text-brand border border-blue-200"}`}>
                     {stu.currentStage}
                   </span>
                 </div>
@@ -395,57 +395,57 @@ export default function CollegesPlacementHubPage() {
       {activeTab === "syllabus_alignment" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
-          <div className="p-6 border-[#E5E7EB] space-y-4 border-b">
-            <h2 className="text-base font-semibold text-[#111827]">Map Subject to Industry Role</h2>
+          <div className="p-6 border-border space-y-4 border-b">
+            <h2 className="text-base font-semibold text-foreground">Map Subject to Industry Role</h2>
             <form onSubmit={handleSaveSyllabusMap} className="space-y-3 text-xs">
               <div>
-                <label className="text-xs font-medium text-[#111827] block mb-1">Academic program</label>
+                <label className="text-xs font-medium text-foreground block mb-1">Academic program</label>
                 <input
                   type="text"
                   value={progCode}
                   onChange={(e) => setProgCode(e.target.value)}
-                  className="w-full mt-1 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full mt-1 p-2.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-[#111827] block mb-1">Subject code</label>
+                  <label className="text-xs font-medium text-foreground block mb-1">Subject code</label>
                   <input
                     type="text"
                     value={subCode}
                     onChange={(e) => setSubCode(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#111827] block mb-1">Subject name</label>
+                  <label className="text-xs font-medium text-foreground block mb-1">Subject name</label>
                   <input
                     type="text"
                     value={subName}
                     onChange={(e) => setSubName(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#111827] block mb-1">Target industry skill</label>
+                <label className="text-xs font-medium text-foreground block mb-1">Target industry skill</label>
                 <input
                   type="text"
                   value={targetSkill}
                   onChange={(e) => setTargetSkill(e.target.value)}
-                  className="w-full mt-1 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full mt-1 p-2.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#111827] block mb-1">Matching placement role</label>
+                <label className="text-xs font-medium text-foreground block mb-1">Matching placement role</label>
                 <input
                   type="text"
                   value={matchRole}
                   onChange={(e) => setMatchRole(e.target.value)}
-                  className="w-full mt-1 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full mt-1 p-2.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -458,22 +458,22 @@ export default function CollegesPlacementHubPage() {
             </form>
           </div>
 
-          <div className="lg:col-span-2 p-6 border-[#E5E7EB] space-y-4 border-b">
-            <h2 className="text-base font-bold text-[#111827]">Curriculum vs Industry Skill Alignments</h2>
+          <div className="lg:col-span-2 p-6 border-border space-y-4 border-b">
+            <h2 className="text-base font-bold text-foreground">Curriculum vs Industry Skill Alignments</h2>
             <div className="space-y-3">
               {syllabusMaps.map((sm) => (
-                <div key={sm.id} className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-2">
+                <div key={sm.id} className="p-4 rounded-xl bg-background border border-border space-y-2">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-[#111827]">{sm.subjectCode} — {sm.subjectName}</span>
-                      <span className="text-[10px] text-[#6B7280] block">{sm.academicProgram}</span>
+                      <span className="text-xs font-bold text-foreground">{sm.subjectCode} — {sm.subjectName}</span>
+                      <span className="text-[10px] text-foreground block">{sm.academicProgram}</span>
                     </div>
-                    <span className="text-base font-bold text-[#2563EB]">{sm.alignmentScore}% Match</span>
+                    <span className="text-base font-bold text-brand">{sm.alignmentScore}% Match</span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] text-[#6B7280] pt-1">
-                    <div>Target Skill: <strong className="text-[#111827] font-medium">{sm.targetSkill}</strong></div>
-                    <div>Placement Role: <strong className="text-[#2563EB] font-medium">{sm.matchingPlacementRole}</strong></div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-foreground pt-1">
+                    <div>Target Skill: <strong className="text-foreground font-medium">{sm.targetSkill}</strong></div>
+                    <div>Placement Role: <strong className="text-brand font-medium">{sm.matchingPlacementRole}</strong></div>
                   </div>
                 </div>
               ))}
@@ -485,29 +485,29 @@ export default function CollegesPlacementHubPage() {
 
       {/* TAB 4: COMPANY CRM */}
       {activeTab === "company_crm" && (
-        <div className="p-6 border-[#E5E7EB] space-y-4 border-b">
+        <div className="p-6 border-border space-y-4 border-b">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#111827]">Corporate Recruiting Partners</h2>
-            <span className="text-xs text-[#6B7280]">{partners.length} Active Partners</span>
+            <h2 className="text-base font-bold text-foreground">Corporate Recruiting Partners</h2>
+            <span className="text-xs text-foreground">{partners.length} Active Partners</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {partners.map((p) => (
-              <div key={p.id} className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2">
+              <div key={p.id} className="p-5 rounded-xl bg-background border border-border space-y-3">
+                <div className="flex items-center justify-between border-b border-border pb-2">
                   <div>
-                    <h3 className="text-sm font-bold text-[#111827]">{p.companyName}</h3>
-                    <span className="text-[10px] text-[#6B7280]">{p.industry}</span>
+                    <h3 className="text-sm font-bold text-foreground">{p.companyName}</h3>
+                    <span className="text-[10px] text-foreground">{p.industry}</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-[#E5E7EB] text-[#2563EB]">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-border text-brand">
                     {p.tier}
                   </span>
                 </div>
 
-                <div className="text-xs text-[#6B7280] space-y-1">
-                  <div>Contact: <strong className="text-[#111827] font-medium">{p.contactPerson}</strong> ({p.contactEmail})</div>
-                  <div>Hiring History: <strong className="text-[#111827] font-medium">{p.totalHired} Students</strong> across {p.drivesConducted} drives (Avg ₹{p.avgPackageLpa} LPA)</div>
-                  <div className="text-[11px] italic text-[#6B7280] pt-1">&ldquo;{p.relationshipNotes}&rdquo;</div>
+                <div className="text-xs text-foreground space-y-1">
+                  <div>Contact: <strong className="text-foreground font-medium">{p.contactPerson}</strong> ({p.contactEmail})</div>
+                  <div>Hiring History: <strong className="text-foreground font-medium">{p.totalHired} Students</strong> across {p.drivesConducted} drives (Avg ₹{p.avgPackageLpa} LPA)</div>
+                  <div className="text-[11px] italic text-foreground pt-1">&ldquo;{p.relationshipNotes}&rdquo;</div>
                 </div>
               </div>
             ))}
@@ -517,31 +517,31 @@ export default function CollegesPlacementHubPage() {
 
       {/* TAB 5: PLACEMENT ANALYTICS */}
       {activeTab === "analytics" && (
-        <div className="p-6 border-[#E5E7EB] space-y-6 border-b">
-          <h2 className="text-base font-semibold text-[#111827]">Annual placement statistics (2026 batch)</h2>
+        <div className="p-6 border-border space-y-6 border-b">
+          <h2 className="text-base font-semibold text-foreground">Annual placement statistics (2026 batch)</h2>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-              <span className="text-xs font-medium text-[#6B7280] block">Total eligible students</span>
-              <div className="text-2xl font-semibold text-[#111827] tabular-nums">{totalEligible}</div>
-              <span className="text-xs text-[#6B7280]">Across engineering disciplines</span>
+            <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+              <span className="text-xs font-medium text-foreground block">Total eligible students</span>
+              <div className="text-2xl font-semibold text-foreground tabular-nums">{totalEligible}</div>
+              <span className="text-xs text-foreground">Across engineering disciplines</span>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-              <span className="text-xs font-medium text-[#6B7280] block">Total offers made</span>
-              <div className="text-2xl font-semibold text-[#2563EB] tabular-nums">{totalOffers + 18}</div>
+            <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+              <span className="text-xs font-medium text-foreground block">Total offers made</span>
+              <div className="text-2xl font-semibold text-brand tabular-nums">{totalOffers + 18}</div>
               <span className="text-xs text-emerald-600 font-medium">Includes Super Dream offers</span>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-              <span className="text-xs font-medium text-[#6B7280] block">Highest package</span>
-              <div className="text-2xl font-semibold text-[#2563EB] tabular-nums">₹28.5 LPA</div>
-              <span className="text-xs text-[#6B7280]">Atlassian Platform Track</span>
+            <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+              <span className="text-xs font-medium text-foreground block">Highest package</span>
+              <div className="text-2xl font-semibold text-brand tabular-nums">₹28.5 LPA</div>
+              <span className="text-xs text-foreground">Atlassian Platform Track</span>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-              <span className="text-xs font-medium text-[#6B7280] block">Average package</span>
-              <div className="text-2xl font-semibold text-[#111827] tabular-nums">₹14.2 LPA</div>
+            <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+              <span className="text-xs font-medium text-foreground block">Average package</span>
+              <div className="text-2xl font-semibold text-foreground tabular-nums">₹14.2 LPA</div>
               <span className="text-xs text-emerald-600 font-medium">+18% vs last year</span>
             </div>
           </div>
@@ -551,13 +551,13 @@ export default function CollegesPlacementHubPage() {
       {/* Schedule Drive Modal */}
       {showDriveModal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="max-w-md w-full border-[#E5E7EB] p-6 space-y-4 text-[#111827] border-b">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-              <h3 className="text-base font-semibold text-[#111827]">Schedule campus placement drive</h3>
+          <div className="max-w-md w-full border-border p-6 space-y-4 text-foreground border-b">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-base font-semibold text-foreground">Schedule campus placement drive</h3>
               <button
                 type="button"
                 onClick={() => setShowDriveModal(false)}
-                className="text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                className="text-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -565,67 +565,67 @@ export default function CollegesPlacementHubPage() {
 
             <form onSubmit={handleCreateDrive} className="space-y-3 text-xs">
               <div>
-                <label className="text-xs font-medium text-[#111827] block mb-1">Company name</label>
+                <label className="text-xs font-medium text-foreground block mb-1">Company name</label>
                 <input
                   type="text"
                   required
                   value={newCompany}
                   onChange={(e) => setNewCompany(e.target.value)}
                   placeholder="e.g. Microsoft / Amazon"
-                  className="w-full mt-1 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full mt-1 p-2.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#111827] block mb-1">Role title</label>
+                <label className="text-xs font-medium text-foreground block mb-1">Role title</label>
                 <input
                   type="text"
                   required
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value)}
-                  className="w-full mt-1 p-2.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                  className="w-full mt-1 p-2.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-medium text-[#111827] block mb-1">Package (LPA)</label>
+                  <label className="text-xs font-medium text-foreground block mb-1">Package (LPA)</label>
                   <input
                     type="number"
                     value={newPackage}
                     onChange={(e) => setNewPackage(Number(e.target.value))}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#111827] block mb-1">Min CGPA</label>
+                  <label className="text-xs font-medium text-foreground block mb-1">Min CGPA</label>
                   <input
                     type="number"
                     step="0.1"
                     value={newMinCgpa}
                     onChange={(e) => setNewMinCgpa(Number(e.target.value))}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] font-semibold text-[#6B7280] uppercase">Drive Date</label>
+                  <label className="text-[10px] font-semibold text-foreground uppercase">Drive Date</label>
                   <input
                     type="date"
                     value={newDate}
                     onChange={(e) => setNewDate(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-semibold text-[#6B7280] uppercase">Application Deadline</label>
+                  <label className="text-[10px] font-semibold text-foreground uppercase">Application Deadline</label>
                   <input
                     type="date"
                     value={newDeadline}
                     onChange={(e) => setNewDeadline(e.target.value)}
-                    className="w-full mt-1 p-2 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-xs text-[#111827] focus:outline-none focus:border-[#2563EB]"
+                    className="w-full mt-1 p-2 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
               </div>

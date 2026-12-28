@@ -1,4 +1,4 @@
-// Source contracts for the student shell and compiled black-and-gold theme.
+// Source contracts for the student shell and compiled cream-and-forest theme.
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -12,12 +12,13 @@ const read = (file) => fs.readFileSync(path.join(root, "src", file), "utf8");
 const config = path.join(root, "tailwind.config.ts");
 const { colors, boxShadow, borderRadius } = loadConfig(config).theme.extend;
 const css = read("app/globals.css");
+const tokens = read("styles/tokens.css");
 const layout = read("app/layout.tsx");
 const shell = read("components/AppShell.tsx");
 const dock = read("components/layout/CurvySideDock.tsx");
 const navbar = read("components/layout/ModernEdworldNavbar.tsx");
 const variables = {};
-postcss.parse(css).walkRules(":root", (rule) => {
+postcss.parse(tokens).walkRules(":root", (rule) => {
   if (rule.parent.params === "print") return;
   rule.walkDecls(/^--/, ({ prop, value }) => { variables[prop] = value; });
 });
@@ -29,54 +30,59 @@ async function compile(utilities) {
   return result.css;
 }
 
-describe("Black and gold design tokens", () => {
+describe("Cream, forest and mint design tokens", () => {
   it("keeps canvas and secondary surfaces distinct", () => {
-    assert.deepEqual(colors.canvas, { DEFAULT: "#0a0a0a", subtle: "#151515" });
+    assert.deepEqual(colors.canvas, { DEFAULT: "var(--background)", subtle: "var(--surface-muted)" });
   });
-  it("binds card surfaces to the dark card variable", () => {
-    assert.equal(colors.card, "var(--card)");
-    assert.equal(variables["--card"], colors.canvas.subtle);
+  it("binds light card surfaces to shared tokens", () => {
+    assert.equal(colors.card, "rgb(var(--card-rgb) / <alpha-value>)");
+    assert.equal(variables["--card"], "#fbfdf8");
   });
-  it("maps legacy periwinkle buttons to gold", () => {
+  it("maps legacy buttons to forest green", () => {
     assert.equal(colors.periwinkle.DEFAULT, colors.gold.DEFAULT);
-    assert.equal(colors.periwinkle.hover, colors.gold.light);
+    assert.equal(colors.periwinkle.hover, colors.gold.dark);
   });
-  it("uses gold tones for status labels", () => {
+  it("uses distinct forest tones for status labels", () => {
     assert.equal(colors.status.success, colors.gold.DEFAULT);
-    assert.equal(colors.status.error, colors.gold.light);
+    assert.equal(colors.status.error, colors.forest.DEFAULT);
     assert.notEqual(colors.status["mint-bg"], colors.status.mint);
   });
   it("distinguishes floating and card shadows", () => {
-    assert.match(boxShadow["ambient-card"], /0 10px 30px rgba\(231, 191, 97, 0.06\)/);
-    assert.match(boxShadow["ambient-float"], /0 20px 40px rgba\(231, 191, 97, 0.09\)/);
+    assert.match(boxShadow["ambient-card"], /0 10px 30px rgba\(15, 107, 91, 0.06\)/);
+    assert.match(boxShadow["ambient-float"], /0 20px 40px rgba\(15, 107, 91, 0.09\)/);
   });
   it("defines the large radius steps", () => {
     assert.equal(borderRadius["3xl"], "1.5rem");
     assert.equal(borderRadius["4xl"], "2rem");
   });
   it("compiles canvas backgrounds", async () => {
-    assert.match(await compile("bg-canvas"), /background-color: rgb\(10 10 10/);
+    assert.match(await compile("bg-canvas"), /background-color: var\(--background\)/);
   });
-  it("compiles the gold accent for legacy utilities", async () => {
-    assert.match(await compile("bg-periwinkle"), /background-color: rgb\(231 191 97/);
+  it("compiles the forest accent for legacy utilities", async () => {
+    assert.match(await compile("bg-periwinkle"), /background-color: rgb\(15 107 91/);
+  });
+  it("keeps translucent brand and canvas utilities available", async () => {
+    const result = await compile("bg-brand/10 text-foreground/80");
+    assert.match(result, /background-color: rgb\(var\(--brand-rgb\) \/ 0.1\)/);
+    assert.match(result, /color: rgb\(var\(--foreground-rgb\) \/ 0.8\)/);
   });
   it("compiles ambient card shadows", async () => {
-    assert.match(await compile("shadow-ambient-card"), /0 10px 30px rgba\(231, 191, 97, 0.06\)/);
+    assert.match(await compile("shadow-ambient-card"), /0 10px 30px rgba\(15, 107, 91, 0.06\)/);
   });
   it("compiles the card radius", async () => {
     assert.match(await compile("rounded-3xl"), /border-radius: 1.5rem/);
   });
   it("compiles composite card utilities together", async () => {
     const result = await compile("bg-card rounded-3xl shadow-ambient-card");
-    assert.match(result, /background-color: var\(--card\)/);
+    assert.match(result, /background-color: rgb\(var\(--card-rgb\)/);
     assert.match(result, /border-radius: 1.5rem/);
     assert.match(result, /box-shadow: .+var\(--tw-shadow\)/);
   });
   it("sets readable foreground and background tokens", () => {
-    assert.equal(variables["--foreground"], "#f3d58e");
-    assert.equal(variables["--background"], colors.canvas.DEFAULT);
+    assert.equal(variables["--foreground"], "#0b1d17");
+    assert.equal(variables["--background"], "#f3f1e8");
   });
-  it("sets gold selection with dark ink", () => {
+  it("sets forest selection with light ink", () => {
     assert.match(css, /html body ::selection\s*\{\s*background: var\(--brand\);\s*color: var\(--brand-ink\)/);
   });
   it("applies the shared brand to primary actions", () => {
@@ -95,7 +101,7 @@ describe("Global student shell", () => {
     assert.match(layout, /<body className="[^"]*bg-background text-foreground/);
   });
   it("uses the shared brand in workspace selection", () => {
-    assert.match(shell, /student-workspace[^\n]*selection:bg-brand selection:text-\[#17120a\]/);
+    assert.match(shell, /student-workspace[^\n]*selection:bg-brand selection:text-white/);
   });
   it("prevents hardcoded light overrides on the root body", () => {
     assert.doesNotMatch(layout, /<body[^>]*bg-white/);
@@ -143,8 +149,8 @@ describe("Global student shell", () => {
   it("labels links even in collapsed mode", () => {
     assert.match(dock, /href=\{item.href\}\s+title=\{item.label\}\s+aria-label=\{item.label\}/);
   });
-  it("keeps the student header dark with a bottom border", () => {
-    assert.match(navbar, /student-app-header[^\n]*border-b[^\n]*bg-\[#0e0e0e\]\/95/);
+  it("keeps the student header on the shared canvas with a bottom border", () => {
+    assert.match(navbar, /student-app-header[^\n]*border-b[^\n]*bg-background\/95/);
   });
   it("links the mobile logo to the correct home page", () => {
     assert.match(navbar, /href=\{user \? "\/dashboard" : "\/"\} aria-label="EdWorld Co. home"[^>]*lg:hidden/);
@@ -226,4 +232,11 @@ describe("Workspace color contrast", () => {
       assert.ok((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5);
     });
   }
+});
+
+it("keeps downloadable student ID artwork independent of page CSS variables", () => {
+  const source = read("components/profile/EdworldDigitalIdCard.tsx");
+  const artwork = source.slice(source.indexOf("{/* Hidden High-Res SVG Template"));
+  assert.ok(artwork.includes('fill="#0f3d36"'));
+  assert.ok(!artwork.includes("var(--"), "serialized SVG must retain its colors outside the app");
 });

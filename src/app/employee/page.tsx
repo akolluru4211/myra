@@ -299,10 +299,10 @@ export default function EmployeeWorkspacePage() {
 
   if (authLoading || (!isAuthorized && typeof window !== "undefined")) {
     return (
-      <div className="min-h-screen bg-[#FCFCFB] flex items-center justify-center text-[#5E6573]">
-        <div className="flex items-center gap-3 p-6 border-[#EBECEF] border-b">
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex items-center gap-3 p-6 border-border border-b">
           <RefreshCw className="w-5 h-5 animate-spin text-cyan-600" />
-          <span className="text-sm font-semibold text-[#13141B]">Verifying Employee Workplace Authentication...</span>
+          <span className="text-sm font-semibold text-foreground">Verifying Employee Workplace Authentication...</span>
         </div>
       </div>
     );
@@ -329,26 +329,26 @@ export default function EmployeeWorkspacePage() {
   const openTicketsCount = tickets.filter(t => t.status === "NEW" || t.status === "IN_PROGRESS").length;
 
   return (
-    <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-brand-wash/20 selection:text-brand">
 
       <nav className="flex flex-wrap gap-5 text-sm underline"><Link href="/employee/events">Post an event</Link><Link href="/employee/performance">My performance</Link></nav>
       {directoryError && <p role="alert">Could not load workspace data. Refresh to retry.</p>}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#EBECEF] border-b">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-border border-b">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#13141B] text-white flex items-center gap-1.5 font-mono">
+            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-background text-white flex items-center gap-1.5 font-mono">
               <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
               <span>EMPLOYEE WORKPLACE &amp; OPERATIONS</span>
             </span>
-            <span className="text-xs text-[#5E6573] font-mono">
+            <span className="text-xs text-foreground font-mono">
               Tasks and goals sync with your account
             </span>
           </div>
           {problem && <p role="alert">{problem}</p>}
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
             Employee workspace
           </h1>
-          <p className="text-xs sm:text-sm text-[#5E6573]">
+          <p className="text-xs sm:text-sm text-foreground">
             Manage tasks, student enquiries and events.
           </p>
         </div>
@@ -365,9 +365,9 @@ export default function EmployeeWorkspacePage() {
           <button
             onClick={loadData}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] border border-[#E8ECF2] text-xs font-bold text-[#13141B] transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
+            className="px-4 py-2.5 rounded-xl bg-background hover:bg-background border border-border text-xs font-bold text-foreground transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#5E6573] ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-foreground ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </button>
         </div>
@@ -383,32 +383,32 @@ export default function EmployeeWorkspacePage() {
 
       {/* KPI Stats Row (Real Postgres Telemetry Only) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Assigned Tasks</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">{tasks.length}</div>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Assigned Tasks</span>
+          <div className="text-2xl sm:text-3xl font-black text-foreground mt-1">{tasks.length}</div>
           <span className="text-[11px] text-emerald-600 font-semibold mt-1 block">
             {tasks.filter(t => t.status === "COMPLETED").length} Completed
           </span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Platform Signups</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Platform Signups</span>
           <div className="text-2xl sm:text-3xl font-black text-indigo-700 mt-1">{platformUsers.length}</div>
           <span className="text-[11px] text-indigo-800 font-semibold mt-1 block">Registered Users</span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Open Support Tickets</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Open Support Tickets</span>
           <div className="text-2xl sm:text-3xl font-black text-cyan-700 mt-1">{openTicketsCount}</div>
           <span className="text-[11px] text-cyan-800 font-semibold mt-1 block">User Inquiries &amp; Triage</span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Quarterly OKRs</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">{okrs.length}</div>
-          <span className="text-[11px] text-[#5E6573] font-semibold mt-1 block">Performance Targets</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Quarterly OKRs</span>
+          <div className="text-2xl sm:text-3xl font-black text-foreground mt-1">{okrs.length}</div>
+          <span className="text-[11px] text-foreground font-semibold mt-1 block">Performance Targets</span>
         </div>
       </div>
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b border-[#EBECEF] gap-2 overflow-x-auto pb-px">
+      <div className="flex border-b border-border gap-2 overflow-x-auto pb-px">
         {[
           { id: "my_work", label: "My Work & Tasks", icon: CheckSquare, count: tasks.length },
           { id: "registered_users", label: "Website Registered Users", icon: UserCheck, count: platformUsers.length },
@@ -426,15 +426,15 @@ export default function EmployeeWorkspacePage() {
               onClick={() => setActiveTab(tab.id as EmployeeTab)}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-xl ${
                 active
-                  ? "border-[#13141B] text-[#13141B] bg-white shadow-xs"
-                  : "border-transparent text-[#5E6573] hover:text-[#13141B] hover:bg-white/50"
+                  ? "border-border text-foreground bg-white shadow-xs"
+                  : "border-transparent text-foreground hover:text-foreground hover:bg-white/50"
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {typeof tab.count === "number" && (
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                  active ? "bg-[#13141B] text-white" : "bg-[#F4F6FB] text-[#5E6573]"
+                  active ? "bg-background text-white" : "bg-background text-foreground"
                 }`}>
                   {tab.count}
                 </span>
@@ -447,35 +447,35 @@ export default function EmployeeWorkspacePage() {
       {/* Main Content Area */}
       <main>
         {loading ? (
-          <div className="py-24 text-center text-[#5E6573] border-[#EBECEF] border-b">
+          <div className="py-24 text-center text-foreground border-border border-b">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-cyan-600" />
-            <p className="text-sm font-bold text-[#13141B]">Loading workplace data...</p>
+            <p className="text-sm font-bold text-foreground">Loading workplace data...</p>
           </div>
         ) : (
           <>
             {/* TAB 1: MY WORK */}
             {activeTab === "my_work" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">My Assigned Tasks</h2>
-                      <p className="text-xs text-[#5E6573]">
+                      <h2 className="text-base font-bold text-foreground">My Assigned Tasks</h2>
+                      <p className="text-xs text-foreground">
                         {tasks.filter(t => t.status === "COMPLETED").length} of {tasks.length} tasks completed
                       </p>
                     </div>
                     <button
                       onClick={() => setShowTaskModal(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> New Task
                     </button>
                   </div>
 
                   {tasks.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <CheckSquare className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No tasks assigned or created yet</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <CheckSquare className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No tasks assigned or created yet</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -485,7 +485,7 @@ export default function EmployeeWorkspacePage() {
                           <div
                             key={task.id}
                             className={`p-4 rounded-2xl border transition flex items-center justify-between gap-3 ${
-                              isDone ? "bg-[#FCFCFB] border-[#EBECEF] opacity-70" : "bg-white border-[#EBECEF] shadow-2xs"
+                              isDone ? "bg-background border-border opacity-70" : "bg-white border-border shadow-2xs"
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
@@ -494,17 +494,17 @@ export default function EmployeeWorkspacePage() {
                                 className={`w-5 h-5 rounded-md border flex items-center justify-center transition shrink-0 cursor-pointer ${
                                   isDone
                                     ? "bg-cyan-600 border-cyan-600 text-white"
-                                    : "border-[#EBECEF] hover:border-slate-400 bg-[#F4F6FB]"
+                                    : "border-border hover:border-slate-400 bg-background"
                                 }`}
                               >
                                 {isDone && <Check className="w-3.5 h-3.5" />}
                               </button>
                               <div className="min-w-0">
-                                <h3 className={`text-xs font-bold truncate ${isDone ? "line-through text-[#8E95A5]" : "text-[#13141B]"}`}>
+                                <h3 className={`text-xs font-bold truncate ${isDone ? "line-through text-foreground" : "text-foreground"}`}>
                                   {task.title}
                                 </h3>
-                                <p className="text-[11px] text-[#5E6573] mt-0.5">
-                                  Project: <strong className="text-[#13141B]">{task.project}</strong> &bull; Due: {task.dueDate}
+                                <p className="text-[11px] text-foreground mt-0.5">
+                                  Project: <strong className="text-foreground">{task.project}</strong> &bull; Due: {task.dueDate}
                                 </p>
                               </div>
                             </div>
@@ -512,7 +512,7 @@ export default function EmployeeWorkspacePage() {
                             <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ${
                               task.priority === "URGENT" ? "bg-rose-50 text-rose-700 border border-rose-200" :
                               task.priority === "HIGH" ? "bg-amber-50 text-amber-700 border border-amber-200" :
-                              "bg-[#F4F6FB] text-[#5E6573] border border-[#E8ECF2]"
+                              "bg-background text-foreground border border-border"
                             }`}>
                               {task.priority}
                             </span>
@@ -528,27 +528,27 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 2: WEBSITE REGISTERED USERS */}
             {activeTab === "registered_users" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                         <UserCheck className="w-5 h-5 text-indigo-600" />
                         <span>Website Registered Users &amp; Signups</span>
                       </h2>
-                      <p className="text-xs text-[#5E6573] mt-0.5">
+                      <p className="text-xs text-foreground mt-0.5">
                         Most recent 100 student profiles.
                       </p>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
                       <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-[#8E95A5] absolute left-3 top-3" />
+                        <Search className="w-3.5 h-3.5 text-foreground absolute left-3 top-3" />
                         <input
                           type="text"
                           value={userSearchQuery}
                           onChange={(e) => setUserSearchQuery(e.target.value)}
                           placeholder="Search by name, college or goal"
-                          className="pl-8 pr-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] placeholder:text-[#8E95A5] focus:outline-none focus:border-[#13141B]"
+                          className="pl-8 pr-3 py-2 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-foreground focus:outline-none focus:border-border"
                         />
                       </div>
 
@@ -557,22 +557,22 @@ export default function EmployeeWorkspacePage() {
                   </div>
 
                   {filteredPlatformUsers.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Users className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No registered users matching filters</p>
-                      <p className="text-xs text-[#5E6573] mt-1">Users who sign up on the platform will appear in this operational directory.</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Users className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No registered users matching filters</p>
+                      <p className="text-xs text-foreground mt-1">Users who sign up on the platform will appear in this operational directory.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {filteredPlatformUsers.map((u) => (
                         <div
                           key={u.id}
-                          className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] hover:border-slate-300 transition-all flex flex-col justify-between shadow-2xs space-y-3"
+                          className="p-5 rounded-2xl bg-background border border-border hover:border-slate-300 transition-all flex flex-col justify-between shadow-2xs space-y-3"
                         >
                           <div>
                             <div className="flex items-start justify-between gap-2 mb-1.5">
                               <div>
-                                <h3 className="text-sm font-bold text-[#13141B]">{u.name}</h3>
+                                <h3 className="text-sm font-bold text-foreground">{u.name}</h3>
                                 <p className="text-xs text-indigo-700 font-semibold truncate">{u.headline || u.target_role || u.career_stage || "Learner"}</p>
                               </div>
                               <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase ${
@@ -584,16 +584,16 @@ export default function EmployeeWorkspacePage() {
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#5E6573] font-mono truncate">{u.email}</p>
+                            <p className="text-xs text-foreground font-mono truncate">{u.email}</p>
                             {u.college && (
-                              <p className="text-[11px] text-[#5E6573] mt-1 flex items-center gap-1 truncate">
-                                <GraduationCap className="w-3.5 h-3.5 text-[#8E95A5] shrink-0" />
+                              <p className="text-[11px] text-foreground mt-1 flex items-center gap-1 truncate">
+                                <GraduationCap className="w-3.5 h-3.5 text-foreground shrink-0" />
                                 <span className="truncate">{u.college} {u.degree ? `(${u.degree})` : ""}</span>
                               </p>
                             )}
                           </div>
 
-                          <div className="pt-2.5 border-t border-[#EBECEF] flex items-center justify-between text-[10px] text-[#5E6573] font-mono">
+                          <div className="pt-2.5 border-t border-border flex items-center justify-between text-[10px] text-foreground font-mono">
                             <span>Signed Up: {new Date(u.created_at).toLocaleDateString()}</span>
                             <span className={`px-2 py-0.5 rounded font-bold ${
                               u.status === "ACTIVE" ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50"
@@ -612,14 +612,14 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 3: SUPPORT TICKETS & ISSUE RESOLUTION */}
             {activeTab === "tickets" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                         <LifeBuoy className="w-5 h-5 text-cyan-600" />
                         <span>User Support Tickets &amp; Issue Resolution Queue</span>
                       </h2>
-                      <p className="text-xs text-[#5E6573] mt-0.5">
+                      <p className="text-xs text-foreground mt-0.5">
                         Triage user contact inquiries, platform issues, and user review tickets. Closing an issue sends an automated email to the user.
                       </p>
                     </div>
@@ -628,7 +628,7 @@ export default function EmployeeWorkspacePage() {
                       <select
                         value={ticketFilter}
                         onChange={(e) => setTicketFilter(e.target.value)}
-                        className="px-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs font-bold text-[#13141B] focus:outline-none"
+                        className="px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground focus:outline-none"
                       >
                         <option value="ALL">All Inquiries ({tickets.length})</option>
                         <option value="OPEN">Open &amp; In Progress</option>
@@ -638,10 +638,10 @@ export default function EmployeeWorkspacePage() {
                   </div>
 
                   {filteredTickets.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <LifeBuoy className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No support tickets found</p>
-                      <p className="text-xs text-[#5E6573] mt-1">Inbound support inquiries and reported issues will show here.</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <LifeBuoy className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No support tickets found</p>
+                      <p className="text-xs text-foreground mt-1">Inbound support inquiries and reported issues will show here.</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -650,7 +650,7 @@ export default function EmployeeWorkspacePage() {
                         return (
                           <div
                             key={ticket.id}
-                            className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] hover:border-slate-300 transition-all space-y-3 shadow-2xs"
+                            className="p-5 rounded-2xl bg-background border border-border hover:border-slate-300 transition-all space-y-3 shadow-2xs"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -661,22 +661,22 @@ export default function EmployeeWorkspacePage() {
                                 }`}>
                                   {ticket.status}
                                 </span>
-                                <span className="text-xs font-bold text-[#13141B]">{ticket.title}</span>
-                                <span className="text-[10px] text-[#5E6573] font-mono">#{ticket.id.substring(0, 8)}</span>
+                                <span className="text-xs font-bold text-foreground">{ticket.title}</span>
+                                <span className="text-[10px] text-foreground font-mono">#{ticket.id.substring(0, 8)}</span>
                               </div>
 
-                              <span className="text-xs text-[#5E6573] font-mono">
+                              <span className="text-xs text-foreground font-mono">
                                 {new Date(ticket.createdAt).toLocaleString("en-IN")}
                               </span>
                             </div>
 
-                            <p className="text-xs text-[#13141B] bg-white p-3 rounded-xl border border-[#EBECEF]">
+                            <p className="text-xs text-foreground bg-white p-3 rounded-xl border border-border">
                               {ticket.description}
                             </p>
 
-                            <div className="flex items-center justify-between text-xs text-[#5E6573] flex-wrap gap-2 pt-1">
+                            <div className="flex items-center justify-between text-xs text-foreground flex-wrap gap-2 pt-1">
                               <div>
-                                <span>Requester: <strong className="text-[#13141B]">{ticket.authorName || "Anonymous"}</strong></span>
+                                <span>Requester: <strong className="text-foreground">{ticket.authorName || "Anonymous"}</strong></span>
                               </div>
 
                               <div className="flex items-center gap-2">
@@ -687,7 +687,7 @@ export default function EmployeeWorkspacePage() {
                                     <button
                                       onClick={() => handleUpdateTicketStatus(ticket, "IN_PROGRESS")}
                                       disabled={updatingTicketId === ticket.id}
-                                      className="px-3 py-1.5 rounded-lg bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#13141B] text-xs font-bold border border-[#E8ECF2] transition cursor-pointer"
+                                      className="px-3 py-1.5 rounded-lg bg-background hover:bg-background text-foreground text-xs font-bold border border-border transition cursor-pointer"
                                     >
                                       Mark In Progress
                                     </button>
@@ -714,12 +714,12 @@ export default function EmployeeWorkspacePage() {
                                   onChange={(e) => setResolutionNotes(e.target.value)}
                                   placeholder="Explain what steps were taken to resolve this ticket..."
                                   rows={2}
-                                  className="w-full p-2.5 rounded-lg bg-white border border-emerald-200 text-xs text-[#13141B] focus:outline-none focus:border-emerald-600"
+                                  className="w-full p-2.5 rounded-lg bg-white border border-emerald-200 text-xs text-foreground focus:outline-none focus:border-emerald-600"
                                 />
                                 <div className="flex items-center justify-end gap-2">
                                   <button
                                     onClick={() => setResolvingTicketId(null)}
-                                    className="px-3 py-1.5 rounded-lg bg-white text-[#5E6573] text-xs font-bold border border-[#EBECEF] cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg bg-white text-foreground text-xs font-bold border border-border cursor-pointer"
                                   >
                                     Cancel
                                   </button>
@@ -746,29 +746,29 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 4: PERFORMANCE / OKRS */}
             {activeTab === "my_performance" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">My Objectives &amp; Key Results (OKRs)</h2>
-                    <p className="text-xs text-[#5E6573]">Track progress against your personal deliverables</p>
+                    <h2 className="text-base font-bold text-foreground">My Objectives &amp; Key Results (OKRs)</h2>
+                    <p className="text-xs text-foreground">Track progress against your personal deliverables</p>
                   </div>
 
                   {okrs.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Target className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No OKRs assigned for current quarter</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Target className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No OKRs assigned for current quarter</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
                       {okrs.map(okr => (
-                        <div key={okr.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF]">
+                        <div key={okr.id} className="p-4 rounded-2xl bg-background border border-border">
                           <div className="flex items-center justify-between mb-2">
                             <div>
-                              <h3 className="text-sm font-bold text-[#13141B]">{okr.objective}</h3>
-                              <p className="text-xs text-[#5E6573] mt-0.5">Quarter: <strong className="text-[#13141B]">{okr.quarter}</strong> &bull; Due: {okr.deadline}</p>
+                              <h3 className="text-sm font-bold text-foreground">{okr.objective}</h3>
+                              <p className="text-xs text-foreground mt-0.5">Quarter: <strong className="text-foreground">{okr.quarter}</strong> &bull; Due: {okr.deadline}</p>
                             </div>
                             <span className="text-xs font-bold text-cyan-700 font-mono">{okr.overallProgress}%</span>
                           </div>
-                          <div className="w-full bg-[#EBECEF] rounded-full h-2 overflow-hidden">
+                          <div className="w-full bg-background rounded-full h-2 overflow-hidden">
                             <div
                               className="bg-cyan-600 h-2 rounded-full transition-all duration-300"
                               style={{ width: `${okr.overallProgress}%` }}
@@ -785,35 +785,35 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 5: LEAVES & PAYROLL */}
             {activeTab === "my_hr" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">Leave Balance &amp; Time Off</h2>
-                      <p className="text-xs text-[#5E6573]">Submit and track your annual and sick leave requests</p>
+                      <h2 className="text-base font-bold text-foreground">Leave Balance &amp; Time Off</h2>
+                      <p className="text-xs text-foreground">Submit and track your annual and sick leave requests</p>
                     </div>
                     <button
                       onClick={() => setShowLeaveModal(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Request Time Off
                     </button>
                   </div>
 
                   {leaves.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Calendar className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No leave requests logged</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Calendar className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No leave requests logged</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {leaves.map(req => (
-                        <div key={req.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] flex items-center justify-between gap-3 shadow-2xs">
+                        <div key={req.id} className="p-4 rounded-2xl bg-background border border-border flex items-center justify-between gap-3 shadow-2xs">
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="text-xs font-bold text-[#13141B]">{req.leaveType}</h3>
-                              <span className="text-[10px] text-[#5E6573]">({req.daysCount} Days)</span>
+                              <h3 className="text-xs font-bold text-foreground">{req.leaveType}</h3>
+                              <span className="text-[10px] text-foreground">({req.daysCount} Days)</span>
                             </div>
-                            <p className="text-[11px] text-[#5E6573] mt-0.5">
+                            <p className="text-[11px] text-foreground mt-0.5">
                               {req.startDate} to {req.endDate} &bull; "{req.reason}"
                             </p>
                           </div>
@@ -831,24 +831,24 @@ export default function EmployeeWorkspacePage() {
                 </div>
 
                 {/* Payslips Snapshot */}
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">My Disbursed Payslips</h2>
-                    <p className="text-xs text-[#5E6573]">Official monthly compensation summaries</p>
+                    <h2 className="text-base font-bold text-foreground">My Disbursed Payslips</h2>
+                    <p className="text-xs text-foreground">Official monthly compensation summaries</p>
                   </div>
 
                   {payroll.length === 0 ? (
-                    <div className="text-center py-6 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <DollarSign className="w-6 h-6 mx-auto mb-1 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No payslips generated for this account</p>
+                    <div className="text-center py-6 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <DollarSign className="w-6 h-6 mx-auto mb-1 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No payslips generated for this account</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {payroll.map(pay => (
-                        <div key={pay.id} className="p-3.5 rounded-xl bg-[#FCFCFB] border border-[#EBECEF] flex items-center justify-between text-xs">
+                        <div key={pay.id} className="p-3.5 rounded-xl bg-background border border-border flex items-center justify-between text-xs">
                           <div>
                             <span className="font-bold">{pay.payPeriod}</span><p>Base ₹{pay.baseSalary} · Allowances ₹{pay.totalAllowances} · Deductions ₹{pay.totalDeductions}</p>
-                            <span className="text-[#5E6573] ml-2">Net: <strong className="text-emerald-700 font-mono">₹{pay.netPay.toLocaleString("en-IN")}</strong></span>
+                            <span className="text-foreground ml-2">Net: <strong className="text-emerald-700 font-mono">₹{pay.netPay.toLocaleString("en-IN")}</strong></span>
                           </div>
                           <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">{pay.paymentStatus}</span>
                         </div>
@@ -862,22 +862,22 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 6: COMPANY DIRECTORY */}
             {activeTab === "company" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">Team &amp; Colleague Directory</h2>
-                    <p className="text-xs text-[#5E6573]">Colleagues and internal staff across EdWorld Organization</p>
+                    <h2 className="text-base font-bold text-foreground">Team &amp; Colleague Directory</h2>
+                    <p className="text-xs text-foreground">Colleagues and internal staff across EdWorld Organization</p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {team.map(member => (
-                      <div key={member.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] flex items-start gap-3 shadow-2xs">
-                        <div className="w-10 h-10 rounded-xl bg-[#13141B] flex items-center justify-center font-bold text-white text-xs shrink-0">
+                      <div key={member.id} className="p-4 rounded-2xl bg-background border border-border flex items-start gap-3 shadow-2xs">
+                        <div className="w-10 h-10 rounded-xl bg-background flex items-center justify-center font-bold text-white text-xs shrink-0">
                           {member.name ? member.name.charAt(0).toUpperCase() : "U"}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-xs font-bold text-[#13141B] truncate">{member.name}</h3>
+                          <h3 className="text-xs font-bold text-foreground truncate">{member.name}</h3>
                           <p className="text-xs text-cyan-700 font-semibold truncate">{member.designation}</p>
-                          <p className="text-[11px] text-[#5E6573] truncate font-mono mt-0.5">{member.workEmail}</p>
+                          <p className="text-[11px] text-foreground truncate font-mono mt-0.5">{member.workEmail}</p>
                         </div>
                       </div>
                     ))}
@@ -889,14 +889,14 @@ export default function EmployeeWorkspacePage() {
             {/* TAB 7: AI WORK COPILOT */}
             {activeTab === "ai_assistant" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-6 border-b">
+                <div className="p-6 border-border space-y-6 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-cyan-600" />
                         Work insights
                       </h2>
-                      <p className="text-xs text-[#5E6573] mt-1">
+                      <p className="text-xs text-foreground mt-1">
                         Personal work insights, blocker detection, and sprint task prioritization.
                       </p>
                     </div>
@@ -911,13 +911,13 @@ export default function EmployeeWorkspacePage() {
                   </div>
 
                   {aiInsights.length === 0 ? (
-                    <div className="text-center py-12 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Sparkles className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No productivity insights generated</p>
-                      <p className="text-xs text-[#5E6573] mt-1 mb-4">Click below to analyze your tasks and deadlines.</p>
+                    <div className="text-center py-12 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Sparkles className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No productivity insights generated</p>
+                      <p className="text-xs text-foreground mt-1 mb-4">Click below to analyze your tasks and deadlines.</p>
                       <button
                         onClick={handleRunAiProductivity}
-                        className="px-4 py-2 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                       >
                         Run Personal Work Radar
                       </button>
@@ -925,7 +925,7 @@ export default function EmployeeWorkspacePage() {
                   ) : (
                     <div className="space-y-4">
                       {aiInsights.map((insight, idx) => (
-                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] shadow-2xs">
+                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-background border border-border shadow-2xs">
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2">
                               <span className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold uppercase ${
@@ -935,11 +935,11 @@ export default function EmployeeWorkspacePage() {
                               }`}>
                                 {insight.category}
                               </span>
-                              <h3 className="text-sm font-bold text-[#13141B]">{insight.headline}</h3>
+                              <h3 className="text-sm font-bold text-foreground">{insight.headline}</h3>
                             </div>
-                            <span className="text-[10px] text-[#5E6573] font-mono">{insight.agentName}</span>
+                            <span className="text-[10px] text-foreground font-mono">{insight.agentName}</span>
                           </div>
-                          <p className="text-xs text-[#5E6573] mb-3">{insight.detail}</p>
+                          <p className="text-xs text-foreground mb-3">{insight.detail}</p>
                           {insight.actionableStep && (
                             <div className="p-3 rounded-xl bg-cyan-50/60 border border-cyan-100 text-xs text-cyan-900 flex items-center gap-2">
                               <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0" />
@@ -960,38 +960,38 @@ export default function EmployeeWorkspacePage() {
       {/* MODAL: Create Task */}
       {showTaskModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="border-[#EBECEF] max-w-md w-full p-6 sm:p-8 border-b">
-            <h3 className="text-base font-extrabold text-[#13141B] mb-4">Create Personal Task</h3>
+          <div className="border-border max-w-md w-full p-6 sm:p-8 border-b">
+            <h3 className="text-base font-extrabold text-foreground mb-4">Create Personal Task</h3>
             <form onSubmit={handleCreateTask} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Task Title</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Task Title</label>
                 <input
                   type="text"
                   required
                   value={newTaskTitle}
                   onChange={e => setNewTaskTitle(e.target.value)}
                   placeholder="e.g. Assist Student Onboarding Verification"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Project Name</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Project Name</label>
                 <input
                   type="text"
                   value={newTaskProject}
                   onChange={e => setNewTaskProject(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Priority</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Priority</label>
                   <select
                     value={newTaskPriority}
                     onChange={e => setNewTaskPriority(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-semibold focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-semibold focus:outline-none focus:border-border"
                   >
                     <option value="LOW">Low</option>
                     <option value="MEDIUM">Medium</option>
@@ -1000,12 +1000,12 @@ export default function EmployeeWorkspacePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Due Date</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Due Date</label>
                   <input
                     type="date"
                     value={newTaskDueDate}
                     onChange={e => setNewTaskDueDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-mono focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-mono focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
@@ -1014,13 +1014,13 @@ export default function EmployeeWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowTaskModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#5E6573] text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   Create Task
                 </button>
@@ -1033,15 +1033,15 @@ export default function EmployeeWorkspacePage() {
       {/* MODAL: Request Leave */}
       {showLeaveModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="border-[#EBECEF] max-w-md w-full p-6 sm:p-8 border-b">
-            <h3 className="text-base font-extrabold text-[#13141B] mb-4">Submit Time-Off Request</h3>
+          <div className="border-border max-w-md w-full p-6 sm:p-8 border-b">
+            <h3 className="text-base font-extrabold text-foreground mb-4">Submit Time-Off Request</h3>
             <form onSubmit={handleCreateLeaveRequest} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Leave Type</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Leave Type</label>
                 <select
                   value={newLeaveType}
                   onChange={e => setNewLeaveType(e.target.value as LeaveType)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-semibold focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-semibold focus:outline-none focus:border-border"
                 >
                   <option value="CASUAL">Casual Leave</option>
                   <option value="SICK">Sick Leave</option>
@@ -1052,23 +1052,23 @@ export default function EmployeeWorkspacePage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Start Date</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Start Date</label>
                   <input
                     type="date"
                     required
                     value={newLeaveStart}
                     onChange={e => setNewLeaveStart(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-mono focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-mono focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">End Date</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">End Date</label>
                   <input
                     type="date"
                     required
                     value={newLeaveEnd}
                     onChange={e => setNewLeaveEnd(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-mono focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-mono focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
@@ -1076,14 +1076,14 @@ export default function EmployeeWorkspacePage() {
               <p>Leave includes both the start and end dates.</p>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Reason / Notes</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Reason / Notes</label>
                 <textarea
                   required
                   rows={3}
                   value={newLeaveReason}
                   onChange={e => setNewLeaveReason(e.target.value)}
                   placeholder="Provide context for this time-off request..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -1091,13 +1091,13 @@ export default function EmployeeWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowLeaveModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#5E6573] text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   Submit Request
                 </button>

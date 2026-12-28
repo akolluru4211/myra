@@ -15,10 +15,10 @@ function Example({ labels }: {labels: string[]}) {
         {labels.map((label, i) => (
           <li key={i} className="flex w-full min-w-0 flex-col items-center gap-2 sm:flex-row">
             {i > 0 && <svg viewBox="0 0 36 24" aria-hidden="true" className="h-6 w-8 shrink-0 rotate-90 sm:rotate-0">
-              <path d="M1 12H32M22 3L32 12L22 21" fill="none" stroke="#e7bf61" strokeWidth="2"/>
+              <path d="M1 12H32M22 3L32 12L22 21" fill="none" stroke="var(--brand)" strokeWidth="2"/>
             </svg>}
-            <span className="flex min-h-20 w-full min-w-0 flex-col items-center justify-center rounded-xl border border-[#806936] bg-[#19160f] p-3 text-center font-medium [overflow-wrap:anywhere]">
-              <small className="text-[#bbae91]">{i+1}</small>{label}
+            <span className="flex min-h-20 w-full min-w-0 flex-col items-center justify-center rounded-xl border border-border bg-background p-3 text-center font-medium [overflow-wrap:anywhere]">
+              <small className="text-brand">{i+1}</small>{label}
             </span>
           </li>
         ))}
@@ -51,7 +51,7 @@ export default function Guide({params}: {params:{subject:string;unit:string}}) {
           <p className="mt-2 max-w-prose text-base leading-7">{chapter.steps[topic]}</p>
         </li>)}
       </ol>
-      {subject==="python" && index===1 && <pre className="mt-6 rounded-lg bg-[#171511] p-4"><code>{`def count_days(days):
+      {subject==="python" && index===1 && <pre className="mt-6 rounded-lg bg-background p-4"><code>{`def count_days(days):
     count = 0
     for minutes in days:
         if minutes >= 20:
@@ -59,7 +59,7 @@ export default function Guide({params}: {params:{subject:string;unit:string}}) {
     return count
 
 print(count_days([10, 25, 30]))  # 2`}</code></pre>}
-      {subject==="sql" && index===0 && <pre className="mt-6 rounded-lg bg-[#171511] p-4"><code>{`SELECT name AS student, score
+      {subject==="sql" && index===0 && <pre className="mt-6 rounded-lg bg-background p-4"><code>{`SELECT name AS student, score
 FROM students
 WHERE score >= 60
 ORDER BY score DESC, id ASC;`}</code></pre>}

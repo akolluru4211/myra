@@ -17,7 +17,7 @@ export default function FigmaPersonalLearningPlan() {
         </h3>
 
         {/* Created by AI Gradient Pill */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] text-white text-xs font-black shadow-xs">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-white text-xs font-black shadow-xs">
           <Sparkles className="w-3.5 h-3.5 fill-white text-white" />
           <span>Created by AI</span>
         </div>
@@ -45,7 +45,7 @@ export default function FigmaPersonalLearningPlan() {
       <div className="space-y-4">
         
         {/* Block 1: 3 Subjects */}
-        <div className="rounded-[28px] bg-[#fbfcfd] border border-neutral-200/80 p-4 sm:p-5 space-y-3 shadow-2xs">
+        <div className="rounded-[28px] bg-background border border-neutral-200/80 p-4 sm:p-5 space-y-3 shadow-2xs">
           <div className="flex items-center justify-between text-xs">
             <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 font-mono font-bold text-[10px]">
               Week
@@ -95,7 +95,7 @@ export default function FigmaPersonalLearningPlan() {
         </div>
 
         {/* Block 2: 10 Subjects */}
-        <div className="rounded-[28px] bg-[#fbfcfd] border border-neutral-200/80 p-4 sm:p-5 space-y-3 shadow-2xs">
+        <div className="rounded-[28px] bg-background border border-neutral-200/80 p-4 sm:p-5 space-y-3 shadow-2xs">
           <div className="flex items-center justify-between text-xs">
             <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-700 font-mono font-bold text-[10px]">
               Week

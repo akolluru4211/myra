@@ -142,9 +142,9 @@ export default function EdworldDigitalIdCard({
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black tracking-tight text-slate-900 font-display">
-                  EdWorld <span className="text-[#5C59E8] font-extrabold">Co.</span>
+                  EdWorld <span className="text-brand font-extrabold">Co.</span>
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#EEF0FD] text-[#5C59E8] border border-indigo-100 font-bold">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-background text-brand border border-indigo-100 font-bold">
                   STUDENT ID
                 </span>
               </div>
@@ -176,7 +176,7 @@ export default function EdworldDigitalIdCard({
                   className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-indigo-100 shadow-sm"
                 />
               ) : (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#EEF0FD] to-[#E0E3FA] text-[#5C59E8] font-display font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-xs border-2 border-indigo-100">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-brand-wash to-brand-wash text-brand font-display font-extrabold text-2xl sm:text-3xl flex items-center justify-center shadow-xs border-2 border-indigo-100">
                   {userInitial}
                 </div>
               )}
@@ -190,7 +190,7 @@ export default function EdworldDigitalIdCard({
               <h2 className="text-lg sm:text-2xl font-black font-display text-slate-900 tracking-tight leading-snug truncate">
                 {displayName}
               </h2>
-              <p className="text-xs sm:text-sm font-semibold text-[#5C59E8] font-mono flex items-center gap-1">
+              <p className="text-xs sm:text-sm font-semibold text-brand font-mono flex items-center gap-1">
                 <span>@{publicSlug}</span>
               </p>
               <p className="text-[11px] sm:text-xs text-slate-600 font-normal line-clamp-1 max-w-sm">
@@ -202,13 +202,13 @@ export default function EdworldDigitalIdCard({
           {/* Right Column: Academic Details & Smart Chip */}
           <div className="flex flex-col md:items-end text-xs space-y-1.5 font-medium shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
             {/* Microchip / Smart NFC Tag */}
-            <div className="hidden sm:flex items-center gap-2 mb-1 px-2.5 py-1 rounded-xl bg-[#EEF0FD] border border-indigo-100/80 text-[#5C59E8] text-[10px] font-mono font-bold">
-              <Cpu className="w-3.5 h-3.5 text-[#5C59E8]" />
+            <div className="hidden sm:flex items-center gap-2 mb-1 px-2.5 py-1 rounded-xl bg-background border border-indigo-100/80 text-brand text-[10px] font-mono font-bold">
+              <Cpu className="w-3.5 h-3.5 text-brand" />
               <span>NFC / QR VERIFIED</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-slate-700">
-              <GraduationCap className="w-3.5 h-3.5 text-[#5C59E8] shrink-0" />
+              <GraduationCap className="w-3.5 h-3.5 text-brand shrink-0" />
               <span className="truncate max-w-[240px] font-semibold">{academicInstitute}</span>
             </div>
 
@@ -234,7 +234,7 @@ export default function EdworldDigitalIdCard({
               Student ID:
             </span>
             <div className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/80">
-              <span className="font-mono text-xs sm:text-sm font-extrabold text-[#5C59E8] tracking-wider">
+              <span className="font-mono text-xs sm:text-sm font-extrabold text-brand tracking-wider">
                 {studentIdCode}
               </span>
               <button
@@ -258,7 +258,7 @@ export default function EdworldDigitalIdCard({
           <div className="flex items-center gap-3">
             <Link
               href={`/${publicSlug}`}
-              className="text-[11px] font-mono text-[#5C59E8] hover:text-[#4F46E5] transition-colors flex items-center gap-1 underline underline-offset-2 font-medium"
+              className="text-[11px] font-mono text-brand hover:text-brand transition-colors flex items-center gap-1 underline underline-offset-2 font-medium"
             >
               <span>edworld.co.in/{publicSlug}</span>
               <ExternalLink className="w-3 h-3" />
@@ -293,9 +293,9 @@ export default function EdworldDigitalIdCard({
             type="button"
             onClick={handleCopyProfileLink}
             aria-label="Share Profile"
-            className="px-4 py-2 rounded-2xl bg-[#EEF0FD] hover:bg-[#E0E3FA] text-[#3730A3] border border-indigo-100/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-4 py-2 rounded-2xl bg-background hover:bg-background text-brand border border-indigo-100/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-[#5C59E8]" />}
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5 text-brand" />}
             <span>{copiedLink ? "Link Copied" : "Share Profile"}</span>
           </button>
 
@@ -303,7 +303,7 @@ export default function EdworldDigitalIdCard({
           <Link
             href={`/${publicSlug}`}
             aria-label="View Public Profile"
-            className="px-4 py-2 rounded-2xl bg-[#5C59E8] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20"
+            className="px-4 py-2 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20"
           >
             <span>View Public Profile</span>
             <ExternalLink className="w-3.5 h-3.5 text-white" />

@@ -376,7 +376,7 @@ export default function Navbar() {
               href="/" 
               className="flex items-center gap-3 group"
             >
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-zinc-950 border border-zinc-800 p-1.5 flex items-center justify-center shadow-md group-hover:scale-105 group-hover:border-[#00D2B4]/50 transition-all overflow-hidden shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-zinc-950 border border-zinc-800 p-1.5 flex items-center justify-center shadow-md group-hover:scale-105 group-hover:border-border/50 transition-all overflow-hidden shrink-0">
                 <Image
                   src="/images/edworld-logo.png"
                   alt="Edworld Logo"
@@ -388,7 +388,7 @@ export default function Navbar() {
               </div>
               <div className="flex flex-col">
                 <span className="text-lg sm:text-xl font-black tracking-tight text-zinc-950 font-sans flex items-center gap-0.5 leading-none">
-                  Edworld <span className="text-[#00B49B] font-black text-xl sm:text-2xl leading-none">{isStaff ? "OS" : "Co."}</span>
+                  Edworld <span className="text-brand font-black text-xl sm:text-2xl leading-none">{isStaff ? "OS" : "Co."}</span>
                 </span>
                 <span className="text-[9px] sm:text-[11px] font-bold text-zinc-500 uppercase tracking-wider mt-1 leading-none">
                   {isStaff ? "Organization Portal" : "Career & Learning OS"}
@@ -564,7 +564,7 @@ export default function Navbar() {
                     </div>
                     <div className="flex flex-col">
                       <span className="font-black text-sm font-sans tracking-tight text-zinc-950 flex items-center gap-0.5 leading-none">
-                        Edworld <span className="text-[#00B49B]">Features Menu</span>
+                        Edworld <span className="text-brand">Features Menu</span>
                       </span>
                       <span className="text-[8px] font-bold text-zinc-500 uppercase tracking-wider mt-0.5 leading-none">
                         All Platform Features &amp; Workspaces

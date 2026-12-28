@@ -35,11 +35,11 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   const getIcon = (type: NotificationItem["type"]) => {
     switch (type) {
       case "deadline":
-        return <Clock className="w-4 h-4 text-[#FF6B00]" />;
+        return <Clock className="w-4 h-4 text-brand" />;
       case "status":
         return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
       case "match":
-        return <Sparkles className="w-4 h-4 text-[#3D3BF3] dark:text-[#5856FF]" />;
+        return <Sparkles className="w-4 h-4 text-brand dark:text-brand" />;
       case "mention":
       default:
         return <MessageSquare className="w-4 h-4 text-purple-500" />;
@@ -67,7 +67,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
       className={cn(
         "p-3.5 rounded-2xl border transition-all flex items-start gap-3 cursor-pointer",
         notif.read
-          ? "bg-white dark:bg-[#161922] border-slate-100 dark:border-slate-800"
+          ? "bg-white dark:bg-background border-slate-100 dark:border-slate-800"
           : "bg-indigo-50/50 dark:bg-indigo-950/30 border-indigo-100 dark:border-indigo-900/50 shadow-xs"
       )}
     >
@@ -77,11 +77,11 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1">
-          <h4 className={cn("text-xs sm:text-sm font-bold truncate", notif.read ? "text-slate-800 dark:text-slate-200" : "text-[#3D3BF3] dark:text-[#7A78FF]")}>
+          <h4 className={cn("text-xs sm:text-sm font-bold truncate", notif.read ? "text-slate-800 dark:text-slate-200" : "text-brand dark:text-brand")}>
             {notif.title}
           </h4>
           {!notif.read && (
-            <span className="w-2 h-2 rounded-full bg-[#3D3BF3] flex-shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-brand-wash flex-shrink-0" />
           )}
         </div>
 
@@ -97,9 +97,9 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   );
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-10">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-10">
       {/* Top Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-2xs">
+      <div className="sticky top-0 z-20 bg-white dark:bg-background px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -122,7 +122,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
         <button
           type="button"
           onClick={handleMarkAllRead}
-          className="text-xs font-semibold text-[#3D3BF3] dark:text-[#5856FF] flex items-center gap-1 min-h-[38px] px-2 cursor-pointer"
+          className="text-xs font-semibold text-brand dark:text-brand flex items-center gap-1 min-h-[38px] px-2 cursor-pointer"
         >
           <CheckCheck className="w-3.5 h-3.5" />
           <span>Mark all read</span>

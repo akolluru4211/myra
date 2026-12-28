@@ -31,7 +31,7 @@ export default function FeaturedInterestCard() {
       <div className="mt-6 pt-4 border-t border-gray-800">
         <Link
           href="/learn"
-          className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-medium py-2.5 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 shadow-xs"
+          className="w-full bg-brand hover:bg-brand text-white text-xs font-medium py-2.5 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 shadow-xs"
         >
           <span>Explore Curriculum</span>
           <ArrowRight className="w-3.5 h-3.5" />

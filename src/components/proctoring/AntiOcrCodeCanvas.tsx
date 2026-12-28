@@ -199,13 +199,13 @@ export default function AntiOcrCodeCanvas({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full select-none edworld-protected-view rounded-xl overflow-hidden border border-neutral-800 bg-[#0F1117] shadow-inner ${className}`}
+      className={`relative w-full select-none edworld-protected-view rounded-xl overflow-hidden border border-neutral-800 bg-background shadow-inner ${className}`}
       onContextMenu={(e) => e.preventDefault()}
       onCopy={(e) => e.preventDefault()}
       onCut={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
     >
-      <div className="flex items-center justify-between px-3.5 py-2 border-b border-neutral-800 bg-[#161922] text-[10px] font-mono text-neutral-400">
+      <div className="flex items-center justify-between px-3.5 py-2 border-b border-neutral-800 bg-background text-[10px] font-mono text-neutral-400">
         <div className="flex items-center gap-1.5 font-bold text-neutral-200">
           {isBlackedOut ? (
             <EyeOff className="w-3.5 h-3.5 text-red-400" />

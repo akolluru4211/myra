@@ -26,7 +26,7 @@ export default function PricingPage() {
         particleCount: 80,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ["#2563EB", "#10B981", "#F59E0B", "#6366F1"],
+        colors: ["#0f6b5b", "#1ca88a", "#7fe0c7", "#cff5ea"],
       });
     }
   };
@@ -127,14 +127,14 @@ export default function PricingPage() {
 
         {/* Monthly / Yearly Toggle */}
         <div className="pt-4 flex items-center justify-center gap-2">
-          <div className="inline-flex items-center gap-1.5 p-1.5 border-[#BFDBFE] border-b">
+          <div className="inline-flex items-center gap-1.5 p-1.5 border-border border-b">
             <button
               type="button"
               aria-pressed={billingCycle === "monthly"}
               onClick={() => setBillingCycle("monthly")}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                 billingCycle === "monthly"
-                  ? "bg-[#2563EB] text-white font-bold shadow-sm"
+                  ? "bg-brand text-white font-bold shadow-sm"
                   : "bg-transparent text-slate-700 hover:text-black"
               }`}
             >
@@ -147,7 +147,7 @@ export default function PricingPage() {
               onClick={() => setBillingCycle("annual")}
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer flex items-center gap-2 ${
                 billingCycle === "annual"
-                  ? "bg-[#2563EB] text-white font-bold shadow-sm"
+                  ? "bg-brand text-white font-bold shadow-sm"
                   : "bg-transparent text-slate-700 hover:text-black"
               }`}
             >
@@ -165,15 +165,15 @@ export default function PricingPage() {
         {plans.map((p) => (
           <div
             key={p.id}
-            className={`bg-[#EFF6FF] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-all relative border border-[#BFDBFE] shadow-sm text-black ${
+            className={`bg-background rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-all relative border border-border shadow-sm text-black ${
               p.isPopular
-                ? "border-2 border-[#2563EB] ring-2 ring-blue-100"
+                ? "border-2 border-border ring-2 ring-blue-100"
                 : "hover:border-blue-300"
             }`}
           >
             {p.isPopular && (
               <div className="absolute -top-3 right-6">
-                <span className="px-3 py-1 bg-[#2563EB] text-white text-[11px] font-bold rounded-full shadow-sm border border-blue-300 font-display">
+                <span className="px-3 py-1 bg-brand-wash text-white text-[11px] font-bold rounded-full shadow-sm border border-blue-300 font-display">
                   {p.badge}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export default function PricingPage() {
                   {p.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-800">
                       <CheckCircle2
-                        className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]"
+                        className="w-4 h-4 shrink-0 mt-0.5 text-brand"
                       />
                       <span className="leading-tight">{feat}</span>
                     </div>
@@ -220,8 +220,8 @@ export default function PricingPage() {
                 onClick={p.isPopular ? triggerConfetti : undefined}
                 className={`w-full py-3 text-xs font-bold text-center flex items-center justify-center gap-2 cursor-pointer rounded-xl transition-all ${
                   p.isPopular
-                    ? "bg-[#2563EB] hover:bg-blue-700 text-white shadow-sm"
-                    : "bg-[#DBEAFE] hover:bg-blue-200 border border-blue-200 text-[#1E40AF]"
+                    ? "bg-brand hover:bg-blue-700 text-white shadow-sm"
+                    : "bg-background hover:bg-blue-200 border border-blue-200 text-brand"
                 }`}
               >
                 <span>{p.ctaLabel}</span>
@@ -233,20 +233,20 @@ export default function PricingPage() {
       </section>
 
       {/* 3. FEATURE COMPARISON MATRIX TABLE */}
-      <section className="border-[#BFDBFE] p-6 sm:p-8 max-w-5xl mx-auto space-y-6 text-black border-b">
+      <section className="border-border p-6 sm:p-8 max-w-5xl mx-auto space-y-6 text-black border-b">
         <div className="space-y-1">
           <h2 className="text-xl sm:text-2xl font-black text-black font-display">
             Compare plans
           </h2>
         </div>
 
-        <div className="overflow-x-auto border-[#BFDBFE] border-b">
+        <div className="overflow-x-auto border-border border-b">
           <table className="w-full text-xs text-left">
             <thead>
-              <tr className="bg-[#EFF6FF] border-b border-blue-200 text-black font-bold uppercase tracking-wider font-display">
+              <tr className="bg-background border-b border-blue-200 text-black font-bold uppercase tracking-wider font-display">
                 <th className="py-3.5 px-4">Feature</th>
                 <th className="py-3.5 px-4">Free Starter</th>
-                <th className="py-3.5 px-4 bg-blue-100 text-[#2563EB] font-bold">
+                <th className="py-3.5 px-4 bg-blue-100 text-brand font-bold">
                   EdPro
                 </th>
                 <th className="py-3.5 px-4">Campus Plan</th>
@@ -257,7 +257,7 @@ export default function PricingPage() {
                 <tr key={i} className="hover:bg-blue-50/50 transition-colors">
                   <td className="py-3.5 px-4 font-semibold text-black">{row.feature}</td>
                   <td className="py-3.5 px-4 text-slate-700">{row.free}</td>
-                  <td className="py-3.5 px-4 font-semibold text-[#2563EB] bg-blue-50/80">
+                  <td className="py-3.5 px-4 font-semibold text-brand bg-blue-50/80">
                     {row.pro}
                   </td>
                   <td className="py-3.5 px-4 text-slate-700">{row.campus}</td>
@@ -269,7 +269,7 @@ export default function PricingPage() {
       </section>
 
       {/* 4. 100% TRANSPARENT BILLING GUARANTEE */}
-      <section className="border-[#BFDBFE] p-6 sm:p-8 text-center space-y-3 max-w-4xl mx-auto text-black border-b">
+      <section className="border-border p-6 sm:p-8 text-center space-y-3 max-w-4xl mx-auto text-black border-b">
         <div className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-bold text-black font-display">
           <span>✦ All prices inclusive of applicable GST (18%)</span>
           <span className="text-slate-400">&bull;</span>
@@ -279,7 +279,7 @@ export default function PricingPage() {
         </div>
         <p className="text-xs text-slate-600 max-w-xl mx-auto leading-relaxed">
           All paid tiers are backed by our transparent 7-Day Money-Back Guarantee. Subscriptions may be cancelled anytime with zero penalty. View our full{" "}
-          <Link href="/terms" className="font-semibold underline text-[#2563EB] hover:text-blue-800">
+          <Link href="/terms" className="font-semibold underline text-brand hover:text-blue-800">
             Terms of Learning
           </Link>.
         </p>
@@ -299,7 +299,7 @@ export default function PricingPage() {
             return (
               <div
                 key={idx}
-                className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-5 transition-all shadow-sm text-black"
+                className="bg-background border border-border rounded-2xl p-5 transition-all shadow-sm text-black"
               >
                 <button
                   type="button"
@@ -309,7 +309,7 @@ export default function PricingPage() {
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#2563EB] transition-transform duration-200 shrink-0 ${
+                    className={`w-4 h-4 text-brand transition-transform duration-200 shrink-0 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                   />

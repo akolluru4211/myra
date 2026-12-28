@@ -36,25 +36,25 @@ export function SectionErrorUI({
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8ECF2] shadow-xl p-8 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-        <div className="w-14 h-14 rounded-2xl bg-[#FFEFEA] border border-[#FF7A50]/20 text-[#FF7A50] flex items-center justify-center mx-auto">
+      <div className="max-w-md w-full bg-white rounded-3xl border border-border shadow-xl p-8 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+        <div className="w-14 h-14 rounded-2xl bg-background border border-border/20 text-brand flex items-center justify-center mx-auto">
           <AlertTriangle className="w-7 h-7" />
         </div>
 
         <div className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-wider text-[#8E95A5]">
+          <p className="text-[10px] font-black uppercase tracking-wider text-foreground">
             {sectionName}
           </p>
-          <h2 className="text-xl font-black text-[#13141B] tracking-tight">
+          <h2 className="text-xl font-black text-foreground tracking-tight">
             Something went wrong
           </h2>
-          <p className="text-xs text-[#5E6573] leading-relaxed">
+          <p className="text-xs text-foreground leading-relaxed">
             This section encountered an unexpected error. Your data is safe — try again or return to your dashboard.
           </p>
         </div>
 
         {safeRef && (
-          <p className="text-[10px] font-mono text-[#8E95A5] bg-[#F4F6FB] rounded-xl px-3 py-2 border border-[#E8ECF2]">
+          <p className="text-[10px] font-mono text-foreground bg-background rounded-xl px-3 py-2 border border-border">
             {safeRef}
           </p>
         )}
@@ -62,16 +62,16 @@ export function SectionErrorUI({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
           <button
             onClick={() => reset()}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-[#13141B] hover:bg-[#2A2C38] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-background hover:bg-background text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Try Again
           </button>
           <Link
             href={returnHref}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-[#13141B] font-bold text-xs border border-[#E8ECF2] flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 text-foreground font-bold text-xs border border-border flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95"
           >
-            <Home className="w-3.5 h-3.5 text-[#8E95A5]" />
+            <Home className="w-3.5 h-3.5 text-foreground" />
             {returnLabel}
           </Link>
         </div>

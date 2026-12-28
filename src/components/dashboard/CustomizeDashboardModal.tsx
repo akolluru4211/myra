@@ -129,7 +129,7 @@ export default function CustomizeDashboardModal({
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-zinc-950 text-white flex items-center justify-center shadow-xs shrink-0">
-            <Sliders className="w-5 h-5 text-[#00B49B]" />
+            <Sliders className="w-5 h-5 text-brand" />
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-black tracking-tight text-zinc-950">
@@ -154,7 +154,7 @@ export default function CustomizeDashboardModal({
                 className={`p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
                   isHidden 
                     ? "bg-zinc-100/60 border-zinc-200 opacity-60" 
-                    : "bg-[#FCFCFB] border-[#EBECEF] hover:border-zinc-300 shadow-2xs"
+                    : "bg-background border-border hover:border-zinc-300 shadow-2xs"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -204,7 +204,7 @@ export default function CustomizeDashboardModal({
                         : "text-zinc-700 hover:text-zinc-950 hover:bg-zinc-200"
                     }`}
                   >
-                    {isHidden ? <EyeOff className="w-3.5 h-3.5 text-rose-500" /> : <Eye className="w-3.5 h-3.5 text-[#00B49B]" />}
+                    {isHidden ? <EyeOff className="w-3.5 h-3.5 text-rose-500" /> : <Eye className="w-3.5 h-3.5 text-brand" />}
                   </button>
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function CustomizeDashboardModal({
             >
               {saveSuccess ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#00D2B4]" />
+                  <Check className="w-3.5 h-3.5 text-brand" />
                   <span>Saved!</span>
                 </>
               ) : (

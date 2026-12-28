@@ -476,14 +476,14 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
         <div className="flex items-center gap-1.5 shrink-0 mr-1">
           {/* Overall Completeness Pill */}
           <div className="hidden xl:flex items-center gap-2 px-2.5 py-1 bg-white rounded-lg border border-neutral-200 text-xs">
-            <span className="text-xs font-medium text-[#6B7280]">Completeness:</span>
+            <span className="text-xs font-medium text-foreground">Completeness:</span>
             <div className="w-12 h-1.5 bg-neutral-100 rounded-full overflow-hidden border border-neutral-200">
               <div 
                 className="h-full bg-black rounded-full transition-all duration-300" 
                 style={{ width: `${sectionScores.overall}%` }} 
               />
             </div>
-            <span className="tabular-nums font-semibold text-[#111827] text-xs">{sectionScores.overall}%</span>
+            <span className="tabular-nums font-semibold text-foreground text-xs">{sectionScores.overall}%</span>
           </div>
           
           <button
@@ -492,7 +492,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
             title="Tailor resume bullets & summary to a specific job description"
           >
-            <Wand2 className="w-3.5 h-3.5 text-[#D7FC51]" />
+            <Wand2 className="w-3.5 h-3.5 text-brand" />
             <span>AI Tailor to Job</span>
           </button>
           <button
@@ -501,7 +501,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
             title="Update contact and skills from your central EdWorld profile"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#D7FC51]" />
+            <RefreshCw className="w-3.5 h-3.5 text-brand" />
             <span>Sync from Profile</span>
           </button>
 
@@ -524,7 +524,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Personal & Contact Info</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.contact}% complete
                 </span>
               </div>
@@ -549,7 +549,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">Full Name</label>
+                <label className="block text-xs font-medium text-foreground mb-1">Full Name</label>
                 <input
                   type="text"
                   value={content.contact.fullName}
@@ -559,7 +559,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">Email</label>
+                <label className="block text-xs font-medium text-foreground mb-1">Email</label>
                 <input
                   type="email"
                   value={content.contact.email}
@@ -569,7 +569,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">Phone</label>
+                <label className="block text-xs font-medium text-foreground mb-1">Phone</label>
                 <input
                   type="text"
                   value={content.contact.phone}
@@ -579,7 +579,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">Location</label>
+                <label className="block text-xs font-medium text-foreground mb-1">Location</label>
                 <input
                   type="text"
                   value={content.contact.location}
@@ -589,7 +589,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">LinkedIn URL</label>
+                <label className="block text-xs font-medium text-foreground mb-1">LinkedIn URL</label>
                 <input
                   type="text"
                   value={content.contact.linkedin || ""}
@@ -599,7 +599,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#111827] mb-1">GitHub / Portfolio</label>
+                <label className="block text-xs font-medium text-foreground mb-1">GitHub / Portfolio</label>
                 <input
                   type="text"
                   value={content.contact.github || ""}
@@ -618,7 +618,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Professional Summary</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.summary}% complete
                 </span>
               </div>
@@ -684,7 +684,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Work &amp; Leadership Experience</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.experience}% complete
                 </span>
               </div>
@@ -700,7 +700,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 <button
                   type="button"
                   onClick={addExperience}
-                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-[#2563EB] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-brand text-xs font-medium flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Position</span>
@@ -764,11 +764,11 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 {/* Bullets */}
                 <div className="space-y-2 pt-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-medium text-[#6B7280]">Accomplishment bullets</label>
+                    <label className="text-xs font-medium text-foreground">Accomplishment bullets</label>
                     <button
                       type="button"
                       onClick={() => addExpBullet(expIdx)}
-                      className="text-xs font-medium text-[#2563EB] hover:underline"
+                      className="text-xs font-medium text-brand hover:underline"
                     >
                       + Add Bullet
                     </button>
@@ -817,7 +817,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Education &amp; Coursework</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.education}% complete
                 </span>
               </div>
@@ -833,7 +833,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                 <button
                   type="button"
                   onClick={addEducation}
-                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-[#2563EB] text-xs font-medium flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-brand text-xs font-medium flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add School</span>
@@ -904,7 +904,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Skills &amp; Technologies</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.skills}% complete
                 </span>
               </div>
@@ -918,7 +918,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
               </button>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#111827] mb-1">
+              <label className="block text-xs font-medium text-foreground mb-1">
                 Technical Skills (Comma-separated)
               </label>
               <input
@@ -930,7 +930,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#111827] mb-1">
+              <label className="block text-xs font-medium text-foreground mb-1">
                 Tools &amp; Platforms (Comma-separated)
               </label>
               <input
@@ -942,7 +942,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#111827] mb-1">
+              <label className="block text-xs font-medium text-foreground mb-1">
                 Soft &amp; Leadership Skills (Comma-separated)
               </label>
               <input
@@ -962,7 +962,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-semibold text-slate-900">Key Projects</h3>
-                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] tabular-nums">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-background border border-border text-foreground tabular-nums">
                   {sectionScores.projects}% complete
                 </span>
               </div>
@@ -1147,11 +1147,11 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                   {/* Bullets */}
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-medium text-[#6B7280]">Impact &amp; details</label>
+                      <label className="text-xs font-medium text-foreground">Impact &amp; details</label>
                       <button
                         type="button"
                         onClick={() => addProjBullet(pIdx)}
-                        className="text-xs font-medium text-[#2563EB] hover:underline"
+                        className="text-xs font-medium text-brand hover:underline"
                       >
                         + Add Bullet
                       </button>
@@ -1195,13 +1195,13 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                   onClick={importCertsFromProfile}
                   className="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1 shadow-sm"
                 >
-                  <Award className="w-3.5 h-3.5 text-[#D7FC51]" />
+                  <Award className="w-3.5 h-3.5 text-brand" />
                   <span>Import from Profile</span>
                 </button>
                 <button
                   type="button"
                   onClick={addCertification}
-                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-[#2563EB] text-xs font-medium flex items-center gap-1"
+                  className="px-2.5 py-1 rounded bg-brand-50 hover:bg-brand-100 text-brand text-xs font-medium flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Manual</span>
@@ -1277,7 +1277,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-600 flex items-center justify-center text-white shadow-sm">
-                  <Wand2 className="w-5 h-5 text-[#D7FC51]" />
+                  <Wand2 className="w-5 h-5 text-brand" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-white flex items-center gap-2">
@@ -1336,12 +1336,12 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                   >
                     {isTailoring ? (
                       <>
-                        <RefreshCw className="w-4 h-4 animate-spin text-[#D7FC51]" />
+                        <RefreshCw className="w-4 h-4 animate-spin text-brand" />
                         <span>Analyzing & Tailoring...</span>
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4 text-[#D7FC51]" />
+                        <Sparkles className="w-4 h-4 text-brand" />
                         <span>Analyze & Generate Edits</span>
                       </>
                     )}
@@ -1521,7 +1521,7 @@ export default function ResumeBuilderForm({ content, onChange }: ResumeBuilderFo
                     <button
                       type="button"
                       onClick={handleLaunchInterviewFromTailor}
-                      className="px-4 py-2 rounded-xl bg-[#D7FC51] hover:bg-[#cbf13f] text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shrink-0 shadow-md"
+                      className="px-4 py-2 rounded-xl bg-brand hover:bg-brand text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shrink-0 shadow-md"
                     >
                       <span>Start Mock Interview</span>
                       <ArrowUpRight className="w-4 h-4" />

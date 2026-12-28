@@ -140,7 +140,7 @@ export default function AdminAmbassadorsManagementPage() {
       <div className="border-blue-200/80 p-6 space-y-4 border-b">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-blue-200">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-background text-brand border border-blue-200">
               Staff Leadership Management
             </span>
             <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 mt-1">
@@ -163,7 +163,7 @@ export default function AdminAmbassadorsManagementPage() {
             onClick={() => setActiveTab("applications")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === "applications"
-                ? "bg-[#2563EB] text-white shadow-xs"
+                ? "bg-brand text-white shadow-xs"
                 : "bg-slate-50 hover:bg-slate-100 text-slate-600 border border-blue-200/60"
             }`}
           >
@@ -174,7 +174,7 @@ export default function AdminAmbassadorsManagementPage() {
             onClick={() => setActiveTab("ambassadors")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === "ambassadors"
-                ? "bg-[#2563EB] text-white shadow-xs"
+                ? "bg-brand text-white shadow-xs"
                 : "bg-slate-50 hover:bg-slate-100 text-slate-600 border border-blue-200/60"
             }`}
           >
@@ -224,12 +224,12 @@ export default function AdminAmbassadorsManagementPage() {
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
                           app.status === "approved"
-                            ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
+                            ? "bg-background text-brand border border-blue-200"
                             : app.status === "declined"
                             ? "bg-rose-50 text-rose-700 border border-rose-200"
                             : app.status === "changes_requested"
-                            ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
-                            : "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
+                            ? "bg-background text-brand border border-blue-200"
+                            : "bg-background text-brand border border-blue-200"
                         }`}
                       >
                         {app.status.toUpperCase()}
@@ -277,12 +277,12 @@ export default function AdminAmbassadorsManagementPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-slate-900">{amb.student_name}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] font-bold border border-blue-200">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-background text-brand font-bold border border-blue-200">
                         {amb.referral_code}
                       </span>
                       <span
                         className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                          amb.is_active ? "bg-[#EFF6FF] text-[#1E40AF]" : "bg-rose-50 text-rose-700"
+                          amb.is_active ? "bg-background text-brand" : "bg-rose-50 text-rose-700"
                         }`}
                       >
                         {amb.is_active ? "Active" : "Suspended"}
@@ -303,7 +303,7 @@ export default function AdminAmbassadorsManagementPage() {
                         setTaskDesc("");
                         setActionMsg(null);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-indigo-100 text-[#2563EB] text-xs font-bold cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-background hover:bg-indigo-100 text-brand text-xs font-bold cursor-pointer"
                     >
                       Assign Task
                     </button>
@@ -370,7 +370,7 @@ export default function AdminAmbassadorsManagementPage() {
                   type="button"
                   onClick={handleAssignTask}
                   disabled={saving}
-                  className="w-full py-2 rounded-xl bg-[#2563EB] text-white font-bold cursor-pointer shadow-xs"
+                  className="w-full py-2 rounded-xl bg-brand text-white font-bold cursor-pointer shadow-xs"
                 >
                   {saving ? "Saving..." : "Confirm Task Assignment"}
                 </button>
@@ -414,7 +414,7 @@ export default function AdminAmbassadorsManagementPage() {
               <div
                 className={`p-2.5 rounded-xl text-xs ${
                   actionMsg.type === "success"
-                    ? "bg-[#EFF6FF] text-emerald-800 border border-blue-200"
+                    ? "bg-background text-emerald-800 border border-blue-200"
                     : "bg-rose-50 text-rose-800 border border-rose-200"
                 }`}
               >

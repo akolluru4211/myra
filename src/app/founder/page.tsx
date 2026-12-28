@@ -4,9 +4,9 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { 
+import {
 
-  getStrategicInitiatives, 
+  getStrategicInitiatives,
   saveStrategicInitiative,
   getFinancialRecords,
   getInvestorUpdates,
@@ -15,26 +15,26 @@ import {
 } from "@/lib/db-service";
 import { runFounderInsightAgent, AgentInsight } from "@/lib/ai-agents";
 import { logInternalAction } from "@/lib/services/internal-audit-service";
-import { 
+import {
 
-  StrategicInitiative, 
-  FinancialRecord, 
-  InvestorUpdate, 
-  TeamMember 
+  StrategicInitiative,
+  FinancialRecord,
+  InvestorUpdate,
+  TeamMember
 } from "@/lib/types";
-import { 
-  Briefcase, 
-  TrendingUp, 
-  Users, 
-  DollarSign, 
-  ShieldCheck, 
-  Compass, 
-  Sparkles, 
-  FileText, 
-  CheckCircle2, 
-  Clock, 
-  ArrowUpRight, 
-  Activity, 
+import {
+  Briefcase,
+  TrendingUp,
+  Users,
+  DollarSign,
+  ShieldCheck,
+  Compass,
+  Sparkles,
+  FileText,
+  CheckCircle2,
+  Clock,
+  ArrowUpRight,
+  Activity,
   Plus,
   RefreshCw,
   FolderLock,
@@ -73,10 +73,10 @@ export default function FounderWorkspacePage() {
   const [newUpdateQuarter, setNewUpdateQuarter] = useState("Q"+(1+Math.floor(new Date().getMonth()/3))+" "+new Date().getFullYear());
   const [newUpdateSummary, setNewUpdateSummary] = useState("");
 
-  const isAuthorized = 
-    role === "FOUNDER" || 
-    role === "EXECUTIVE" || 
-    role === "SUPER_ADMIN" || 
+  const isAuthorized =
+    role === "FOUNDER" ||
+    role === "EXECUTIVE" ||
+    role === "SUPER_ADMIN" ||
     role === "ADMIN" ||
     user?.role === "FOUNDER" ||
     user?.role === "EXECUTIVE";
@@ -203,40 +203,40 @@ export default function FounderWorkspacePage() {
 
   if (authLoading || (!isAuthorized && typeof window !== "undefined")) {
     return (
-      <div className="min-h-screen bg-[#FCFCFB] flex items-center justify-center text-[#5E6573]">
-        <div className="flex items-center gap-3 p-6 border-[#EBECEF] border-b">
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex items-center gap-3 p-6 border-border border-b">
           <RefreshCw className="w-5 h-5 animate-spin text-amber-600" />
-          <span className="text-sm font-semibold text-[#13141B]">Verifying Executive Authentication &amp; Access...</span>
+          <span className="text-sm font-semibold text-foreground">Verifying Executive Authentication &amp; Access...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-brand-wash/20 selection:text-brand">
 
       {/* Top Banner Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#EBECEF] border-b">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-border border-b">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#13141B] text-white flex items-center gap-1.5 font-mono">
+            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-background text-white flex items-center gap-1.5 font-mono">
               <Briefcase className="w-3.5 h-3.5 text-amber-400" />
               <span>EXECUTIVE &amp; FOUNDER SUITE</span>
             </span>
-            <span className="text-xs text-[#5E6573] font-mono">
+            <span className="text-xs text-foreground font-mono">
               Account and payment records
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
             Founder &amp; Executive Command Center
           </h1>
-          <p className="text-xs sm:text-sm text-[#5E6573]">
+          <p className="text-xs sm:text-sm text-foreground">
             Platform totals come from the database. Initiatives, statements and investor drafts are stored on this device.
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5">
-          <button 
+          <button
             onClick={handleRunAiBriefing}
             disabled={aiLoading}
             className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
@@ -247,9 +247,9 @@ export default function FounderWorkspacePage() {
           <button
             onClick={loadData}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] border border-[#E8ECF2] text-xs font-bold text-[#13141B] transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
+            className="px-4 py-2.5 rounded-xl bg-background hover:bg-background border border-border text-xs font-bold text-foreground transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#5E6573] ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-foreground ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </button>
         </div>
@@ -268,7 +268,7 @@ export default function FounderWorkspacePage() {
       </dl>}
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b border-[#EBECEF] gap-2 overflow-x-auto pb-px">
+      <div className="flex border-b border-border gap-2 overflow-x-auto pb-px">
         {[
           { id: "radar", label: "Executive Radar & Runway", icon: Activity },
           { id: "initiatives", label: "Strategic Initiatives & Board Roadmap", icon: Compass, count: initiatives.length },
@@ -283,16 +283,16 @@ export default function FounderWorkspacePage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as FounderTab)}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-xl ${
-                active 
-                  ? "border-[#13141B] text-[#13141B] bg-white shadow-xs" 
-                  : "border-transparent text-[#5E6573] hover:text-[#13141B] hover:bg-white/50"
+                active
+                  ? "border-border text-foreground bg-white shadow-xs"
+                  : "border-transparent text-foreground hover:text-foreground hover:bg-white/50"
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {typeof tab.count === "number" && (
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                  active ? "bg-[#13141B] text-white" : "bg-[#F4F6FB] text-[#5E6573]"
+                  active ? "bg-background text-white" : "bg-background text-foreground"
                 }`}>
                   {tab.count}
                 </span>
@@ -305,9 +305,9 @@ export default function FounderWorkspacePage() {
       {/* Main Content Area */}
       <main>
         {loading ? (
-          <div className="py-24 text-center text-[#5E6573] border-[#EBECEF] border-b">
+          <div className="py-24 text-center text-foreground border-border border-b">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-amber-600" />
-            <p className="text-sm font-bold text-[#13141B]">Loading executive telemetry...</p>
+            <p className="text-sm font-bold text-foreground">Loading executive telemetry...</p>
           </div>
         ) : (
           <>
@@ -323,37 +323,37 @@ export default function FounderWorkspacePage() {
             {/* TAB 2: STRATEGIC INITIATIVES */}
             {activeTab === "initiatives" && (
               <div className="space-y-6">
-                <div className="p-6 sm:p-8 border-[#EBECEF] space-y-5 border-b">
+                <div className="p-6 sm:p-8 border-border space-y-5 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">Board-Level Strategic Initiatives</h2>
-                      <p className="text-xs text-[#5E6573]">High-impact quarterly strategic deliverables and capital allocation</p>
+                      <h2 className="text-base font-bold text-foreground">Board-Level Strategic Initiatives</h2>
+                      <p className="text-xs text-foreground">High-impact quarterly strategic deliverables and capital allocation</p>
                     </div>
                     <button
                       onClick={() => setShowInitModal(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Strategic Initiative
                     </button>
                   </div>
 
                   {initiatives.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Compass className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No strategic initiatives active</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Compass className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No strategic initiatives active</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {initiatives.map((init) => (
                         <div
                           key={init.id}
-                          className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] hover:border-slate-300 transition-all space-y-3 shadow-2xs"
+                          className="p-5 rounded-2xl bg-background border border-border hover:border-slate-300 transition-all space-y-3 shadow-2xs"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                              <h3 className="text-sm font-bold text-[#13141B]">{init.title}</h3>
-                              <p className="text-xs text-[#5E6573] mt-0.5">
-                                Owner: <strong className="text-[#13141B]">{init.owner}</strong> &bull; Deadline: {init.deadline}
+                              <h3 className="text-sm font-bold text-foreground">{init.title}</h3>
+                              <p className="text-xs text-foreground mt-0.5">
+                                Owner: <strong className="text-foreground">{init.owner}</strong> &bull; Deadline: {init.deadline}
                               </p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -363,7 +363,7 @@ export default function FounderWorkspacePage() {
                               <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase ${
                                 init.priority === "CRITICAL" ? "bg-rose-50 text-rose-700 border border-rose-200" :
                                 init.priority === "HIGH" ? "bg-amber-50 text-amber-700 border border-amber-200" :
-                                "bg-[#F4F6FB] text-[#5E6573] border border-[#E8ECF2]"
+                                "bg-background text-foreground border border-border"
                               }`}>
                                 {init.priority}
                               </span>
@@ -371,11 +371,11 @@ export default function FounderWorkspacePage() {
                           </div>
 
                           <div className="space-y-1">
-                            <div className="flex items-center justify-between text-xs text-[#5E6573]">
+                            <div className="flex items-center justify-between text-xs text-foreground">
                               <span>Expected: {init.expectedOutcome}</span>
-                              <span className="font-bold font-mono text-[#13141B]">{init.progressPercentage}%</span>
+                              <span className="font-bold font-mono text-foreground">{init.progressPercentage}%</span>
                             </div>
-                            <div className="w-full bg-[#EBECEF] rounded-full h-2 overflow-hidden">
+                            <div className="w-full bg-background rounded-full h-2 overflow-hidden">
                               <div
                                 className="bg-amber-600 h-2 rounded-full transition-all duration-300"
                                 style={{ width: `${init.progressPercentage}%` }}
@@ -393,21 +393,21 @@ export default function FounderWorkspacePage() {
             {/* TAB 3: FINANCIALS */}
             {activeTab === "financials" && (
               <div className="space-y-6">
-                <div className="p-6 sm:p-8 border-[#EBECEF] space-y-5 border-b">
+                <div className="p-6 sm:p-8 border-border space-y-5 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">Monthly Financial Statement &amp; P&amp;L</h2>
-                    <p className="text-xs text-[#5E6573]">Locally recorded revenue, expenses and cash flow</p>
+                    <h2 className="text-base font-bold text-foreground">Monthly Financial Statement &amp; P&amp;L</h2>
+                    <p className="text-xs text-foreground">Locally recorded revenue, expenses and cash flow</p>
                   </div>
 
                   {financials.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <DollarSign className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No financial statements logged</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <DollarSign className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No financial statements logged</p>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-2xl border border-[#EBECEF]">
-                      <table className="w-full text-xs text-left text-[#13141B]">
-                        <thead className="bg-[#F4F6FB] text-[#5E6573] uppercase text-[10px] border-b border-[#EBECEF] font-bold">
+                    <div className="overflow-x-auto rounded-2xl border border-border">
+                      <table className="w-full text-xs text-left text-foreground">
+                        <thead className="bg-background text-foreground uppercase text-[10px] border-b border-border font-bold">
                           <tr>
                             <th className="py-3 px-4">Period</th>
                             <th className="py-3 px-4">Revenue</th>
@@ -416,16 +416,16 @@ export default function FounderWorkspacePage() {
                             <th className="py-3 px-4">Closing Cash</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EBECEF] bg-white">
+                        <tbody className="divide-y divide-border bg-white">
                           {financials.map((fin) => (
-                            <tr key={fin.id} className="hover:bg-[#FCFCFB]">
-                              <td className="py-3 px-4 font-bold text-[#13141B]">{fin.month}</td>
+                            <tr key={fin.id} className="hover:bg-background">
+                              <td className="py-3 px-4 font-bold text-foreground">{fin.month}</td>
                               <td className="py-3 px-4 text-emerald-700 font-bold font-mono">₹{fin.revenue.toLocaleString("en-IN")}</td>
                               <td className="py-3 px-4 text-rose-700 font-bold font-mono">₹{fin.expenses.toLocaleString("en-IN")}</td>
                               <td className={`py-3 px-4 font-bold font-mono ${fin.netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
                                 ₹{fin.netCashFlow.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3 px-4 text-[#5E6573] font-mono font-semibold">₹{fin.closingCash.toLocaleString("en-IN")}</td>
+                              <td className="py-3 px-4 text-foreground font-mono font-semibold">₹{fin.closingCash.toLocaleString("en-IN")}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -439,43 +439,43 @@ export default function FounderWorkspacePage() {
             {/* TAB 4: INVESTOR RELATIONS */}
             {activeTab === "investors" && (
               <div className="space-y-6">
-                <div className="p-6 sm:p-8 border-[#EBECEF] space-y-5 border-b">
+                <div className="p-6 sm:p-8 border-border space-y-5 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">Quarterly Investor Memoranda &amp; Updates</h2>
-                      <p className="text-xs text-[#5E6573]">Cap table, quarterly shareholder letters, and growth milestones</p>
+                      <h2 className="text-base font-bold text-foreground">Quarterly Investor Memoranda &amp; Updates</h2>
+                      <p className="text-xs text-foreground">Cap table, quarterly shareholder letters, and growth milestones</p>
                     </div>
                     <button
                       onClick={() => setShowUpdateModal(true)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Compose Investor Memo
                     </button>
                   </div>
 
                   {investorUpdates.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <FileText className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No investor memoranda created</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <FileText className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No investor memoranda created</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
                       {investorUpdates.map((update) => (
                         <div
                           key={update.id}
-                          className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] hover:border-slate-300 transition-all space-y-3 shadow-2xs"
+                          className="p-5 rounded-2xl bg-background border border-border hover:border-slate-300 transition-all space-y-3 shadow-2xs"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-1 rounded-md bg-[#13141B] text-white font-mono text-[10px] font-bold">
+                              <span className="px-2.5 py-1 rounded-md bg-background text-white font-mono text-[10px] font-bold">
                                 {update.quarter}
                               </span>
-                              <h3 className="text-sm font-bold text-[#13141B]">{update.title}</h3>
+                              <h3 className="text-sm font-bold text-foreground">{update.title}</h3>
                             </div>
-                            <span className="text-xs text-[#5E6573] font-mono">{new Date(update.createdAt).toLocaleDateString()}</span>
+                            <span className="text-xs text-foreground font-mono">{new Date(update.createdAt).toLocaleDateString()}</span>
                           </div>
 
-                          <p className="text-xs text-[#5E6573] leading-relaxed bg-white p-4 rounded-xl border border-[#EBECEF]">
+                          <p className="text-xs text-foreground leading-relaxed bg-white p-4 rounded-xl border border-border">
                             {update.productProgress || (update.highlights && update.highlights.join(". ")) || "No summary provided."}
                           </p>
                         </div>
@@ -489,14 +489,14 @@ export default function FounderWorkspacePage() {
             {/* TAB 5: AI BRIEFING */}
             {activeTab === "ai_briefing" && (
               <div className="space-y-6">
-                <div className="p-6 sm:p-8 border-[#EBECEF] space-y-6 border-b">
+                <div className="p-6 sm:p-8 border-border space-y-6 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-amber-600" />
                         Claude AI Executive Briefing Copilot
                       </h2>
-                      <p className="text-xs text-[#5E6573] mt-1">
+                      <p className="text-xs text-foreground mt-1">
                         Executive radar analysis, capital allocation advisory, and enterprise partnership health check.
                       </p>
                     </div>
@@ -511,13 +511,13 @@ export default function FounderWorkspacePage() {
                   </div>
 
                   {aiInsights.length === 0 ? (
-                    <div className="text-center py-12 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
+                    <div className="text-center py-12 border border-dashed border-border rounded-2xl bg-background text-foreground">
                       <Sparkles className="w-8 h-8 mx-auto mb-2 text-amber-500" />
-                      <p className="text-sm font-bold text-[#13141B]">No executive briefings generated</p>
-                      <p className="text-xs text-[#5E6573] mt-1 mb-4">Check saved initiatives for risks.</p>
+                      <p className="text-sm font-bold text-foreground">No executive briefings generated</p>
+                      <p className="text-xs text-foreground mt-1 mb-4">Check saved initiatives for risks.</p>
                       <button
                         onClick={handleRunAiBriefing}
-                        className="px-4 py-2 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                       >
                         Generate Briefing Now
                       </button>
@@ -525,7 +525,7 @@ export default function FounderWorkspacePage() {
                   ) : (
                     <div className="space-y-4">
                       {aiInsights.map((insight, idx) => (
-                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] shadow-2xs">
+                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-background border border-border shadow-2xs">
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2">
                               <span className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold uppercase ${
@@ -535,11 +535,11 @@ export default function FounderWorkspacePage() {
                               }`}>
                                 {insight.category}
                               </span>
-                              <h3 className="text-sm font-bold text-[#13141B]">{insight.headline}</h3>
+                              <h3 className="text-sm font-bold text-foreground">{insight.headline}</h3>
                             </div>
-                            <span className="text-[10px] text-[#5E6573] font-mono">{insight.agentName}</span>
+                            <span className="text-[10px] text-foreground font-mono">{insight.agentName}</span>
                           </div>
-                          <p className="text-xs text-[#5E6573] mb-3">{insight.detail}</p>
+                          <p className="text-xs text-foreground mb-3">{insight.detail}</p>
                           {insight.actionableStep && (
                             <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
                               <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
@@ -560,61 +560,61 @@ export default function FounderWorkspacePage() {
       {/* MODAL: Strategic Initiative */}
       {showInitModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="border-[#EBECEF] max-w-md w-full p-6 sm:p-8 border-b">
-            <h3 className="text-base font-extrabold text-[#13141B] mb-4">Create Strategic Initiative</h3>
+          <div className="border-border max-w-md w-full p-6 sm:p-8 border-b">
+            <h3 className="text-base font-extrabold text-foreground mb-4">Create Strategic Initiative</h3>
             <form onSubmit={handleCreateInitiative} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Initiative Title</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Initiative Title</label>
                 <input
                   type="text"
                   required
                   value={newInitTitle}
                   onChange={e => setNewInitTitle(e.target.value)}
                   placeholder="e.g. Expand Enterprise College Placements Tier-1"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Owner / Lead</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Owner / Lead</label>
                   <input
                     type="text"
                     value={newInitOwner}
                     onChange={e => setNewInitOwner(e.target.value)}
                     placeholder="Executive Lead"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Target Deadline</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Target Deadline</label>
                   <input
                     type="date"
                     value={newInitDeadline}
                     onChange={e => setNewInitDeadline(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-mono focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-mono focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Budget Allocation (INR)</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Budget Allocation (INR)</label>
                 <input
                   type="number"
                   value={newInitBudget}
                   onChange={e => setNewInitBudget(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-mono focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-mono focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Expected Strategic Outcome</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Expected Strategic Outcome</label>
                 <textarea
                   rows={2}
                   value={newInitOutcome}
                   onChange={e => setNewInitOutcome(e.target.value)}
                   placeholder="Target outcome and KPI impact..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -622,13 +622,13 @@ export default function FounderWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowInitModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#5E6573] text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   Save Initiative
                 </button>
@@ -641,41 +641,41 @@ export default function FounderWorkspacePage() {
       {/* MODAL: Investor Update */}
       {showUpdateModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="border-[#EBECEF] max-w-md w-full p-6 sm:p-8 border-b">
-            <h3 className="text-base font-extrabold text-[#13141B] mb-4">Compose Investor Memo</h3>
+          <div className="border-border max-w-md w-full p-6 sm:p-8 border-b">
+            <h3 className="text-base font-extrabold text-foreground mb-4">Compose Investor Memo</h3>
             <form onSubmit={handleCreateInvestorUpdate} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Memo Title</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Memo Title</label>
                 <input
                   type="text"
                   required
                   value={newUpdateTitle}
                   onChange={e => setNewUpdateTitle(e.target.value)}
                   placeholder="e.g. Q1 2026 Shareholder Memo & Growth Update"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Quarter</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Quarter</label>
                 <select
                   value={newUpdateQuarter}
                   onChange={e => setNewUpdateQuarter(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-semibold focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-semibold focus:outline-none focus:border-border"
                 >
                   {[1,2,3,4].map(q => <option key={q}>Q{q} {new Date().getFullYear()}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Executive Summary &amp; Highlights</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Executive Summary &amp; Highlights</label>
                 <textarea
                   required
                   rows={4}
                   value={newUpdateSummary}
                   onChange={e => setNewUpdateSummary(e.target.value)}
                   placeholder="Highlight key milestones, MRR growth, and roadmap execution..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -683,13 +683,13 @@ export default function FounderWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowUpdateModal(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#5E6573] text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   Publish Memo
                 </button>

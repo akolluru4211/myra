@@ -90,7 +90,7 @@ export default function EventsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search hackathons, organizers, or topics..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-[#2563EB]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-border"
           />
         </div>
 
@@ -102,7 +102,7 @@ export default function EventsPage() {
               onClick={() => setCategory(cat)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
                 category === cat
-                  ? "bg-[#2563EB] text-white"
+                  ? "bg-brand text-white"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -119,7 +119,7 @@ export default function EventsPage() {
       </aside>}
       {failed ? <p role="alert">Events unavailable. <button className="underline" onClick={()=>location.reload()}>Try again</button></p> : loading ? (
         <div className="py-16 flex items-center justify-center gap-2 text-xs text-slate-500">
-          <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Loading live events...</span>
         </div>
       ) : filtered.length === 0 ? (
@@ -137,7 +137,7 @@ export default function EventsPage() {
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-blue-200 text-[10px] font-bold uppercase">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-brand border border-blue-200 text-[10px] font-bold uppercase">
                     {ev.category || "Event"}
                   </span>
                   <span className="text-[11px] font-mono text-slate-500">
@@ -178,7 +178,7 @@ export default function EventsPage() {
                     href={ev.registration_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Register</span>

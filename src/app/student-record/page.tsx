@@ -193,7 +193,7 @@ export default function StudentRecordPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/edmail"
-              className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-indigo-100 text-indigo-700 flex items-center gap-1.5 transition-colors"
+              className="text-xs font-bold px-3 py-1.5 rounded-xl bg-background hover:bg-indigo-100 text-indigo-700 flex items-center gap-1.5 transition-colors"
             >
               <Mail className="w-3.5 h-3.5 text-indigo-600" />
               <span className="hidden sm:inline">Open EdMail</span>
@@ -294,7 +294,7 @@ export default function StudentRecordPage() {
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold text-slate-900">{ev.title}</span>
-                                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200 uppercase">
+                                <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-background text-indigo-700 border border-blue-200 uppercase">
                                   {ev.event_type}
                                 </span>
                               </div>
@@ -340,7 +340,7 @@ export default function StudentRecordPage() {
                         {notes.map((n) => (
                           <div key={n.id} className="py-3 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-indigo-600 flex items-center justify-center">
+                              <div className="w-8 h-8 rounded-lg bg-background text-indigo-600 flex items-center justify-center">
                                 <FileText className="w-4 h-4" />
                               </div>
                               <div>
@@ -379,14 +379,14 @@ export default function StudentRecordPage() {
                                 <span
                                   className={`text-sm font-bold px-2 py-0.5 rounded-full border ${
                                     c.is_verified
-                                      ? "bg-[#EFF6FF] text-[#1E40AF] border-blue-200"
+                                      ? "bg-background text-brand border-blue-200"
                                       : "bg-slate-100 text-slate-600 border-blue-200"
                                   }`}
                                 >
                                   {c.is_verified ? "Institution Verified" : "Personal Copy"}
                                 </span>
                                 {c.is_published && (
-                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 border border-blue-200">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-background text-indigo-700 border border-blue-200">
                                     In Portfolio
                                   </span>
                                 )}
@@ -420,7 +420,7 @@ export default function StudentRecordPage() {
                                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                                   c.is_published
                                     ? "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
-                                    : "bg-[#EFF6FF] text-indigo-700 border-blue-200 hover:bg-indigo-100"
+                                    : "bg-background text-indigo-700 border-blue-200 hover:bg-indigo-100"
                                 }`}
                               >
                                 {c.is_published ? "Revoke Link" : "Include in portfolio"}
@@ -430,7 +430,7 @@ export default function StudentRecordPage() {
                                   href={c.verification_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-2 rounded-xl text-indigo-600 hover:bg-[#EFF6FF]"
+                                  className="p-2 rounded-xl text-indigo-600 hover:bg-background"
                                 >
                                   <ExternalLink className="w-4 h-4" />
                                 </a>
@@ -462,7 +462,7 @@ export default function StudentRecordPage() {
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-bold text-slate-900">{p.title}</span>
                                 {p.is_published && (
-                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] border border-blue-200">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-background text-brand border border-blue-200">
                                     Published in Portfolio
                                   </span>
                                 )}
@@ -501,7 +501,7 @@ export default function StudentRecordPage() {
                                 className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                                   p.is_published
                                     ? "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
-                                    : "bg-[#EFF6FF] text-[#1E40AF] border-blue-200 hover:bg-emerald-100"
+                                    : "bg-background text-brand border-blue-200 hover:bg-emerald-100"
                                 }`}
                               >
                                 {p.is_published ? "Revoke Link" : "Include in portfolio"}

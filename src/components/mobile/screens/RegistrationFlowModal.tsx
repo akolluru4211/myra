@@ -93,7 +93,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
       <div className="absolute inset-0" onClick={step === "success" ? onClose : undefined} />
 
       <div
-        className="relative z-10 w-full max-w-[420px] max-h-[92vh] bg-white dark:bg-[#161922] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
+        className="relative z-10 w-full max-w-[420px] max-h-[92vh] bg-white dark:bg-background rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Handle */}
@@ -140,7 +140,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
         {step !== "success" && (
           <div className="w-full h-1 bg-slate-100 dark:bg-slate-800">
             <div
-              className="h-full bg-gradient-to-r from-[#3D3BF3] to-[#FF6B00] transition-all duration-300"
+              className="h-full bg-gradient-to-r from-brand-wash to-brand-wash transition-all duration-300"
               style={{ width: `${(step / totalSteps) * 100}%` }}
             />
           </div>
@@ -156,7 +156,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
               </div>
 
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#FF6B00] bg-orange-50 dark:bg-orange-950/40 px-2.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider text-brand bg-orange-50 dark:bg-orange-950/40 px-2.5 py-0.5 rounded-full">
                   Registration #EDW-84920
                 </span>
                 <h3 className="text-xl font-black text-slate-900 dark:text-slate-100 mt-2">
@@ -173,7 +173,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                   Round 1: Idea PPT & Architecture
                 </h4>
-                <p className="text-[11px] text-[#3D3BF3] dark:text-[#5856FF] font-semibold mt-0.5">
+                <p className="text-[11px] text-brand dark:text-brand font-semibold mt-0.5">
                   Due: October 22, 2026 (6 days remaining)
                 </p>
               </div>
@@ -281,8 +281,8 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
                       className={cn(
                         "p-3 rounded-xl border text-left transition-all min-h-[48px] cursor-pointer",
                         selectedTrack === track.id
-                          ? "border-[#3D3BF3] bg-indigo-50/70 dark:bg-indigo-950/60 ring-1 ring-[#3D3BF3]"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161922]"
+                          ? "border-border bg-indigo-50/70 dark:bg-indigo-950/60 ring-1 ring-brand"
+                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-background"
                       )}
                     >
                       <h5 className="text-xs font-bold text-slate-900 dark:text-slate-100">{track.title}</h5>
@@ -300,7 +300,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
                   rows={3}
                   value={motivation}
                   onChange={(e) => setMotivation(e.target.value)}
-                  className="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161922] text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[#3D3BF3]"
+                  className="w-full text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-background text-slate-900 dark:text-slate-100 focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -335,7 +335,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
                     className={cn(
                       "py-2 text-xs font-bold rounded-lg transition-all min-h-[38px] cursor-pointer",
                       participationMode === mode.id
-                        ? "bg-white dark:bg-[#161922] text-[#3D3BF3] dark:text-[#5856FF] shadow-xs"
+                        ? "bg-white dark:bg-background text-brand dark:text-brand shadow-xs"
                         : "text-slate-600 dark:text-slate-400"
                     )}
                   >
@@ -345,7 +345,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
               </div>
 
               {participationMode === "team_create" && (
-                <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-200 dark:border-slate-800 space-y-3">
                   <FloatingInput
                     label="Team Name"
                     value={teamName}
@@ -357,14 +357,14 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
                       <span className="text-[10px] uppercase font-bold text-slate-400">
                         Generated Team Code
                       </span>
-                      <div className="text-sm font-black text-[#3D3BF3] dark:text-[#5856FF]">
+                      <div className="text-sm font-black text-brand dark:text-brand">
                         {teamCode}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={handleCopyCode}
-                      className="px-3 py-1.5 rounded-lg bg-[#3D3BF3] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{copiedCode ? "Copied!" : "Copy Code"}</span>
@@ -377,7 +377,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
               )}
 
               {participationMode === "team_join" && (
-                <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-200 dark:border-slate-800 space-y-3">
                   <FloatingInput
                     label="Enter 8-Character Team Code"
                     value={joinCode}
@@ -411,7 +411,7 @@ export const RegistrationFlowModal: React.FC<RegistrationFlowModalProps> = ({
 
         {/* Sticky Action Bar */}
         {step !== "success" && (
-          <div className="p-4 bg-white dark:bg-[#161922] border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
+          <div className="p-4 bg-white dark:bg-background border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
             <MobileButton
               variant="outline"
               size="md"

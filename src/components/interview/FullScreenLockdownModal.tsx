@@ -114,11 +114,11 @@ export default function FullScreenLockdownModal({
   return (
     <>
       {/* 1. Fullscreen Integrity Bar at Top */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-[#13141B]/90 backdrop-blur-md text-white px-4 py-2 flex items-center justify-between border-b border-white/10 text-xs font-sans">
+      <div className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md text-white px-4 py-2 flex items-center justify-between border-b border-white/10 text-xs font-sans">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="font-bold flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-[#00D2B4]" />
+            <Lock className="w-3.5 h-3.5 text-brand" />
             Locked Interview Environment
           </span>
           {warnings.length > 0 && (
@@ -132,7 +132,7 @@ export default function FullScreenLockdownModal({
           {!isFullscreen && (
             <button
               onClick={enterFullscreen}
-              className="px-2.5 py-1 rounded-lg bg-[#00D2B4] text-[#13141B] font-bold text-[11px] flex items-center gap-1 hover:bg-[#00BF9F] transition-colors"
+              className="px-2.5 py-1 rounded-lg bg-brand text-foreground font-bold text-[11px] flex items-center gap-1 hover:bg-brand transition-colors"
             >
               <Maximize2 className="w-3 h-3" />
               <span>Re-enter Fullscreen</span>

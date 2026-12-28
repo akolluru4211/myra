@@ -271,15 +271,15 @@ export default function AdminEdbuildPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center font-bold">
+            <span className="w-8 h-8 rounded-lg bg-brand-wash/10 text-brand flex items-center justify-center font-bold">
               <Hammer className="w-4 h-4" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#111827]">EdBuild Project Reviews</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground">EdBuild Project Reviews</h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#6B7280] mt-1">
+          <p className="text-xs sm:text-sm text-foreground mt-1">
             Review student project submissions, inspect GitHub repositories, and issue official completion certificates.
           </p>
         </div>
@@ -291,7 +291,7 @@ export default function AdminEdbuildPage() {
             className="btn-secondary text-xs flex items-center gap-1.5 cursor-pointer"
             title="Download CSV report of all EdBuild teams and submissions"
           >
-            <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+            <Download className="w-3.5 h-3.5 text-brand" />
             <span>Export CSV</span>
           </button>
 
@@ -308,46 +308,46 @@ export default function AdminEdbuildPage() {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl bg-white border border-[#E5E7EB] shadow-xs">
+        <div className="p-4 rounded-xl bg-white border border-border shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#6B7280]">Pending Submissions</span>
+            <span className="text-xs font-medium text-foreground">Pending Submissions</span>
             <Clock className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold text-[#111827] mt-2">{pendingGroups.length}</div>
-          <span className="text-[11px] text-[#6B7280] mt-0.5 block">Awaiting admin review &amp; certification</span>
+          <div className="text-2xl font-bold text-foreground mt-2">{pendingGroups.length}</div>
+          <span className="text-[11px] text-foreground mt-0.5 block">Awaiting admin review &amp; certification</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-[#E5E7EB] shadow-xs">
+        <div className="p-4 rounded-xl bg-white border border-border shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#6B7280]">Approved Projects</span>
+            <span className="text-xs font-medium text-foreground">Approved Projects</span>
             <Award className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-bold text-[#111827] mt-2">
+          <div className="text-2xl font-bold text-foreground mt-2">
             {allGroups.filter((g) => g.status === "APPROVED").length}
           </div>
-          <span className="text-[11px] text-[#6B7280] mt-0.5 block">Successfully completed and certified</span>
+          <span className="text-[11px] text-foreground mt-0.5 block">Successfully completed and certified</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-[#E5E7EB] shadow-xs">
+        <div className="p-4 rounded-xl bg-white border border-border shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[#6B7280]">Total Groups Created</span>
-            <Users className="w-4 h-4 text-[#2563EB]" />
+            <span className="text-xs font-medium text-foreground">Total Groups Created</span>
+            <Users className="w-4 h-4 text-brand" />
           </div>
-          <div className="text-2xl font-bold text-[#111827] mt-2">{allGroups.length}</div>
-          <span className="text-[11px] text-[#6B7280] mt-0.5 block">Public &amp; private student teams</span>
+          <div className="text-2xl font-bold text-foreground mt-2">{allGroups.length}</div>
+          <span className="text-[11px] text-foreground mt-0.5 block">Public &amp; private student teams</span>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#F7F8FA] border border-[#E5E7EB] rounded-lg">
+        <div className="flex items-center gap-1.5 p-1 bg-background border border-border rounded-lg">
           <button
             onClick={() => setFilterTab("pending")}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               filterTab === "pending"
-                ? "bg-white text-[#111827] shadow-xs border border-[#E5E7EB]"
-                : "text-[#6B7280] hover:text-[#111827]"
+                ? "bg-white text-foreground shadow-xs border border-border"
+                : "text-foreground hover:text-foreground"
             }`}
           >
             <span>Needs Review</span>
@@ -359,8 +359,8 @@ export default function AdminEdbuildPage() {
             onClick={() => setFilterTab("approved")}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
               filterTab === "approved"
-                ? "bg-white text-[#111827] shadow-xs border border-[#E5E7EB]"
-                : "text-[#6B7280] hover:text-[#111827]"
+                ? "bg-white text-foreground shadow-xs border border-border"
+                : "text-foreground hover:text-foreground"
             }`}
           >
             Approved
@@ -369,8 +369,8 @@ export default function AdminEdbuildPage() {
             onClick={() => setFilterTab("all")}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
               filterTab === "all"
-                ? "bg-white text-[#111827] shadow-xs border border-[#E5E7EB]"
-                : "text-[#6B7280] hover:text-[#111827]"
+                ? "bg-white text-foreground shadow-xs border border-border"
+                : "text-foreground hover:text-foreground"
             }`}
           >
             All Groups
@@ -379,8 +379,8 @@ export default function AdminEdbuildPage() {
             onClick={() => setFilterTab("cohorts")}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               filterTab === "cohorts"
-                ? "bg-white text-[#111827] shadow-xs border border-[#E5E7EB]"
-                : "text-[#6B7280] hover:text-[#111827]"
+                ? "bg-white text-foreground shadow-xs border border-border"
+                : "text-foreground hover:text-foreground"
             }`}
           >
             <span>Cohorts &amp; Batches</span>
@@ -392,13 +392,13 @@ export default function AdminEdbuildPage() {
 
         {/* Search */}
         <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-foreground absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search projects or team leaders..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs text-[#111827] placeholder-[#6B7280] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-border bg-white text-xs text-foreground placeholder-[#6B7280] focus:outline-none focus:ring-1 focus:ring-brand"
           />
         </div>
       </div>
@@ -409,12 +409,12 @@ export default function AdminEdbuildPage() {
           {/* Create Cohort Form */}
           <form
             onSubmit={handleCreateCohort}
-            className="p-5 rounded-xl bg-white border border-[#E5E7EB] shadow-xs space-y-4"
+            className="p-5 rounded-xl bg-white border border-border shadow-xs space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-[#111827]">Create Faculty Mentor Cohort</h2>
-                <p className="text-xs text-[#6B7280]">Assign one project brief and deadline to a batch and share the join link.</p>
+                <h2 className="text-sm font-bold text-foreground">Create Faculty Mentor Cohort</h2>
+                <p className="text-xs text-foreground">Assign one project brief and deadline to a batch and share the join link.</p>
               </div>
               {cohorts.length > 0 && (
                 <button
@@ -422,7 +422,7 @@ export default function AdminEdbuildPage() {
                   onClick={() => downloadCohortSummaryAsCsv(cohorts[0]?.title || "Cohort", cohortTeams)}
                   className="btn-secondary text-xs flex items-center gap-1.5 cursor-pointer self-start"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <Download className="w-3.5 h-3.5 text-brand" />
                   <span>Export Cohort Summary CSV</span>
                 </button>
               )}
@@ -435,12 +435,12 @@ export default function AdminEdbuildPage() {
                 placeholder="Cohort Title (e.g. CS301 Fall Batch)"
                 value={newCohortTitle}
                 onChange={(e) => setNewCohortTitle(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827]"
+                className="px-3 py-2 rounded-lg border border-border text-xs text-foreground"
               />
               <select
                 value={newCohortBriefId}
                 onChange={(e) => setNewCohortBriefId(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827] bg-white"
+                className="px-3 py-2 rounded-lg border border-border text-xs text-foreground bg-white"
               >
                 {PROBLEM_STATEMENTS_DATA.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -452,14 +452,14 @@ export default function AdminEdbuildPage() {
                 type="date"
                 value={newCohortDeadline}
                 onChange={(e) => setNewCohortDeadline(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E7EB] text-xs text-[#111827]"
+                className="px-3 py-2 rounded-lg border border-border text-xs text-foreground"
               />
             </div>
 
             <button
               type="submit"
               disabled={creatingCohort || !newCohortTitle.trim()}
-              className="px-4 py-2 rounded-lg bg-[#111827] hover:bg-black text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-background hover:bg-black text-white text-xs font-bold cursor-pointer disabled:opacity-50"
             >
               {creatingCohort ? "Creating Cohort..." : "Create Cohort & Generate Join Link"}
             </button>
@@ -470,16 +470,16 @@ export default function AdminEdbuildPage() {
             const teamsInCohort = cohortTeams.filter((t) => t.cohort_id === cohort.id);
             const sharePath = `/edbuild?cohort=${cohort.join_code}`;
             return (
-              <div key={cohort.id} className="p-5 rounded-xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
+              <div key={cohort.id} className="p-5 rounded-xl bg-white border border-border shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-[#111827]">{cohort.title}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] text-[10px] font-mono font-bold">
+                      <h3 className="text-sm font-bold text-foreground">{cohort.title}</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 text-brand text-[10px] font-mono font-bold">
                         {cohort.join_code}
                       </span>
                     </div>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-foreground mt-0.5">
                       Brief: {cohort.brief_id} {cohort.deadline ? `• Deadline: ${new Date(cohort.deadline).toLocaleDateString()}` : ""}
                     </p>
                   </div>
@@ -492,14 +492,14 @@ export default function AdminEdbuildPage() {
                         setCopiedCohortCode(cohort.join_code);
                         setTimeout(() => setCopiedCohortCode(null), 2000);
                       }}
-                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#111827] hover:bg-slate-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-slate-50 cursor-pointer"
                     >
                       {copiedCohortCode === cohort.join_code ? "Copied Join Link!" : `Copy Join Link (${sharePath})`}
                     </button>
                     <button
                       type="button"
                       onClick={() => downloadCohortSummaryAsCsv(cohort.title, teamsInCohort)}
-                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-xs font-semibold text-[#2563EB] hover:bg-blue-50 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-brand hover:bg-blue-50 cursor-pointer"
                     >
                       Export Batch CSV
                     </button>
@@ -507,7 +507,7 @@ export default function AdminEdbuildPage() {
                 </div>
 
                 {teamsInCohort.length === 0 ? (
-                  <p className="text-xs text-[#6B7280]">No teams have joined this cohort yet.</p>
+                  <p className="text-xs text-foreground">No teams have joined this cohort yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {teamsInCohort.map((team) => {
@@ -521,11 +521,11 @@ export default function AdminEdbuildPage() {
                       };
 
                       return (
-                        <div key={team.id} className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-3">
+                        <div key={team.id} className="p-4 rounded-xl bg-background border border-border space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <span className="text-sm font-bold text-[#111827]">{team.name}</span>
-                              <span className="ml-2 text-xs text-[#6B7280]">
+                              <span className="text-sm font-bold text-foreground">{team.name}</span>
+                              <span className="ml-2 text-xs text-foreground">
                                 Leader: {team.leader_name} ({team.current_members_count} members)
                               </span>
                             </div>
@@ -533,7 +533,7 @@ export default function AdminEdbuildPage() {
                               <span className={`px-2 py-0.5 rounded-full font-semibold ${team.first_milestone_at ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}`}>
                                 Milestones: {doneMs}/{ms.length} {team.first_milestone_at ? "(1st Reached)" : ""}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full font-semibold bg-blue-50 text-[#2563EB] border border-blue-200">
+                              <span className="px-2 py-0.5 rounded-full font-semibold bg-blue-50 text-brand border border-blue-200">
                                 {team.status}
                               </span>
                               {team.submission_live_url && (
@@ -551,8 +551,8 @@ export default function AdminEdbuildPage() {
                           </div>
 
                           {/* Reviewer Rubric Checks */}
-                          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 pt-2 border-t border-[#E5E7EB] items-center">
-                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 pt-2 border-t border-border items-center">
+                            <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={draft.demo_works}
@@ -565,7 +565,7 @@ export default function AdminEdbuildPage() {
                               />
                               <span>Demo works</span>
                             </label>
-                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                            <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={draft.addresses_brief}
@@ -578,7 +578,7 @@ export default function AdminEdbuildPage() {
                               />
                               <span>Addresses brief</span>
                             </label>
-                            <label className="flex items-center gap-1.5 text-xs text-[#111827] cursor-pointer">
+                            <label className="flex items-center gap-1.5 text-xs text-foreground cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={draft.student_can_explain}
@@ -596,7 +596,7 @@ export default function AdminEdbuildPage() {
                                 type="button"
                                 disabled={actionLoadingId === team.id}
                                 onClick={() => handleSaveStructuredReview(team.id, "review")}
-                                className="px-3 py-1.5 rounded-lg bg-[#111827] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                                className="px-3 py-1.5 rounded-lg bg-background text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                               >
                                 Save Review
                               </button>
@@ -612,7 +612,7 @@ export default function AdminEdbuildPage() {
                                 [team.id]: { ...draft, feedback: e.target.value },
                               }))
                             }
-                            className="w-full px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs text-[#111827]"
+                            className="w-full px-3 py-1.5 rounded-lg border border-border bg-white text-xs text-foreground"
                           />
                         </div>
                       );
@@ -624,15 +624,15 @@ export default function AdminEdbuildPage() {
           })}
         </div>
       ) : loading ? (
-        <div className="p-12 text-center text-xs text-[#6B7280] bg-white border border-[#E5E7EB] rounded-xl">
-          <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#2563EB] mb-2" />
+        <div className="p-12 text-center text-xs text-foreground bg-white border border-border rounded-xl">
+          <RefreshCw className="w-5 h-5 animate-spin mx-auto text-brand mb-2" />
           Loading project submissions...
         </div>
       ) : displayedGroups.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-[#E5E7EB] rounded-xl">
+        <div className="p-12 text-center bg-white border border-border rounded-xl">
           <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto mb-2" />
-          <h3 className="text-sm font-semibold text-[#111827]">No submissions in this view</h3>
-          <p className="text-xs text-[#6B7280] mt-1">
+          <h3 className="text-sm font-semibold text-foreground">No submissions in this view</h3>
+          <p className="text-xs text-foreground mt-1">
             {filterTab === "pending"
               ? "All student submissions have been reviewed! Check back when new projects are submitted."
               : "No projects match your current filter query."}
@@ -648,31 +648,31 @@ export default function AdminEdbuildPage() {
             return (
               <div
                 key={group.id}
-                className="p-5 rounded-xl bg-white border border-[#E5E7EB] shadow-xs space-y-4 transition-all hover:border-gray-300"
+                className="p-5 rounded-xl bg-white border border-border shadow-xs space-y-4 transition-all hover:border-gray-300"
               >
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-base font-bold text-[#111827]">{group.project_name}</h2>
+                      <h2 className="text-base font-bold text-foreground">{group.project_name}</h2>
                       <span
                         className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
                           isApproved
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : isPending
                             ? "bg-amber-50 text-amber-700 border-amber-200"
-                            : "bg-[#F7F8FA] text-[#6B7280] border-[#E5E7EB]"
+                            : "bg-background text-foreground border-border"
                         }`}
                       >
                         {group.status}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F7F8FA] text-[#6B7280] border border-[#E5E7EB]">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-background text-foreground border border-border">
                         {group.access_type.toUpperCase()} GROUP &bull; {group.current_members_count}/{group.team_size} members
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#6B7280] mt-1.5 leading-relaxed">
-                      <strong className="text-[#111827] font-medium">Problem Statement:</strong> {group.problem_statement}
+                    <p className="text-xs text-foreground mt-1.5 leading-relaxed">
+                      <strong className="text-foreground font-medium">Problem Statement:</strong> {group.problem_statement}
                     </p>
                   </div>
 
@@ -682,20 +682,20 @@ export default function AdminEdbuildPage() {
                     className="btn-secondary text-xs flex items-center gap-1.5 self-start shrink-0"
                   >
                     <span>Open Workspace</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#6B7280]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-foreground" />
                   </Link>
                 </div>
 
                 {/* Submission Links & Notes */}
                 {(group.submission_link || group.submission_demo_url || group.submission_notes || group.reviewer_feedback) && (
-                  <div className="p-3.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] space-y-2">
+                  <div className="p-3.5 rounded-lg bg-background border border-border space-y-2">
                     <div className="flex items-center gap-4 flex-wrap">
                       {group.submission_link && (
                         <a
                           href={group.submission_link}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand"
                         >
                           <Github className="w-3.5 h-3.5" />
                           <span>View Code Repository</span>
@@ -708,7 +708,7 @@ export default function AdminEdbuildPage() {
                           href={group.submission_demo_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand"
                         >
                           <Globe className="w-3.5 h-3.5" />
                           <span>View Live Demo</span>
@@ -717,7 +717,7 @@ export default function AdminEdbuildPage() {
                       )}
 
                       {group.submitted_at && (
-                        <span className="text-[11px] text-[#6B7280] flex items-center gap-1">
+                        <span className="text-[11px] text-foreground flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           Submitted on {new Date(group.submitted_at).toLocaleDateString()}
                         </span>
@@ -731,8 +731,8 @@ export default function AdminEdbuildPage() {
                       </div>
                     )}
                     {group.submission_notes && !group.submission_notes.startsWith("Admin Feedback:") && (
-                      <div className="text-xs text-[#111827] pt-1 border-t border-[#E5E7EB]/60">
-                        <span className="font-semibold text-[#6B7280] block text-[11px] uppercase tracking-wider mb-0.5">
+                      <div className="text-xs text-foreground pt-1 border-t border-border/60">
+                        <span className="font-semibold text-foreground block text-[11px] uppercase tracking-wider mb-0.5">
                           Student Submission Notes:
                         </span>
                         <p className="whitespace-pre-wrap">{group.submission_notes}</p>
@@ -743,25 +743,25 @@ export default function AdminEdbuildPage() {
 
                 {/* Team Members Roster */}
                 <div>
-                  <h3 className="text-xs font-bold text-[#111827] uppercase tracking-wider mb-2">
+                  <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">
                     Team Members ({group.members.length})
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                     {group.members.map((m) => (
                       <div
                         key={m.user_id}
-                        className="p-2.5 rounded-lg border border-[#E5E7EB] bg-white flex items-start justify-between gap-2"
+                        className="p-2.5 rounded-lg border border-border bg-white flex items-start justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-semibold text-[#111827] truncate">{m.name}</span>
+                            <span className="text-xs font-semibold text-foreground truncate">{m.name}</span>
                             {m.role === "leader" && (
                               <span className="px-1.5 py-0.2 bg-amber-100 text-amber-800 text-[9px] font-bold rounded">
                                 LEADER
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#6B7280] truncate flex items-center gap-1 mt-0.5">
+                          <div className="text-[11px] text-foreground truncate flex items-center gap-1 mt-0.5">
                             <Mail className="w-3 h-3 shrink-0" />
                             <span className="truncate">{m.email}</span>
                           </div>
@@ -770,7 +770,7 @@ export default function AdminEdbuildPage() {
                         <Link
                           href={`/u/${m.user_id}/portfolio`}
                           target="_blank"
-                          className="text-[10px] text-[#2563EB] hover:underline shrink-0"
+                          className="text-[10px] text-brand hover:underline shrink-0"
                         >
                           Portfolio &rarr;
                         </Link>
@@ -798,9 +798,9 @@ export default function AdminEdbuildPage() {
                 )}
 
                 {/* Decision Actions */}
-                <div className="pt-2 border-t border-[#E5E7EB] flex items-center justify-between gap-3 flex-wrap">
-                  <div className="text-xs text-[#6B7280]">
-                    Project ID: <code className="font-mono text-[11px] text-[#111827]">{group.id}</code>
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-3 flex-wrap">
+                  <div className="text-xs text-foreground">
+                    Project ID: <code className="font-mono text-[11px] text-foreground">{group.id}</code>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -810,7 +810,7 @@ export default function AdminEdbuildPage() {
                           type="button"
                           onClick={() => setRejectModalGroupId(group.id)}
                           disabled={isActionBusy}
-                          className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium text-[#6B7280] transition-colors cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-lg border border-border bg-white hover:bg-rose-50 hover:text-rose-600 text-xs font-medium text-foreground transition-colors cursor-pointer disabled:opacity-50"
                         >
                           Request Revisions
                         </button>
@@ -831,7 +831,7 @@ export default function AdminEdbuildPage() {
                         <span>Accepted &bull; Certificates Issued</span>
                       </div>
                     ) : (
-                      <span className="text-xs text-[#6B7280]">Group in development</span>
+                      <span className="text-xs text-foreground">Group in development</span>
                     )}
                   </div>
                 </div>
@@ -844,18 +844,18 @@ export default function AdminEdbuildPage() {
       {/* Reject Modal */}
       {rejectModalGroupId && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="w-full max-w-md bg-white rounded-xl border border-[#E5E7EB] p-5 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-              <h3 className="text-sm font-bold text-[#111827]">Request Project Revisions</h3>
+          <div className="w-full max-w-md bg-white rounded-xl border border-border p-5 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <h3 className="text-sm font-bold text-foreground">Request Project Revisions</h3>
               <button
                 onClick={() => setRejectModalGroupId(null)}
-                className="text-[#6B7280] hover:text-[#111827] text-xs cursor-pointer"
+                className="text-foreground hover:text-foreground text-xs cursor-pointer"
               >
                 Cancel
               </button>
             </div>
 
-            <p className="text-xs text-[#6B7280]">
+            <p className="text-xs text-foreground">
               Explain what the team needs to fix or improve (e.g. broken demo link, missing test coverage, README instructions).
             </p>
 
@@ -864,7 +864,7 @@ export default function AdminEdbuildPage() {
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="e.g. Please deploy the live demo to Vercel/Render and ensure the GitHub repository has a public README."
-              className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-border focus:outline-none focus:ring-1 focus:ring-brand"
             />
 
             <div className="flex justify-end gap-2 pt-2">

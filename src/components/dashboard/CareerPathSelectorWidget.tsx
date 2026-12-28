@@ -173,7 +173,7 @@ export default function CareerPathSelectorWidget() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB] bg-blue-100 border border-blue-200 px-2.5 py-0.5 rounded-full font-display">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-brand bg-blue-100 border border-blue-200 px-2.5 py-0.5 rounded-full font-display">
               Career Trajectory
             </span>
             <span className="text-xs font-medium text-slate-600">Primary Specialization</span>
@@ -186,7 +186,7 @@ export default function CareerPathSelectorWidget() {
         {/* Change Career Path Button */}
         <button
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white self-start sm:self-auto cursor-pointer transition-all shadow-sm"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-brand hover:bg-blue-700 text-white self-start sm:self-auto cursor-pointer transition-all shadow-sm"
         >
           <Compass className="w-4 h-4 text-white" />
           <span>Switch Career Path</span>
@@ -194,8 +194,8 @@ export default function CareerPathSelectorWidget() {
       </div>
 
       {saveSuccess && (
-        <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E40AF] flex flex-wrap items-center gap-2 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+        <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-brand flex flex-wrap items-center gap-2 animate-in fade-in duration-200">
+          <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
           <span>Career trajectory successfully updated to <strong>{selectedPath.name}</strong>. Timetable and practice tracks adjusted.</span>
         </div>
       )}
@@ -205,7 +205,7 @@ export default function CareerPathSelectorWidget() {
         <div className="flex flex-col items-start gap-3">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[#2563EB] px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded-full font-display">
+              <span className="text-xs font-semibold text-brand px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded-full font-display">
                 {selectedPath.category}
               </span>
               <span className="text-[11px] font-medium text-slate-600">Target Specialization</span>
@@ -219,8 +219,8 @@ export default function CareerPathSelectorWidget() {
           </div>
 
           <div className="flex sm:flex-col items-end justify-between sm:justify-start gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E40AF] bg-blue-100 border border-blue-200 px-3 py-1 rounded-full">
-              <Check className="w-3.5 h-3.5 text-[#2563EB]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand bg-blue-100 border border-blue-200 px-3 py-1 rounded-full">
+              <Check className="w-3.5 h-3.5 text-brand" />
               <span>Active Target</span>
             </span>
           </div>
@@ -236,7 +236,7 @@ export default function CareerPathSelectorWidget() {
               selectedPath.typical_skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 text-xs font-medium text-slate-800 bg-[#EFF6FF] border border-blue-200 rounded-full shadow-2xs"
+                  className="px-3 py-1 text-xs font-medium text-slate-800 bg-background border border-blue-200 rounded-full shadow-2xs"
                 >
                   {skill}
                 </span>
@@ -251,9 +251,9 @@ export default function CareerPathSelectorWidget() {
       {/* Career Path Picker Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white border border-[#BFDBFE] shadow-xl rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden text-black">
+          <div className="bg-white border border-border shadow-xl rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden text-black">
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-blue-200 flex items-center justify-between bg-[#EFF6FF]">
+            <div className="p-4 sm:p-5 border-b border-blue-200 flex items-center justify-between bg-background">
               <div>
                 <h3 className="text-base font-bold text-black font-display">
                   Select Your Career Path
@@ -279,7 +279,7 @@ export default function CareerPathSelectorWidget() {
                   placeholder="Search by role name or skill (e.g. Python, Product, DevOps)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder:text-slate-400 focus:outline-none focus:border-border"
                 />
               </div>
 
@@ -291,8 +291,8 @@ export default function CareerPathSelectorWidget() {
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-2.5 py-1 text-xs font-mono font-medium rounded-lg border transition-all cursor-pointer ${
                       selectedCategory === cat
-                        ? "bg-[#2563EB] text-white font-bold border-[#2563EB] shadow-2xs"
-                        : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200 hover:bg-blue-100"
+                        ? "bg-brand text-white font-bold border-border shadow-2xs"
+                        : "bg-background text-slate-700 hover:text-black border-blue-200 hover:bg-blue-100"
                     }`}
                   >
                     {cat}
@@ -312,7 +312,7 @@ export default function CareerPathSelectorWidget() {
                     className={`p-4 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       isCurrent
                         ? "bg-blue-50 border-blue-300 ring-1 ring-blue-300"
-                        : "bg-[#EFF6FF] border-blue-200 hover:border-blue-300 hover:bg-blue-50/70"
+                        : "bg-background border-blue-200 hover:border-blue-300 hover:bg-blue-50/70"
                     }`}
                   >
                     <div className="space-y-1">
@@ -321,7 +321,7 @@ export default function CareerPathSelectorWidget() {
                           {path.category}
                         </span>
                         {isCurrent && (
-                          <span className="text-[10px] font-bold text-white bg-[#2563EB] px-2 py-0.5 rounded-full">
+                          <span className="text-[10px] font-bold text-white bg-brand-wash px-2 py-0.5 rounded-full">
                             Current
                           </span>
                         )}
@@ -345,8 +345,8 @@ export default function CareerPathSelectorWidget() {
                       onClick={() => handleSelectPath(path)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all inline-flex items-center gap-1.5 cursor-pointer ${
                         isCurrent
-                          ? "bg-blue-200 text-[#1E40AF] cursor-default"
-                          : "bg-[#2563EB] hover:bg-blue-700 text-white"
+                          ? "bg-blue-200 text-brand cursor-default"
+                          : "bg-brand hover:bg-blue-700 text-white"
                       }`}
                     >
                       {isCurrent ? (
@@ -375,7 +375,7 @@ export default function CareerPathSelectorWidget() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 border-t border-blue-200 bg-[#EFF6FF] flex items-center justify-end">
+            <div className="p-3 border-t border-blue-200 bg-background flex items-center justify-end">
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-blue-100 hover:bg-blue-200 text-slate-800 cursor-pointer transition-colors"

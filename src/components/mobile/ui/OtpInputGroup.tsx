@@ -141,11 +141,11 @@ export const OtpInputGroup: React.FC<OtpInputGroupProps> = ({
                 "w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold rounded-xl transition-all duration-150 select-none",
                 "border focus:outline-none focus:ring-2",
                 isFilled
-                  ? "bg-indigo-50/50 dark:bg-indigo-950/30 border-[#3D3BF3] text-[#3D3BF3] dark:text-[#5856FF]"
-                  : "bg-white dark:bg-[#161922] border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-100",
+                  ? "bg-indigo-50/50 dark:bg-indigo-950/30 border-border text-brand dark:text-brand"
+                  : "bg-white dark:bg-background border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-100",
                 error
                   ? "border-rose-500 focus:ring-rose-400/20"
-                  : "focus:border-[#3D3BF3] focus:ring-[#3D3BF3]/20"
+                  : "focus:border-border focus:ring-brand/20"
               )}
               aria-label={`Digit ${index + 1}`}
             />
@@ -165,7 +165,7 @@ export const OtpInputGroup: React.FC<OtpInputGroupProps> = ({
           <button
             type="button"
             onClick={handleResend}
-            className="font-semibold text-[#3D3BF3] dark:text-[#5856FF] hover:underline inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 cursor-pointer"
+            className="font-semibold text-brand dark:text-brand hover:underline inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Resend OTP</span>

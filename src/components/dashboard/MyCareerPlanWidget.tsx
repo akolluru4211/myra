@@ -3,35 +3,35 @@
 import { useCallback } from "react";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { 
-  Target, 
-  Calendar, 
-  Sparkles, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight, 
-  BookOpen, 
-  Code2, 
-  Brain, 
-  Award, 
-  ExternalLink, 
-  Check, 
-  RotateCcw, 
-  Flame, 
-  ChevronRight, 
-  ChevronDown, 
-  Layers, 
-  ShieldCheck, 
-  Zap, 
+import {
+  Target,
+  Calendar,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  ArrowRight,
+  BookOpen,
+  Code2,
+  Brain,
+  Award,
+  ExternalLink,
+  Check,
+  RotateCcw,
+  Flame,
+  ChevronRight,
+  ChevronDown,
+  Layers,
+  ShieldCheck,
+  Zap,
   FileText,
   AlertCircle,
   Play
 } from "lucide-react";
-import { 
-  CareerPlanOverview, 
-  DailyPlanTask, 
-  RoadmapPhase, 
-  UserDomainItem 
+import {
+  CareerPlanOverview,
+  DailyPlanTask,
+  RoadmapPhase,
+  UserDomainItem
 } from "@/lib/types";
 import BorderBeam from "@/components/ui/BorderBeam";
 
@@ -82,7 +82,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
       // Optimistic update
       setPlanOverview(prev => {
         if (!prev) return prev;
-        const updatedTasks = prev.todayTasks.map(t => 
+        const updatedTasks = prev.todayTasks.map(t =>
           t.id === task.id ? { ...t, status: newStatus, completed_at: newStatus === "completed" ? new Date().toISOString() : undefined } : t
         );
         return { ...prev, todayTasks: updatedTasks };
@@ -142,7 +142,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
 
   if (loading) {
     return (
-      <div className="card-quixel p-6 sm:p-7 space-y-4 animate-pulse bg-white border border-[#E8ECF2] rounded-3xl shadow-sm">
+      <div className="card-quixel p-6 sm:p-7 space-y-4 animate-pulse bg-white border border-border rounded-3xl shadow-sm">
         <div className="flex items-center justify-between">
           <div className="h-6 w-48 bg-slate-200 rounded-xl" />
           <div className="h-6 w-24 bg-slate-200 rounded-xl" />
@@ -170,33 +170,33 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
   const todayPercent = totalTodayCount > 0 ? Math.round((completedTodayCount / totalTodayCount) * 100) : 0;
 
   return (
-    <div className="card-quixel p-5 sm:p-7 relative overflow-hidden bg-white border border-[#E8ECF2] rounded-3xl shadow-sm space-y-6">
+    <div className="card-quixel p-5 sm:p-7 relative overflow-hidden bg-white border border-border rounded-3xl shadow-sm space-y-6">
       <BorderBeam size={280} duration={14} colorFrom="#D7FC51" colorTo="#7B57FF" />
 
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#F0F2F6] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-2">
           <div className="flex items-center flex-wrap gap-2">
-            <span className="text-[10px] font-black uppercase tracking-wider bg-[#13141B] text-[#D7FC51] px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow-sm">
-              <Sparkles className="w-4 h-4 text-[#D7FC51]" />
+            <span className="text-[10px] font-black uppercase tracking-wider bg-background text-brand px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow-sm">
+              <Sparkles className="w-4 h-4 text-brand" />
               MY CAREER PLAN
             </span>
-            <span className="text-xs sm:text-sm font-bold text-[#767E94]">
+            <span className="text-xs sm:text-sm font-bold text-foreground">
               Personalized Career Learning OS
             </span>
           </div>
 
           <div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-[#181920] tracking-tight leading-tight">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-foreground tracking-tight leading-tight">
               {goal?.target_role || "Full Stack Software Engineer"}
             </h2>
             <div className="flex items-center flex-wrap gap-2 pt-2">
               {domains.map((d) => {
-                const priorityBadge = 
-                  d.priority === "primary" ? "bg-[#EDE8FD] text-[#7B57FF] border-[#7B57FF]/30" :
-                  d.priority === "secondary" ? "bg-[#E0FAF6] text-[#008A77] border-[#00D2B4]/30" :
-                  "bg-[#FFF6DC] text-[#B87A00] border-[#FFB800]/30";
-                
+                const priorityBadge =
+                  d.priority === "primary" ? "bg-brand-wash text-foreground border-border/30" :
+                  d.priority === "secondary" ? "bg-brand-wash text-foreground border-border/30" :
+                  "bg-brand-wash text-foreground border-border/30";
+
                 return (
                   <span
                     key={d.domain_id}
@@ -212,20 +212,20 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
         </div>
 
         {/* Phase Progress Capsule */}
-        <div className="flex items-center gap-4 bg-[#F8FAFC] p-4 sm:p-5 rounded-2xl border border-[#E8ECF2] shadow-inner">
+        <div className="flex items-center gap-4 bg-background p-4 sm:p-5 rounded-2xl border border-border shadow-inner">
           <div className="space-y-1">
-            <div className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-[#8E95A5]">
+            <div className="text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider text-foreground">
               Active Phase
             </div>
-            <div className="text-sm sm:text-base font-black text-[#181920] leading-none">
+            <div className="text-sm sm:text-base font-black text-foreground leading-none">
               Phase {(roadmap?.current_phase_index || 0) + 1} of {roadmap?.total_phases || 4}
             </div>
-            <div className="text-xs sm:text-sm text-[#767E94] font-medium truncate max-w-[200px]">
+            <div className="text-xs sm:text-sm text-foreground font-medium truncate max-w-[200px]">
               {currentPhase?.title.replace(/^Phase \d+:\s*/, "") || "Foundations"}
             </div>
           </div>
 
-          <div className="w-14 h-14 rounded-full border-4 border-[#EDE8FD] border-t-[#7B57FF] flex items-center justify-center font-black text-sm text-[#7B57FF] bg-white shadow-sm">
+          <div className="w-14 h-14 rounded-full border-4 border-border border-t-[#7B57FF] flex items-center justify-center font-black text-sm text-brand bg-white shadow-sm">
             {todayPercent}%
           </div>
         </div>
@@ -233,24 +233,24 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
 
       {/* FEEDBACK TOAST / BANNER */}
       {feedbackMessage && (
-        <div className="p-3.5 bg-[#E0FAF6] border border-[#00D2B4]/40 rounded-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#008A77] animate-fade-in shadow-sm">
-          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#00D2B4] flex-shrink-0" />
+        <div className="p-3.5 bg-background border border-border/40 rounded-2xl flex items-center gap-2.5 text-xs sm:text-sm font-bold text-brand animate-fade-in shadow-sm">
+          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-brand flex-shrink-0" />
           <span>{feedbackMessage}</span>
         </div>
       )}
 
       {/* ACTIVE AI ADAPTATION PROPOSAL BANNER (If Available) */}
       {adaptationProposals.length > 0 && activeTab !== "advisor" && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#EDE8FD] via-[#F3E8FF] to-[#E0FAF6] border border-[#7B57FF]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash border border-border/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#7B57FF] text-white flex items-center justify-center shadow-md shrink-0">
-              <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-[#D7FC51]" />
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-brand-wash text-white flex items-center justify-center shadow-md shrink-0">
+              <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-brand" />
             </div>
             <div className="space-y-0.5">
-              <div className="text-xs sm:text-sm font-black text-[#181920]">
+              <div className="text-xs sm:text-sm font-black text-foreground">
                 AI Curriculum Acceleration Proposal
               </div>
-              <p className="text-xs text-[#5E6573] leading-relaxed">
+              <p className="text-xs text-foreground leading-relaxed">
                 {adaptationProposals[0].change_reason}
               </p>
             </div>
@@ -258,7 +258,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <button
               onClick={() => setActiveTab("advisor")}
-              className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#13141B] text-white text-xs sm:text-sm font-bold shadow hover:bg-[#252632] transition-all cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 sm:py-2.5 rounded-xl bg-background text-white text-xs sm:text-sm font-bold shadow hover:bg-background transition-all cursor-pointer whitespace-nowrap"
             >
               Review Adaptation &rarr;
             </button>
@@ -267,16 +267,16 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
       )}
 
       {/* MODE TABS */}
-      <div className="flex items-center gap-2 border-b border-[#F0F2F6] pb-3.5 overflow-x-auto touch-scroll-x">
+      <div className="flex items-center gap-2 border-b border-border pb-3.5 overflow-x-auto touch-scroll-x">
         <button
           onClick={() => setActiveTab("timetable")}
           className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === "timetable"
-              ? "bg-[#13141B] text-white shadow-sm"
-              : "text-[#767E94] hover:text-[#181920] hover:bg-[#F4F6FB]"
+              ? "bg-background text-white shadow-sm"
+              : "text-foreground hover:text-foreground hover:bg-background"
           }`}
         >
-          <Calendar className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "timetable" ? "text-[#D7FC51]" : "text-[#767E94]"}`} />
+          <Calendar className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "timetable" ? "text-brand" : "text-foreground"}`} />
           <span>Today&apos;s Timetable ({completedTodayCount}/{totalTodayCount})</span>
         </button>
 
@@ -284,11 +284,11 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
           onClick={() => setActiveTab("roadmap")}
           className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === "roadmap"
-              ? "bg-[#13141B] text-white shadow-sm"
-              : "text-[#767E94] hover:text-[#181920] hover:bg-[#F4F6FB]"
+              ? "bg-background text-white shadow-sm"
+              : "text-foreground hover:text-foreground hover:bg-background"
           }`}
         >
-          <Layers className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "roadmap" ? "text-[#D7FC51]" : "text-[#767E94]"}`} />
+          <Layers className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "roadmap" ? "text-brand" : "text-foreground"}`} />
           <span>Unified Roadmap ({roadmap?.phases.length || 4} Phases)</span>
         </button>
 
@@ -296,19 +296,19 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
           onClick={() => setActiveTab("advisor")}
           className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
             activeTab === "advisor"
-              ? "bg-[#13141B] text-white shadow-sm"
-              : "text-[#767E94] hover:text-[#181920] hover:bg-[#F4F6FB]"
+              ? "bg-background text-white shadow-sm"
+              : "text-foreground hover:text-foreground hover:bg-background"
           }`}
         >
-          <Brain className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "advisor" ? "text-[#D7FC51]" : "text-[#767E94]"}`} />
-          <span>Adaptive AI Advisor {adaptationProposals.length > 0 && <span className="w-2 h-2 rounded-full bg-[#7B57FF] animate-ping" />}</span>
+          <Brain className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === "advisor" ? "text-brand" : "text-foreground"}`} />
+          <span>Adaptive AI Advisor {adaptationProposals.length > 0 && <span className="w-2 h-2 rounded-full bg-brand-wash animate-ping" />}</span>
         </button>
       </div>
 
       {/* TAB 1: TODAY'S TIMETABLE */}
       {activeTab === "timetable" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-[#767E94]">
+          <div className="flex items-center justify-between text-xs text-foreground">
             <span className="font-bold">
               Scheduled tasks for today ({new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })})
             </span>
@@ -318,10 +318,10 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
           </div>
 
           {todayTasks.length === 0 ? (
-            <div className="text-center py-8 bg-[#F8FAFC] rounded-2xl border border-dashed border-[#E8ECF2] space-y-2">
-              <Calendar className="w-8 h-8 text-[#8E95A5] mx-auto opacity-60" />
-              <p className="text-xs font-bold text-[#181920]">All scheduled tasks for today are completed!</p>
-              <p className="text-[11px] text-[#767E94]">Great consistency. Explore projects or practice mock interviews to accelerate your track.</p>
+            <div className="text-center py-8 bg-background rounded-2xl border border-dashed border-border space-y-2">
+              <Calendar className="w-8 h-8 text-foreground mx-auto opacity-60" />
+              <p className="text-xs font-bold text-foreground">All scheduled tasks for today are completed!</p>
+              <p className="text-[11px] text-foreground">Great consistency. Explore projects or practice mock interviews to accelerate your track.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3.5">
@@ -329,13 +329,13 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                 const isCompleted = task.status === "completed";
                 const isUpdating = updatingTaskId === task.id;
 
-                const blockBadge = 
-                  task.time_block === "morning" ? "bg-[#FFF6DC] text-[#B87A00]" :
-                  task.time_block === "afternoon" ? "bg-[#EDE8FD] text-[#7B57FF]" :
-                  "bg-[#E0FAF6] text-[#008A77]";
+                const blockBadge =
+                  task.time_block === "morning" ? "bg-brand-wash text-foreground" :
+                  task.time_block === "afternoon" ? "bg-brand-wash text-foreground" :
+                  "bg-brand-wash text-foreground";
 
-                const actionHref = 
-                  task.practice_url || 
+                const actionHref =
+                  task.practice_url ||
                   (task.task_type === "practice" ? "/problems" :
                    task.task_type === "interview_drill" ? "/interviews" :
                    task.task_type === "aptitude" ? "/aptitude" :
@@ -347,9 +347,9 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                   <div
                     key={task.id}
                     className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-                      isCompleted 
-                        ? "bg-[#F8FAFC] border-[#E8ECF2] opacity-80" 
-                        : "bg-white border-[#E8ECF2] shadow-sm hover:border-[#7B57FF]/40"
+                      isCompleted
+                        ? "bg-background border-border opacity-80"
+                        : "bg-white border-border shadow-sm hover:border-border/40"
                     }`}
                   >
                     <div className="flex items-start gap-3.5 flex-1">
@@ -359,8 +359,8 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                         disabled={isUpdating}
                         className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer flex-shrink-0 mt-0.5 ${
                           isCompleted
-                            ? "bg-[#00D2B4] text-[#13141B] shadow-sm"
-                            : "bg-[#F4F6FB] border-2 border-[#D1D5DB] hover:border-[#7B57FF] text-transparent"
+                            ? "bg-brand text-foreground shadow-sm"
+                            : "bg-background border-2 border-border hover:border-border text-transparent"
                         }`}
                         title={isCompleted ? "Mark as pending" : "Mark as completed"}
                       >
@@ -372,21 +372,21 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                           <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${blockBadge}`}>
                             {task.time_block}
                           </span>
-                          <span className="text-[11px] font-mono text-[#8E95A5] flex items-center gap-1">
+                          <span className="text-[11px] font-mono text-foreground flex items-center gap-1">
                             <Clock className="w-3 h-3" />
                             {task.estimated_minutes} mins
                           </span>
-                          <span className="text-[10px] font-bold text-[#767E94] uppercase">
+                          <span className="text-[10px] font-bold text-foreground uppercase">
                             • {task.task_type.replace(/_/g, " ")}
                           </span>
                         </div>
 
-                        <h4 className={`text-sm sm:text-base font-black text-[#181920] leading-snug ${isCompleted ? "line-through text-[#8E95A5]" : ""}`}>
+                        <h4 className={`text-sm sm:text-base font-black text-foreground leading-snug ${isCompleted ? "line-through text-foreground" : ""}`}>
                           {task.title}
                         </h4>
 
                         {task.notes && (
-                          <p className="text-xs text-[#767E94]">{task.notes}</p>
+                          <p className="text-xs text-foreground">{task.notes}</p>
                         )}
                       </div>
                     </div>
@@ -397,7 +397,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                           href={task.resource_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3 py-2 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-[#181920] text-xs font-bold flex items-center gap-1.5 transition-all"
+                          className="px-3 py-2 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold flex items-center gap-1.5 transition-all"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Resource</span>
@@ -408,8 +408,8 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                         href={actionHref}
                         className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm ${
                           isCompleted
-                            ? "bg-[#F4F6FB] text-[#767E94] hover:bg-[#E8ECF2]"
-                            : "bg-[#13141B] hover:bg-[#252632] text-white hover:scale-105 active:scale-95"
+                            ? "bg-background text-foreground hover:bg-background"
+                            : "bg-background hover:bg-background text-white hover:scale-105 active:scale-95"
                         }`}
                       >
                         {isCompleted ? (
@@ -419,7 +419,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                           </>
                         ) : (
                           <>
-                            <Play className="w-3.5 h-3.5 fill-current text-[#D7FC51]" />
+                            <Play className="w-3.5 h-3.5 fill-current text-brand" />
                             <span>Start Now</span>
                           </>
                         )}
@@ -436,11 +436,11 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
       {/* TAB 2: UNIFIED ROADMAP */}
       {activeTab === "roadmap" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-[#767E94]">
+          <div className="flex items-center justify-between text-xs text-foreground">
             <span className="font-bold">
               Sequential Multi-Domain Path ({roadmap?.phases.length || 4} Total Phases)
             </span>
-            <span className="text-[11px] font-bold text-[#7B57FF]">
+            <span className="text-[11px] font-bold text-brand">
               Target Timeframe: {goal?.target_timeframe_months || 6} Months
             </span>
           </div>
@@ -457,10 +457,10 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                   key={phase.id || idx}
                   className={`rounded-2xl border transition-all overflow-hidden ${
                     isActive
-                      ? "bg-white border-[#7B57FF] shadow-md ring-1 ring-[#7B57FF]/20"
+                      ? "bg-white border-border shadow-md ring-1 ring-brand/20"
                       : isPast
-                      ? "bg-[#F8FAFC] border-[#E8ECF2]"
-                      : "bg-white border-[#E8ECF2] opacity-80"
+                      ? "bg-background border-border"
+                      : "bg-white border-border opacity-80"
                   }`}
                 >
                   {/* Phase Accordion Header */}
@@ -470,51 +470,51 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                   >
                     <div className="flex items-center gap-3.5">
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-xs shadow-sm ${
-                        isPast ? "bg-[#00D2B4] text-[#13141B]" :
-                        isActive ? "bg-[#7B57FF] text-white" :
-                        "bg-[#F0F2F6] text-[#8E95A5]"
+                        isPast ? "bg-brand-wash text-foreground" :
+                        isActive ? "bg-brand-wash text-white" :
+                        "bg-background text-foreground"
                       }`}>
                         {isPast ? <Check className="w-4 h-4 stroke-[3]" /> : idx + 1}
                       </div>
 
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm sm:text-base font-black text-[#181920]">
+                          <span className="text-sm sm:text-base font-black text-foreground">
                             {phase.title}
                           </span>
                           {isActive && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#EDE8FD] text-[#7B57FF] text-[10px] font-black uppercase">
+                            <span className="px-2 py-0.5 rounded-full bg-background text-brand text-[10px] font-black uppercase">
                               In Progress
                             </span>
                           )}
                           {isPast && (
-                            <span className="px-2 py-0.5 rounded-full bg-[#E0FAF6] text-[#008A77] text-[10px] font-black uppercase">
+                            <span className="px-2 py-0.5 rounded-full bg-background text-brand text-[10px] font-black uppercase">
                               Completed
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#767E94]">
+                        <p className="text-xs text-foreground">
                           {phase.subtitle} • ~{phase.estimated_weeks} Weeks
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-[#8E95A5] hidden sm:inline">
+                      <span className="text-xs font-mono font-bold text-foreground hidden sm:inline">
                         {phase.milestones.length} Milestones
                       </span>
                       {isExpanded ? (
-                        <ChevronDown className="w-5 h-5 text-[#8E95A5]" />
+                        <ChevronDown className="w-5 h-5 text-foreground" />
                       ) : (
-                        <ChevronRight className="w-5 h-5 text-[#8E95A5]" />
+                        <ChevronRight className="w-5 h-5 text-foreground" />
                       )}
                     </div>
                   </button>
 
                   {/* Phase Milestones Expanded Body */}
                   {isExpanded && (
-                    <div className="p-4 sm:p-5 pt-0 border-t border-[#F0F2F6] space-y-3 bg-[#FCFCFD]">
-                      <p className="text-xs text-[#5E6573] italic pt-3">
+                    <div className="p-4 sm:p-5 pt-0 border-t border-border space-y-3 bg-background">
+                      <p className="text-xs text-foreground italic pt-3">
                         Objective: {phase.objective}
                       </p>
 
@@ -522,18 +522,18 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                         {phase.milestones.map((m) => (
                           <div
                             key={m.id}
-                            className="p-3.5 rounded-xl bg-white border border-[#E8ECF2] flex items-center justify-between gap-3 shadow-2xs"
+                            className="p-3.5 rounded-xl bg-white border border-border flex items-center justify-between gap-3 shadow-2xs"
                           >
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-black text-[#181920]">
+                                <span className="text-xs font-black text-foreground">
                                   {m.title}
                                 </span>
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                                   ~{m.estimated_hours} hrs
                                 </span>
                               </div>
-                              <p className="text-[11px] text-[#767E94] leading-relaxed">
+                              <p className="text-[11px] text-foreground leading-relaxed">
                                 {m.description}
                               </p>
                             </div>
@@ -542,7 +542,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                               {m.practice_url ? (
                                 <Link
                                   href={m.practice_url}
-                                  className="px-3 py-1.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-[11px] font-bold inline-flex items-center gap-1 transition-all"
+                                  className="px-3 py-1.5 rounded-xl bg-background hover:bg-background text-white text-[11px] font-bold inline-flex items-center gap-1 transition-all"
                                 >
                                   <span>Practice</span>
                                   <ArrowRight className="w-3 h-3" />
@@ -552,7 +552,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                                   href={m.resource_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="px-3 py-1.5 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-[#181920] text-[11px] font-bold inline-flex items-center gap-1 transition-all"
+                                  className="px-3 py-1.5 rounded-xl bg-background hover:bg-background text-foreground text-[11px] font-bold inline-flex items-center gap-1 transition-all"
                                 >
                                   <span>Docs</span>
                                   <ExternalLink className="w-3 h-3" />
@@ -577,21 +577,21 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
           {/* Active Proposals */}
           {adaptationProposals.length > 0 ? (
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-[#181920] uppercase tracking-wider flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#7B57FF]" />
+              <h3 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-brand" />
                 Curriculum Adaptation Proposal
               </h3>
 
               {adaptationProposals.map((prop, idx) => (
                 <div
                   key={idx}
-                  className="p-5 rounded-2xl bg-gradient-to-r from-[#EDE8FD] via-[#F4F0FF] to-[#E0FAF6] border border-[#7B57FF]/30 space-y-3 shadow-sm"
+                  className="p-5 rounded-2xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash border border-border/30 space-y-3 shadow-sm"
                 >
                   <div className="space-y-1">
-                    <div className="text-xs font-black text-[#7B57FF] uppercase tracking-wider">
+                    <div className="text-xs font-black text-brand uppercase tracking-wider">
                       Verified Competency Trigger
                     </div>
-                    <p className="text-xs sm:text-sm font-bold text-[#181920] leading-snug">
+                    <p className="text-xs sm:text-sm font-bold text-foreground leading-snug">
                       {prop.change_reason}
                     </p>
                   </div>
@@ -600,14 +600,14 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                     <button
                       onClick={() => handleAdaptCurriculum(prop.id, prop.new_phase_index, "accept")}
                       disabled={adaptingPhase}
-                      className="px-4 py-2 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-black shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-background hover:bg-background text-white text-xs font-black shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer"
                     >
                       {adaptingPhase ? "Adapting..." : ("Accept & Accelerate to Phase " + (prop.new_phase_index + 1))}
                     </button>
                     <button
                       onClick={() => handleAdaptCurriculum(prop.id, prop.new_phase_index, "dismiss")}
                       disabled={adaptingPhase}
-                      className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#767E94] text-xs font-bold border border-[#E8ECF2] transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-foreground text-xs font-bold border border-border transition-all cursor-pointer"
                     >
                       Keep Current Pace
                     </button>
@@ -616,16 +616,16 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
               ))}
             </div>
           ) : (
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E8ECF2] text-xs text-[#767E94] flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#00D2B4]" />
+            <div className="p-4 rounded-2xl bg-background border border-border text-xs text-foreground flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-brand" />
               <span>Your curriculum is currently synchronized with your target pace. Complete today&apos;s drills to trigger further calibrations.</span>
             </div>
           )}
 
           {/* Domain Calibrated Radar / Telemetry */}
           <div className="space-y-3">
-            <h3 className="text-sm font-black text-[#181920] uppercase tracking-wider flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#00D2B4]" />
+            <h3 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-brand" />
               Domain Skill Telemetry (Self vs. Effective)
             </h3>
 
@@ -641,32 +641,32 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
                 return (
                   <div
                     key={d.domain_id}
-                    className="p-4 rounded-2xl bg-white border border-[#E8ECF2] shadow-2xs space-y-2.5"
+                    className="p-4 rounded-2xl bg-white border border-border shadow-2xs space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-[#181920]">{d.domain_name}</span>
+                      <span className="text-xs font-black text-foreground">{d.domain_name}</span>
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                         {d.priority}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-xl bg-[#F8FAFC] border border-[#E8ECF2] space-y-1">
-                        <span className="text-[10px] text-[#8E95A5] font-bold block uppercase">Self-Declared</span>
-                        <span className="font-bold text-[#181920]">
+                      <div className="p-2.5 rounded-xl bg-background border border-border space-y-1">
+                        <span className="text-[10px] text-foreground font-bold block uppercase">Self-Declared</span>
+                        <span className="font-bold text-foreground">
                           {telemetry.selfLevel === 2 ? "Advanced" : telemetry.selfLevel === 1 ? "Intermediate" : "Foundational"}
                         </span>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-[#EDE8FD] border border-[#7B57FF]/20 space-y-1">
-                        <span className="text-[10px] text-[#7B57FF] font-bold block uppercase">Effective Level</span>
-                        <span className="font-bold text-[#7B57FF]">
+                      <div className="p-2.5 rounded-xl bg-background border border-border/20 space-y-1">
+                        <span className="text-[10px] text-brand font-bold block uppercase">Effective Level</span>
+                        <span className="font-bold text-brand">
                           {telemetry.effectiveLevel === 2 ? "Advanced" : telemetry.effectiveLevel === 1 ? "Intermediate" : "Foundational"}
                         </span>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#8E95A5] font-medium">
+                    <p className="text-[11px] text-foreground font-medium">
                       Status: {telemetry.label}
                     </p>
                   </div>

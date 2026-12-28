@@ -51,7 +51,7 @@ export default function EdIdBadge({
   if (variant === "minimal") {
     return (
       <div className={`inline-flex items-center font-mono font-bold text-slate-700 ${sizeStyles} ${className}`}>
-        <span className="text-[#0052FF] font-black mr-1">ED</span>
+        <span className="text-brand font-black mr-1">ED</span>
         <span>{edId}</span>
         {showCopy && (
           <button
@@ -70,13 +70,13 @@ export default function EdIdBadge({
   if (variant === "dark") {
     return (
       <div
-        className={`inline-flex items-center rounded-xl bg-[#13141B] border border-white/10 text-white shadow-sm font-mono ${sizeStyles} ${className}`}
+        className={`inline-flex items-center rounded-xl bg-background border border-white/10 text-white shadow-sm font-mono ${sizeStyles} ${className}`}
       >
-        <div className={`rounded-lg bg-[#D7FC51] text-[#13141B] font-black flex items-center justify-center shrink-0 ${logoSizes}`}>
+        <div className={`rounded-lg bg-brand-wash text-foreground font-black flex items-center justify-center shrink-0 ${logoSizes}`}>
           E
         </div>
         <div className="flex items-center gap-1 font-bold">
-          <span className="text-[#D7FC51] tracking-wider">{edId}</span>
+          <span className="text-brand tracking-wider">{edId}</span>
           {showVerified && (
             <span title="Verified EdWorld Citizen ID">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -100,15 +100,15 @@ export default function EdIdBadge({
   if (variant === "card") {
     return (
       <div
-        className={`p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-[#13141B] to-slate-950 text-white border border-slate-800 shadow-md space-y-2 ${className}`}
+        className={`p-3 rounded-2xl bg-gradient-to-br from-slate-900 via-brand-wash to-slate-950 text-white border border-slate-800 shadow-md space-y-2 ${className}`}
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-[#D7FC51] text-[#13141B] font-black flex items-center justify-center text-xs shadow-sm">
+            <div className="w-6 h-6 rounded-lg bg-brand-wash text-foreground font-black flex items-center justify-center text-xs shadow-sm">
               ED
             </div>
             <div>
-              <span className="text-[10px] font-mono tracking-widest text-[#D7FC51] font-bold uppercase block">
+              <span className="text-[10px] font-mono tracking-widest text-brand font-bold uppercase block">
                 Official Ed ID
               </span>
               <span className="text-xs font-mono font-black text-white">{edId}</span>

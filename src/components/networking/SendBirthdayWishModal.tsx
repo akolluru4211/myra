@@ -179,7 +179,7 @@ export default function SendBirthdayWishModal({
                           : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950"
                       }`}
                     >
-                      <Sparkles className={`w-4 h-4 shrink-0 mt-0.5 ${selectedTemplate === tmpl ? "text-[#00B49B]" : "text-zinc-400"}`} />
+                      <Sparkles className={`w-4 h-4 shrink-0 mt-0.5 ${selectedTemplate === tmpl ? "text-brand" : "text-zinc-400"}`} />
                       <span>{tmpl}</span>
                     </div>
                   ))}

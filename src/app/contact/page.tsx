@@ -58,7 +58,7 @@ export default function ContactPage() {
             particleCount: 60,
             spread: 50,
             origin: { y: 0.8 },
-            colors: ["#2563EB", "#10B981", "#F59E0B"],
+            colors: ["#0f6b5b", "#1ca88a", "#7fe0c7", "#cff5ea"],
           });
         }
       } else {
@@ -101,7 +101,7 @@ export default function ContactPage() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Office Details Card */}
-          <div className="tactile-chassis bg-[#0C101A] border border-white/10 text-white p-6 shadow-xs space-y-4">
+          <div className="tactile-chassis bg-background border border-white/10 text-white p-6 shadow-xs space-y-4">
             <span className="text-[11px] font-semibold uppercase text-slate-400 tracking-wider block">
               Physical Operations
             </span>
@@ -142,7 +142,7 @@ export default function ContactPage() {
           </div>
 
           {/* Statutory DPDP Grievance Officer Card */}
-          <div className="tactile-chassis bg-[#0C101A] border border-white/10 text-white p-6 shadow-xs space-y-3">
+          <div className="tactile-chassis bg-background border border-white/10 text-white p-6 shadow-xs space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-white">
               <ShieldAlert className="w-4 h-4 text-emerald-600" />
               <span>Statutory Grievance Officer (DPDP Act)</span>
@@ -161,7 +161,7 @@ export default function ContactPage() {
 
         {/* Right Column: Inquiry Form */}
         <div className="lg:col-span-7">
-          <div className="tactile-chassis bg-[#0C101A] border border-white/10 text-white p-6 sm:p-8 shadow-xs">
+          <div className="tactile-chassis bg-background border border-white/10 text-white p-6 sm:p-8 shadow-xs">
             {submitted ? (
               <div className="text-center py-12 space-y-4">
                 <div className="w-12 h-12 bg-emerald-500/15 text-emerald-600 rounded-xl border border-emerald-500/30 flex items-center justify-center mx-auto shadow-xs">

@@ -32,7 +32,7 @@ export default function EmployerDashboardPage() {
   }, [user]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF8F5] py-8 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-[calc(100vh-4rem)] bg-background py-8 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
         
         <Link href="/employer/edads" className="inline-flex min-h-11 items-center underline">EdAds · Manage campaigns →</Link>

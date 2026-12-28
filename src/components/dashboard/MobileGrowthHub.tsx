@@ -112,8 +112,8 @@ export default function MobileGrowthHub() {
 
   if (loading) {
     return (
-      <div className="rounded-3xl border border-[#39352c] bg-[#151515] p-5 flex items-center gap-2 text-xs text-[#c2a878]">
-        <Loader2 className="w-4 h-4 animate-spin text-[#e7bf61]" />
+      <div className="rounded-3xl border border-border bg-background p-5 flex items-center gap-2 text-xs text-brand">
+        <Loader2 className="w-4 h-4 animate-spin text-brand" />
         <span>Loading your courses, applications, registrations &amp; payment status...</span>
       </div>
     );
@@ -122,39 +122,39 @@ export default function MobileGrowthHub() {
   return (
     <div className="w-full min-w-0 space-y-4 overflow-hidden">
       {/* 1. Payment & Subscription Check */}
-      <section className="rounded-3xl border border-[#e7bf61]/35 bg-[#151515] p-4 space-y-2.5">
+      <section className="rounded-3xl border border-border/35 bg-background p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
-            <CreditCard className="w-4 h-4 text-[#e7bf61]" />
+          <div className="flex items-center gap-2 text-xs font-extrabold text-brand">
+            <CreditCard className="w-4 h-4 text-brand" />
             <span>Payment &amp; Plan Check</span>
           </div>
           <Link
             href="/settings/billing"
-            className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1"
+            className="text-[11px] font-bold text-brand inline-flex items-center gap-1"
           >
             <span>Check / Pay</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
-        <div className="rounded-2xl bg-[#0e0e0e] border border-[#39352c] p-3 text-xs space-y-1">
+        <div className="rounded-2xl bg-background border border-border p-3 text-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-[#c2a878]">Current Plan</span>
-            <span className="font-extrabold text-[#fae3a3] uppercase">
+            <span className="text-brand">Current Plan</span>
+            <span className="font-extrabold text-brand uppercase">
               {data.billing?.plan || "free"} ({data.billing?.status || "active"})
             </span>
           </div>
           {data.billing?.expiryDayLabel && (
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[#c2a878]">Expires</span>
-              <span className={data.billing.isExpiringSoon ? "text-amber-300 font-bold" : "text-[#f3d58e]"}>
+              <span className="text-brand">Expires</span>
+              <span className={data.billing.isExpiringSoon ? "text-amber-300 font-bold" : "text-brand"}>
                 {data.billing.expiryDayLabel}
                 {data.billing.daysRemaining !== null ? ` (${data.billing.daysRemaining}d left)` : ""}
               </span>
             </div>
           )}
           {data.billing?.lastPayment && (
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#39352c]/60">
-              <span className="text-[#c2a878]">Last Payment</span>
+            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/60">
+              <span className="text-brand">Last Payment</span>
               <span className="text-emerald-300 font-mono">
                 ₹{data.billing.lastPayment.amount_inr} · {data.billing.lastPayment.status}
               </span>
@@ -164,29 +164,29 @@ export default function MobileGrowthHub() {
       </section>
 
       {/* 2. Learning Courses */}
-      <section className="rounded-3xl border border-[#39352c] bg-[#151515] p-4 space-y-2.5">
+      <section className="rounded-3xl border border-border bg-background p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
-            <BookOpen className="w-4 h-4 text-[#e7bf61]" />
+          <div className="flex items-center gap-2 text-xs font-extrabold text-brand">
+            <BookOpen className="w-4 h-4 text-brand" />
             <span>Learning Courses</span>
           </div>
-          <Link href="/learn" className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1">
+          <Link href="/learn" className="text-[11px] font-bold text-brand inline-flex items-center gap-1">
             <span>Open</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
         {data.courses.length === 0 ? (
-          <p className="text-xs text-[#c2a878]">No courses loaded yet. Tap Open to browse EdLearn.</p>
+          <p className="text-xs text-brand">No courses loaded yet. Tap Open to browse EdLearn.</p>
         ) : (
           <div className="space-y-2">
             {data.courses.map((c) => (
               <Link
                 key={c.slug}
                 href={`/learn/${c.slug}`}
-                className="w-full min-w-0 flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs hover:border-[#e7bf61]/50"
+                className="w-full min-w-0 flex items-center justify-between gap-2 rounded-2xl bg-background border border-border px-3 py-2 text-xs hover:border-border/50"
               >
-                <span className="min-w-0 flex-1 font-semibold text-[#f3d58e] truncate">{c.title}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#c2a878] shrink-0" />
+                <span className="min-w-0 flex-1 font-semibold text-brand truncate">{c.title}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-brand shrink-0" />
               </Link>
             ))}
           </div>
@@ -194,34 +194,34 @@ export default function MobileGrowthHub() {
       </section>
 
       {/* 3. Applications Applied */}
-      <section className="rounded-3xl border border-[#39352c] bg-[#151515] p-4 space-y-2.5">
+      <section className="rounded-3xl border border-border bg-background p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
-            <Briefcase className="w-4 h-4 text-[#e7bf61]" />
+          <div className="flex items-center gap-2 text-xs font-extrabold text-brand">
+            <Briefcase className="w-4 h-4 text-brand" />
             <span>Applications Applied</span>
           </div>
           <Link
             href="/career/applications"
-            className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1"
+            className="text-[11px] font-bold text-brand inline-flex items-center gap-1"
           >
             <span>Track</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
         {data.applications.length === 0 ? (
-          <p className="text-xs text-[#c2a878]">No job applications yet. Explore roles in Jobs.</p>
+          <p className="text-xs text-brand">No job applications yet. Explore roles in Jobs.</p>
         ) : (
           <div className="space-y-2">
             {data.applications.map((app) => (
               <div
                 key={app.id}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-background border border-border px-3 py-2 text-xs"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[#f3d58e] truncate">{app.job_title}</p>
-                  <p className="text-[11px] text-[#c2a878] truncate">{app.company_name}</p>
+                  <p className="font-semibold text-brand truncate">{app.job_title}</p>
+                  <p className="text-[11px] text-brand truncate">{app.company_name}</p>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-[#2b2416] text-[#fae3a3] border border-[#e7bf61]/30 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-background text-brand border border-border/30 shrink-0">
                   {app.status}
                 </span>
               </div>
@@ -231,44 +231,44 @@ export default function MobileGrowthHub() {
       </section>
 
       {/* 4. Registered Teams & Events */}
-      <section className="rounded-3xl border border-[#39352c] bg-[#151515] p-4 space-y-2.5">
+      <section className="rounded-3xl border border-border bg-background p-4 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
-            <Users className="w-4 h-4 text-[#e7bf61]" />
+          <div className="flex items-center gap-2 text-xs font-extrabold text-brand">
+            <Users className="w-4 h-4 text-brand" />
             <span>Registered Teams &amp; Events</span>
           </div>
-          <Link href="/events" className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1">
+          <Link href="/events" className="text-[11px] font-bold text-brand inline-flex items-center gap-1">
             <span>View</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
         {data.myGroups.length === 0 && data.events.length === 0 ? (
-          <p className="text-xs text-[#c2a878]">No registered teams or events yet.</p>
+          <p className="text-xs text-brand">No registered teams or events yet.</p>
         ) : (
           <div className="space-y-2">
             {data.myGroups.map((g) => (
               <Link
                 key={g.id}
                 href={`/edbuild/${g.id}`}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-background border border-border px-3 py-2 text-xs"
               >
-                <span className="font-semibold text-[#f3d58e] truncate flex items-center gap-1.5">
+                <span className="font-semibold text-brand truncate flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                   {g.name}
                 </span>
-                <span className="text-[10px] font-mono text-[#c2a878] uppercase shrink-0">Team</span>
+                <span className="text-[10px] font-mono text-brand uppercase shrink-0">Team</span>
               </Link>
             ))}
             {data.events.map((ev) => (
               <div
                 key={ev.id}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-background border border-border px-3 py-2 text-xs"
               >
-                <span className="font-semibold text-[#f3d58e] truncate flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#e7bf61] shrink-0" />
+                <span className="font-semibold text-brand truncate flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-brand shrink-0" />
                   {ev.title}
                 </span>
-                <span className="text-[10px] font-mono text-[#c2a878] uppercase shrink-0">
+                <span className="text-[10px] font-mono text-brand uppercase shrink-0">
                   {ev.is_saved ? "Registered" : "Event"}
                 </span>
               </div>
@@ -278,25 +278,25 @@ export default function MobileGrowthHub() {
       </section>
 
       {/* Notifications */}
-      <section className="rounded-3xl border border-[#e7bf61]/30 bg-[#151515] p-4 space-y-2.5">
+      <section className="rounded-3xl border border-border/30 bg-background p-4 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3]">
-            <Bell className="w-4 h-4 text-[#e7bf61]" />
+          <div className="flex items-center gap-2 text-xs font-extrabold text-brand">
+            <Bell className="w-4 h-4 text-brand" />
             <span>Notifications</span>
           </div>
-          <Link href="/settings/alerts" className="text-[11px] font-bold text-[#e7bf61] inline-flex items-center gap-1">
+          <Link href="/settings/alerts" className="text-[11px] font-bold text-brand inline-flex items-center gap-1">
             <span>Alerts</span>
             <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
         {data.notifications.length === 0 ? (
-          <p className="text-xs text-[#c2a878]">You&apos;re all caught up — no new alerts.</p>
+          <p className="text-xs text-brand">You&apos;re all caught up — no new alerts.</p>
         ) : (
           <div className="space-y-1.5">
             {data.notifications.map((n) => (
-              <div key={n.id} className="rounded-2xl bg-[#0e0e0e] border border-[#39352c] px-3 py-2 text-xs">
-                <p className="font-semibold text-[#f3d58e] truncate">{n.title}</p>
-                <p className="text-[11px] text-[#c2a878] line-clamp-2">{n.message}</p>
+              <div key={n.id} className="rounded-2xl bg-background border border-border px-3 py-2 text-xs">
+                <p className="font-semibold text-brand truncate">{n.title}</p>
+                <p className="text-[11px] text-brand line-clamp-2">{n.message}</p>
               </div>
             ))}
           </div>

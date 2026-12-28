@@ -91,13 +91,13 @@ export const CommunityScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-10">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-10">
       {/* Mentor Booking Confirmation Modal */}
       {bookingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in duration-200">
-          <div className="w-full max-w-[340px] bg-white dark:bg-[#161922] rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+          <div className="w-full max-w-[340px] bg-white dark:bg-background rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] flex items-center justify-center text-xl font-bold">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-brand flex items-center justify-center text-xl font-bold">
                 {bookingModal.avatar}
               </div>
               <div>
@@ -154,10 +154,10 @@ export const CommunityScreen: React.FC = () => {
       )}
 
       {/* Top Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
+      <div className="sticky top-0 z-20 bg-white dark:bg-background px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950 text-[#FF6B00] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-orange-50 dark:bg-orange-950 text-brand flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
             <div>
@@ -185,7 +185,7 @@ export const CommunityScreen: React.FC = () => {
               className={cn(
                 "py-1.5 text-xs font-bold rounded-lg transition-all min-h-[36px] cursor-pointer text-center",
                 subTab === tab.id
-                  ? "bg-white dark:bg-[#161922] text-[#3D3BF3] dark:text-[#5856FF] shadow-xs"
+                  ? "bg-white dark:bg-background text-brand dark:text-brand shadow-xs"
                   : "text-slate-600 dark:text-slate-400"
               )}
             >
@@ -204,12 +204,12 @@ export const CommunityScreen: React.FC = () => {
               return (
                 <div
                   key={post.id}
-                  className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
+                  className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
                 >
                   {/* Author info */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#3D3BF3] to-[#FF6B00] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                      <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-wash to-brand-wash text-white flex items-center justify-center font-bold text-xs shadow-xs">
                         {post.author.avatar}
                       </div>
                       <div>
@@ -217,7 +217,7 @@ export const CommunityScreen: React.FC = () => {
                           <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
                             {post.author.name}
                           </h4>
-                          <span className="text-[9px] font-bold text-[#FF6B00] bg-orange-50 dark:bg-orange-950/40 px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] font-bold text-brand bg-orange-50 dark:bg-orange-950/40 px-1.5 py-0.2 rounded">
                             {post.author.badge}
                           </span>
                         </div>
@@ -245,7 +245,7 @@ export const CommunityScreen: React.FC = () => {
                     <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800/80 space-y-2">
                       <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
                         <span className="flex items-center gap-1">
-                          <Vote className="w-3.5 h-3.5 text-[#3D3BF3]" />
+                          <Vote className="w-3.5 h-3.5 text-brand" />
                           {post.pollData.question}
                         </span>
                         <span className="text-[10px] text-slate-400 font-normal">
@@ -264,7 +264,7 @@ export const CommunityScreen: React.FC = () => {
                               className={cn(
                                 "relative w-full p-2.5 rounded-xl text-xs font-semibold text-left transition-all overflow-hidden flex items-center justify-between cursor-pointer min-h-[44px]",
                                 isVoted
-                                  ? "border border-[#3D3BF3] text-[#3D3BF3] dark:text-[#5856FF] font-bold"
+                                  ? "border border-border text-brand dark:text-brand font-bold"
                                   : "border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:border-slate-300"
                               )}
                             >
@@ -275,7 +275,7 @@ export const CommunityScreen: React.FC = () => {
                               />
 
                               <span className="relative z-10 flex items-center gap-1.5">
-                                {isVoted && <Check className="w-3.5 h-3.5 text-[#3D3BF3]" />}
+                                {isVoted && <Check className="w-3.5 h-3.5 text-brand" />}
                                 {opt.text}
                               </span>
 
@@ -343,24 +343,24 @@ export const CommunityScreen: React.FC = () => {
             {teammates.map((tm) => (
               <div
                 key={tm.id}
-                className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-xs space-y-3"
+                className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-xs space-y-3"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] dark:text-[#5856FF] font-black text-sm flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-brand dark:text-brand font-black text-sm flex items-center justify-center">
                       {tm.avatar}
                     </div>
                     <div>
                       <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
                         {tm.name}
                       </h4>
-                      <p className="text-xs font-semibold text-[#3D3BF3] dark:text-[#5856FF]">
+                      <p className="text-xs font-semibold text-brand dark:text-brand">
                         {tm.role} • {tm.college}
                       </p>
                     </div>
                   </div>
 
-                  <span className="text-[10px] font-bold text-[#FF6B00] bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                  <span className="text-[10px] font-bold text-brand bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-full flex items-center gap-0.5">
                     <Flame className="w-3 h-3 fill-current" /> {tm.streak}d streak
                   </span>
                 </div>
@@ -388,7 +388,7 @@ export const CommunityScreen: React.FC = () => {
                       "px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 min-h-[44px] cursor-pointer",
                       tm.invited
                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300"
-                        : "bg-[#3D3BF3] hover:bg-[#2E2CD4] text-white shadow-xs"
+                        : "bg-brand hover:bg-brand text-white shadow-xs"
                     )}
                   >
                     {tm.invited ? (
@@ -413,7 +413,7 @@ export const CommunityScreen: React.FC = () => {
             {MOCK_MENTORS.map((m) => (
               <div
                 key={m.id}
-                className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-xs space-y-3"
+                className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-xs space-y-3"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
@@ -441,7 +441,7 @@ export const CommunityScreen: React.FC = () => {
                   {m.domains.map((dom, dIdx) => (
                     <span
                       key={dIdx}
-                      className="text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-[#3D3BF3] dark:text-[#5856FF] px-2 py-0.5 rounded-md"
+                      className="text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-brand dark:text-brand px-2 py-0.5 rounded-md"
                     >
                       {dom}
                     </span>

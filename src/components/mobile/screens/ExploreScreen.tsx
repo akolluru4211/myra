@@ -112,7 +112,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   }, [searchQuery, filters, selectedQuickCategory]);
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-10">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-10">
       {/* Filter Bottom Sheet */}
       <FilterBottomSheet
         isOpen={isFilterSheetOpen}
@@ -122,10 +122,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       />
 
       {/* Top Header & Search Bar */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
+      <div className="sticky top-0 z-20 bg-white dark:bg-background px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] dark:text-[#5856FF] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-brand dark:text-brand flex items-center justify-center">
               <Compass className="w-4 h-4" />
             </div>
             <div>
@@ -141,7 +141,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
         {/* Search input + Filter button */}
         <div className="flex items-center gap-2">
-          <div className="flex-1 relative flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-xl px-3 py-2 border border-transparent focus-within:border-[#3D3BF3] focus-within:bg-white dark:focus-within:bg-[#161922] transition-colors">
+          <div className="flex-1 relative flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-xl px-3 py-2 border border-transparent focus-within:border-border focus-within:bg-white dark:focus-within:bg-background transition-colors">
             <Search className="w-4 h-4 text-slate-400 flex-shrink-0 mr-2" />
             <input
               type="text"
@@ -168,14 +168,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             className={cn(
               "w-10 h-10 rounded-xl flex items-center justify-center transition-all flex-shrink-0 relative cursor-pointer",
               activeFilterCount > 0
-                ? "bg-[#3D3BF3] text-white shadow-md shadow-[#3D3BF3]/25"
+                ? "bg-brand text-white shadow-md shadow-brand/25"
                 : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
             )}
             aria-label="Open filters"
           >
             <SlidersHorizontal className="w-4 h-4" />
             {activeFilterCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6B00] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white dark:ring-[#161922]">
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-wash text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white dark:ring-brand">
                 {activeFilterCount}
               </span>
             )}
@@ -199,7 +199,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       <div className="px-4 pt-4 space-y-5">
         {/* Recent & Trending Searches (only when not searching) */}
         {!searchQuery && (
-          <div className="space-y-3.5 p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-xs">
+          <div className="space-y-3.5 p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-xs">
             {/* Recent Searches */}
             <div>
               <div className="flex items-center gap-1.5 text-slate-400 text-[11px] font-bold uppercase tracking-wider mb-2">
@@ -222,7 +222,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
             {/* Trending Keywords */}
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-1.5 text-[#FF6B00] text-[11px] font-bold uppercase tracking-wider mb-2">
+              <div className="flex items-center gap-1.5 text-brand text-[11px] font-bold uppercase tracking-wider mb-2">
                 <TrendingUp className="w-3 h-3" />
                 <span>Trending Searches</span>
               </div>
@@ -232,7 +232,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     key={kw}
                     type="button"
                     onClick={() => setSearchQuery(kw)}
-                    className="text-xs bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 text-[#FF6B00] dark:text-[#FFA057] px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer"
+                    className="text-xs bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 text-brand dark:text-brand px-2.5 py-1 rounded-lg font-medium transition-colors cursor-pointer"
                   >
                     #{kw}
                   </button>
@@ -249,7 +249,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Signature EdWorld Studios
               </h3>
-              <span className="text-[11px] font-bold text-[#3D3BF3] dark:text-[#5856FF]">
+              <span className="text-[11px] font-bold text-brand dark:text-brand">
                 Included Free
               </span>
             </div>
@@ -278,7 +278,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setFilters(DEFAULT_FILTERS)}
-                  className="text-xs text-[#3D3BF3] dark:text-[#5856FF] font-semibold flex items-center gap-1"
+                  className="text-xs text-brand dark:text-brand font-semibold flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" /> Clear filters
                 </button>
@@ -297,7 +297,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </div>
             ) : (
               /* No Results Empty State */
-              <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center">
+              <div className="p-8 text-center bg-white dark:bg-background rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center">
                 <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-3">
                   <SearchX className="w-7 h-7" />
                 </div>
@@ -314,7 +314,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     setFilters(DEFAULT_FILTERS);
                     setSelectedQuickCategory("all");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-[#3D3BF3] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="mt-4 px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
                   Reset All Filters
                 </button>

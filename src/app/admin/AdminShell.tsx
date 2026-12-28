@@ -92,7 +92,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <AuthGuard allowedRoles={["ADMIN", "SUPER_ADMIN", "FOUNDER"]}>
       <ErrorBoundary moduleName="Admin Operations Portal" fallbackTitle="Admin Hub Notice">
-        <div className="min-h-screen bg-white text-black flex flex-col font-sans selection:bg-[#2563EB] selection:text-white">
+        <div className="min-h-screen bg-white text-black flex flex-col font-sans selection:bg-brand-wash selection:text-white">
           
           {/* Top Dedicated Admin Navigation Header (Pure SaaS Minimal) */}
           <header className="sticky top-0 z-40 bg-white border-b border-blue-200 shadow-2xs">
@@ -102,7 +102,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {/* Brand & Admin Badge */}
                 <div className="flex items-center gap-3 shrink-0">
                   <Link href="/admin" className="flex items-center gap-2.5 group">
-                    <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-black flex items-center justify-center border border-[#111827] transition-transform group-hover:scale-105 duration-150 shrink-0">
+                    <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-black flex items-center justify-center border border-border transition-transform group-hover:scale-105 duration-150 shrink-0">
                       <Image
                         src="/images/edworld-mark.png"
                         alt="EdWorld Co. Logo"
@@ -116,7 +116,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       <span className="font-bold text-base tracking-tight text-black">
                         EdWorld
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#111827] text-white">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-background text-white">
                         Admin OS
                       </span>
                     </div>
@@ -137,11 +137,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         href={item.href}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 shrink-0 ${
                           isActive
-                            ? "bg-white text-[#2563EB] border border-blue-200 shadow-2xs"
+                            ? "bg-white text-brand border border-blue-200 shadow-2xs"
                             : "text-slate-700 hover:text-black hover:bg-white"
                         }`}
                       >
-                        <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#2563EB]" : "text-slate-700"}`} />
+                        <Icon className={`w-3.5 h-3.5 ${isActive ? "text-brand" : "text-slate-700"}`} />
                         <span>{item.label}</span>
                       </Link>
                     );
@@ -157,7 +157,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     <span className="font-bold text-black max-w-[120px] truncate" title={adminName}>
                       {adminName}
                     </span>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-white border border-blue-200 text-[#2563EB]">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-white border border-blue-200 text-brand">
                       {adminRole}
                     </span>
                   </div>
@@ -168,7 +168,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black bg-white hover:bg-white border border-blue-200 rounded-lg transition-colors cursor-pointer shadow-2xs"
                     title="Exit Admin to Student Dashboard"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-brand" />
                     <span className="hidden sm:inline">Exit to App</span>
                   </Link>
 
@@ -209,11 +209,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     href={item.href}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 shrink-0 ${
                       isActive
-                        ? "bg-white text-[#2563EB] border border-blue-200 shadow-2xs"
+                        ? "bg-white text-brand border border-blue-200 shadow-2xs"
                         : "text-slate-700 hover:text-black hover:bg-white/60"
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#2563EB]" : "text-slate-700"}`} />
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? "text-brand" : "text-slate-700"}`} />
                     <span>{item.label}</span>
                   </Link>
                 );
@@ -239,11 +239,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
                         isActive
-                          ? "bg-white text-[#2563EB] border border-blue-200"
+                          ? "bg-white text-brand border border-blue-200"
                           : "text-black hover:bg-white"
                       }`}
                     >
-                      <Icon className="w-4 h-4 text-[#2563EB]" />
+                      <Icon className="w-4 h-4 text-brand" />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -255,7 +255,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-black hover:bg-white rounded-lg"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-brand" />
                     <span>Exit Admin to Student Dashboard</span>
                   </Link>
                   <button

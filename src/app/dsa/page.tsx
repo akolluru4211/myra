@@ -86,12 +86,12 @@ export default function DsaCurriculumHubPage() {
     return (
       <AuthGuard>
         <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center p-6 font-sans">
-          <div className="max-w-md w-full border-[#BFDBFE] text-black p-8 text-center space-y-6 border-b">
-            <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#2563EB] flex items-center justify-center mx-auto shadow-2xs border border-blue-200">
+          <div className="max-w-md w-full border-border text-black p-8 text-center space-y-6 border-b">
+            <div className="w-14 h-14 rounded-2xl bg-blue-100 text-brand flex items-center justify-center mx-auto shadow-2xs border border-blue-200">
               <Lock className="w-7 h-7" />
             </div>
             <div className="space-y-2">
-              <span className="px-2.5 py-1 bg-blue-50 text-[#1E40AF] text-xs font-mono font-bold uppercase border border-blue-200 rounded-full">
+              <span className="px-2.5 py-1 bg-blue-50 text-brand text-xs font-mono font-bold uppercase border border-blue-200 rounded-full">
                 Junior Track &bull; COPPA Protected
               </span>
               <h1 className="text-2xl font-bold text-black tracking-tight">
@@ -103,7 +103,7 @@ export default function DsaCurriculumHubPage() {
             </div>
             <Link
               href="/dashboard"
-              className="w-full py-3 px-4 text-xs font-bold rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className="w-full py-3 px-4 text-xs font-bold rounded-xl bg-brand hover:bg-blue-700 text-white flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <span>Return to Dashboard</span>
               <ArrowRight className="w-3.5 h-3.5 text-white" />
@@ -141,7 +141,7 @@ export default function DsaCurriculumHubPage() {
           </div>
 
           {/* Quick Metrics Capsule */}
-          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-2 sm:gap-4 border-[#BFDBFE] p-3.5 border-b">
+          <div className="w-full md:w-auto grid grid-cols-3 md:flex items-center gap-2 sm:gap-4 border-border p-3.5 border-b">
             <div className="text-center px-2 sm:px-3 border-r border-blue-100">
               <span className="text-lg sm:text-2xl font-bold text-black tabular-nums">
                 {completedCount}/{topics.length || 20}
@@ -149,7 +149,7 @@ export default function DsaCurriculumHubPage() {
               <span className="text-xs text-slate-600 block font-medium">Mastered</span>
             </div>
             <div className="text-center px-2 sm:px-3 border-r border-blue-100">
-              <span className="text-lg sm:text-2xl font-bold text-[#2563EB] tabular-nums">
+              <span className="text-lg sm:text-2xl font-bold text-brand tabular-nums">
                 {highFreqCount}
               </span>
               <span className="text-xs text-slate-600 block font-medium">High freq</span>
@@ -175,8 +175,8 @@ export default function DsaCurriculumHubPage() {
                 aria-pressed={selectedTier === tier} onClick={() => setSelectedTier(tier)}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer whitespace-nowrap ${
                   selectedTier === tier
-                    ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
-                    : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200"
+                    ? "bg-brand text-white border-border shadow-2xs"
+                    : "bg-background text-slate-700 hover:text-black border-blue-200"
                 }`}
               >
                 {tier}
@@ -187,7 +187,7 @@ export default function DsaCurriculumHubPage() {
           {/* Interview Frequency Filter */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1 shrink-0">
-              <Filter className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Filter className="w-3.5 h-3.5 text-brand" />
               <span>Priority:</span>
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -198,8 +198,8 @@ export default function DsaCurriculumHubPage() {
                   aria-pressed={selectedFrequency === freq} onClick={() => setSelectedFrequency(freq)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer whitespace-nowrap ${
                     selectedFrequency === freq
-                      ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
-                      : "bg-[#EFF6FF] text-slate-700 hover:text-black border-blue-200"
+                      ? "bg-brand text-white border-border shadow-2xs"
+                      : "bg-background text-slate-700 hover:text-black border-blue-200"
                   }`}
                 >
                   {freq}
@@ -219,7 +219,7 @@ export default function DsaCurriculumHubPage() {
               <Link
                 key={topic.id}
                 href={`/dsa/${topic.slug}`}
-                className="p-6 bg-[#EFF6FF] border border-[#BFDBFE] text-black hover:border-blue-300 hover:bg-blue-50/80 transition-all flex flex-col justify-between group space-y-4 rounded-3xl shadow-sm"
+                className="p-6 bg-background border border-border text-black hover:border-blue-300 hover:bg-blue-50/80 transition-all flex flex-col justify-between group space-y-4 rounded-3xl shadow-sm"
               >
                 <div className="space-y-3">
                   {/* Header Badges */}
@@ -229,12 +229,12 @@ export default function DsaCurriculumHubPage() {
                         {topic.tier}
                       </span>
                       {isHighFreq && (
-                        <span className="px-2.5 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-blue-100 text-[#1E40AF] border border-blue-200">
+                        <span className="px-2.5 py-0.5 text-[10px] font-semibold uppercase rounded-full bg-blue-100 text-brand border border-blue-200">
                           High Freq
                         </span>
                       )}
                       {hasVisualizer && (
-                        <span className="px-2 py-0.5 text-[9px] font-medium uppercase rounded-full bg-blue-50 text-[#2563EB] border border-blue-200">
+                        <span className="px-2 py-0.5 text-[9px] font-medium uppercase rounded-full bg-blue-50 text-brand border border-blue-200">
                           Visualizer
                         </span>
                       )}
@@ -242,14 +242,14 @@ export default function DsaCurriculumHubPage() {
 
                     {/* Status Pip */}
                     {topic.status === "completed" ? (
-                      <CheckCircle2 className="w-5 h-5 text-[#2563EB] shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-brand shrink-0" />
                     ) : topic.status === "in_progress" ? (
                       <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" />
                     ) : null}
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-black group-hover:text-[#2563EB] transition-colors leading-snug">
+                    <h3 className="text-base font-bold text-black group-hover:text-brand transition-colors leading-snug">
                       {topic.name}
                     </h3>
                   </div>
@@ -272,9 +272,9 @@ export default function DsaCurriculumHubPage() {
                   <span className="text-[11px] text-slate-600">
                     Mastery: {topic.mastery_score || 0}%
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#2563EB] font-semibold group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 text-brand font-semibold group-hover:translate-x-0.5 transition-transform">
                     <span>Solve Drill</span>
-                    <ChevronRight className="w-4 h-4 text-[#2563EB]" />
+                    <ChevronRight className="w-4 h-4 text-brand" />
                   </span>
                 </div>
               </Link>

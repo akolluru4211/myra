@@ -32,7 +32,7 @@ export default function AppSplashScreen({
 
   return (
     <div 
-      className={`fixed inset-0 z-50 bg-[#080A10] text-white flex flex-col justify-between items-center p-6 select-none overflow-hidden transition-opacity duration-400 ${
+      className={`fixed inset-0 z-50 bg-background text-white flex flex-col justify-between items-center p-6 select-none overflow-hidden transition-opacity duration-400 ${
         stage === "exit" ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
       style={{
@@ -87,18 +87,18 @@ export default function AppSplashScreen({
           />
           <defs>
             <linearGradient id="orbit-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.8" />
-              <stop offset="50%" stopColor="#06B6D4" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.8" />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.8" />
+              <stop offset="50%" stopColor="var(--brand)" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.8" />
             </linearGradient>
             <linearGradient id="orbit-gradient-2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#06B6D4" stopOpacity="0.6" />
-              <stop offset="70%" stopColor="#8B5CF6" stopOpacity="0.2" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.5" />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.6" />
+              <stop offset="70%" stopColor="var(--brand)" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.5" />
             </linearGradient>
             <linearGradient id="orbit-gradient-3" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.5" />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.5" />
+              <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.5" />
             </linearGradient>
           </defs>
         </svg>
@@ -116,7 +116,7 @@ export default function AppSplashScreen({
           <div className="absolute -inset-4 bg-gradient-to-tr from-violet-600/30 via-cyan-500/20 to-emerald-500/30 rounded-3xl blur-xl opacity-75 animate-pulse" />
           
           {/* Logo Frame */}
-          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#0D101A] border border-white/15 flex items-center justify-center p-3.5 shadow-2xl">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-background border border-white/15 flex items-center justify-center p-3.5 shadow-2xl">
             <Image
               src="/images/edworld-logo.png"
               alt="Edworld Co."
@@ -131,7 +131,7 @@ export default function AppSplashScreen({
         {/* Brand Typography */}
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center justify-center gap-1.5 font-sans">
-            Edworld <span className="text-[#10B981] font-black">Co.</span>
+            Edworld <span className="text-brand font-black">Co.</span>
           </h1>
           <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 tracking-[0.22em] uppercase">
             Skills &amp; Career OS
@@ -160,9 +160,9 @@ export default function AppSplashScreen({
               />
               <defs>
                 <linearGradient id="loader-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8B5CF6" />
-                  <stop offset="50%" stopColor="#06B6D4" />
-                  <stop offset="100%" stopColor="#10B981" />
+                  <stop offset="0%" stopColor="var(--brand)" />
+                  <stop offset="50%" stopColor="var(--brand)" />
+                  <stop offset="100%" stopColor="var(--brand)" />
                 </linearGradient>
               </defs>
             </svg>

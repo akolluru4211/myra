@@ -6,15 +6,15 @@ import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
-import { 
-  Mail, 
-  Send, 
-  Users, 
-  CheckCircle2, 
-  AlertCircle, 
-  Clock, 
-  ShieldCheck, 
-  Sparkles, 
+import {
+  Mail,
+  Send,
+  Users,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  ShieldCheck,
+  Sparkles,
   ExternalLink,
   RefreshCw,
   Eye,
@@ -41,7 +41,7 @@ export default function AdminBulkMailSenderPage() {
   const [message, setMessage] = useState("");
   const [ctaLabel, setCtaLabel] = useState("");
   const [ctaUrl, setCtaUrl] = useState("");
-  
+
   // Dispatch State
   const [dispatching, setDispatching] = useState(false);
   const [dispatchResult, setDispatchResult] = useState<{ success?: boolean; message?: string } | null>(null);
@@ -120,8 +120,8 @@ export default function AdminBulkMailSenderPage() {
         // Explicitly preserve the draft on failure and show clear inline error
         setDispatchResult({
           success: false,
-          message: data.error || (res.status === 403 
-            ? "Forbidden: Platform administrator clearance required to dispatch bulk emails." 
+          message: data.error || (res.status === 403
+            ? "Forbidden: Platform administrator clearance required to dispatch bulk emails."
             : "Failed to dispatch email."),
         });
       }
@@ -135,16 +135,16 @@ export default function AdminBulkMailSenderPage() {
     }
   };
 
-  const recipientCount = 
-    audience === "all_students" 
-      ? counts.allStudents 
-      : audience === "onboarded_students" 
-      ? counts.onboardedStudents 
+  const recipientCount =
+    audience === "all_students"
+      ? counts.allStudents
+      : audience === "onboarded_students"
+      ? counts.onboardedStudents
       : counts.totalUsers;
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      
+
       {/* Header Banner */}
       <div className="border-neutral-200 p-6 sm:p-8 border-b">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -164,10 +164,10 @@ export default function AdminBulkMailSenderPage() {
           <div className="flex items-center gap-2.5">
             <span className={`px-3 py-1.5 rounded-xl text-xs font-bold font-mono border flex items-center gap-1.5 ${
               hasResendKey
-                ? "bg-[#EFF6FF] text-emerald-900 border-blue-200"
+                ? "bg-background text-emerald-900 border-blue-200"
                 : "bg-neutral-100 text-neutral-700 border-neutral-200"
             }`}>
-              <span className={`w-2 h-2 rounded-full ${hasResendKey ? "bg-[#EFF6FF]0 animate-pulse" : "bg-neutral-400"}`} />
+              <span className={`w-2 h-2 rounded-full ${hasResendKey ? "bg-background0 animate-pulse" : "bg-neutral-400"}`} />
               <span>{hasResendKey ? "Resend Live API Active" : "Resend Audit Mode"}</span>
             </span>
 
@@ -185,15 +185,15 @@ export default function AdminBulkMailSenderPage() {
 
       {/* Access Denied Warning Banner (if clearance is missing) */}
       {accessDeniedMessage && (
-        <div className="p-4 rounded-2xl border bg-[#EFF6FF] border-blue-200 text-amber-900 text-xs font-bold flex items-center gap-2 animate-in fade-in" role="alert">
-          <AlertCircle className="w-4 h-4 text-[#2563EB] shrink-0" />
+        <div className="p-4 rounded-2xl border bg-background border-blue-200 text-amber-900 text-xs font-bold flex items-center gap-2 animate-in fade-in" role="alert">
+          <AlertCircle className="w-4 h-4 text-brand shrink-0" />
           <span>{accessDeniedMessage}</span>
         </div>
       )}
 
       {/* Main Composer & Live Preview Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* Left Column: Email Composer Form */}
         <div className="lg:col-span-7 border-neutral-200 p-6 sm:p-8 space-y-6 border-b">
           <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
@@ -205,12 +205,12 @@ export default function AdminBulkMailSenderPage() {
 
           {dispatchResult && (
             <div className={`p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 animate-in fade-in ${
-              dispatchResult.success 
-                ? "bg-[#EFF6FF] border-blue-200 text-emerald-900" 
+              dispatchResult.success
+                ? "bg-background border-blue-200 text-emerald-900"
                 : "bg-red-50 border-red-200 text-red-900"
             }`}>
               {dispatchResult.success ? (
-                <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
               ) : (
                 <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               )}
@@ -219,7 +219,7 @@ export default function AdminBulkMailSenderPage() {
           )}
 
           <div className="space-y-4 text-xs">
-            
+
             {/* Audience Selector */}
             <div className="space-y-1">
               <label className="font-bold text-black uppercase text-[10px] tracking-wider">Select Student Audience</label>
@@ -358,8 +358,8 @@ export default function AdminBulkMailSenderPage() {
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>
-                  {dispatching 
-                    ? "Transmitting via Resend..." 
+                  {dispatching
+                    ? "Transmitting via Resend..."
                     : audience.startsWith("edthon") ? "Send to EdThon participants" : `Send to All ${recipientCount} Students`}
                 </span>
               </button>
@@ -392,7 +392,7 @@ export default function AdminBulkMailSenderPage() {
 
               {/* Email Content Canvas - Clean Container */}
               <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-sm">
-                
+
                 {/* Header with Official Logo */}
                 <div className="pt-6 pb-2 text-center bg-white">
                   <Image width={48} height={48} src="/images/edworld-logo.png"

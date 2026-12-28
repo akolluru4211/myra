@@ -19,14 +19,14 @@ export default function QuixelContinueLearningCard({
   courseSlug = "fullstack-nextjs-typescript",
 }: QuixelContinueLearningCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[36px] bg-[#fbfcfd] border border-neutral-200/80 p-5 sm:p-7 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] group">
+    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[36px] bg-background border border-neutral-200/80 p-5 sm:p-7 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] group">
       
       {/* Organic Asymmetrical Lime/Chartreuse Puddle Contour (#d8f34e) */}
       <div 
-        className="absolute -top-10 -left-10 w-52 h-52 sm:w-64 sm:h-64 rounded-[44%_56%_62%_38%/42%_48%_52%_58%] bg-[#dcf443]/70 pointer-events-none transform -rotate-6 transition-transform duration-700 group-hover:scale-105"
+        className="absolute -top-10 -left-10 w-52 h-52 sm:w-64 sm:h-64 rounded-[44%_56%_62%_38%/42%_48%_52%_58%] bg-brand-wash/70 pointer-events-none transform -rotate-6 transition-transform duration-700 group-hover:scale-105"
       />
       <div 
-        className="absolute top-8 left-8 w-36 h-36 rounded-full bg-[#f2ff8c]/40 blur-md pointer-events-none"
+        className="absolute top-8 left-8 w-36 h-36 rounded-full bg-brand-wash/40 blur-md pointer-events-none"
       />
 
       <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -59,7 +59,7 @@ export default function QuixelContinueLearningCard({
               </div>
               <div className="w-48 sm:w-64 h-2.5 rounded-full bg-neutral-200/90 overflow-hidden p-0.5">
                 <div 
-                  className="h-full rounded-full bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#ec4899] transition-all duration-700 shadow-xs"
+                  className="h-full rounded-full bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash transition-all duration-700 shadow-xs"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -74,7 +74,7 @@ export default function QuixelContinueLearningCard({
           {/* Lime/Yellow Circular Well housing the Notification Bell */}
           <button 
             type="button"
-            className="w-11 h-11 rounded-full bg-[#dcf443] hover:bg-[#cde533] border border-black/10 flex items-center justify-center text-black transition-all shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:scale-95 cursor-pointer"
+            className="w-11 h-11 rounded-full bg-brand hover:bg-brand border border-black/10 flex items-center justify-center text-black transition-all shadow-[0_2px_8px_rgba(0,0,0,0.06)] active:scale-95 cursor-pointer"
             title="Course Notifications"
             aria-label="Course notifications"
           >

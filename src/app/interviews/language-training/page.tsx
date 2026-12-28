@@ -138,30 +138,30 @@ export default function LanguageTrainingPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-[#0E0F15] text-white p-4 sm:p-6 lg:p-8 space-y-8 max-w-[1280px] mx-auto">
+      <div className="min-h-screen bg-background text-white p-4 sm:p-6 lg:p-8 space-y-8 max-w-[1280px] mx-auto">
         
         {/* Header Navigation */}
         <div className="edworld-blue-card flex flex-col sm:flex-row sm:items-center justify-between gap-4  p-6 rounded-3xl border border-white/10 shadow-xl">
           <div className="space-y-1">
             <Link
               href="/interviews"
-              className="text-xs text-[#8E95A5] hover:text-white flex items-center gap-1.5 transition-colors mb-1"
+              className="text-xs text-foreground hover:text-white flex items-center gap-1.5 transition-colors mb-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Interviews Hub</span>
             </Link>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#D7FC51]/20 text-[#D7FC51] border border-[#D7FC51]/40 flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-[#D7FC51]" />
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand-wash/20 text-brand border border-border/40 flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-brand" />
                 <span>EdSpeech</span>
               </span>
-              <span className="text-xs text-[#8E95A5] font-mono">Attempt #{attemptNumber}</span>
+              <span className="text-xs text-foreground font-mono">Attempt #{attemptNumber}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white">EdSpeech</h1>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono text-[#8E95A5] bg-[#1C1D26] px-3.5 py-2 rounded-2xl border border-white/5">
+            <span className="text-xs font-mono text-foreground bg-background px-3.5 py-2 rounded-2xl border border-white/5">
               Mic Speech Recognition Active
             </span>
           </div>
@@ -177,8 +177,8 @@ export default function LanguageTrainingPage() {
                 onClick={() => handleSelectQuestion(q)}
                 className={`px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0 transition-all border ${
                   isSelected
-                    ? "bg-[#D7FC51] text-slate-950 border-[#D7FC51] shadow-lg scale-102"
-                    : "bg-[#13141B] text-[#8E95A5] border-white/10 hover:text-white hover:border-white/20"
+                    ? "bg-brand text-slate-950 border-border shadow-lg scale-102"
+                    : "bg-background text-foreground border-white/10 hover:text-white hover:border-white/20"
                 }`}
               >
                 {q.title}
@@ -204,7 +204,7 @@ export default function LanguageTrainingPage() {
               onSubmitSession={handleSessionSubmit}
             />
 
-            <div className="edworld-blue-card p-4 rounded-2xl  border border-white/5 space-y-1 text-xs text-[#8E95A5]">
+            <div className="edworld-blue-card p-4 rounded-2xl  border border-white/5 space-y-1 text-xs text-foreground">
               <span className="font-bold text-white block uppercase tracking-wider text-[10px]">
                 Coach Focus Tip:
               </span>
@@ -221,23 +221,23 @@ export default function LanguageTrainingPage() {
                 {/* Score Header */}
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono text-[#8E95A5] uppercase">Communication Score</span>
-                    <div className="text-3xl font-black text-[#D7FC51]">
-                      {currentAnalysis.overallLanguageScore}<span className="text-xs text-[#8E95A5]">/100</span>
+                    <span className="text-[10px] font-mono text-foreground uppercase">Communication Score</span>
+                    <div className="text-3xl font-black text-brand">
+                      {currentAnalysis.overallLanguageScore}<span className="text-xs text-foreground">/100</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="edworld-blue-card p-2 rounded-xl border border-white/5">
-                      <span className="text-[9px] text-[#8E95A5] uppercase block font-mono">Grammar</span>
+                      <span className="text-[9px] text-foreground uppercase block font-mono">Grammar</span>
                       <strong className="text-xs text-white">{currentAnalysis.grammarScore}</strong>
                     </div>
                     <div className="edworld-blue-card p-2 rounded-xl border border-white/5">
-                      <span className="text-[9px] text-[#8E95A5] uppercase block font-mono">Clarity</span>
+                      <span className="text-[9px] text-foreground uppercase block font-mono">Clarity</span>
                       <strong className="text-xs text-white">{currentAnalysis.clarityScore}</strong>
                     </div>
                     <div className="edworld-blue-card p-2 rounded-xl border border-white/5">
-                      <span className="text-[9px] text-[#8E95A5] uppercase block font-mono">Fillers</span>
+                      <span className="text-[9px] text-foreground uppercase block font-mono">Fillers</span>
                       <strong className="text-xs text-rose-400">{currentAnalysis.fillerWordCount}</strong>
                     </div>
                   </div>
@@ -245,12 +245,12 @@ export default function LanguageTrainingPage() {
 
                 {/* "What You Said" vs "Better Way to Say It" */}
                 <div className="space-y-3">
-                  <span className="text-[10px] font-black text-[#8E95A5] uppercase tracking-wider block">
+                  <span className="text-[10px] font-black text-foreground uppercase tracking-wider block">
                     What You Said vs. Better Way to Say It
                   </span>
 
                   <div className="edworld-blue-card p-4 rounded-2xl  border border-white/5 space-y-1 text-xs">
-                    <span className="text-[10px] font-mono text-[#8E95A5] uppercase block font-bold">What You Said:</span>
+                    <span className="text-[10px] font-mono text-foreground uppercase block font-bold">What You Said:</span>
                     <p className="text-slate-300 italic leading-relaxed">
                       "{currentAnalysis.whatYouSaid}"
                     </p>
@@ -282,7 +282,7 @@ export default function LanguageTrainingPage() {
                 <div className="pt-2 border-t border-white/10 flex items-center gap-3">
                   <button
                     onClick={handleTryAgain}
-                    className="btn-shine flex-1 py-3 rounded-2xl bg-[#D7FC51] hover:bg-[#E9FFA4] text-slate-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-102"
+                    className="btn-shine flex-1 py-3 rounded-2xl bg-brand hover:bg-brand text-slate-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-102"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>Try Again (Attempt #{attemptNumber + 1})</span>
@@ -306,7 +306,7 @@ export default function LanguageTrainingPage() {
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-white">Awaiting Spoken Answer</h3>
-                  <p className="text-xs text-[#8E95A5] max-w-sm mx-auto leading-relaxed">
+                  <p className="text-xs text-foreground max-w-sm mx-auto leading-relaxed">
                     Click <strong>"Begin Spoken Answer"</strong> on the left. The AI Language Coach will evaluate your sentence construction, filler words, and STAR structure in real-time.
                   </p>
                 </div>

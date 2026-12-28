@@ -124,12 +124,12 @@ export default function InterviewExperiencesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0F15] text-slate-100 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-background text-slate-100 p-4 sm:p-8 font-sans">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="edworld-blue-card flex flex-wrap items-center justify-between gap-4 p-6 rounded-3xl  border border-white/10 shadow-xl">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white shadow-lg">
-              <Building2 className="w-6 h-6 text-[#D7FC51]" />
+              <Building2 className="w-6 h-6 text-brand" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export default function InterviewExperiencesPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowSubmitModal(true)}
-              className="px-4 py-2 rounded-xl bg-[#D7FC51] text-slate-950 font-black text-xs flex items-center gap-1.5 hover:bg-[#cbf13f] transition-all shadow-md"
+              className="px-4 py-2 rounded-xl bg-brand text-slate-950 font-black text-xs flex items-center gap-1.5 hover:bg-brand transition-all shadow-md"
             >
               <Plus className="w-4 h-4" />
               <span>Share Your Experience</span>
@@ -160,7 +160,7 @@ export default function InterviewExperiencesPage() {
               placeholder="Search by company (e.g. Google, Amazon, Swiggy)..."
               value={searchCompany}
               onChange={(e) => setSearchCompany(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#D7FC51]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
           <div className="relative">
@@ -170,18 +170,18 @@ export default function InterviewExperiencesPage() {
               placeholder="Filter by role (e.g. SDE-1, Full Stack, Product Manager)..."
               value={searchRole}
               onChange={(e) => setSearchRole(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#D7FC51]"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
         </div>
 
         {loading ? (
           <div className="p-12 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-2">
-            <Clock className="w-6 h-6 animate-spin text-[#D7FC51]" />
+            <Clock className="w-6 h-6 animate-spin text-brand" />
             <span>Loading verified interview debriefs...</span>
           </div>
         ) : experiences.length === 0 ? (
-          <div className="p-12 text-center rounded-3xl bg-[#151621] border border-white/10 space-y-3">
+          <div className="p-12 text-center rounded-3xl bg-background border border-white/10 space-y-3">
             <Building2 className="w-8 h-8 text-slate-500 mx-auto" />
             <h3 className="text-sm font-bold text-white">No interview experiences found</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
@@ -195,7 +195,7 @@ export default function InterviewExperiencesPage() {
               return (
                 <div
                   key={exp.id}
-                  className="p-5 sm:p-6 rounded-3xl bg-[#151621] border border-white/10 shadow-lg space-y-4 transition-all"
+                  className="p-5 sm:p-6 rounded-3xl bg-background border border-white/10 shadow-lg space-y-4 transition-all"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-3">
                     <div className="flex items-center gap-3">
@@ -238,7 +238,7 @@ export default function InterviewExperiencesPage() {
 
                   {isExpanded && exp.rounds && exp.rounds.length > 0 && (
                     <div className="pt-3 border-t border-white/5 space-y-3 animate-in fade-in">
-                      <h4 className="text-xs font-mono font-bold text-[#D7FC51] uppercase tracking-wider">
+                      <h4 className="text-xs font-mono font-bold text-brand uppercase tracking-wider">
                         Interview Rounds Breakdown ({exp.rounds.length} Rounds)
                       </h4>
 
@@ -333,7 +333,7 @@ export default function InterviewExperiencesPage() {
                     <button
                       type="button"
                       onClick={handleAddRound}
-                      className="text-[11px] font-bold text-[#D7FC51] hover:underline"
+                      className="text-[11px] font-bold text-brand hover:underline"
                     >
                       + Add Another Round
                     </button>
@@ -385,7 +385,7 @@ export default function InterviewExperiencesPage() {
                       type="checkbox"
                       checked={formIsAnon}
                       onChange={(e) => setFormIsAnon(e.target.checked)}
-                      className="w-4 h-4 rounded bg-slate-900 border-white/10 text-[#D7FC51]"
+                      className="w-4 h-4 rounded bg-slate-900 border-white/10 text-brand"
                     />
                     <span>Post Anonymously (Hides your name from others)</span>
                   </label>
@@ -401,7 +401,7 @@ export default function InterviewExperiencesPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="px-5 py-2 rounded-xl bg-[#D7FC51] text-slate-950 text-xs font-black hover:bg-[#cbf13f]"
+                      className="px-5 py-2 rounded-xl bg-brand text-slate-950 text-xs font-black hover:bg-brand"
                     >
                       {isSubmitting ? "Submitting..." : "Submit for Moderation"}
                     </button>

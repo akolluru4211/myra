@@ -75,7 +75,7 @@ export default function LeaderboardPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-[#F8FAFC] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="min-h-screen bg-background py-8 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans">
         <div className="max-w-4xl mx-auto space-y-6">
           
           {/* Header & Back Navigation */}

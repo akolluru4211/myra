@@ -34,10 +34,10 @@ export default function TabletHeader({ onSearch, onOpenNotifications }: TabletHe
         <Link href="/dashboard" className="flex items-center gap-2 group">
           <span className="text-base sm:text-lg font-medium text-neutral-400">Welcome to</span>
           <div className="flex items-center gap-1.5">
-            <span className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight group-hover:text-[#ff5733] transition-colors">
+            <span className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight group-hover:text-brand transition-colors">
               EdWorld
             </span>
-            <span className="text-xl sm:text-2xl font-black text-[#ff5733]">
+            <span className="text-xl sm:text-2xl font-black text-brand">
               Co.
             </span>
           </div>
@@ -62,7 +62,7 @@ export default function TabletHeader({ onSearch, onOpenNotifications }: TabletHe
           />
           <button
             type="submit"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#ff5733] hover:bg-[#ff4019] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-brand hover:bg-brand text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shadow-xs"
             title="Search"
             aria-label="Search"
           >
@@ -82,7 +82,7 @@ export default function TabletHeader({ onSearch, onOpenNotifications }: TabletHe
           aria-label="Notifications"
         >
           <Bell className="w-4 h-4 stroke-[2]" />
-          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#ff5733] ring-2 ring-white" />
+          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-wash ring-2 ring-white" />
         </button>
 
         {/* User Profile Pill */}
@@ -93,12 +93,12 @@ export default function TabletHeader({ onSearch, onOpenNotifications }: TabletHe
         >
           <div className="relative w-8 h-8 rounded-full overflow-hidden bg-amber-100 border border-amber-300/60 shrink-0">
             {/* Fallback avatar visual */}
-            <div className="w-full h-full flex items-center justify-center text-xs font-black text-amber-800 bg-gradient-to-tr from-[#ffe27a] to-[#fed049]">
+            <div className="w-full h-full flex items-center justify-center text-xs font-black text-amber-800 bg-gradient-to-tr from-brand-wash to-brand-wash">
               {studentName.charAt(0).toUpperCase()}
             </div>
           </div>
           <div className="flex flex-col text-left leading-tight pr-1">
-            <span className="text-xs font-black text-neutral-900 group-hover:text-[#ff5733] transition-colors truncate max-w-[120px]">
+            <span className="text-xs font-black text-neutral-900 group-hover:text-brand transition-colors truncate max-w-[120px]">
               {studentName}
             </span>
             <span className="text-[10px] text-neutral-400 font-medium truncate max-w-[120px]">

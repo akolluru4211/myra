@@ -165,8 +165,8 @@ export default function MultiChannelAlertsPage() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center p-6 font-sans">
         <div className="text-center space-y-2">
-          <div className="w-8 h-8 border-2 border-[#111827] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-semibold text-[#6B7280]">Loading notification preferences...</p>
+          <div className="w-8 h-8 border-2 border-border border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold text-foreground">Loading notification preferences...</p>
         </div>
       </div>
     );
@@ -174,21 +174,21 @@ export default function MultiChannelAlertsPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-white text-[#111827] font-sans pb-24 selection:bg-[#E5E7EB]">
+      <div className="min-h-screen bg-white text-foreground font-sans pb-24 selection:bg-background">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8 animate-in fade-in">
           
           {/* Top Breadcrumb */}
           <div className="flex items-center justify-between">
             <Link
               href="/career"
-              className="text-xs font-semibold text-[#6B7280] hover:text-[#111827] flex items-center gap-1.5 transition-colors"
+              className="text-xs font-semibold text-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Career OS</span>
             </Link>
 
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-[#F7F8FA] text-[#6B7280] border border-[#E5E7EB]">
+              <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-background text-foreground border border-border">
                 Push Notification Grid
               </span>
               <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -198,17 +198,17 @@ export default function MultiChannelAlertsPage() {
           </div>
 
           {/* Hero Banner */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-3">
+          <div className="p-6 sm:p-8 rounded-2xl bg-background border border-border space-y-3">
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-[#2563EB]" />
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+              <Bell className="w-5 h-5 text-brand" />
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-foreground">
                 Direct Channel Dispatcher
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               WhatsApp &amp; Telegram Opportunity Alerts
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B7280] max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground max-w-2xl leading-relaxed">
               Never miss verified campus placement drives, off-campus hackathons, or deadline expirations. Choose your exact disciplines, preferred cities, and delivery speed.
             </p>
           </div>
@@ -220,15 +220,15 @@ export default function MultiChannelAlertsPage() {
             <div className="lg:col-span-7 space-y-6">
               
               {/* Channel 1: WhatsApp Setup Card */}
-              <div className="p-5 sm:p-6 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 sm:p-6 border-border space-y-4 border-b">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                       <Smartphone className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827]">WhatsApp Delivery</h3>
-                      <p className="text-xs text-[#6B7280]">Verified notifications via official WhatsApp Business API</p>
+                      <h3 className="text-sm font-bold text-foreground">WhatsApp Delivery</h3>
+                      <p className="text-xs text-foreground">Verified notifications via official WhatsApp Business API</p>
                     </div>
                   </div>
 
@@ -244,9 +244,9 @@ export default function MultiChannelAlertsPage() {
                 </div>
 
                 {prefs.whatsappEnabled && (
-                  <div className="space-y-3 pt-2 border-t border-[#E5E7EB]">
+                  <div className="space-y-3 pt-2 border-t border-border">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-[#6B7280]">
+                      <label className="text-[11px] font-semibold text-foreground">
                         Mobile Phone Number (with Country Code)
                       </label>
                       <input
@@ -254,19 +254,19 @@ export default function MultiChannelAlertsPage() {
                         placeholder="+91 9876543210"
                         value={prefs.whatsappNumber}
                         onChange={(e) => setPrefs({ ...prefs, whatsappNumber: e.target.value })}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white focus:outline-none focus:border-[#111827] font-mono transition-all"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-white focus:outline-none focus:border-border font-mono transition-all"
                       />
                     </div>
 
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-[#6B7280]">
+                      <span className="text-[11px] text-foreground">
                         Status: {prefs.whatsappNumber ? "Configured" : "Enter number to enable"}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleTriggerTest("whatsapp")}
                         disabled={testDispatching === "whatsapp" || !prefs.whatsappNumber}
-                        className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F7F8FA] text-xs font-semibold text-[#111827] flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-border hover:bg-background text-xs font-semibold text-foreground flex items-center gap-1.5 transition-all disabled:opacity-50 cursor-pointer"
                       >
                         {testDispatching === "whatsapp" ? (
                           <>
@@ -286,15 +286,15 @@ export default function MultiChannelAlertsPage() {
               </div>
 
               {/* Channel 2: Telegram Setup Card */}
-              <div className="p-5 sm:p-6 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 sm:p-6 border-border space-y-4 border-b">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center font-bold">
+                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-brand flex items-center justify-center font-bold">
                       <MessageSquare className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-[#111827]">Telegram Bot Channel</h3>
-                      <p className="text-xs text-[#6B7280]">Zero spam, instant push pings with markdown previews</p>
+                      <h3 className="text-sm font-bold text-foreground">Telegram Bot Channel</h3>
+                      <p className="text-xs text-foreground">Zero spam, instant push pings with markdown previews</p>
                     </div>
                   </div>
 
@@ -305,32 +305,32 @@ export default function MultiChannelAlertsPage() {
                       onChange={(e) => setPrefs({ ...prefs, telegramEnabled: e.target.checked })}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#2563EB]"></div>
+                    <div className="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-wash"></div>
                   </label>
                 </div>
 
                 {prefs.telegramEnabled && (
-                  <div className="space-y-3 pt-2 border-t border-[#E5E7EB]">
-                    <div className="p-3 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-2 text-xs">
+                  <div className="space-y-3 pt-2 border-t border-border">
+                    <div className="p-3 rounded-xl bg-background border border-border space-y-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#111827]">Step 1: Connect to EdWorld Bot</span>
+                        <span className="font-bold text-foreground">Step 1: Connect to EdWorld Bot</span>
                         <a
                           href={`https://t.me/EdWorldAlertsBot?start=${user?.uid || "guest"}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-2.5 py-1 rounded-md bg-[#2563EB] text-white text-[11px] font-bold flex items-center gap-1 hover:bg-[#1D4ED8]"
+                          className="px-2.5 py-1 rounded-md bg-brand text-white text-[11px] font-bold flex items-center gap-1 hover:bg-brand"
                         >
                           <span>Open @EdWorldAlertsBot</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
-                      <p className="text-[11px] text-[#6B7280]">
+                      <p className="text-[11px] text-foreground">
                         Click the button above to launch our bot and type <code>/start</code>. Then enter your Chat ID or handle below.
                       </p>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-[#6B7280]">
+                      <label className="text-[11px] font-semibold text-foreground">
                         Telegram Chat ID or Username
                       </label>
                       <input
@@ -338,7 +338,7 @@ export default function MultiChannelAlertsPage() {
                         placeholder="@your_telegram_handle or Chat ID"
                         value={prefs.telegramChatId || ""}
                         onChange={(e) => setPrefs({ ...prefs, telegramChatId: e.target.value })}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white focus:outline-none focus:border-[#111827] font-mono transition-all"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-white focus:outline-none focus:border-border font-mono transition-all"
                       />
                     </div>
 
@@ -347,7 +347,7 @@ export default function MultiChannelAlertsPage() {
                         type="button"
                         onClick={() => handleTriggerTest("telegram")}
                         disabled={testDispatching === "telegram"}
-                        className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F7F8FA] text-xs font-semibold text-[#111827] flex items-center gap-1.5 transition-all cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-border hover:bg-background text-xs font-semibold text-foreground flex items-center gap-1.5 transition-all cursor-pointer"
                       >
                         {testDispatching === "telegram" ? (
                           <>
@@ -356,7 +356,7 @@ export default function MultiChannelAlertsPage() {
                           </>
                         ) : (
                           <>
-                            <Send className="w-3 h-3 text-[#2563EB]" />
+                            <Send className="w-3 h-3 text-brand" />
                             <span>Send Test Telegram</span>
                           </>
                         )}
@@ -367,10 +367,10 @@ export default function MultiChannelAlertsPage() {
               </div>
 
               {/* Roles Preference Section */}
-              <div className="p-5 sm:p-6 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 sm:p-6 border-border space-y-4 border-b">
                 <div className="flex items-center gap-2">
-                  <Briefcase className="w-4 h-4 text-[#2563EB]" />
-                  <h3 className="text-sm font-bold text-[#111827]">
+                  <Briefcase className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-foreground">
                     Target Job Roles &amp; Tracks ({prefs.selectedRoles.length})
                   </h3>
                 </div>
@@ -385,8 +385,8 @@ export default function MultiChannelAlertsPage() {
                         onClick={() => handleToggleRole(role)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#111827] text-white shadow-xs"
-                            : "bg-[#F7F8FA] text-[#6B7280] hover:text-[#111827] hover:bg-neutral-100 border border-[#E5E7EB]"
+                            ? "bg-background text-white shadow-xs"
+                            : "bg-background text-foreground hover:text-foreground hover:bg-neutral-100 border border-border"
                         }`}
                       >
                         {role}
@@ -397,10 +397,10 @@ export default function MultiChannelAlertsPage() {
               </div>
 
               {/* Cities Preference Section */}
-              <div className="p-5 sm:p-6 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 sm:p-6 border-border space-y-4 border-b">
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-[#2563EB]" />
-                  <h3 className="text-sm font-bold text-[#111827]">
+                  <MapPin className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-foreground">
                     Target Locations ({prefs.selectedCities.length})
                   </h3>
                 </div>
@@ -415,8 +415,8 @@ export default function MultiChannelAlertsPage() {
                         onClick={() => handleToggleCity(city)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-[#111827] text-white shadow-xs"
-                            : "bg-[#F7F8FA] text-[#6B7280] hover:text-[#111827] hover:bg-neutral-100 border border-[#E5E7EB]"
+                            ? "bg-background text-white shadow-xs"
+                            : "bg-background text-foreground hover:text-foreground hover:bg-neutral-100 border border-border"
                         }`}
                       >
                         {city}
@@ -427,10 +427,10 @@ export default function MultiChannelAlertsPage() {
               </div>
 
               {/* Frequency Selector */}
-              <div className="p-5 sm:p-6 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 sm:p-6 border-border space-y-4 border-b">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#2563EB]" />
-                  <h3 className="text-sm font-bold text-[#111827]">Alert Pacing &amp; Frequency</h3>
+                  <Clock className="w-4 h-4 text-brand" />
+                  <h3 className="text-sm font-bold text-foreground">Alert Pacing &amp; Frequency</h3>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -445,12 +445,12 @@ export default function MultiChannelAlertsPage() {
                       onClick={() => setPrefs({ ...prefs, frequency: freq.id as any })}
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                         prefs.frequency === freq.id
-                          ? "border-[#111827] bg-[#F7F8FA] shadow-xs"
-                          : "border-[#E5E7EB] bg-white hover:border-neutral-300"
+                          ? "border-border bg-background shadow-xs"
+                          : "border-border bg-white hover:border-neutral-300"
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#111827]">{freq.label}</div>
-                      <div className="text-[10px] text-[#6B7280] mt-0.5">{freq.desc}</div>
+                      <div className="text-xs font-bold text-foreground">{freq.label}</div>
+                      <div className="text-[10px] text-foreground mt-0.5">{freq.desc}</div>
                     </button>
                   ))}
                 </div>
@@ -462,7 +462,7 @@ export default function MultiChannelAlertsPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="px-6 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {saving ? (
                     <>
@@ -493,35 +493,35 @@ export default function MultiChannelAlertsPage() {
             <div className="lg:col-span-5 space-y-6">
               
               {/* Message Payload Preview Card */}
-              <div className="p-5 border-[#E5E7EB] space-y-4 border-b">
+              <div className="p-5 border-border space-y-4 border-b">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#111827]">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
                     Live Alert Template Preview
                   </h4>
-                  <span className="text-[10px] font-mono text-[#6B7280]">Direct Render</span>
+                  <span className="text-[10px] font-mono text-foreground">Direct Render</span>
                 </div>
 
                 {/* Simulated Phone Notification Bubble */}
-                <div className="p-4 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-3 font-sans text-xs">
-                  <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2">
-                    <span className="font-bold text-[#111827] flex items-center gap-1.5">
+                <div className="p-4 rounded-xl bg-background border border-border space-y-3 font-sans text-xs">
+                  <div className="flex items-center justify-between border-b border-border pb-2">
+                    <span className="font-bold text-foreground flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       EdWorld Dispatcher
                     </span>
-                    <span className="text-[10px] text-[#6B7280]">Just now</span>
+                    <span className="text-[10px] text-foreground">Just now</span>
                   </div>
 
-                  <div className="space-y-1.5 leading-relaxed text-[#111827]">
+                  <div className="space-y-1.5 leading-relaxed text-foreground">
                     <p className="font-bold">
                       🚀 New Role Match: SDE Trainee @ Razorpay (Bengaluru)
                     </p>
-                    <p className="text-[11px] text-[#4B5563]">
+                    <p className="text-[11px] text-foreground">
                       💰 <strong>Compensation:</strong> 14 - 18 LPA<br />
                       🎯 <strong>Profile Match:</strong> 94% compatibility<br />
                       ⏰ <strong>Deadline:</strong> Apply by 31st Oct 2026
                     </p>
                     <div className="pt-1">
-                      <span className="inline-block px-2.5 py-1 rounded bg-[#2563EB] text-white text-[10px] font-bold">
+                      <span className="inline-block px-2.5 py-1 rounded bg-brand-wash text-white text-[10px] font-bold">
                         One-Click Apply &rarr;
                       </span>
                     </div>
@@ -534,7 +534,7 @@ export default function MultiChannelAlertsPage() {
                       <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                       <span>{testOutput.message}</span>
                     </div>
-                    <pre className="text-[10px] font-mono bg-white p-2 rounded border border-emerald-200 overflow-x-auto text-[#111827]">
+                    <pre className="text-[10px] font-mono bg-white p-2 rounded border border-emerald-200 overflow-x-auto text-foreground">
                       {JSON.stringify(testOutput.payload, null, 2)}
                     </pre>
                   </div>
@@ -542,19 +542,19 @@ export default function MultiChannelAlertsPage() {
               </div>
 
               {/* Privacy & Opt-Out Policy */}
-              <div className="p-5 border-[#E5E7EB] space-y-3 border-b">
+              <div className="p-5 border-border space-y-3 border-b">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#111827]">
+                  <ShieldCheck className="w-4 h-4 text-brand" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
                     Privacy &amp; Spam Shield
                   </h4>
                 </div>
 
-                <p className="text-xs text-[#6B7280] leading-relaxed">
+                <p className="text-xs text-foreground leading-relaxed">
                   We guarantee 100% zero promotional broadcast spam. Your phone number and Telegram Chat ID are encrypted and only used for your chosen job alerts.
                 </p>
 
-                <div className="pt-2 border-t border-[#E5E7EB] space-y-2">
+                <div className="pt-2 border-t border-border space-y-2">
                   <button
                     type="button"
                     onClick={() => {

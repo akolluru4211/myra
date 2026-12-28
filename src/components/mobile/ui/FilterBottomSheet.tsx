@@ -93,7 +93,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
       <div className="absolute inset-0" onClick={onClose} />
 
       <div
-        className="relative z-10 w-full max-w-[420px] max-h-[88vh] bg-white dark:bg-[#161922] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
+        className="relative z-10 w-full max-w-[420px] max-h-[88vh] bg-white dark:bg-background rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Handle */}
@@ -104,12 +104,12 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
         {/* Header */}
         <div className="px-5 py-3 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-[#3D3BF3] dark:text-[#5856FF]" />
+            <SlidersHorizontal className="w-4 h-4 text-brand dark:text-brand" />
             <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
               Filter & Sort
             </h3>
             {activeCount > 0 && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FF6B00] text-white">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-wash text-white">
                 {activeCount} active
               </span>
             )}
@@ -152,12 +152,12 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                   className={cn(
                     "px-3 py-2 text-xs font-semibold rounded-xl border text-left flex items-center justify-between transition-all min-h-[44px] cursor-pointer",
                     filters.sortBy === opt.id
-                      ? "border-[#3D3BF3] bg-indigo-50/70 text-[#3D3BF3] dark:bg-indigo-950/60 dark:text-[#7A78FF] ring-1 ring-[#3D3BF3]"
+                      ? "border-border bg-indigo-50/70 text-brand dark:bg-indigo-950/60 dark:text-brand ring-1 ring-brand"
                       : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
                   )}
                 >
                   <span>{opt.label}</span>
-                  {filters.sortBy === opt.id && <Check className="w-3.5 h-3.5 text-[#3D3BF3]" />}
+                  {filters.sortBy === opt.id && <Check className="w-3.5 h-3.5 text-brand" />}
                 </button>
               ))}
             </div>
@@ -179,7 +179,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                     className={cn(
                       "px-3.5 py-2 text-xs font-semibold rounded-full border transition-all capitalize min-h-[44px] flex items-center gap-1.5 cursor-pointer",
                       isSelected
-                        ? "bg-[#3D3BF3] text-white border-[#3D3BF3] shadow-xs"
+                        ? "bg-brand text-white border-border shadow-xs"
                         : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                     )}
                   >
@@ -207,7 +207,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                     className={cn(
                       "px-3.5 py-2 text-xs font-semibold rounded-full border transition-all min-h-[44px] flex items-center gap-1.5 cursor-pointer",
                       isSelected
-                        ? "bg-[#FF6B00] text-white border-[#FF6B00] shadow-xs"
+                        ? "bg-brand text-white border-border shadow-xs"
                         : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                     )}
                   >
@@ -233,7 +233,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                   className={cn(
                     "px-3 py-2 text-xs font-semibold rounded-xl border text-center transition-all min-h-[44px] cursor-pointer",
                     filters.prizeRange === p.id
-                      ? "border-[#3D3BF3] bg-indigo-50/70 text-[#3D3BF3] dark:bg-indigo-950/60 dark:text-[#7A78FF] font-bold"
+                      ? "border-border bg-indigo-50/70 text-brand dark:bg-indigo-950/60 dark:text-brand font-bold"
                       : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                   )}
                 >
@@ -257,7 +257,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                   className={cn(
                     "px-3 py-2 text-xs font-semibold rounded-xl border text-center transition-all min-h-[44px] cursor-pointer",
                     filters.deadline === d.id
-                      ? "border-[#FF6B00] bg-orange-50/70 text-[#FF6B00] dark:bg-orange-950/60 dark:text-[#FFA057] font-bold"
+                      ? "border-border bg-orange-50/70 text-brand dark:bg-orange-950/60 dark:text-brand font-bold"
                       : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                   )}
                 >
@@ -298,7 +298,7 @@ export const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
         </div>
 
         {/* Sticky Actions */}
-        <div className="p-4 bg-white dark:bg-[#161922] border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
+        <div className="p-4 bg-white dark:bg-background border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
           <MobileButton
             variant="outline"
             size="md"

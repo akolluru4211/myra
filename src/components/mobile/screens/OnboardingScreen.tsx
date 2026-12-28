@@ -102,11 +102,11 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full justify-between bg-[#F8F9FD] dark:bg-[#0E1017] p-6 select-none relative overflow-y-auto">
+    <div className="flex flex-col h-full justify-between bg-background dark:bg-background p-6 select-none relative overflow-y-auto">
       {/* Confetti overlay animation */}
       {showConfetti && (
-        <div className="absolute inset-0 z-50 bg-[#3D3BF3] flex flex-col items-center justify-center p-6 text-white text-center animate-in fade-in zoom-in duration-300">
-          <div className="w-20 h-20 rounded-full bg-white text-[#3D3BF3] flex items-center justify-center text-4xl mb-4 shadow-xl animate-bounce">
+        <div className="absolute inset-0 z-50 bg-brand-wash flex flex-col items-center justify-center p-6 text-white text-center animate-in fade-in zoom-in duration-300">
+          <div className="w-20 h-20 rounded-full bg-white text-brand flex items-center justify-center text-4xl mb-4 shadow-xl animate-bounce">
             🎉
           </div>
           <h2 className="text-2xl font-black">All Set, {fullName.split(" ")[0]}!</h2>
@@ -127,7 +127,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
             <button
               type="button"
               onClick={handleBack}
-              className="w-10 h-10 rounded-xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-white dark:bg-background border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer"
               aria-label="Previous step"
             >
               <ArrowLeft className="w-5 h-5" />
@@ -137,7 +137,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
           )}
 
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold text-[#3D3BF3] dark:text-[#5856FF]">
+            <span className="text-xs font-bold text-brand dark:text-brand">
               Step {currentStep}
             </span>
             <span className="text-xs text-slate-400">of {totalSteps}</span>
@@ -159,7 +159,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
         {/* Progress Bar */}
         <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-4 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#3D3BF3] to-[#FF6B00] transition-all duration-300 rounded-full"
+            className="h-full bg-gradient-to-r from-brand-wash to-brand-wash transition-all duration-300 rounded-full"
             style={{ width: `${(currentStep / totalSteps) * 100}%` }}
           />
         </div>
@@ -185,8 +185,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     className={cn(
                       "flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-all duration-150 min-h-[58px] cursor-pointer",
                       isSelected
-                        ? "border-[#3D3BF3] bg-indigo-50/60 dark:bg-indigo-950/40 shadow-sm ring-1 ring-[#3D3BF3]"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161922] hover:border-slate-300"
+                        ? "border-border bg-indigo-50/60 dark:bg-indigo-950/40 shadow-sm ring-1 ring-brand"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-background hover:border-slate-300"
                     )}
                   >
                     <span className="text-2xl flex-shrink-0">{persona.icon}</span>
@@ -199,7 +199,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       </p>
                     </div>
                     {isSelected && (
-                      <CheckCircle className="w-5 h-5 text-[#3D3BF3] dark:text-[#5856FF] flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-brand dark:text-brand flex-shrink-0" />
                     )}
                   </button>
                 );
@@ -307,8 +307,8 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                     className={cn(
                       "flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-all duration-150 min-h-[60px] cursor-pointer",
                       isSelected
-                        ? "border-[#3D3BF3] bg-indigo-50/60 dark:bg-indigo-950/40 shadow-sm ring-1 ring-[#3D3BF3]"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#161922] hover:border-slate-300"
+                        ? "border-border bg-indigo-50/60 dark:bg-indigo-950/40 shadow-sm ring-1 ring-brand"
+                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-background hover:border-slate-300"
                     )}
                   >
                     <span className="text-2xl flex-shrink-0">{goal.icon}</span>
@@ -321,7 +321,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                       </p>
                     </div>
                     {isSelected && (
-                      <CheckCircle className="w-5 h-5 text-[#3D3BF3] dark:text-[#5856FF] flex-shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-brand dark:text-brand flex-shrink-0" />
                     )}
                   </button>
                 );
@@ -348,7 +348,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   "p-4 rounded-2xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center text-center",
                   resumeUploaded
                     ? "border-emerald-400 bg-emerald-50/40 dark:bg-emerald-950/20"
-                    : "border-slate-300 dark:border-slate-700 bg-white dark:bg-[#161922]"
+                    : "border-slate-300 dark:border-slate-700 bg-white dark:bg-background"
                 )}
               >
                 {resumeUploaded ? (
@@ -365,7 +365,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   </>
                 ) : (
                   <>
-                    <Upload className="w-8 h-8 text-[#3D3BF3] mb-2" />
+                    <Upload className="w-8 h-8 text-brand mb-2" />
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                       Upload PDF Resume (Max 5MB)
                     </span>
@@ -377,9 +377,9 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
               </div>
 
               {/* Push Notification Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-950 text-[#FF6B00] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-950 text-brand flex items-center justify-center">
                     <Bell className="w-5 h-5" />
                   </div>
                   <div>
@@ -397,7 +397,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({
                   onClick={() => setEnableNotifications(!enableNotifications)}
                   className={cn(
                     "w-12 h-7 rounded-full transition-colors relative flex items-center p-0.5 min-h-[32px] cursor-pointer",
-                    enableNotifications ? "bg-[#3D3BF3]" : "bg-slate-300 dark:bg-slate-700"
+                    enableNotifications ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                   )}
                   aria-label="Toggle notifications"
                 >

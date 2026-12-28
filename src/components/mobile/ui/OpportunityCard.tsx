@@ -52,7 +52,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     <div
       onClick={() => onClick?.(opportunity)}
       className={cn(
-        "group relative bg-white dark:bg-[#161922] rounded-2xl border border-slate-100 dark:border-slate-800/80",
+        "group relative bg-white dark:bg-background rounded-2xl border border-slate-100 dark:border-slate-800/80",
         "p-4 shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.3)]",
         "transition-all duration-200 hover:shadow-md hover:border-indigo-100 dark:hover:border-indigo-900/50 cursor-pointer",
         className
@@ -70,7 +70,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
                 {opportunity.organizer}
               </span>
               {opportunity.verified && (
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#3D3BF3] dark:text-[#5856FF] flex-shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-brand dark:text-brand flex-shrink-0" />
               )}
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
@@ -83,7 +83,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
                 {opportunity.type}
               </span>
               {opportunity.featured && (
-                <span className="text-[10px] font-bold bg-[#FF6B00]/10 text-[#FF6B00] dark:bg-[#FF6B00]/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
+                <span className="text-[10px] font-bold bg-brand-wash/10 text-brand dark:bg-brand-wash/20 px-1.5 py-0.5 rounded flex items-center gap-0.5">
                   <Flame className="w-3 h-3" /> Featured
                 </span>
               )}
@@ -107,7 +107,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             className={cn(
               "p-2 rounded-full transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center",
               isBookmarked
-                ? "text-[#FF6B00] dark:text-[#FF6B00]"
+                ? "text-brand dark:text-brand"
                 : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
             )}
             aria-label={isBookmarked ? "Remove bookmark" : "Bookmark opportunity"}
@@ -118,7 +118,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       </div>
 
       {/* Title */}
-      <h3 className="mt-2.5 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-[#3D3BF3] dark:group-hover:text-[#5856FF] transition-colors">
+      <h3 className="mt-2.5 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-brand dark:group-hover:text-brand transition-colors">
         {opportunity.title}
       </h3>
 
@@ -139,7 +139,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
           {opportunity.type === "internship" || opportunity.type === "job" ? "Stipend / CTC" : "Prize Pool"}
         </span>
-        <span className="text-xs sm:text-sm font-extrabold text-[#3D3BF3] dark:text-[#5856FF]">
+        <span className="text-xs sm:text-sm font-extrabold text-brand dark:text-brand">
           {opportunity.prizeOrStipend}
         </span>
       </div>
@@ -147,8 +147,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       {/* Card Footer: Deadline & Registrations */}
       <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1.5 font-medium">
-          <Clock className={cn("w-3.5 h-3.5", opportunity.deadlineDays <= 2 ? "text-[#FF6B00]" : "text-slate-400")} />
-          <span className={cn(opportunity.deadlineDays <= 2 && "text-[#FF6B00] font-semibold")}>
+          <Clock className={cn("w-3.5 h-3.5", opportunity.deadlineDays <= 2 ? "text-brand" : "text-slate-400")} />
+          <span className={cn(opportunity.deadlineDays <= 2 && "text-brand font-semibold")}>
             {opportunity.deadlineText}
           </span>
         </div>

@@ -65,7 +65,7 @@ export default function PortalLayout({
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col md:flex-row text-slate-900 font-sans antialiased">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row text-slate-900 font-sans antialiased">
       {/* Search Modal */}
       {isSearchOpen && <RoleScopedSearch onClose={() => setIsSearchOpen(false)} />}
 

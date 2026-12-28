@@ -561,7 +561,7 @@ export default function EdBuildWorkspacePage() {
       <div className="w-full text-white font-sans space-y-6 animate-in fade-in duration-200">
         
         {/* Top Navigation Bar */}
-        <header className="tactile-chassis bg-[#0C101A] border border-white/10 rounded-2xl sticky top-18 sm:top-20 z-30 px-4 sm:px-6 py-3 shadow-xl text-white">
+        <header className="tactile-chassis bg-background border border-white/10 rounded-2xl sticky top-18 sm:top-20 z-30 px-4 sm:px-6 py-3 shadow-xl text-white">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
             <Link
               href="/edbuild"
@@ -585,7 +585,7 @@ export default function EdBuildWorkspacePage() {
               {group?.access_type === "private" && group.join_key && (
                 <button
                   onClick={handleCopyKey}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#0F1422] border border-white/10 text-xs font-mono font-semibold text-white hover:border-white/25 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background border border-white/10 text-xs font-mono font-semibold text-white hover:border-white/25 transition-colors cursor-pointer"
                   title="Copy Join Key"
                 >
                   {copiedKey ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
@@ -600,7 +600,7 @@ export default function EdBuildWorkspacePage() {
         {loading ? (
           <p role="status" className="py-12 text-center text-sm text-ink-muted">Loading workspace…</p>
         ) : !group ? (
-          <div className="bg-[#0C101A] border border-white/10 rounded-3xl p-8 text-center max-w-xl mx-auto space-y-4">
+          <div className="bg-background border border-white/10 rounded-3xl p-8 text-center max-w-xl mx-auto space-y-4">
             <AlertCircle className="w-10 h-10 text-amber-400 mx-auto" />
             <h2 className="text-xl font-bold text-white">Team Workspace Unavailable</h2>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -617,7 +617,7 @@ export default function EdBuildWorkspacePage() {
               </Link>
               <Link
                 href="/projects"
-                className="px-4 py-2.5 rounded-xl bg-[#0F1422] border border-white/15 text-white text-xs font-bold hover:bg-white/10 transition-colors"
+                className="px-4 py-2.5 rounded-xl bg-background border border-white/15 text-white text-xs font-bold hover:bg-white/10 transition-colors"
               >
                 Choose a Project Brief
               </Link>
@@ -708,14 +708,14 @@ export default function EdBuildWorkspacePage() {
                       {m.avatar_url ? (
                         <Image unoptimized width={28} height={28} src={m.avatar_url}
                           alt={m.name}
-                          className="w-7 h-7 rounded-full object-cover border-2 border-[#0C101A] ring-1 ring-white/20"
+                          className="w-7 h-7 rounded-full object-cover border-2 border-border ring-1 ring-white/20"
                         />
                       ) : (
-                        <div className="w-7 h-7 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] font-bold border-2 border-[#0C101A] ring-1 ring-white/20">
+                        <div className="w-7 h-7 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] font-bold border-2 border-border ring-1 ring-white/20">
                           {m.name.charAt(0)}
                         </div>
                       )}
-                      <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-[#0C101A]" />
+                      <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-brand" />
                     </div>
                   ))}
                 </div>
@@ -748,7 +748,7 @@ export default function EdBuildWorkspacePage() {
             <div className="lg:col-span-8 space-y-3">
               
               {/* Workspace Navigation Tabs */}
-              <div className="flex items-center gap-1 p-1 bg-[#0C101A] border border-white/10 rounded-2xl shadow-xl">
+              <div className="flex items-center gap-1 p-1 bg-background border border-white/10 rounded-2xl shadow-xl">
                 <button
                   onClick={() => setActiveTab("chat")}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -792,9 +792,9 @@ export default function EdBuildWorkspacePage() {
 
               {/* TAB 1: CHAT & MEDIA CHANNEL */}
               {activeTab === "chat" && (
-                <div className="bg-[#0C101A] rounded-2xl border border-white/10 shadow-xl flex flex-col h-[650px] overflow-hidden animate-in fade-in duration-150">
+                <div className="bg-background rounded-2xl border border-white/10 shadow-xl flex flex-col h-[650px] overflow-hidden animate-in fade-in duration-150">
                   {/* Chat Header */}
-                  <div className="p-3.5 sm:p-4 border-b border-white/10 bg-[#0F1422] flex items-center justify-between">
+                  <div className="p-3.5 sm:p-4 border-b border-white/10 bg-background flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       <span className="text-xs font-bold text-white font-display">Team Chat &amp; Media Channel</span>
@@ -804,7 +804,7 @@ export default function EdBuildWorkspacePage() {
                   </div>
 
                   {/* Chat Messages Stream */}
-                  <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-[#080B11]">
+                  <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-background">
                     {messages.length === 0 ? (
                       <div className="h-full flex flex-col items-center justify-center text-center text-xs text-slate-400 space-y-2">
                         <Users className="w-8 h-8 text-slate-600" />
@@ -818,7 +818,7 @@ export default function EdBuildWorkspacePage() {
 
                         if (isSystem) {
                           return (
-                            <div key={msg.id} className="p-2.5 rounded-lg bg-[#0F1422] border border-white/10 text-center text-sm text-slate-400 font-medium leading-relaxed">
+                            <div key={msg.id} className="p-2.5 rounded-lg bg-background border border-white/10 text-center text-sm text-slate-400 font-medium leading-relaxed">
                               {msg.content}
                             </div>
                           );
@@ -852,7 +852,7 @@ export default function EdBuildWorkspacePage() {
                               <div className={`p-3 rounded-2xl text-xs leading-relaxed ${
                                 isMe
                                   ? "bg-indigo-600 text-white rounded-tr-xs"
-                                  : "bg-[#0F1422] text-slate-200 border border-white/10 rounded-tl-xs"
+                                  : "bg-background text-slate-200 border border-white/10 rounded-tl-xs"
                               }`}>
                                 {/* Text Content */}
                                 {msg.content && <p className="whitespace-pre-line">{msg.content}</p>}
@@ -908,7 +908,7 @@ export default function EdBuildWorkspacePage() {
 
                   {/* Media URL / Upload Input Drawer if opened */}
                   {showMediaInput && (
-                    <div className="p-3 bg-[#0F1422] border-t border-white/10 flex flex-wrap items-center gap-2 animate-in fade-in duration-150">
+                    <div className="p-3 bg-background border-t border-white/10 flex flex-wrap items-center gap-2 animate-in fade-in duration-150">
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
@@ -927,7 +927,7 @@ export default function EdBuildWorkspacePage() {
                         value={mediaUrlInput.startsWith("data:") ? "[Local file selected]" : mediaUrlInput}
                         onChange={(e) => setMediaUrlInput(e.target.value)}
                         disabled={mediaUrlInput.startsWith("data:")}
-                        className="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs bg-[#080B11] border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                        className="flex-1 min-w-0 w-full sm:min-w-[200px] px-2.5 py-1.5 text-xs bg-background border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
                       />
 
                       {mediaUrlInput && (
@@ -960,14 +960,14 @@ export default function EdBuildWorkspacePage() {
                   )}
 
                   {/* Chat Input Bar */}
-                  <form onSubmit={handleSendMessage} className="p-3 border-t border-white/10 bg-[#0C101A] flex items-center gap-2">
+                  <form onSubmit={handleSendMessage} className="p-3 border-t border-white/10 bg-background flex items-center gap-2">
                     {/* Photo Button */}
                     <button
                       type="button"
                       onClick={() => setShowMediaInput(showMediaInput === "image" ? null : "image")}
                       title="Send Photo"
                       className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                        showMediaInput === "image" ? "bg-white/15 border-white/30 text-white" : "bg-[#0F1422] border-white/10 text-slate-400 hover:text-white"
+                        showMediaInput === "image" ? "bg-white/15 border-white/30 text-white" : "bg-background border-white/10 text-slate-400 hover:text-white"
                       }`}
                     >
                       <ImageIcon className="w-4 h-4" />
@@ -979,7 +979,7 @@ export default function EdBuildWorkspacePage() {
                       onClick={() => setShowMediaInput(showMediaInput === "video" ? null : "video")}
                       title="Send Video Demo"
                       className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                        showMediaInput === "video" ? "bg-white/15 border-white/30 text-white" : "bg-[#0F1422] border-white/10 text-slate-400 hover:text-white"
+                        showMediaInput === "video" ? "bg-white/15 border-white/30 text-white" : "bg-background border-white/10 text-slate-400 hover:text-white"
                       }`}
                     >
                       <Video className="w-4 h-4" />
@@ -990,7 +990,7 @@ export default function EdBuildWorkspacePage() {
                       placeholder="Type a message to your team..."
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
-                      className="flex-1 px-3 py-2 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                      className="flex-1 px-3 py-2 text-xs bg-background border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
                     />
 
                     <button
@@ -1064,7 +1064,7 @@ export default function EdBuildWorkspacePage() {
                           colTasks.map((task) => (
                             <div
                               key={task.id}
-                              className="bg-[#0C101A] border border-white/10 rounded-xl p-3.5 shadow-sm space-y-2 hover:border-white/25 transition-all"
+                              className="bg-background border border-white/10 rounded-xl p-3.5 shadow-sm space-y-2 hover:border-white/25 transition-all"
                             >
                               <div className="flex items-start justify-between gap-1">
                                 <span className={`px-2 py-0.5 rounded text-sm font-sans font-black ${
@@ -1134,11 +1134,11 @@ export default function EdBuildWorkspacePage() {
                   return (
                     <div
                       key={idx}
-                      className="p-4 rounded-2xl bg-[#0F1422] border border-white/10 flex flex-col justify-between space-y-3 hover:border-white/25 transition-all shadow-sm"
+                      className="p-4 rounded-2xl bg-background border border-white/10 flex flex-col justify-between space-y-3 hover:border-white/25 transition-all shadow-sm"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="px-2 py-0.5 rounded text-sm font-sans font-bold bg-[#0C101A] text-cyan-300 border border-white/10">
+                          <span className="px-2 py-0.5 rounded text-sm font-sans font-bold bg-background text-cyan-300 border border-white/10">
                             {repo.tag}
                           </span>
                           <a
@@ -1164,7 +1164,7 @@ export default function EdBuildWorkspacePage() {
                           {repo.stack.map((stk, sIdx) => (
                             <span
                               key={sIdx}
-                              className="px-2 py-0.5 rounded text-sm bg-[#0C101A] border border-white/10 text-slate-300 font-sans"
+                              className="px-2 py-0.5 rounded text-sm bg-background border border-white/10 text-slate-300 font-sans"
                             >
                               {stk}
                             </span>
@@ -1175,7 +1175,7 @@ export default function EdBuildWorkspacePage() {
                       <div className="pt-2 border-t border-white/10">
                         <button
                           onClick={() => handleCopyRepo(repo.cloneCmd, idx)}
-                          className="w-full py-2 px-3 rounded-xl bg-[#0C101A] hover:bg-white/10 text-white text-xs font-mono font-bold border border-white/10 transition-all flex items-center justify-between cursor-pointer"
+                          className="w-full py-2 px-3 rounded-xl bg-background hover:bg-white/10 text-white text-xs font-mono font-bold border border-white/10 transition-all flex items-center justify-between cursor-pointer"
                         >
                           <span className="truncate mr-2 text-sm">{repo.cloneCmd}</span>
                           {isCopied ? (
@@ -1208,7 +1208,7 @@ export default function EdBuildWorkspacePage() {
                   {members.map((member) => (
                     <div
                       key={member.user_id}
-                      className="p-2.5 rounded-xl bg-[#0F1422] border border-white/10 flex items-center justify-between gap-2"
+                      className="p-2.5 rounded-xl bg-background border border-white/10 flex items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {member.avatar_url ? (
@@ -1337,7 +1337,7 @@ export default function EdBuildWorkspacePage() {
                         placeholder="https://github.com/..."
                         value={repoUrl}
                         onChange={(e) => setRepoUrl(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                        className="w-full px-2.5 py-1.5 text-xs bg-background border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
                       />
                     </div>
 
@@ -1348,7 +1348,7 @@ export default function EdBuildWorkspacePage() {
                         placeholder="https://... or YouTube/Loom link"
                         value={liveUrl}
                         onChange={(e) => setLiveUrl(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                        className="w-full px-2.5 py-1.5 text-xs bg-background border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
                       />
                     </div>
 
@@ -1359,7 +1359,7 @@ export default function EdBuildWorkspacePage() {
                         placeholder="Key features built and tested..."
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                        className="w-full px-2.5 py-1.5 text-xs bg-background border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
                       />
                     </div>
 
@@ -1379,7 +1379,7 @@ export default function EdBuildWorkspacePage() {
               </div>
 
               {/* Guided Milestones & Definition of Done */}
-              <div className="bg-[#0C101A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
+              <div className="bg-background rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 font-display">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -1421,7 +1421,7 @@ export default function EdBuildWorkspacePage() {
                       className={`w-full text-left p-2.5 rounded-xl border transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${
                         ms.completed
                           ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-100"
-                          : "bg-[#0F1422] border-white/10 text-slate-300 hover:border-white/25"
+                          : "bg-background border-white/10 text-slate-300 hover:border-white/25"
                       }`}
                     >
                       <span
@@ -1460,7 +1460,7 @@ export default function EdBuildWorkspacePage() {
 
               {/* Individual Contribution (Self-Reported) & Career Evidence */}
               {isMember && (
-                <div className="bg-[#0C101A] rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
+                <div className="bg-background rounded-2xl border border-white/10 p-4 sm:p-5 shadow-xl space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 font-display">
                       <User className="w-3.5 h-3.5 text-cyan-400" />
@@ -1477,19 +1477,19 @@ export default function EdBuildWorkspacePage() {
                       placeholder="What did you personally design, build, debug, or ship in this project?"
                       value={myContribution}
                       onChange={(e) => setMyContribution(e.target.value)}
-                      className="w-full px-2.5 py-2 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                      className="w-full px-2.5 py-2 text-xs bg-background border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
                     />
                     <input
                       type="text"
                       placeholder="Skills used (comma-separated, e.g. Next.js, Postgres, API)"
                       value={mySkillsText}
                       onChange={(e) => setMySkillsText(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-[#0F1422] border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                      className="w-full px-2.5 py-1.5 text-xs bg-background border border-white/10 rounded-lg text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
                     />
                     <button
                       type="submit"
                       disabled={savingContribution}
-                      className="w-full py-1.5 px-3 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/15 text-white text-xs font-semibold transition-colors cursor-pointer"
+                      className="w-full py-1.5 px-3 rounded-lg bg-background hover:bg-white/10 border border-white/15 text-white text-xs font-semibold transition-colors cursor-pointer"
                     >
                       {savingContribution ? "Saving..." : "Save My Contribution"}
                     </button>
@@ -1559,7 +1559,7 @@ export default function EdBuildWorkspacePage() {
                     <div className="flex items-center gap-2 pt-1">
                       <Link
                         href="/career/evidence"
-                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-[#0F1422] hover:bg-white/10 border border-white/10 text-sm font-semibold text-slate-200"
+                        className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-background hover:bg-white/10 border border-white/10 text-sm font-semibold text-slate-200"
                       >
                         Preview &amp; Publish Evidence
                       </Link>
@@ -1579,7 +1579,7 @@ export default function EdBuildWorkspacePage() {
         {showAddTaskModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
             <div 
-              className="bg-[#0C101A] border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-white"
+              className="bg-background border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl text-white"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between border-b border-white/10 pb-3">
@@ -1605,7 +1605,7 @@ export default function EdBuildWorkspacePage() {
                     placeholder="e.g., Implement OAuth authentication flow"
                     value={newTaskTitle}
                     onChange={(e) => setNewTaskTitle(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1422] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                    className="w-full px-3 py-2 rounded-xl bg-background border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
                   />
                 </div>
 
@@ -1616,7 +1616,7 @@ export default function EdBuildWorkspacePage() {
                     placeholder="Deliverables and verification criteria..."
                     value={newTaskDesc}
                     onChange={(e) => setNewTaskDesc(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1422] border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
+                    className="w-full px-3 py-2 rounded-xl bg-background border border-white/10 text-white placeholder:text-slate-500 focus:outline-none focus:border-white/30"
                   />
                 </div>
 
@@ -1626,11 +1626,11 @@ export default function EdBuildWorkspacePage() {
                     <select
                       value={newTaskAssignee}
                       onChange={(e) => setNewTaskAssignee(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0F1422] border border-white/10 text-white focus:outline-none focus:border-white/30 cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl bg-background border border-white/10 text-white focus:outline-none focus:border-white/30 cursor-pointer"
                     >
-                      <option value="" className="bg-[#0C101A] text-white">Select teammate...</option>
+                      <option value="" className="bg-background text-white">Select teammate...</option>
                       {members.map((m) => (
-                        <option key={m.user_id} value={m.name} className="bg-[#0C101A] text-white">
+                        <option key={m.user_id} value={m.name} className="bg-background text-white">
                           {m.name} ({m.role === "LEADER" ? "Leader" : "Member"})
                         </option>
                       ))}
@@ -1642,11 +1642,11 @@ export default function EdBuildWorkspacePage() {
                     <select
                       value={newTaskPriority}
                       onChange={(e) => setNewTaskPriority(e.target.value as any)}
-                      className="w-full px-3 py-2 rounded-xl bg-[#0F1422] border border-white/10 text-white focus:outline-none focus:border-white/30 cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl bg-background border border-white/10 text-white focus:outline-none focus:border-white/30 cursor-pointer"
                     >
-                      <option value="P0" className="bg-[#0C101A] text-white">P0 - Blocker / Critical</option>
-                      <option value="P1" className="bg-[#0C101A] text-white">P1 - High Priority</option>
-                      <option value="P2" className="bg-[#0C101A] text-white">P2 - Normal</option>
+                      <option value="P0" className="bg-background text-white">P0 - Blocker / Critical</option>
+                      <option value="P1" className="bg-background text-white">P1 - High Priority</option>
+                      <option value="P2" className="bg-background text-white">P2 - Normal</option>
                     </select>
                   </div>
                 </div>

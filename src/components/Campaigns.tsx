@@ -60,7 +60,7 @@ export default function Campaigns({review=false, events=false}:{review?:boolean;
       eligibility:data.eligibility, prize_pool:data.prize, featured:data.featured==="on"
     } : {...data,expires:end.toISOString()},form);
   }
-  const field = "mt-1 w-full min-w-0 min-h-11 rounded-lg border border-[#644f29] bg-black px-3 py-2 text-base";
+  const field = "mt-1 w-full min-w-0 min-h-11 rounded-lg border border-border bg-black px-3 py-2 text-base";
   return <section className="mx-auto max-w-4xl space-y-6 px-4 py-6">
     <h1 className="text-3xl font-semibold">{events ? "Publish an event" : review ? "Review sponsored posts" : "EdAds"}</h1>
     {events ? <Link className="underline" href="/events">View student events →</Link> :

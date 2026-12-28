@@ -72,8 +72,8 @@ const MOBILE_STAGES: MobileStageConfig[] = [
     loginUrl: "/auth/login?track=pro",
     signupUrl: "/auth/signup?track=pro&stage=professional",
     icon: Briefcase,
-    accentBg: "bg-[#13141B]",
-    accentText: "text-[#D7FC51]",
+    accentBg: "bg-brand-wash",
+    accentText: "text-foreground",
   },
 ];
 
@@ -81,7 +81,7 @@ export default function MobileLandingView() {
   const [selectedStage, setSelectedStage] = useState<MobileStageConfig | null>(null);
 
   return (
-    <div className="block sm:hidden w-full bg-white text-slate-900 min-h-[100dvh] flex flex-col justify-between overflow-x-hidden relative selection:bg-[#D7FC51] selection:text-slate-950">
+    <div className="block sm:hidden w-full bg-white text-slate-900 min-h-[100dvh] flex flex-col justify-between overflow-x-hidden relative selection:bg-brand-wash selection:text-slate-950">
       
       {/* 1. Mobile Header with Drawer Navigation */}
       <MobileLandingHeader />
@@ -112,7 +112,7 @@ export default function MobileLandingView() {
               <div
                 key={stage.id}
                 onClick={() => setSelectedStage(stage)}
-                className="w-full p-4 rounded-3xl bg-[#FAFAF8] hover:bg-white border border-slate-200/90 hover:border-slate-400 shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center justify-between gap-3 text-left"
+                className="w-full p-4 rounded-3xl bg-background hover:bg-white border border-slate-200/90 hover:border-slate-400 shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center justify-between gap-3 text-left"
               >
                 <div className="flex items-center gap-3.5">
                   <div className={`w-11 h-11 rounded-2xl ${stage.accentBg} ${stage.accentText} flex items-center justify-center shrink-0 shadow-xs`}>
@@ -141,7 +141,7 @@ export default function MobileLandingView() {
         <div className="pt-2">
           <Link
             href="/auth/login"
-            className="w-full py-3.5 px-6 rounded-2xl bg-slate-950 hover:bg-black text-[#D7FC51] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
+            className="w-full py-3.5 px-6 rounded-2xl bg-slate-950 hover:bg-black text-brand text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
           >
             <span>Sign In to Your Workspace</span>
             <ArrowRight className="w-4 h-4" />
@@ -155,7 +155,7 @@ export default function MobileLandingView() {
             <span>DPDP Act Safe</span>
           </div>
           <div className="flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#00D2B4]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-brand" />
             <span>Verified Skills</span>
           </div>
         </div>
@@ -189,7 +189,7 @@ export default function MobileLandingView() {
             <div className="space-y-2 pt-2">
               <Link
                 href={selectedStage.signupUrl}
-                className="w-full py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-black text-[#D7FC51] text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm"
+                className="w-full py-3.5 px-4 rounded-2xl bg-slate-950 hover:bg-black text-brand text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm"
               >
                 <span>Get Started ({selectedStage.title})</span>
                 <ArrowRight className="w-4 h-4" />

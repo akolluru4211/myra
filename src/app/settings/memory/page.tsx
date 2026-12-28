@@ -138,7 +138,7 @@ export default function MyraMemorySettingsPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-[#F8FAFC] py-8 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="min-h-screen bg-background py-8 sm:py-12 px-4 sm:px-6 lg:px-8 font-sans">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Breadcrumb / Top Bar */}
           <div className="flex items-center justify-between">
@@ -174,7 +174,7 @@ export default function MyraMemorySettingsPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold border border-indigo-100">
-                    <Brain className="w-5 h-5 text-[#4F46E5]" />
+                    <Brain className="w-5 h-5 text-brand" />
                   </div>
                   <div>
                     <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display tracking-tight">

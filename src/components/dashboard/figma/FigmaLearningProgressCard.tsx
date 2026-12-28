@@ -31,7 +31,7 @@ export default function FigmaLearningProgressCard() {
   ];
 
   return (
-    <div className="rounded-[32px] bg-[#fbfcfd] border border-neutral-200/80 p-5 sm:p-6 space-y-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+    <div className="rounded-[32px] bg-background border border-neutral-200/80 p-5 sm:p-6 space-y-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
       
       {/* Header */}
       <div className="flex items-center justify-between">

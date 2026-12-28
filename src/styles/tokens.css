@@ -1,0 +1,42 @@
+/* EdWorld palette, adapted from the supplied cream / forest / mint reference. */
+:root {
+  color-scheme: light;
+  --background: #f3f1e8;
+  --background-rgb: 243 241 232;
+  --foreground: #0b1d17;
+  --foreground-rgb: 11 29 23;
+  --card: #fbfdf8;
+  --card-rgb: 251 253 248;
+  --surface-muted: #e7f4ed;
+  --surface-hover: #cff5ea;
+  --border: #b8cfc5;
+  --input-border: #648e7d;
+  --brand: #0f6b5b;
+  --brand-rgb: 15 107 91;
+  --brand-deep: #0f3d36;
+  --brand-deep-rgb: 15 61 54;
+  --brand-ink: #fbfdf8;
+  --brand-wash: #cff5ea;
+  --brand-wash-rgb: 207 245 234;
+  --mint: #7fe0c7;
+  --teal: #1ca88a;
+  --text-muted: #47645b;
+  --muted-ink: #47645b;
+  --theme-copy: var(--foreground);
+  --theme-heading: var(--brand-deep);
+  --action-fill: var(--brand);
+  --action-hover: var(--brand-deep);
+  --action-ink: var(--brand-ink);
+  /* Compatibility aliases for existing components. */
+  --gold-button: var(--action-fill);
+  --gold-button-hover: var(--action-hover);
+  --gold-text-glow: none;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-sans);
+  --font-inter: var(--font-sans);
+  --font-plus-jakarta: var(--font-display);
+  --font-jetbrains-mono: var(--font-mono);
+  --workspace-ink: var(--theme-heading);
+  --workspace-line: var(--border);
+  --workspace-gutter: clamp(1rem, 3vw, 2rem);
+}

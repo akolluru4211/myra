@@ -152,34 +152,34 @@ export default function ApplicationsCommandCenterPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-[#D7FC51] selection:text-black">
+    <div className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8 font-sans selection:bg-brand-wash selection:text-black">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 border-[#E8ECF2] border-b">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 sm:p-8 border-border border-b">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E0FAF6] text-[#00D2B4] text-xs font-bold font-mono">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-background text-brand text-xs font-bold font-mono">
               <Briefcase className="w-3.5 h-3.5" />
               <span>CAREER EXECUTION ENGINE</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-display text-[#13141B] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black font-display text-foreground tracking-tight">
               Application Command Center
             </h1>
-            <p className="text-xs sm:text-sm text-[#5E6573]">
+            <p className="text-xs sm:text-sm text-foreground">
               Track opportunities, link tailored ATS resume versions, and launch company-specific interview prep.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <Link href="/career/readiness">
-              <button className="px-4 py-2.5 rounded-2xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-xs font-bold text-[#13141B] transition-colors flex items-center gap-2">
+              <button className="px-4 py-2.5 rounded-2xl bg-background hover:bg-background text-xs font-bold text-foreground transition-colors flex items-center gap-2">
                 <span>Readiness View</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </Link>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-5 py-2.5 rounded-2xl bg-[#13141B] hover:bg-[#2A2C38] text-white text-xs font-black uppercase tracking-wider transition-transform hover:scale-[1.02] active:scale-98 flex items-center gap-2 shadow-md cursor-pointer"
+              className="px-5 py-2.5 rounded-2xl bg-background hover:bg-background text-white text-xs font-black uppercase tracking-wider transition-transform hover:scale-[1.02] active:scale-98 flex items-center gap-2 shadow-md cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Opportunity</span>
@@ -188,15 +188,15 @@ export default function ApplicationsCommandCenterPage() {
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-[#E8ECF2] border-b">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-border border-b">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-[#8E95A5] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-foreground absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search companies or roles..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
             />
           </div>
 
@@ -204,7 +204,7 @@ export default function ApplicationsCommandCenterPage() {
             <button
               onClick={() => setActiveStageFilter("all")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-                activeStageFilter === "all" ? "bg-[#13141B] text-white" : "bg-[#F4F6FB] text-[#5E6573] hover:text-[#13141B]"
+                activeStageFilter === "all" ? "bg-background text-white" : "bg-background text-foreground hover:text-foreground"
               }`}
             >
               All ({applications.length})
@@ -216,7 +216,7 @@ export default function ApplicationsCommandCenterPage() {
                   key={s.key}
                   onClick={() => setActiveStageFilter(s.key)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
-                    activeStageFilter === s.key ? "bg-[#13141B] text-white" : "bg-[#F4F6FB] text-[#5E6573] hover:text-[#13141B]"
+                    activeStageFilter === s.key ? "bg-background text-white" : "bg-background text-foreground hover:text-foreground"
                   }`}
                 >
                   {s.label} ({count})
@@ -228,18 +228,18 @@ export default function ApplicationsCommandCenterPage() {
 
         {/* Applications List / Empty State */}
         {loading ? (
-          <div className="p-12 border-[#E8ECF2] text-center space-y-3 border-b">
-            <Loader2 className="w-8 h-8 text-[#7B57FF] animate-spin mx-auto" />
-            <p className="text-xs text-[#5E6573] font-bold">Loading your application pipeline...</p>
+          <div className="p-12 border-border text-center space-y-3 border-b">
+            <Loader2 className="w-8 h-8 text-brand animate-spin mx-auto" />
+            <p className="text-xs text-foreground font-bold">Loading your application pipeline...</p>
           </div>
         ) : filteredApps.length === 0 ? (
-          <div className="p-12 border-[#E8ECF2] text-center space-y-4 border-b">
-            <div className="w-14 h-14 rounded-2xl bg-[#F4F6FB] text-[#8E95A5] flex items-center justify-center mx-auto">
+          <div className="p-12 border-border text-center space-y-4 border-b">
+            <div className="w-14 h-14 rounded-2xl bg-background text-foreground flex items-center justify-center mx-auto">
               <Briefcase className="w-7 h-7" />
             </div>
             <div className="space-y-1 max-w-md mx-auto">
-              <h3 className="text-base font-black text-[#13141B]">No applications found</h3>
-              <p className="text-xs text-[#5E6573]">
+              <h3 className="text-base font-black text-foreground">No applications found</h3>
+              <p className="text-xs text-foreground">
                 {searchQuery || activeStageFilter !== "all" 
                   ? "Try clearing filters to view all opportunities." 
                   : "Start adding target jobs to link your ATS resume and prepare interview questions."}
@@ -247,7 +247,7 @@ export default function ApplicationsCommandCenterPage() {
             </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-4 py-2.5 rounded-2xl bg-[#13141B] text-white text-xs font-bold hover:bg-[#2A2C38] transition-colors"
+              className="px-4 py-2.5 rounded-2xl bg-background text-white text-xs font-bold hover:bg-background transition-colors"
             >
               Add First Application
             </button>
@@ -259,7 +259,7 @@ export default function ApplicationsCommandCenterPage() {
               return (
                 <div 
                   key={app.id} 
-                  className="bg-white rounded-3xl p-5 border border-[#E8ECF2] hover:border-[#13141B]/20 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
+                  className="bg-white rounded-3xl p-5 border border-border hover:border-border/20 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -267,53 +267,53 @@ export default function ApplicationsCommandCenterPage() {
                         <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${stageMeta.bg} ${stageMeta.color}`}>
                           {stageMeta.label}
                         </span>
-                        <h3 className="text-base font-black text-[#13141B] group-hover:text-[#7B57FF] transition-colors mt-1">
+                        <h3 className="text-base font-black text-foreground group-hover:text-brand transition-colors mt-1">
                           {app.jobTitle}
                         </h3>
-                        <p className="text-xs font-bold text-[#5E6573] flex items-center gap-1.5 mt-0.5">
-                          <Building2 className="w-3.5 h-3.5 text-[#8E95A5]" />
+                        <p className="text-xs font-bold text-foreground flex items-center gap-1.5 mt-0.5">
+                          <Building2 className="w-3.5 h-3.5 text-foreground" />
                           <span>{app.companyName}</span>
                         </p>
                       </div>
 
                       <button
                         onClick={() => handleDelete(app.id)}
-                        className="text-[#8E95A5] hover:text-rose-600 transition-colors p-1"
+                        className="text-foreground hover:text-rose-600 transition-colors p-1"
                         title="Delete application"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 text-[11px] text-[#5E6573]">
+                    <div className="flex flex-wrap gap-2 text-[11px] text-foreground">
                       {app.jobLocation && (
                         <div className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#8E95A5]" />
+                          <MapPin className="w-3 h-3 text-foreground" />
                           <span>{app.jobLocation}</span>
                         </div>
                       )}
                       {app.salaryRange && (
                         <div className="flex items-center gap-1">
-                          <DollarSign className="w-3 h-3 text-[#8E95A5]" />
+                          <DollarSign className="w-3 h-3 text-foreground" />
                           <span>{app.salaryRange}</span>
                         </div>
                       )}
                     </div>
 
                     {app.notes && (
-                      <p className="text-xs text-[#5E6573] bg-[#F4F6FB] p-2.5 rounded-xl border border-[#E8ECF2] line-clamp-2">
+                      <p className="text-xs text-foreground bg-background p-2.5 rounded-xl border border-border line-clamp-2">
                         {app.notes}
                       </p>
                     )}
                   </div>
 
-                  <div className="space-y-2 pt-3 border-t border-[#E8ECF2]">
+                  <div className="space-y-2 pt-3 border-t border-border">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#8E95A5] text-[11px]">Move Stage:</span>
+                      <span className="text-foreground text-[11px]">Move Stage:</span>
                       <select
                         value={app.status}
                         onChange={(e) => handleStageChange(app.id, e.target.value as ApplicationStage)}
-                        className="text-[11px] font-bold bg-[#F4F6FB] border border-[#E8ECF2] rounded-lg px-2 py-1 text-[#13141B] focus:outline-none"
+                        className="text-[11px] font-bold bg-background border border-border rounded-lg px-2 py-1 text-foreground focus:outline-none"
                       >
                         {STAGES.map(s => (
                           <option key={s.key} value={s.key}>{s.label}</option>
@@ -324,9 +324,9 @@ export default function ApplicationsCommandCenterPage() {
                     <div className="flex items-center gap-2 pt-1">
                       <Link 
                         href={`/interviews?role=${encodeURIComponent(app.jobTitle)}&company=${encodeURIComponent(app.companyName)}`}
-                        className="flex-1 py-2 px-3 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-[11px] font-bold text-[#13141B] transition-colors flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2 px-3 rounded-xl bg-background hover:bg-background text-[11px] font-bold text-foreground transition-colors flex items-center justify-center gap-1.5"
                       >
-                        <Video className="w-3.5 h-3.5 text-[#7B57FF]" />
+                        <Video className="w-3.5 h-3.5 text-brand" />
                         <span>Prep Interview</span>
                       </Link>
 
@@ -335,7 +335,7 @@ export default function ApplicationsCommandCenterPage() {
                           href={app.jobUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-[#13141B] transition-colors"
+                          className="p-2 rounded-xl bg-background hover:bg-background text-foreground transition-colors"
                           title="Open Original Job Link"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -352,12 +352,12 @@ export default function ApplicationsCommandCenterPage() {
         {/* Modal: Add New Application */}
         {showAddModal && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-            <div className="p-6 sm:p-8 max-w-lg w-full border-[#E8ECF2] space-y-5 animate-in zoom-in-95 border-b">
+            <div className="p-6 sm:p-8 max-w-lg w-full border-border space-y-5 animate-in zoom-in-95 border-b">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-black text-[#13141B]">Track New Opportunity</h3>
+                <h3 className="text-xl font-black text-foreground">Track New Opportunity</h3>
                 <button 
                   onClick={() => setShowAddModal(false)}
-                  className="text-[#8E95A5] hover:text-[#13141B] text-lg font-bold"
+                  className="text-foreground hover:text-foreground text-lg font-bold"
                 >
                   ✕
                 </button>
@@ -373,7 +373,7 @@ export default function ApplicationsCommandCenterPage() {
               <form onSubmit={handleCreate} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                       Company Name *
                     </label>
                     <input
@@ -382,11 +382,11 @@ export default function ApplicationsCommandCenterPage() {
                       placeholder="e.g. Razorpay"
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                       Job Title *
                     </label>
                     <input
@@ -395,14 +395,14 @@ export default function ApplicationsCommandCenterPage() {
                       placeholder="e.g. Full Stack Engineer"
                       value={jobTitle}
                       onChange={(e) => setJobTitle(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                       Location
                     </label>
                     <input
@@ -410,11 +410,11 @@ export default function ApplicationsCommandCenterPage() {
                       placeholder="e.g. Bengaluru / Remote"
                       value={jobLocation}
                       onChange={(e) => setJobLocation(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                       Salary / CTC
                     </label>
                     <input
@@ -422,13 +422,13 @@ export default function ApplicationsCommandCenterPage() {
                       placeholder="e.g. ₹18–24 LPA"
                       value={salaryRange}
                       onChange={(e) => setSalaryRange(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                     Job Posting URL
                   </label>
                   <input
@@ -436,18 +436,18 @@ export default function ApplicationsCommandCenterPage() {
                     placeholder="https://..."
                     value={jobUrl}
                     onChange={(e) => setJobUrl(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                     Initial Stage
                   </label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as ApplicationStage)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   >
                     {STAGES.map(s => (
                       <option key={s.key} value={s.key}>{s.label}</option>
@@ -456,7 +456,7 @@ export default function ApplicationsCommandCenterPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#13141B] uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
                     Notes & Key Requirements
                   </label>
                   <textarea
@@ -464,7 +464,7 @@ export default function ApplicationsCommandCenterPage() {
                     placeholder="e.g. Requires Next.js 15, PostgreSQL, and AWS experience..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -472,14 +472,14 @@ export default function ApplicationsCommandCenterPage() {
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5E6573] hover:text-[#13141B]"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-foreground hover:text-foreground"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2.5 rounded-xl bg-[#13141B] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#2A2C38] disabled:opacity-50 transition-colors flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-xl bg-background text-white text-xs font-bold uppercase tracking-wider hover:bg-background disabled:opacity-50 transition-colors flex items-center gap-2"
                   >
                     {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>Save Application</span>

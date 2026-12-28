@@ -91,7 +91,7 @@ const DESKTOP_STAGES: Record<StageKey, DesktopStageInfo> = {
 
 export default function DesktopLandingView() {
   return (
-    <div className="hidden lg:block w-full bg-[#FAFAF8] text-[#13141B] min-h-screen selection:bg-[#D7FC51] selection:text-[#13141B]">
+    <div className="hidden lg:block w-full bg-background text-foreground min-h-screen selection:bg-brand-wash selection:text-white">
       
       {/* 1. Top Enterprise Desktop Navigation */}
       <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
@@ -102,7 +102,7 @@ export default function DesktopLandingView() {
               <EdworldLogo size="md" showText={false} />
               <div>
                 <span className="font-black text-xl tracking-tight text-slate-900 flex items-center gap-1.5">
-                  Edworld <span className="text-[#00D2B4]">Co.</span>
+                  Edworld <span className="text-brand">Co.</span>
                 </span>
                 <span className="block text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 group-hover:text-slate-600 transition-colors">
                   SKILLS &amp; CAREER OS
@@ -148,7 +148,7 @@ export default function DesktopLandingView() {
             </Link>
             <Link
               href="/auth/signup"
-              className="btn-shine px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-black text-[#D7FC51] shadow-md transition-all hover:scale-105 active:scale-95"
+              className="btn-shine px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-950 hover:bg-black text-brand shadow-md transition-all hover:scale-105 active:scale-95"
             >
               Get Started
             </Link>
@@ -208,7 +208,7 @@ export default function DesktopLandingView() {
               <span>DPDP Act Minor Protection</span>
             </div>
             <div className="flex items-center gap-2 transition-transform duration-200 hover:scale-105">
-              <CheckCircle2 className="w-4 h-4 text-[#00D2B4]" />
+              <CheckCircle2 className="w-4 h-4 text-brand" />
               <span>Real ATS Calibration</span>
             </div>
             <div className="flex items-center gap-2 transition-transform duration-200 hover:scale-105">
@@ -330,17 +330,17 @@ export default function DesktopLandingView() {
 
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-white/10 text-[#D7FC51] flex items-center justify-center shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 text-brand flex items-center justify-center shadow-xs">
                       <Briefcase className="w-6 h-6 animate-float-gentle" />
                     </div>
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-[#D7FC51] border border-amber-400/30">
+                    <span className="text-[10px] font-mono font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-brand border border-amber-400/30">
                       Ages 18+ • Career OS
                     </span>
                   </div>
 
                   <div className="space-y-2">
                     <h3 className="text-2xl font-black text-white">Working Professional Acceleration</h3>
-                    <p className="text-xs text-[#D7FC51] font-semibold">{DESKTOP_STAGES.pro.subtitle}</p>
+                    <p className="text-xs text-brand font-semibold">{DESKTOP_STAGES.pro.subtitle}</p>
                     <p className="text-xs text-slate-300 leading-relaxed font-medium pt-1">
                       {DESKTOP_STAGES.pro.description}
                     </p>
@@ -363,7 +363,7 @@ export default function DesktopLandingView() {
                         <span className="block text-[9px] font-mono font-bold uppercase text-slate-400">
                           {s.label}
                         </span>
-                        <strong className="text-xs font-black text-[#D7FC51]">
+                        <strong className="text-xs font-black text-brand">
                           {s.value}
                         </strong>
                       </div>
@@ -374,7 +374,7 @@ export default function DesktopLandingView() {
                   <ul className="space-y-2 text-xs text-slate-200 font-medium pt-2 border-t border-white/10">
                     {DESKTOP_STAGES.pro.features.map((f, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#00D2B4] shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
                         <span className="leading-tight">{f}</span>
                       </li>
                     ))}
@@ -384,7 +384,7 @@ export default function DesktopLandingView() {
                 <div className="pt-4 border-t border-slate-800 space-y-2">
                   <Link
                     href={DESKTOP_STAGES.pro.ctaUrl}
-                    className="btn-shine w-full py-3.5 rounded-2xl bg-[#D7FC51] hover:bg-[#E9FFA4] text-slate-950 text-xs font-black uppercase tracking-wider text-center transition-all shadow-md flex items-center justify-center gap-2 hover:scale-102 active:scale-98"
+                    className="btn-shine w-full py-3.5 rounded-2xl bg-brand hover:bg-brand text-slate-950 text-xs font-black uppercase tracking-wider text-center transition-all shadow-md flex items-center justify-center gap-2 hover:scale-102 active:scale-98"
                   >
                     <span>Start Professional OS</span>
                     <ArrowRight className="w-4 h-4" />

@@ -159,11 +159,11 @@ export default function CareerEvidencePage() {
 
   if (!isAdult && user) {
     return (
-      <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
         <div className="card-quixel max-w-md p-8 text-center space-y-4">
-          <AlertCircle className="w-12 h-12 text-[#FF7A50] mx-auto" />
-          <h2 className="text-xl font-black text-[#181920]">Career Track Feature</h2>
-          <p className="text-sm text-[#767E94]">The Career Evidence Vault is exclusively available for Career Track accounts (18+).</p>
+          <AlertCircle className="w-12 h-12 text-brand mx-auto" />
+          <h2 className="text-xl font-black text-foreground">Career Track Feature</h2>
+          <p className="text-sm text-foreground">The Career Evidence Vault is exclusively available for Career Track accounts (18+).</p>
           <Link href="/dashboard" className="btn-quixel-primary inline-block">Return to Dashboard</Link>
         </div>
       </div>
@@ -175,38 +175,38 @@ export default function CareerEvidencePage() {
     : evidenceList.filter(e => e.type === filterType);
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
         
         {/* Navigation & Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <Link href="/dashboard" className="inline-flex items-center text-xs font-bold text-[#5C38FF] hover:underline mb-1">
+            <Link href="/dashboard" className="inline-flex items-center text-xs font-bold text-brand hover:underline mb-1">
               <ArrowLeft className="w-3.5 h-3.5 mr-1" /> Back to Dashboard
             </Link>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#EDE8FD] text-[#5C38FF] flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-2xl bg-background text-brand flex items-center justify-center font-bold">
                 <FolderGit2 className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-2xl font-black text-[#181920]">Career Evidence Vault</h1>
+                <h1 className="text-2xl font-black text-foreground">Career Evidence Vault</h1>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <Link href="/career/readiness" className="px-3.5 py-2 rounded-2xl bg-white border border-[#E8ECF2] hover:bg-[#EDE8FD] text-xs font-bold text-[#181920] transition-colors">
+            <Link href="/career/readiness" className="px-3.5 py-2 rounded-2xl bg-white border border-border hover:bg-background text-xs font-bold text-foreground transition-colors">
               Readiness View
             </Link>
-            <Link href="/career/applications" className="px-3.5 py-2 rounded-2xl bg-white border border-[#E8ECF2] hover:bg-[#EDE8FD] text-xs font-bold text-[#181920] transition-colors">
+            <Link href="/career/applications" className="px-3.5 py-2 rounded-2xl bg-white border border-border hover:bg-background text-xs font-bold text-foreground transition-colors">
               Applications
             </Link>
-            <Link href="/career" className="px-3.5 py-2 rounded-2xl bg-white border border-[#E8ECF2] hover:bg-[#EDE8FD] text-xs font-bold text-[#181920] transition-colors">
+            <Link href="/career" className="px-3.5 py-2 rounded-2xl bg-white border border-border hover:bg-background text-xs font-bold text-foreground transition-colors">
               Copilot
             </Link>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 rounded-2xl bg-[#5C38FF] hover:bg-[#4D2CE0] text-white text-xs font-black shadow-lg flex items-center gap-2 transition-all hover:scale-105"
+              className="px-4 py-2 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-black shadow-lg flex items-center gap-2 transition-all hover:scale-105"
             >
               <Plus className="w-4 h-4" />
               <span>Add Evidence</span>
@@ -220,8 +220,8 @@ export default function CareerEvidencePage() {
             aria-pressed={filterType === "all"} onClick={() => setFilterType("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
               filterType === "all"
-                ? "bg-[#181920] text-white"
-                : "bg-white text-[#767E94] hover:bg-slate-100 border border-[#E8ECF2]"
+                ? "bg-background text-white"
+                : "bg-white text-foreground hover:bg-slate-100 border border-border"
             }`}
           >
             All Types ({evidenceList.length})
@@ -234,8 +234,8 @@ export default function CareerEvidencePage() {
                 aria-pressed={filterType === t.type} onClick={() => setFilterType(t.type)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   filterType === t.type
-                    ? "bg-[#5C38FF] text-white"
-                    : "bg-white text-[#767E94] hover:bg-slate-100 border border-[#E8ECF2]"
+                    ? "bg-brand text-white"
+                    : "bg-white text-foreground hover:bg-slate-100 border border-border"
                 }`}
               >
                 {t.label} ({count})
@@ -246,17 +246,17 @@ export default function CareerEvidencePage() {
 
         {/* Evidence List */}
         {loading ? (
-          <div className="text-center py-16 text-xs text-[#767E94]">Loading evidence vault...</div>
+          <div className="text-center py-16 text-xs text-foreground">Loading evidence vault...</div>
         ) : filtered.length === 0 ? (
           <div className="card-quixel p-12 text-center space-y-4">
-            <FolderGit2 className="w-12 h-12 text-[#8E95A5] mx-auto opacity-50" />
-            <h3 className="text-base font-black text-[#181920]">No Evidence Recorded Yet</h3>
-            <p className="text-xs text-[#767E94] max-w-sm mx-auto">
+            <FolderGit2 className="w-12 h-12 text-foreground mx-auto opacity-50" />
+            <h3 className="text-base font-black text-foreground">No Evidence Recorded Yet</h3>
+            <p className="text-xs text-foreground max-w-sm mx-auto">
               Add your verified projects, certifications, hackathon awards, or publications to power your ATS resumes and portfolio.
             </p>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-[#5C38FF] text-white text-xs font-bold shadow hover:bg-[#4D2CE0]"
+              className="px-4 py-2 rounded-xl bg-brand text-white text-xs font-bold shadow hover:bg-brand"
             >
               Add Your First Evidence
             </button>
@@ -264,19 +264,19 @@ export default function CareerEvidencePage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map(item => (
-              <div key={item.id} className="card-quixel p-5 flex flex-col justify-between space-y-4 hover:border-[#5C38FF]/40 transition-all">
+              <div key={item.id} className="card-quixel p-5 flex flex-col justify-between space-y-4 hover:border-border/40 transition-all">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-[#EDE8FD] text-[#5C38FF] px-2.5 py-1 rounded-full border border-[#5C38FF]/20">
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-background text-brand px-2.5 py-1 rounded-full border border-border/20">
                       {item.type.replace('_', ' ')}
                     </span>
                     <div className="flex items-center gap-1.5">
                       {item.visibility === "private" ? (
-                        <span className="text-[10px] font-bold text-[#767E94] flex items-center gap-1 bg-[#F4F6FB] px-2 py-0.5 rounded-full border border-[#E8ECF2]">
+                        <span className="text-[10px] font-bold text-foreground flex items-center gap-1 bg-background px-2 py-0.5 rounded-full border border-border">
                           <Lock className="w-3 h-3" /> Private
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold text-[#00C48C] flex items-center gap-1 bg-[#E8F8F0] px-2 py-0.5 rounded-full border border-[#00C48C]/20">
+                        <span className="text-[10px] font-bold text-brand flex items-center gap-1 bg-background px-2 py-0.5 rounded-full border border-border/20">
                           <Globe className="w-3 h-3" /> {item.visibility}
                         </span>
                       )}
@@ -284,9 +284,9 @@ export default function CareerEvidencePage() {
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-black text-[#181920] line-clamp-1">{item.title}</h3>
+                    <h3 className="text-sm font-black text-foreground line-clamp-1">{item.title}</h3>
                     {item.description && (
-                      <p className="text-xs text-[#767E94] mt-1 line-clamp-2">{item.description}</p>
+                      <p className="text-xs text-foreground mt-1 line-clamp-2">{item.description}</p>
                     )}
                   </div>
 
@@ -311,7 +311,7 @@ export default function CareerEvidencePage() {
                   {item.skills && item.skills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {skillLabels(item.skills).map((s, idx) => (
-                        <span key={idx} className="text-[10px] font-bold text-[#5C38FF] bg-[#EDE8FD]/60 px-2 py-0.5 rounded-md">
+                        <span key={idx} className="text-[10px] font-bold text-brand bg-background/60 px-2 py-0.5 rounded-md">
                           {s}
                         </span>
                       ))}
@@ -319,7 +319,7 @@ export default function CareerEvidencePage() {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-[#E8ECF2] space-y-2.5 text-xs text-[#767E94]">
+                <div className="pt-3 border-t border-border space-y-2.5 text-xs text-foreground">
                   <div className="flex items-center justify-between gap-2">
                     <select
                       aria-label="Evidence visibility"
@@ -355,7 +355,7 @@ export default function CareerEvidencePage() {
                           href={item.evidence_url} 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="text-[#5C38FF] hover:underline flex items-center gap-1 font-bold"
+                          className="text-brand hover:underline flex items-center gap-1 font-bold"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
@@ -384,7 +384,7 @@ export default function CareerEvidencePage() {
         {/* Portfolio Preview Modal */}
         {previewItem && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPreviewItem(null)}>
-            <div className="bg-[#0C101A] text-white rounded-3xl p-6 max-w-lg w-full border border-white/15 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-background text-white rounded-3xl p-6 max-w-lg w-full border border-white/15 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Portfolio Preview</span>
@@ -429,19 +429,19 @@ export default function CareerEvidencePage() {
         {/* Modal: Add Evidence */}
         {isModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="p-6 sm:p-8 max-w-lg w-full border-[#E8ECF2] space-y-5 animate-in fade-in zoom-in-95 border-b">
-              <div className="flex items-center justify-between border-b border-[#E8ECF2] pb-3">
-                <h2 className="text-lg font-black text-[#181920]">Add Career Evidence</h2>
+            <div className="p-6 sm:p-8 max-w-lg w-full border-border space-y-5 animate-in fade-in zoom-in-95 border-b">
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="text-lg font-black text-foreground">Add Career Evidence</h2>
                 <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 font-bold">&times;</button>
               </div>
 
               <form onSubmit={handleCreate} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#181920] mb-1">Evidence Type</label>
+                  <label className="block text-xs font-bold text-foreground mb-1">Evidence Type</label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as CareerEvidenceType)}
-                    className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-bold bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                    className="w-full p-2.5 rounded-xl border border-border text-xs font-bold bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                   >
                     {EVIDENCE_TYPES.map(t => (
                       <option key={t.type} value={t.type}>{t.label}</option>
@@ -450,44 +450,44 @@ export default function CareerEvidencePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#181920] mb-1">Title / Milestone Name *</label>
+                  <label className="block text-xs font-bold text-foreground mb-1">Title / Milestone Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Distributed Cache Engine, AWS Solution Architect"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-bold bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                    className="w-full p-2.5 rounded-xl border border-border text-xs font-bold bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#181920] mb-1">Description</label>
+                  <label className="block text-xs font-bold text-foreground mb-1">Description</label>
                   <textarea
                     rows={2}
                     placeholder="Key impact, architecture details, or context..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-medium bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                    className="w-full p-2.5 rounded-xl border border-border text-xs font-medium bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#181920] mb-1">Date</label>
+                    <label className="block text-xs font-bold text-foreground mb-1">Date</label>
                     <input
                       type="date"
                       value={date}
                       onChange={(e) => setDate(e.target.value)}
-                      className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-medium bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                      className="w-full p-2.5 rounded-xl border border-border text-xs font-medium bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#181920] mb-1">Visibility</label>
+                    <label className="block text-xs font-bold text-foreground mb-1">Visibility</label>
                     <select
                       value={visibility}
                       onChange={(e) => setVisibility(e.target.value as any)}
-                      className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-bold bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                      className="w-full p-2.5 rounded-xl border border-border text-xs font-bold bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                     >
                       <option value="private">Private (Vault Only)</option>
                       <option value="portfolio">Public Portfolio</option>
@@ -497,39 +497,39 @@ export default function CareerEvidencePage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#181920] mb-1">Skills (comma-separated)</label>
+                  <label className="block text-xs font-bold text-foreground mb-1">Skills (comma-separated)</label>
                   <input
                     type="text"
                     placeholder="e.g. Go, Redis, System Design, Concurrency"
                     value={skillsInput}
                     onChange={(e) => setSkillsInput(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-medium bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                    className="w-full p-2.5 rounded-xl border border-border text-xs font-medium bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#181920] mb-1">Evidence URL / GitHub / Verification Link</label>
+                  <label className="block text-xs font-bold text-foreground mb-1">Evidence URL / GitHub / Verification Link</label>
                   <input
                     type="url"
                     placeholder="https://github.com/..."
                     value={evidenceUrl}
                     onChange={(e) => setEvidenceUrl(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-[#E8ECF2] text-xs font-medium bg-[#F4F6FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#5C38FF]"
+                    className="w-full p-2.5 rounded-xl border border-border text-xs font-medium bg-background focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                 </div>
 
-                <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#E8ECF2]">
+                <div className="pt-3 flex items-center justify-end gap-3 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-[#767E94] hover:bg-slate-100"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-foreground hover:bg-slate-100"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2 rounded-xl bg-[#5C38FF] hover:bg-[#4D2CE0] text-white text-xs font-black shadow"
+                    className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-black shadow"
                   >
                     {submitting ? "Saving..." : "Save Evidence"}
                   </button>

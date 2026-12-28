@@ -91,7 +91,7 @@ export default function ProblemStatementDetailModal({
         <div className="p-5 sm:p-6 border-b border-blue-200 flex items-start justify-between gap-4 bg-white shrink-0">
           <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#EFF6FF] border border-blue-200 text-slate-700">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-background border border-blue-200 text-slate-700">
                 {problem.domain}
               </span>
               <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${difficultyColors}`}>
@@ -109,7 +109,7 @@ export default function ProblemStatementDetailModal({
 
           <button
             onClick={onClose}
-            className="text-slate-700 hover:text-black p-1.5 rounded-lg hover:bg-[#EFF6FF] transition-colors shrink-0"
+            className="text-slate-700 hover:text-black p-1.5 rounded-lg hover:bg-background transition-colors shrink-0"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -122,13 +122,13 @@ export default function ProblemStatementDetailModal({
           {problem.companySponsor && (
             <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center text-[#2563EB] shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center text-brand shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-black">{problem.companySponsor.name}</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-[#2563EB]">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-brand">
                       {problem.companySponsor.tier}
                     </span>
                   </div>
@@ -141,8 +141,8 @@ export default function ProblemStatementDetailModal({
           )}
 
           {/* Industry Relevance Alert */}
-          <div className="p-3.5 rounded-xl bg-[#EFF6FF] border border-blue-200 flex items-start gap-3">
-            <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-background border border-blue-200 flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
             <div className="text-xs text-slate-700">
               <strong className="text-black font-semibold">Industry Relevance: </strong>
               {problem.industryRelevance}
@@ -154,7 +154,7 @@ export default function ProblemStatementDetailModal({
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
               The Problem Statement & Scenario
             </h3>
-            <div className="p-4 rounded-xl bg-[#EFF6FF] border border-blue-200 text-black whitespace-pre-line leading-relaxed text-xs sm:text-sm">
+            <div className="p-4 rounded-xl bg-background border border-blue-200 text-black whitespace-pre-line leading-relaxed text-xs sm:text-sm">
               {problem.problemStatement}
             </div>
           </div>
@@ -171,7 +171,7 @@ export default function ProblemStatementDetailModal({
             </h3>
             <ul className="space-y-2">
               {problem.functionalRequirements.map((req, index) => (
-                <li key={index} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#374151]">
+                <li key={index} className="flex items-start gap-2.5 text-xs sm:text-sm text-foreground">
                   <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>{req}</span>
                 </li>
@@ -186,7 +186,7 @@ export default function ProblemStatementDetailModal({
             </h3>
             <div className="p-3.5 rounded-xl bg-white border border-blue-200 space-y-1.5">
               {problem.nonFunctionalConstraints.map((constraint, index) => (
-                <div key={index} className="flex items-start gap-2 text-xs text-[#4B5563]">
+                <div key={index} className="flex items-start gap-2 text-xs text-foreground">
                   <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                   <span>{constraint}</span>
                 </div>
@@ -203,7 +203,7 @@ export default function ProblemStatementDetailModal({
               {problem.techStack.map((tech, index) => (
                 <span
                   key={index}
-                  className="px-2.5 py-1 text-xs font-medium rounded-md bg-[#EFF6FF] border border-blue-200 text-black"
+                  className="px-2.5 py-1 text-xs font-medium rounded-md bg-background border border-blue-200 text-black"
                 >
                   {tech}
                 </span>
@@ -231,8 +231,8 @@ export default function ProblemStatementDetailModal({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {problem.suggestedRoadmap.map((step, index) => (
-                <div key={index} className="p-3 rounded-lg border border-blue-200 bg-[#EFF6FF] space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                <div key={index} className="p-3 rounded-lg border border-blue-200 bg-background space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-brand">
                     {step.phase}
                   </span>
                   <p className="text-xs text-slate-700 leading-snug">
@@ -246,7 +246,7 @@ export default function ProblemStatementDetailModal({
 
         {copyError && <p role="alert" className="px-4 py-2 text-sm text-red-700">Unable to copy. You can select the brief text manually.</p>}
         {/* Modal Footer Controls */}
-        <div className="p-4 sm:p-5 border-t border-blue-200 bg-[#EFF6FF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <div className="p-4 sm:p-5 border-t border-blue-200 bg-background flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <button
             onClick={handleCopy}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-black bg-white hover:bg-gray-50 border border-blue-200 rounded-lg transition-colors cursor-pointer"
@@ -270,13 +270,13 @@ export default function ProblemStatementDetailModal({
               onClick={onClose}
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-black bg-white hover:bg-gray-50 border border-blue-200 rounded-lg transition-colors"
             >
-              <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Users className="w-3.5 h-3.5 text-brand" />
               <span>Create Squad in EdBuild</span>
             </Link>
 
             <button
               onClick={handleAskMyra}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg shadow-xs transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand rounded-lg shadow-xs transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-white" />
               <span>Ask Myra</span>

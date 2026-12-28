@@ -61,11 +61,11 @@ export const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputPro
       <div className="w-full">
         <div
           className={cn(
-            "relative flex items-center min-h-[52px] w-full rounded-xl border bg-white dark:bg-[#161922] transition-all duration-200 px-3.5",
+            "relative flex items-center min-h-[52px] w-full rounded-xl border bg-white dark:bg-background transition-all duration-200 px-3.5",
             error
               ? "border-rose-500 focus-within:ring-2 focus-within:ring-rose-400/20"
               : isFocused
-              ? "border-[#3D3BF3] ring-2 ring-[#3D3BF3]/15 dark:border-[#5856FF]"
+              ? "border-border ring-2 ring-brand/15 dark:border-border"
               : "border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600",
             disabled && "opacity-60 bg-slate-50 dark:bg-slate-900 cursor-not-allowed",
             className
@@ -82,7 +82,7 @@ export const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputPro
               className={cn(
                 "absolute left-0 pointer-events-none transition-all duration-150 origin-left text-slate-500 dark:text-slate-400 select-none",
                 isFloating
-                  ? "top-0 text-[11px] font-semibold text-[#3D3BF3] dark:text-[#5856FF]"
+                  ? "top-0 text-[11px] font-semibold text-brand dark:text-brand"
                   : "top-1/2 -translate-y-1/2 text-sm"
               )}
             >

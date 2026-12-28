@@ -208,14 +208,14 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
     <>
       <header
         className={cn(
-          "student-app-header w-full select-none border-b border-[var(--border)] bg-[#0e0e0e]/95 backdrop-blur-md text-[var(--foreground)]",
+          "student-app-header w-full select-none border-b border-[var(--border)] bg-background/95 backdrop-blur-md text-[var(--foreground)]",
           "min-h-14 px-4 sm:px-8 flex items-center"
         )}
       >
         <div className="flex w-full items-center justify-between gap-2 lg:justify-end">
           <Link href={user ? "/dashboard" : "/"} aria-label="EdWorld Co. home" className="relative isolate inline-flex min-h-11 shrink-0 items-center px-1 lg:hidden">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-[#e7bf61]/40 blur-md" />
-            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black border border-[#e7bf61]/40" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 -z-10 h-4 rounded-full bg-brand-wash/40 blur-md" />
+            <Image src="/images/edworld-mark.png" alt="" width={32} height={32} className="rounded-lg bg-black border border-border/40" />
           </Link>
 
 
@@ -236,17 +236,17 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                   onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                   aria-label="Account menu"
                   aria-expanded={isProfileMenuOpen}
-                  className="inline-flex items-center gap-1.5 px-2 py-1.5 min-h-11 text-xs font-semibold text-[#f3d58e] hover:text-[#fae3a3] transition-colors touch-target"
+                  className="inline-flex items-center gap-1.5 px-2 py-1.5 min-h-11 text-xs font-semibold text-brand hover:text-brand transition-colors touch-target"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#fae3a3] to-[#d5a749] text-[#17120a] flex items-center justify-center font-extrabold text-[10px] shadow-[0_0_12px_rgba(231,191,97,0.45)]">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-wash to-brand-wash text-foreground flex items-center justify-center font-extrabold text-[10px] shadow-[0_0_12px_rgba(231,191,97,0.45)]">
                     {initials || "U"}
                   </div>
-                  <span className="hidden xl:inline max-w-[90px] truncate text-[#f3d58e] font-bold">{studentName}</span>
-                  <ChevronDown className="w-3 h-3 text-[#c2a878]" />
+                  <span className="hidden xl:inline max-w-[90px] truncate text-brand font-bold">{studentName}</span>
+                  <ChevronDown className="w-3 h-3 text-brand" />
                 </button>
 
                 {isProfileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-[#151515] text-[#f3d58e] p-1.5 animate-in fade-in zoom-in-95 duration-150 z-50 shadow-[0_12px_32px_rgba(0,0,0,0.75)] border border-[#39352c] rounded-2xl">
+                  <div className="absolute right-0 mt-2 w-56 bg-background text-brand p-1.5 animate-in fade-in zoom-in-95 duration-150 z-50 shadow-[0_12px_32px_rgba(0,0,0,0.75)] border border-border rounded-2xl">
                     <div className="px-4 py-2 border-b border-blue-100">
                       <p className="text-xs font-bold text-slate-900 truncate">{studentName}</p>
                       <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
@@ -257,7 +257,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                       onClick={() => setIsProfileMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-black hover:bg-slate-50 hover:text-slate-900 rounded-xl transition-colors"
                     >
-                      <LayoutDashboard className="w-3.5 h-3.5 text-[#1d4ed8]" />
+                      <LayoutDashboard className="w-3.5 h-3.5 text-brand" />
                       <span>Dashboard</span>
                     </Link>
 
@@ -266,7 +266,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                       onClick={() => setIsProfileMenuOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-black hover:bg-slate-50 hover:text-slate-900 rounded-xl transition-colors"
                     >
-                      <UserIcon className="w-3.5 h-3.5 text-[#1d4ed8]" />
+                      <UserIcon className="w-3.5 h-3.5 text-brand" />
                       <span>Profile &amp; Settings</span>
                     </Link>
 
@@ -296,7 +296,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 min-h-[44px] rounded-full text-xs font-bold transition-all shadow-sm bg-[#1d4ed8] hover:bg-[#1e40af] text-white touch-target"
+                  className="inline-flex items-center justify-center gap-1 px-3.5 py-1.5 min-h-[44px] rounded-full text-xs font-bold transition-all shadow-sm bg-brand hover:bg-brand text-white touch-target"
                 >
                   <span>Join</span>
                   <ArrowRight className="w-3 h-3" />
@@ -308,10 +308,10 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               type="button"
               onClick={() => setIsRightDrawerOpen(!isRightDrawerOpen)}
               className={cn(
-                "inline-flex lg:hidden p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-[#f3d58e] bg-[#151515] transition-colors cursor-pointer items-center justify-center gap-1.5 touch-target",
+                "inline-flex lg:hidden p-2 sm:px-3 sm:py-1.5 min-h-[44px] min-w-[44px] rounded-md text-brand bg-background transition-colors cursor-pointer items-center justify-center gap-1.5 touch-target",
                 isRightDrawerOpen
-                  ? "border-[#e7bf61] text-[#fae3a3]"
-                  : "border-[#39352c] hover:bg-[#29251b]"
+                  ? "border-border text-brand"
+                  : "border-border hover:bg-background"
               )}
               aria-label="Open navigation menu"
               aria-expanded={isRightDrawerOpen}
@@ -349,7 +349,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
             ref={closeButtonRef}
             type="button"
             onClick={() => setIsRightDrawerOpen(false)}
-            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-neutral-100 border border-neutral-200/80 transition-colors cursor-pointer touch-target focus-visible:ring-2 focus-visible:ring-[#1d4ed8]"
+            className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 hover:bg-neutral-100 border border-neutral-200/80 transition-colors cursor-pointer touch-target focus-visible:ring-2 focus-visible:ring-brand"
             aria-label="Close navigation menu"
           >
             <X className="w-4 h-4 text-slate-600" />
@@ -448,7 +448,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
               <Link
                 href="/signup"
                 onClick={() => setIsRightDrawerOpen(false)}
-                className="flex items-center justify-center px-3 py-2 min-h-[44px] rounded-2xl text-xs font-bold text-white bg-[#1d4ed8] hover:bg-[#1e40af] shadow-xs transition-colors touch-target"
+                className="flex items-center justify-center px-3 py-2 min-h-[44px] rounded-2xl text-xs font-bold text-white bg-brand hover:bg-brand shadow-xs transition-colors touch-target"
               >
                 Join Now
               </Link>

@@ -32,7 +32,7 @@ export default function TeddyInterviewerAvatar({
   }, [state, questionText, onSpeechEnd]);
 
   return (
-    <div className="h-full min-h-[380px] rounded-3xl bg-[#111827] border border-white/10 p-6 flex flex-col justify-between text-white">
+    <div className="h-full min-h-[380px] rounded-3xl bg-background border border-white/10 p-6 flex flex-col justify-between text-white">
       <div className="flex items-center justify-between">
         <span className="px-3 py-1 rounded-full bg-white/10 text-xs font-mono uppercase tracking-wider text-blue-300">
           {companyTrack || "Technical Panel"} · {state}

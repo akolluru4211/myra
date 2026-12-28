@@ -117,14 +117,14 @@ export default function EdworldDigitalIdCard({
   return (
     <div className="space-y-3">
       {/* Redesigned Interactive Digital Student ID Card */}
-      <div className="rounded-3xl border border-[#e7bf61]/45 bg-gradient-to-br from-[#141414] via-[#191610] to-[#0f0f0f] p-5 sm:p-6 text-[#f3d58e] shadow-[0_0_30px_rgba(231,191,97,0.12)] space-y-5">
+      <div className="rounded-3xl border border-border/45 bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash p-5 sm:p-6 text-brand shadow-[0_0_30px_rgba(231,191,97,0.12)] space-y-5">
         {/* Top Brand & Verification Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e7bf61]/20 pb-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/20 pb-3.5">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-extrabold tracking-widest text-[#fae3a3] uppercase">
+            <span className="text-xs font-extrabold tracking-widest text-brand uppercase">
               EDWORLD CO.
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-[#2b2416] border border-[#e7bf61]/40 text-[10px] font-mono font-bold text-[#e7bf61]">
+            <span className="px-2 py-0.5 rounded-full bg-background border border-border/40 text-[10px] font-mono font-bold text-brand">
               {careerStage || "MEMBER"}
             </span>
           </div>
@@ -136,24 +136,24 @@ export default function EdworldDigitalIdCard({
 
         {/* Profile Image + Identity Details */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-[#e7bf61]/60 bg-[#2b2416] overflow-hidden flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-border/60 bg-background overflow-hidden flex items-center justify-center shrink-0 shadow-md">
             {avatarUrl ? (
               <Image unoptimized width={128} height={128} src={avatarUrl} alt={name} className="w-full h-full object-cover" />
             ) : (
-              <span className="text-2xl sm:text-3xl font-black text-[#fae3a3]">{initial}</span>
+              <span className="text-2xl sm:text-3xl font-black text-brand">{initial}</span>
             )}
           </div>
 
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="text-lg sm:text-xl font-black text-white truncate">{name}</h3>
             {username && (
-              <p className="text-xs font-mono text-[#e7bf61] truncate">@{username}</p>
+              <p className="text-xs font-mono text-brand truncate">@{username}</p>
             )}
             {headline && (
-              <p className="text-xs text-[#d6c294] line-clamp-2">{headline}</p>
+              <p className="text-xs text-brand line-clamp-2">{headline}</p>
             )}
             {email && (
-              <p className="text-[11px] font-mono text-[#a69265] truncate">{email}</p>
+              <p className="text-[11px] font-mono text-brand truncate">{email}</p>
             )}
           </div>
         </div>
@@ -162,8 +162,8 @@ export default function EdworldDigitalIdCard({
         {(details.length > 0 || topSkills.length > 0) && (
           <div className="space-y-2.5 pt-1">
             {details.length > 0 && (
-              <div className="flex items-start gap-2 text-xs text-[#e5d2a4]">
-                <GraduationCap className="w-4 h-4 text-[#e7bf61] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-xs text-brand">
+                <GraduationCap className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                 <span className="leading-snug">{details.join(" · ")}</span>
               </div>
             )}
@@ -172,7 +172,7 @@ export default function EdworldDigitalIdCard({
                 {topSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="px-2.5 py-0.5 rounded-full bg-[#241f14] border border-[#e7bf61]/30 text-[10px] font-semibold text-[#fae3a3]"
+                    className="px-2.5 py-0.5 rounded-full bg-background border border-border/30 text-[10px] font-semibold text-brand"
                   >
                     {skill}
                   </span>
@@ -198,44 +198,44 @@ export default function EdworldDigitalIdCard({
             <rect x="36" y="108" width="112" height="112" rx="20" />
           </clipPath>
         </defs>
-        <rect width={width} height={height} rx="24" fill="#141414" />
-        <rect x="8" y="8" width={width - 16} height={height - 16} rx="20" fill="none" stroke="#e7bf61" strokeOpacity="0.4" strokeWidth="2" />
-        <text x="36" y="54" fill="#fae3a3" fontFamily="system-ui, sans-serif" fontSize="14" fontWeight="700" letterSpacing="2">
+        <rect width={width} height={height} rx="24" fill="#0f3d36" />
+        <rect x="8" y="8" width={width - 16} height={height - 16} rx="20" fill="none" stroke="#7fe0c7" strokeOpacity="0.4" strokeWidth="2" />
+        <text x="36" y="54" fill="#cff5ea" fontFamily="system-ui, sans-serif" fontSize="14" fontWeight="700" letterSpacing="2">
           EDWORLD CO. · DIGITAL MEMBER ID
         </text>
-        <text x={width - 36} y="54" textAnchor="end" fill="#6ee7b7" fontFamily="monospace" fontSize="14" fontWeight="700">
+        <text x={width - 36} y="54" textAnchor="end" fill="#7fe0c7" fontFamily="monospace" fontSize="14" fontWeight="700">
           {cardId}
         </text>
-        <line x1="36" y1="76" x2={width - 36} y2="76" stroke="#e7bf61" strokeOpacity="0.25" />
+        <line x1="36" y1="76" x2={width - 36} y2="76" stroke="#7fe0c7" strokeOpacity="0.25" />
         {avatarUrl ? (
           <image href={avatarUrl} x="36" y="108" width="112" height="112" preserveAspectRatio="xMidYMid slice" clipPath="url(#id-avatar-clip)" />
         ) : (
           <>
-            <rect x="36" y="108" width="112" height="112" rx="20" fill="#2b2416" stroke="#e7bf61" strokeOpacity="0.5" />
-            <text x="92" y="176" textAnchor="middle" fill="#fae3a3" fontFamily="system-ui, sans-serif" fontSize="42" fontWeight="800">
+            <rect x="36" y="108" width="112" height="112" rx="20" fill="#0b1d17" stroke="#7fe0c7" strokeOpacity="0.5" />
+            <text x="92" y="176" textAnchor="middle" fill="#cff5ea" fontFamily="system-ui, sans-serif" fontSize="42" fontWeight="800">
               {initial}
             </text>
           </>
         )}
-        <text x="172" y="140" fill="#ffffff" fontFamily="system-ui, sans-serif" fontSize="28" fontWeight="800">
+        <text x="172" y="140" fill="#fbfdf8" fontFamily="system-ui, sans-serif" fontSize="28" fontWeight="800">
           {printedName}
         </text>
         {username && (
-          <text x="172" y="170" fill="#e7bf61" fontFamily="monospace" fontSize="15" fontWeight="600">
+          <text x="172" y="170" fill="#7fe0c7" fontFamily="monospace" fontSize="15" fontWeight="600">
             @{abbreviate(username, 32)}
           </text>
         )}
         {headline && (
-          <text x="172" y="200" fill="#d6c294" fontFamily="system-ui, sans-serif" fontSize="15">
+          <text x="172" y="200" fill="#cff5ea" fontFamily="system-ui, sans-serif" fontSize="15">
             {abbreviate(headline, 48)}
           </text>
         )}
         {details.slice(0, 2).map((line, index) => (
-          <text key={line} x="36" y={272 + index * 28} fill="#e5d2a4" fontFamily="system-ui, sans-serif" fontSize="16">
+          <text key={line} x="36" y={272 + index * 28} fill="#cff5ea" fontFamily="system-ui, sans-serif" fontSize="16">
             {abbreviate(line, 56)}
           </text>
         ))}
-        <text x="36" y={height - 34} fill="#a69265" fontFamily="monospace" fontSize="13">
+        <text x="36" y={height - 34} fill="#a5ecda" fontFamily="monospace" fontSize="13">
           {resolvedShareUrl ? abbreviate(resolvedShareUrl, 58) : "https://edworld.co.in"}
         </text>
       </svg>
@@ -246,9 +246,9 @@ export default function EdworldDigitalIdCard({
           type="button"
           onClick={downloadCard}
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#e7bf61]/40 bg-[#151515] px-4 py-2 text-xs font-bold text-[#fae3a3] hover:bg-[#1f1b13] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl border border-border/40 bg-background px-4 py-2 text-xs font-bold text-brand hover:bg-background disabled:opacity-60 cursor-pointer"
         >
-          <Download className="h-3.5 w-3.5 text-[#e7bf61]" />
+          <Download className="h-3.5 w-3.5 text-brand" />
           <span>{busy ? "Preparing..." : "Download ID Card"}</span>
         </button>
 
@@ -258,7 +258,7 @@ export default function EdworldDigitalIdCard({
             onClick={handleCopyShareLink}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50 cursor-pointer"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-[#5C59E8]" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-brand" />}
             <span>{copied ? "Share Link Copied" : "Copy Profile Share Link"}</span>
           </button>
         )}

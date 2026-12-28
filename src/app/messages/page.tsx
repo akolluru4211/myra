@@ -390,31 +390,31 @@ export default function MessagesPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white text-[#111827] font-sans pb-12">
+    <div className="min-h-screen bg-white text-foreground font-sans pb-12">
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
         {/* Messenger Card Shell */}
-        <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-xs overflow-hidden flex flex-col md:flex-row h-[calc(100vh-140px)] min-h-[600px]">
+        <div className="bg-white border border-border rounded-xl shadow-xs overflow-hidden flex flex-col md:flex-row h-[calc(100vh-140px)] min-h-[600px]">
           {/* LEFT SIDEBAR: Conversations List */}
           <div
-            className={`w-full md:w-80 lg:w-96 border-r border-[#E5E7EB] flex flex-col shrink-0 bg-white ${
+            className={`w-full md:w-80 lg:w-96 border-r border-border flex flex-col shrink-0 bg-white ${
               selectedPartnerId ? "hidden md:flex" : "flex"
             }`}
           >
             {/* Sidebar Header */}
-            <div className="p-4 border-b border-[#E5E7EB] space-y-3">
+            <div className="p-4 border-b border-border space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] flex items-center justify-center font-bold">
-                    <MessageSquare className="w-4 h-4 text-[#2563EB]" />
+                  <div className="w-8 h-8 rounded-lg bg-background border border-border text-foreground flex items-center justify-center font-bold">
+                    <MessageSquare className="w-4 h-4 text-brand" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <h1 className="text-sm font-bold text-[#111827] leading-none">Messages</h1>
+                      <h1 className="text-sm font-bold text-foreground leading-none">Messages</h1>
                       {isRealtimeActive && (
                         <span className="w-2 h-2 rounded-full bg-emerald-500" title="Connected" />
                       )}
                     </div>
-                    <span className="text-[11px] text-[#6B7280]">Direct Communications</span>
+                    <span className="text-[11px] text-foreground">Direct Communications</span>
                   </div>
                 </div>
 
@@ -424,7 +424,7 @@ export default function MessagesPage() {
                     loadConnectedPartners();
                     setIsNewChatOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-medium transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand text-white text-xs font-medium transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
                   title="Start a new chat with your connections"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -434,19 +434,19 @@ export default function MessagesPage() {
 
               {/* Search Bar */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search conversations..."
-                  className="w-full pl-8 pr-3 py-2 text-xs bg-[#F7F8FA] border border-[#E5E7EB] rounded-lg text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors"
+                  className="w-full pl-8 pr-3 py-2 text-xs bg-background border border-border rounded-lg text-foreground placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-brand focus:border-border transition-colors"
                 />
               </div>
             </div>
 
             {/* Conversation Threads Scroll Area */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#E5E7EB]">
+            <div className="flex-1 overflow-y-auto divide-y divide-border">
               {isLoadingThreads ? (
                 <div className="p-6 space-y-4">
                   {[1, 2, 3, 4].map((i) => (
@@ -461,16 +461,16 @@ export default function MessagesPage() {
                 </div>
               ) : filteredThreads.length === 0 ? (
                 <div className="p-8 text-center space-y-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#F7F8FA] text-[#6B7280] flex items-center justify-center mx-auto border border-[#E5E7EB]">
+                  <div className="w-10 h-10 rounded-lg bg-background text-foreground flex items-center justify-center mx-auto border border-border">
                     <MessageSquare className="w-5 h-5" />
                   </div>
-                  <h3 className="text-xs font-semibold text-[#111827]">No messages yet</h3>
-                  <p className="text-[11px] text-[#6B7280] max-w-xs mx-auto">
+                  <h3 className="text-xs font-semibold text-foreground">No messages yet</h3>
+                  <p className="text-[11px] text-foreground max-w-xs mx-auto">
                     Connect with members on the network to start 1-on-1 conversations.
                   </p>
                   <Link
                     href="/network"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F7F8FA] border border-[#E5E7EB] text-[#111827] text-xs font-medium hover:bg-gray-100 transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-background border border-border text-foreground text-xs font-medium hover:bg-gray-100 transition-colors"
                   >
                     <span>Browse Network</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -497,17 +497,17 @@ export default function MessagesPage() {
                       onClick={() => setSelectedPartnerId(thread.partnerId)}
                       className={`w-full p-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#F7F8FA] border-l-2 border-[#2563EB]"
-                          : "hover:bg-[#F7F8FA]"
+                          ? "bg-background border-l-2 border-border"
+                          : "hover:bg-background"
                       }`}
                     >
                       {/* Avatar */}
                       <div className="relative shrink-0">
-                        <div className="w-9 h-9 rounded-lg bg-[#111827] text-white flex items-center justify-center font-bold text-xs">
+                        <div className="w-9 h-9 rounded-lg bg-background text-white flex items-center justify-center font-bold text-xs">
                           {initials}
                         </div>
                         {thread.unreadCount > 0 && (
-                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#2563EB] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">
+                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-wash text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">
                             {thread.unreadCount}
                           </span>
                         )}
@@ -516,15 +516,15 @@ export default function MessagesPage() {
                       {/* Content Summary */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1 mb-1">
-                          <h4 className="text-xs font-semibold text-[#111827] truncate">
+                          <h4 className="text-xs font-semibold text-foreground truncate">
                             {thread.partnerName}
                           </h4>
-                          <span className="text-xs text-[#6B7280] shrink-0 tabular-nums">
+                          <span className="text-xs text-foreground shrink-0 tabular-nums">
                             {timeDisplay}
                           </span>
                         </div>
-                        <p className="text-xs text-[#6B7280] truncate leading-normal">
-                          {thread.isLastFromMe ? <span className="font-medium text-[#111827]">You: </span> : null}
+                        <p className="text-xs text-foreground truncate leading-normal">
+                          {thread.isLastFromMe ? <span className="font-medium text-foreground">You: </span> : null}
                           {thread.lastMessage}
                         </p>
                       </div>
@@ -544,19 +544,19 @@ export default function MessagesPage() {
             {selectedPartnerId && activePartner ? (
               <>
                 {/* Chat Room Header */}
-                <div className="p-3.5 bg-white border-b border-[#E5E7EB] flex items-center justify-between">
+                <div className="p-3.5 bg-white border-b border-border flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     {/* Mobile Back Button */}
                     <button
                       onClick={() => setSelectedPartnerId(null)}
-                      className="p-1.5 rounded-lg hover:bg-[#F7F8FA] text-[#6B7280] md:hidden cursor-pointer"
+                      className="p-1.5 rounded-lg hover:bg-background text-foreground md:hidden cursor-pointer"
                       title="Back to conversations"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
 
                     {/* Partner Avatar & Info */}
-                    <div className="w-8 h-8 rounded-lg bg-[#111827] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-background text-white flex items-center justify-center font-bold text-xs shrink-0">
                       {(activePartner.partnerName || "U")
                         .split(" ")
                         .map((n: string) => n[0])
@@ -567,14 +567,14 @@ export default function MessagesPage() {
 
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <h2 className="text-xs sm:text-sm font-semibold text-[#111827]">
+                        <h2 className="text-xs sm:text-sm font-semibold text-foreground">
                           {activePartner.partnerName}
                         </h2>
-                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F7F8FA] text-[#6B7280] border border-[#E5E7EB]">
+                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-background text-foreground border border-border">
                           Connected
                         </span>
                       </div>
-                      <p className="text-xs text-[#6B7280] truncate max-w-xs sm:max-w-md">
+                      <p className="text-xs text-foreground truncate max-w-xs sm:max-w-md">
                         {activePartner.partnerHeadline || "EdWorld Network Member"}
                       </p>
                     </div>
@@ -583,14 +583,14 @@ export default function MessagesPage() {
                   {/* Actions & Realtime Status */}
                   <div className="flex items-center gap-2">
                     {isRealtimeActive && (
-                      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-[#F7F8FA] text-emerald-700 border border-[#E5E7EB]">
+                      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-background text-emerald-700 border border-border">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span className="hidden sm:inline">Active</span>
                       </div>
                     )}
                     <Link
                       href="/network"
-                      className="text-xs font-medium text-[#6B7280] hover:text-[#111827] px-2.5 py-1 rounded-lg hover:bg-[#F7F8FA] transition-colors flex items-center gap-1"
+                      className="text-xs font-medium text-foreground hover:text-foreground px-2.5 py-1 rounded-lg hover:bg-background transition-colors flex items-center gap-1"
                     >
                       <Users className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Network</span>
@@ -599,21 +599,21 @@ export default function MessagesPage() {
                 </div>
 
                 {/* Message Stream Area */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F7F8FA]/50">
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-background/50">
                   {isLoadingMessages ? (
                     <div className="flex items-center justify-center h-full">
-                      <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                        <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+                      <div className="flex items-center gap-2 text-xs text-foreground">
+                        <Loader2 className="w-4 h-4 animate-spin text-brand" />
                         <span>Loading messages...</span>
                       </div>
                     </div>
                   ) : messages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full text-center space-y-2 p-6">
-                      <div className="w-10 h-10 rounded-lg bg-white border border-[#E5E7EB] text-[#2563EB] flex items-center justify-center shadow-xs">
-                        <Sparkles className="w-5 h-5 text-[#2563EB]" />
+                      <div className="w-10 h-10 rounded-lg bg-white border border-border text-brand flex items-center justify-center shadow-xs">
+                        <Sparkles className="w-5 h-5 text-brand" />
                       </div>
-                      <h4 className="text-xs font-semibold text-[#111827]">Start the conversation</h4>
-                      <p className="text-xs text-[#6B7280] max-w-xs">
+                      <h4 className="text-xs font-semibold text-foreground">Start the conversation</h4>
+                      <p className="text-xs text-foreground max-w-xs">
                         Say hello to {activePartner.partnerName}! Discuss engineering topics, projects, or study plans.
                       </p>
                     </div>
@@ -635,14 +635,14 @@ export default function MessagesPage() {
                           <div
                             className={`max-w-[78%] sm:max-w-[65%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
                               isMe
-                                ? "bg-[#2563EB] text-white rounded-br-none font-normal"
-                                : "bg-white border border-[#E5E7EB] text-[#111827] rounded-bl-none font-normal"
+                                ? "bg-brand-wash text-white rounded-br-none font-normal"
+                                : "bg-white border border-border text-foreground rounded-bl-none font-normal"
                             }`}
                           >
                             <p className="whitespace-pre-wrap break-words">{msg.content || msg.message}</p>
                             <div
                               className={`text-[10px] mt-1 flex items-center justify-end gap-1 ${
-                                isMe ? "text-blue-200" : "text-[#6B7280]"
+                                isMe ? "text-blue-200" : "text-foreground"
                               }`}
                             >
                               <span className="tabular-nums">{timeStr}</span>
@@ -665,7 +665,7 @@ export default function MessagesPage() {
                 {/* Message Input Bar */}
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 bg-white border-t border-[#E5E7EB] flex items-center gap-2"
+                  className="p-3 bg-white border-t border-border flex items-center gap-2"
                 >
                   <input
                     ref={inputRef}
@@ -673,12 +673,12 @@ export default function MessagesPage() {
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder={`Message ${activePartner.partnerName}...`}
-                    className="flex-1 px-3.5 py-2 text-xs bg-[#F7F8FA] border border-[#E5E7EB] rounded-lg text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] transition-colors"
+                    className="flex-1 px-3.5 py-2 text-xs bg-background border border-border rounded-lg text-foreground placeholder-[#9CA3AF] focus:outline-none focus:ring-1 focus:ring-brand focus:border-border transition-colors"
                   />
                   <button
                     type="submit"
                     disabled={!inputText.trim() || isSending}
-                    className="p-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-40 text-white transition-colors shadow-xs shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg bg-brand hover:bg-brand disabled:opacity-40 text-white transition-colors shadow-xs shrink-0 cursor-pointer"
                     title="Send Message"
                   >
                     {isSending ? (
@@ -692,12 +692,12 @@ export default function MessagesPage() {
             ) : (
               /* Empty State (No Conversation Selected) */
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] text-[#6B7280] flex items-center justify-center shadow-xs">
-                  <MessageSquare className="w-6 h-6 text-[#2563EB]" />
+                <div className="w-12 h-12 rounded-xl bg-background border border-border text-foreground flex items-center justify-center shadow-xs">
+                  <MessageSquare className="w-6 h-6 text-brand" />
                 </div>
                 <div className="space-y-1 max-w-sm">
-                  <h3 className="text-sm font-semibold text-[#111827]">Direct Messages</h3>
-                  <p className="text-xs text-[#6B7280]">
+                  <h3 className="text-sm font-semibold text-foreground">Direct Messages</h3>
+                  <p className="text-xs text-foreground">
                     Select a conversation on the left, or connect with peers across the network to message.
                   </p>
                 </div>
@@ -706,7 +706,7 @@ export default function MessagesPage() {
                     loadConnectedPartners();
                     setIsNewChatOpen(true);
                   }}
-                  className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-brand hover:bg-brand text-white text-xs font-medium transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4 text-white" />
                   <span>Start New Conversation</span>
@@ -720,15 +720,15 @@ export default function MessagesPage() {
       {/* NEW CHAT MODAL */}
       {isNewChatOpen && (
         <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-xl max-w-md w-full overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+          <div className="bg-white rounded-xl border border-border shadow-xl max-w-md w-full overflow-hidden p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div>
-                <h3 className="text-sm font-semibold text-[#111827]">Start New Chat</h3>
-                <p className="text-[11px] text-[#6B7280]">Select a connected network member to message</p>
+                <h3 className="text-sm font-semibold text-foreground">Start New Chat</h3>
+                <p className="text-[11px] text-foreground">Select a connected network member to message</p>
               </div>
               <button
                 onClick={() => setIsNewChatOpen(false)}
-                className="text-[#6B7280] hover:text-[#111827] text-sm font-bold cursor-pointer"
+                className="text-foreground hover:text-foreground text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -736,15 +736,15 @@ export default function MessagesPage() {
 
             <div className="max-h-72 overflow-y-auto space-y-2">
               {isLoadingPartners ? (
-                <div className="text-center py-8 text-xs text-[#6B7280]">Loading your connections...</div>
+                <div className="text-center py-8 text-xs text-foreground">Loading your connections...</div>
               ) : connectedPartners.length === 0 ? (
                 <div className="text-center py-8 space-y-2">
                   <Users className="w-8 h-8 text-gray-300 mx-auto" />
-                  <p className="text-xs text-[#6B7280]">You do not have any accepted connections yet.</p>
+                  <p className="text-xs text-foreground">You do not have any accepted connections yet.</p>
                   <Link
                     href="/network"
                     onClick={() => setIsNewChatOpen(false)}
-                    className="inline-block text-xs font-semibold text-[#2563EB] hover:underline"
+                    className="inline-block text-xs font-semibold text-brand hover:underline"
                   >
                     Go to Network &amp; Connect with Peers &rarr;
                   </Link>
@@ -757,13 +757,13 @@ export default function MessagesPage() {
                       setSelectedPartnerId(c.partnerId);
                       setIsNewChatOpen(false);
                     }}
-                    className="w-full p-3 rounded-lg hover:bg-[#F7F8FA] border border-[#E5E7EB] text-left flex items-center justify-between transition-colors cursor-pointer"
+                    className="w-full p-3 rounded-lg hover:bg-background border border-border text-left flex items-center justify-between transition-colors cursor-pointer"
                   >
                     <div>
-                      <h4 className="text-xs font-semibold text-[#111827]">{c.partnerName}</h4>
-                      <p className="text-[10px] text-[#6B7280] truncate">{c.partnerHeadline}</p>
+                      <h4 className="text-xs font-semibold text-foreground">{c.partnerName}</h4>
+                      <p className="text-[10px] text-foreground truncate">{c.partnerHeadline}</p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#6B7280]" />
+                    <ChevronRight className="w-4 h-4 text-foreground" />
                   </button>
                 ))
               )}

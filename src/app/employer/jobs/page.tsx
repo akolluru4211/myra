@@ -250,7 +250,7 @@ export default function EmployerStudioPage() {
   // Strict 18+ Access Guard
   if (!isAdult && user) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 bg-[#FAF8F5]">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 bg-background">
         <div className="max-w-md w-full border-stone-200 p-8 text-center space-y-6 border-b">
           <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center mx-auto shadow-sm">
             <Lock className="w-8 h-8" />
@@ -279,34 +279,34 @@ export default function EmployerStudioPage() {
   });
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FFFFFF] py-8 px-4 sm:px-6 lg:px-8 font-sans text-[#111827]">
+    <div className="min-h-[calc(100vh-4rem)] bg-background py-8 px-4 sm:px-6 lg:px-8 font-sans text-foreground">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between">
           <Link
             href="/jobs"
-            className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280] hover:text-[#111827] transition-colors"
+            className="flex items-center gap-1.5 text-xs font-semibold text-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Job Board</span>
           </Link>
-          <span className="text-xs text-[#6B7280] font-medium">{jobs.length} Active Postings &bull; {applications.length} Candidates</span>
+          <span className="text-xs text-foreground font-medium">{jobs.length} Active Postings &bull; {applications.length} Candidates</span>
         </div>
 
         {/* Header Bar */}
-        <div className="border-[#E5E7EB] p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b">
+        <div className="border-border p-6 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-brand bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
                 Verified Recruiter
               </span>
-              <span className="text-xs text-[#6B7280]">Role-Isolated Talent Acquisition</span>
+              <span className="text-xs text-foreground">Role-Isolated Talent Acquisition</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
               Employer Studio &amp; Candidate Pipeline
             </h1>
-            <p className="text-xs sm:text-sm text-[#6B7280] max-w-2xl">
+            <p className="text-xs sm:text-sm text-foreground max-w-2xl">
               Manage postings, track applicants across real-time hiring stages, review immutable ATS resume snapshots, and issue structured candidate feedback.
             </p>
           </div>
@@ -316,16 +316,16 @@ export default function EmployerStudioPage() {
               type="button"
               onClick={() => downloadJobApplicantsAsCsv(filteredApps)}
               disabled={filteredApps.length === 0}
-              className="px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F7F8FA] text-[#111827] text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 rounded-lg border border-border bg-white hover:bg-background text-foreground text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               title="Download applicant roster as CSV"
             >
-              <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Download className="w-3.5 h-3.5 text-brand" />
               <span>Export CSV</span>
             </button>
 
             <button
               onClick={() => setShowNewJobModal(true)}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-brand hover:bg-brand text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Post New Listing</span>
@@ -335,44 +335,44 @@ export default function EmployerStudioPage() {
 
         {/* Quick Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Active Openings</span>
-            <p className="text-2xl font-bold text-[#111827]">{jobs.length}</p>
+          <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">Active Openings</span>
+            <p className="text-2xl font-bold text-foreground">{jobs.length}</p>
           </div>
-          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Total Applicants</span>
-            <p className="text-2xl font-bold text-[#2563EB]">{applications.length}</p>
+          <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">Total Applicants</span>
+            <p className="text-2xl font-bold text-brand">{applications.length}</p>
           </div>
-          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Shortlisted Candidates</span>
+          <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">Shortlisted Candidates</span>
             <p className="text-2xl font-bold text-emerald-600">
               {applications.filter((a) => a.status === "shortlisted").length}
             </p>
           </div>
-          <div className="p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">Review Completed</span>
-            <p className="text-2xl font-bold text-[#111827]">
+          <div className="p-5 rounded-xl bg-background border border-border space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">Review Completed</span>
+            <p className="text-2xl font-bold text-foreground">
               {applications.filter((a) => a.status !== "applied" && a.status !== "submitted").length}
             </p>
           </div>
         </div>
 
         {/* Candidate Pipeline Section */}
-        <div className="border-[#E5E7EB] p-5 sm:p-7 space-y-6 border-b">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E7EB] pb-4">
+        <div className="border-border p-5 sm:p-7 space-y-6 border-b">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
             <div>
-              <h2 className="text-lg font-bold text-[#111827]">Candidate Pipeline &amp; Queue</h2>
-              <p className="text-xs text-[#6B7280]">Real-time applicant progression across evaluation stages.</p>
+              <h2 className="text-lg font-bold text-foreground">Candidate Pipeline &amp; Queue</h2>
+              <p className="text-xs text-foreground">Real-time applicant progression across evaluation stages.</p>
             </div>
 
             {/* Controls: Role Filter + View Mode Switcher */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#6B7280]">Role:</span>
+                <span className="text-xs font-semibold text-foreground">Role:</span>
                 <select
                   value={selectedJobId}
                   onChange={(e) => setSelectedJobId(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] text-xs font-medium text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+                  className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
                 >
                   <option value="all">All Postings ({applications.length})</option>
                   {jobs.map((j) => (
@@ -384,14 +384,14 @@ export default function EmployerStudioPage() {
               </div>
 
               {/* View Mode Toggle */}
-              <div className="flex items-center bg-[#F7F8FA] border border-[#E5E7EB] rounded-lg p-0.5">
+              <div className="flex items-center bg-background border border-border rounded-lg p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode("kanban")}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors flex items-center gap-1 cursor-pointer ${
                     viewMode === "kanban"
-                      ? "bg-white text-[#111827] shadow-2xs border border-[#E5E7EB]"
-                      : "text-[#6B7280] hover:text-[#111827]"
+                      ? "bg-white text-foreground shadow-2xs border border-border"
+                      : "text-foreground hover:text-foreground"
                   }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" />
@@ -402,8 +402,8 @@ export default function EmployerStudioPage() {
                   onClick={() => setViewMode("list")}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors flex items-center gap-1 cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-white text-[#111827] shadow-2xs border border-[#E5E7EB]"
-                      : "text-[#6B7280] hover:text-[#111827]"
+                      ? "bg-white text-foreground shadow-2xs border border-border"
+                      : "text-foreground hover:text-foreground"
                   }`}
                 >
                   <ListFilter className="w-3.5 h-3.5" />
@@ -414,10 +414,10 @@ export default function EmployerStudioPage() {
           </div>
 
           {filteredApps.length === 0 ? (
-            <div className="p-12 text-center space-y-3 bg-[#F7F8FA] rounded-xl border border-dashed border-[#E5E7EB]">
-              <Users className="w-10 h-10 text-[#6B7280] mx-auto" />
-              <h3 className="text-base font-bold text-[#111827]">No candidates in queue</h3>
-              <p className="text-xs text-[#6B7280] max-w-sm mx-auto">
+            <div className="p-12 text-center space-y-3 bg-background rounded-xl border border-dashed border-border">
+              <Users className="w-10 h-10 text-foreground mx-auto" />
+              <h3 className="text-base font-bold text-foreground">No candidates in queue</h3>
+              <p className="text-xs text-foreground max-w-sm mx-auto">
                 Applications for your openings will appear here once candidates apply through the Job Board.
               </p>
             </div>
@@ -426,44 +426,44 @@ export default function EmployerStudioPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto pb-2">
               
               {/* Column 1: New / Applied */}
-              <div className="bg-[#F7F8FA] rounded-xl border border-[#E5E7EB] p-3.5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                  <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+              <div className="bg-background rounded-xl border border-border p-3.5 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
                     <span>New / Applied</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-[#E5E7EB] text-[#111827]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-border text-foreground">
                     {filteredApps.filter(a => a.status === "applied" || a.status === "submitted").length}
                   </span>
                 </div>
 
                 <div className="space-y-2.5">
                   {filteredApps.filter(a => a.status === "applied" || a.status === "submitted").map((app) => (
-                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-[#E5E7EB] shadow-2xs space-y-2 hover:border-gray-400 transition-colors">
+                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-border shadow-2xs space-y-2 hover:border-gray-400 transition-colors">
                       <div className="flex items-start justify-between gap-1">
                         <div>
-                          <h4 className="font-bold text-xs text-[#111827]">{app.applicantName}</h4>
-                          <p className="text-[11px] text-[#6B7280] truncate">{app.jobTitle}</p>
+                          <h4 className="font-bold text-xs text-foreground">{app.applicantName}</h4>
+                          <p className="text-[11px] text-foreground truncate">{app.jobTitle}</p>
                         </div>
                         {app.matchScore && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-[#2563EB] border border-blue-100">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-brand border border-blue-100">
                             {app.matchScore}%
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between text-[10px] text-[#6B7280] pt-1 border-t border-[#E5E7EB]">
+                      <div className="flex items-center justify-between text-[10px] text-foreground pt-1 border-t border-border">
                         <span>{new Date(app.appliedAt).toLocaleDateString()}</span>
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleOpenSnapshot(app)}
-                            className="px-2 py-0.5 rounded bg-[#F7F8FA] hover:bg-gray-100 text-[#111827] font-semibold text-[10px] border border-[#E5E7EB] cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-background hover:bg-gray-100 text-foreground font-semibold text-[10px] border border-border cursor-pointer"
                           >
                             Resume
                           </button>
                           <button
                             onClick={() => setFeedbackModalApp({ id: app.id, targetStatus: "shortlisted" })}
-                            className="px-2 py-0.5 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-[10px] cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-brand hover:bg-brand text-white font-semibold text-[10px] cursor-pointer"
                           >
                             Shortlist
                           </button>
@@ -475,24 +475,24 @@ export default function EmployerStudioPage() {
               </div>
 
               {/* Column 2: Reviewed / Viewed */}
-              <div className="bg-[#F7F8FA] rounded-xl border border-[#E5E7EB] p-3.5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                  <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+              <div className="bg-background rounded-xl border border-border p-3.5 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     <span>In Review</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-[#E5E7EB] text-[#111827]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-border text-foreground">
                     {filteredApps.filter(a => a.status === "viewed_by_employer").length}
                   </span>
                 </div>
 
                 <div className="space-y-2.5">
                   {filteredApps.filter(a => a.status === "viewed_by_employer").map((app) => (
-                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-[#E5E7EB] shadow-2xs space-y-2 hover:border-gray-400 transition-colors">
+                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-border shadow-2xs space-y-2 hover:border-gray-400 transition-colors">
                       <div className="flex items-start justify-between gap-1">
                         <div>
-                          <h4 className="font-bold text-xs text-[#111827]">{app.applicantName}</h4>
-                          <p className="text-[11px] text-[#6B7280] truncate">{app.jobTitle}</p>
+                          <h4 className="font-bold text-xs text-foreground">{app.applicantName}</h4>
+                          <p className="text-[11px] text-foreground truncate">{app.jobTitle}</p>
                         </div>
                         {app.matchScore && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
@@ -501,18 +501,18 @@ export default function EmployerStudioPage() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between text-[10px] text-[#6B7280] pt-1 border-t border-[#E5E7EB]">
+                      <div className="flex items-center justify-between text-[10px] text-foreground pt-1 border-t border-border">
                         <span>{new Date(app.appliedAt).toLocaleDateString()}</span>
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleOpenSnapshot(app)}
-                            className="px-2 py-0.5 rounded bg-[#F7F8FA] hover:bg-gray-100 text-[#111827] font-semibold text-[10px] border border-[#E5E7EB] cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-background hover:bg-gray-100 text-foreground font-semibold text-[10px] border border-border cursor-pointer"
                           >
                             Resume
                           </button>
                           <button
                             onClick={() => setFeedbackModalApp({ id: app.id, targetStatus: "shortlisted" })}
-                            className="px-2 py-0.5 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-[10px] cursor-pointer"
+                            className="px-2 py-0.5 rounded bg-brand hover:bg-brand text-white font-semibold text-[10px] cursor-pointer"
                           >
                             Advance
                           </button>
@@ -524,13 +524,13 @@ export default function EmployerStudioPage() {
               </div>
 
               {/* Column 3: Shortlisted */}
-              <div className="bg-[#F7F8FA] rounded-xl border border-[#E5E7EB] p-3.5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                  <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+              <div className="bg-background rounded-xl border border-border p-3.5 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>Shortlisted</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-[#E5E7EB] text-[#111827]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-border text-foreground">
                     {filteredApps.filter(a => a.status === "shortlisted").length}
                   </span>
                 </div>
@@ -540,8 +540,8 @@ export default function EmployerStudioPage() {
                     <div key={app.id} className="bg-white p-3.5 rounded-lg border border-emerald-200 shadow-2xs space-y-2 hover:border-emerald-300 transition-colors">
                       <div className="flex items-start justify-between gap-1">
                         <div>
-                          <h4 className="font-bold text-xs text-[#111827]">{app.applicantName}</h4>
-                          <p className="text-[11px] text-[#6B7280] truncate">{app.jobTitle}</p>
+                          <h4 className="font-bold text-xs text-foreground">{app.applicantName}</h4>
+                          <p className="text-[11px] text-foreground truncate">{app.jobTitle}</p>
                         </div>
                         <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           {app.matchScore || 85}%
@@ -554,11 +554,11 @@ export default function EmployerStudioPage() {
                         </p>
                       )}
 
-                      <div className="flex items-center justify-between text-[10px] text-[#6B7280] pt-1 border-t border-[#E5E7EB]">
+                      <div className="flex items-center justify-between text-[10px] text-foreground pt-1 border-t border-border">
                         <span>Shortlisted</span>
                         <button
                           onClick={() => handleOpenSnapshot(app)}
-                          className="px-2 py-0.5 rounded bg-[#F7F8FA] hover:bg-gray-100 text-[#111827] font-semibold text-[10px] border border-[#E5E7EB] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-background hover:bg-gray-100 text-foreground font-semibold text-[10px] border border-border cursor-pointer"
                         >
                           Dossier
                         </button>
@@ -569,33 +569,33 @@ export default function EmployerStudioPage() {
               </div>
 
               {/* Column 4: Declined / Other */}
-              <div className="bg-[#F7F8FA] rounded-xl border border-[#E5E7EB] p-3.5 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
-                  <span className="text-xs font-bold text-[#111827] flex items-center gap-1.5">
+              <div className="bg-background rounded-xl border border-border p-3.5 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-gray-400" />
                     <span>Declined</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-[#E5E7EB] text-[#111827]">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-border text-foreground">
                     {filteredApps.filter(a => a.status === "rejected").length}
                   </span>
                 </div>
 
                 <div className="space-y-2.5">
                   {filteredApps.filter(a => a.status === "rejected").map((app) => (
-                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-[#E5E7EB] shadow-2xs space-y-2 opacity-75">
+                    <div key={app.id} className="bg-white p-3.5 rounded-lg border border-border shadow-2xs space-y-2 opacity-75">
                       <div className="flex items-start justify-between gap-1">
                         <div>
-                          <h4 className="font-bold text-xs text-[#111827]">{app.applicantName}</h4>
-                          <p className="text-[11px] text-[#6B7280] truncate">{app.jobTitle}</p>
+                          <h4 className="font-bold text-xs text-foreground">{app.applicantName}</h4>
+                          <p className="text-[11px] text-foreground truncate">{app.jobTitle}</p>
                         </div>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-[#6B7280]">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-foreground">
                           Declined
                         </span>
                       </div>
-                      <div className="text-[10px] text-[#6B7280] pt-1 border-t border-[#E5E7EB] flex justify-end">
+                      <div className="text-[10px] text-foreground pt-1 border-t border-border flex justify-end">
                         <button
                           onClick={() => handleOpenSnapshot(app)}
-                          className="px-2 py-0.5 rounded bg-[#F7F8FA] hover:bg-gray-100 text-[#111827] font-semibold text-[10px] border border-[#E5E7EB] cursor-pointer"
+                          className="px-2 py-0.5 rounded bg-background hover:bg-gray-100 text-foreground font-semibold text-[10px] border border-border cursor-pointer"
                         >
                           Archive
                         </button>
@@ -612,23 +612,23 @@ export default function EmployerStudioPage() {
               {filteredApps.map((app) => (
                 <div
                   key={app.id}
-                  className="p-4 sm:p-5 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:border-gray-300 transition-colors"
+                  className="p-4 sm:p-5 rounded-xl bg-background border border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:border-gray-300 transition-colors"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-bold text-sm text-[#111827]">{app.applicantName}</h4>
-                      <span className="text-xs text-[#6B7280]">&bull; Applied for <strong className="text-[#111827]">{app.jobTitle}</strong></span>
+                      <h4 className="font-bold text-sm text-foreground">{app.applicantName}</h4>
+                      <span className="text-xs text-foreground">&bull; Applied for <strong className="text-foreground">{app.jobTitle}</strong></span>
                       {app.matchScore && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-[#2563EB] border border-blue-100">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-brand border border-blue-100">
                           {app.matchScore}% Match
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white border border-[#E5E7EB] text-[#111827]">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white border border-border text-foreground">
                         Status: {app.status}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-[#6B7280]">
+                    <div className="flex items-center gap-3 text-xs text-foreground">
                       <span>Applied {new Date(app.appliedAt).toLocaleDateString()}</span>
                       {app.coverNote && (
                         <span className="italic truncate max-w-md">&ldquo;{app.coverNote}&rdquo;</span>
@@ -636,7 +636,7 @@ export default function EmployerStudioPage() {
                     </div>
 
                     {app.feedbackNote && (
-                      <p className="text-[11px] text-[#2563EB] font-medium">
+                      <p className="text-[11px] text-brand font-medium">
                         Feedback Note: {app.feedbackNote}
                       </p>
                     )}
@@ -645,15 +645,15 @@ export default function EmployerStudioPage() {
                   <div className="flex items-center gap-2 self-end md:self-center shrink-0">
                     <button
                       onClick={() => handleOpenSnapshot(app)}
-                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-gray-100 text-xs font-semibold text-[#111827] flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                      className="px-3 py-1.5 rounded-lg border border-border bg-white hover:bg-gray-100 text-xs font-semibold text-foreground flex items-center gap-1.5 cursor-pointer shadow-2xs"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#2563EB]" />
+                      <Eye className="w-3.5 h-3.5 text-brand" />
                       <span>Review Resume</span>
                     </button>
 
                     <button
                       onClick={() => setFeedbackModalApp({ id: app.id, targetStatus: "shortlisted" })}
-                      className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-2xs"
+                      className="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-2xs"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Shortlist</span>
@@ -661,7 +661,7 @@ export default function EmployerStudioPage() {
 
                     <button
                       onClick={() => setFeedbackModalApp({ id: app.id, targetStatus: "rejected" })}
-                      className="px-3 py-1.5 rounded-lg border border-[#E5E7EB] hover:bg-rose-50 hover:text-rose-700 text-[#6B7280] text-xs font-semibold flex items-center gap-1 cursor-pointer bg-white"
+                      className="px-3 py-1.5 rounded-lg border border-border hover:bg-rose-50 hover:text-rose-700 text-foreground text-xs font-semibold flex items-center gap-1 cursor-pointer bg-white"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>Decline</span>

@@ -100,7 +100,7 @@ export default function OfferComparisonPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0F15] text-slate-100 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-background text-slate-100 p-4 sm:p-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-6">
         <Link
           href="/dashboard"
@@ -135,7 +135,7 @@ export default function OfferComparisonPage() {
             </button>
             <button
               onClick={handleSave}
-              className="px-5 py-2 rounded-xl bg-[#D7FC51] text-slate-950 text-xs font-black hover:bg-[#cbf13f] flex items-center gap-1.5 shadow-md transition-all"
+              className="px-5 py-2 rounded-xl bg-brand text-slate-950 text-xs font-black hover:bg-brand flex items-center gap-1.5 shadow-md transition-all"
             >
               <Check className="w-4 h-4" />
               <span>{isSaved ? "Saved!" : "Save Comparison"}</span>
@@ -147,11 +147,11 @@ export default function OfferComparisonPage() {
           {offers.map((offer, idx) => (
             <div
               key={offer.id || idx}
-              className="p-5 sm:p-6 rounded-3xl bg-[#151621] border border-white/10 shadow-lg space-y-4 flex flex-col justify-between"
+              className="p-5 sm:p-6 rounded-3xl bg-background border border-white/10 shadow-lg space-y-4 flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                  <span className="text-[10px] font-mono font-bold text-[#D7FC51] uppercase">Offer #{idx + 1}</span>
+                  <span className="text-[10px] font-mono font-bold text-brand uppercase">Offer #{idx + 1}</span>
                   <button
                     onClick={() => removeOffer(idx)}
                     className="text-slate-500 hover:text-rose-400 p-1"

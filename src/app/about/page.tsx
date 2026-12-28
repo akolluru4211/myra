@@ -21,7 +21,7 @@ export default function AboutPage() {
         particleCount: 80,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ["#2563EB", "#10B981", "#F59E0B", "#6366F1"],
+        colors: ["#0f6b5b", "#1ca88a", "#7fe0c7", "#cff5ea"],
       });
     }
   };
@@ -105,19 +105,19 @@ export default function AboutPage() {
 
         {/* Metrics Strip */}
         <div className="pt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
-          <div className="p-4 tactile-chassis bg-[#0C101A] border border-white/10 text-white shadow-xs">
+          <div className="p-4 tactile-chassis bg-background border border-white/10 text-white shadow-xs">
             <div className="font-bold text-2xl text-white">14,800+</div>
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Students Mentored</div>
           </div>
-          <div className="p-4 tactile-chassis bg-[#0C101A] border border-white/10 text-white shadow-xs">
+          <div className="p-4 tactile-chassis bg-background border border-white/10 text-white shadow-xs">
             <div className="font-bold text-2xl text-white">100%</div>
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Lockdown Anti-Cheat</div>
           </div>
-          <div className="p-4 tactile-chassis bg-[#0C101A] border border-white/10 text-white shadow-xs">
+          <div className="p-4 tactile-chassis bg-background border border-white/10 text-white shadow-xs">
             <div className="font-bold text-2xl text-white">98%</div>
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">ATS Parser Match</div>
           </div>
-          <div className="p-4 tactile-chassis bg-[#0C101A] border border-white/10 text-white shadow-xs">
+          <div className="p-4 tactile-chassis bg-background border border-white/10 text-white shadow-xs">
             <div className="font-bold text-2xl text-white">0-Cost</div>
             <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Student Starter</div>
           </div>
@@ -144,7 +144,7 @@ export default function AboutPage() {
             return (
               <div
                 key={idx}
-                className="tactile-chassis bg-[#0C101A] border border-white/10 text-white hover:bg-white/90 p-6 sm:p-8 space-y-5 flex flex-col justify-between transition-all"
+                className="tactile-chassis bg-background border border-white/10 text-white hover:bg-white/90 p-6 sm:p-8 space-y-5 flex flex-col justify-between transition-all"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -177,7 +177,7 @@ export default function AboutPage() {
       </section>
 
       {/* 3. EDITORIAL PRINCIPLES */}
-      <section className="tactile-chassis bg-[#0C101A] border border-white/10 text-white p-6 sm:p-10 shadow-xs max-w-5xl mx-auto space-y-8">
+      <section className="tactile-chassis bg-background border border-white/10 text-white p-6 sm:p-10 shadow-xs max-w-5xl mx-auto space-y-8">
         <div className="max-w-2xl space-y-2">
           <span className="liquid-pill text-xs font-semibold px-2.5 py-0.5 bg-blue-500/10 text-blue-700 border-blue-500/20">
             Editorial Standards
@@ -194,7 +194,7 @@ export default function AboutPage() {
           {studioPrinciples.map((principle, idx) => (
             <div
               key={idx}
-              className="rounded-xl tactile-chassis bg-[#0C101A] border border-white/10 text-white bg-white/60 border-white/80 p-5 space-y-3"
+              className="rounded-xl tactile-chassis bg-background border border-white/10 text-white bg-white/60 border-white/80 p-5 space-y-3"
             >
               <div className="w-8 h-8 rounded-lg bg-white/90 border border-slate-200 font-mono font-bold text-xs flex items-center justify-center text-white shadow-2xs">
                 {principle.number}
@@ -211,7 +211,7 @@ export default function AboutPage() {
       </section>
 
       {/* 4. LOCATION & CONTACT QUICK STRIP */}
-      <section className="tactile-chassis bg-[#0C101A] border border-white/10 text-white p-6 sm:p-8 max-w-5xl mx-auto shadow-xs">
+      <section className="tactile-chassis bg-background border border-white/10 text-white p-6 sm:p-8 max-w-5xl mx-auto shadow-xs">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
           <div className="space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -253,7 +253,7 @@ export default function AboutPage() {
       </section>
 
       {/* 5. CALL TO ACTION */}
-      <section className="tactile-chassis bg-[#0C101A] border border-white/10 text-white bg-slate-900/90 text-white p-8 sm:p-12 text-center space-y-6 shadow-2xl max-w-4xl mx-auto">
+      <section className="tactile-chassis bg-background border border-white/10 text-white bg-slate-900/90 text-white p-8 sm:p-12 text-center space-y-6 shadow-2xl max-w-4xl mx-auto">
         <div className="max-w-xl mx-auto space-y-2">
           <span className="liquid-pill text-xs font-semibold px-2.5 py-0.5 bg-blue-500/20 text-blue-300 border-blue-400/30">
             Start Free Today

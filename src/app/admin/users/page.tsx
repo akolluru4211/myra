@@ -178,7 +178,7 @@ export default function AdminUsersDirectoryPage() {
       <div className="border-blue-200/80 p-6 space-y-4 border-b">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-blue-200">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-background text-brand border border-blue-200">
               Staff Directory &amp; Audit
             </span>
             <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 mt-1">
@@ -235,7 +235,7 @@ export default function AdminUsersDirectoryPage() {
           <button
             type="button"
             onClick={applySearch}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-[#2563EB] text-white text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-brand text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Apply Filters
           </button>
@@ -297,7 +297,7 @@ export default function AdminUsersDirectoryPage() {
                     type="button"
                     disabled={!u.has_profile}
                     onClick={() => handleOpenEdit(u)}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-[#EFF6FF] hover:text-[#2563EB] text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-background hover:text-brand text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{u.has_profile ? "Correct Details" : "Profile pending"}</span>
@@ -315,7 +315,7 @@ export default function AdminUsersDirectoryPage() {
           <div className="bg-white rounded-3xl border border-blue-200 max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-blue-100 pb-3">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-[#EFF6FF] px-2 py-0.5 rounded">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand bg-background px-2 py-0.5 rounded">
                   Staff Profile Correction
                 </span>
                 <h3 className="text-base font-black font-display text-slate-900 mt-1">
@@ -395,7 +395,7 @@ export default function AdminUsersDirectoryPage() {
               <div
                 className={`p-2.5 rounded-xl text-xs ${
                   correctionMsg.type === "success"
-                    ? "bg-[#EFF6FF] text-emerald-800 border border-blue-200"
+                    ? "bg-background text-emerald-800 border border-blue-200"
                     : "bg-rose-50 text-rose-800 border border-rose-200"
                 }`}
               >
@@ -415,7 +415,7 @@ export default function AdminUsersDirectoryPage() {
                 type="button"
                 onClick={handleSaveCorrection}
                 disabled={saving}
-                className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
                 {saving ? "Saving..." : "Save Approved Changes"}
               </button>

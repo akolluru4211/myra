@@ -37,11 +37,11 @@ export function MobileButton({
 
   // Variant styles
   const variantStyles = {
-    primary: "bg-[#3D3BF3] hover:bg-[#2E2CD4] text-white shadow-[0_4px_14px_rgba(61,59,243,0.30)] active:shadow-none border border-transparent",
-    accent: "bg-[#FF6B00] hover:bg-[#E56000] text-white shadow-[0_4px_14px_rgba(255,107,0,0.30)] active:shadow-none border border-transparent",
-    gold: "bg-[#FFB800] hover:bg-[#E5A500] text-black shadow-[0_4px_14px_rgba(255,184,0,0.30)] active:shadow-none border border-transparent font-black",
-    secondary: "bg-[#EEF0FF] dark:bg-[#1E2238] text-[#3D3BF3] dark:text-[#7A78FF] hover:bg-[#E0E4FF] border border-transparent",
-    outline: "bg-transparent border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#3D3BF3] hover:text-[#3D3BF3]",
+    primary: "bg-brand-wash hover:bg-brand-wash text-white shadow-[0_4px_14px_rgba(61,59,243,0.30)] active:shadow-none border border-transparent",
+    accent: "bg-brand-wash hover:bg-brand-wash text-white shadow-[0_4px_14px_rgba(255,107,0,0.30)] active:shadow-none border border-transparent",
+    gold: "bg-brand-wash hover:bg-brand-wash text-black shadow-[0_4px_14px_rgba(255,184,0,0.30)] active:shadow-none border border-transparent font-black",
+    secondary: "bg-brand-wash dark:bg-brand-wash text-foreground dark:text-foreground hover:bg-brand-wash border border-transparent",
+    outline: "bg-transparent border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-border hover:text-foreground",
     ghost: "bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent",
   };
 

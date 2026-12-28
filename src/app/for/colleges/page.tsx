@@ -39,7 +39,7 @@ export default function ForCollegePage() {
         particleCount: 70,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ["#2563EB", "#10B981", "#F59E0B", "#6366F1"],
+        colors: ["#0f6b5b", "#1ca88a", "#7fe0c7", "#cff5ea"],
       });
     }
   };

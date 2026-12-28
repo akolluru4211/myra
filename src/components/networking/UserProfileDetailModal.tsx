@@ -85,9 +85,9 @@ export default function UserProfileDetailModal({
       />
 
       <div className="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
-        <div role="dialog" aria-labelledby="network-profile-title" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }} className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-[#0C101A] text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
+        <div role="dialog" aria-labelledby="network-profile-title" onKeyDown={(event) => { if (event.key === "Escape") onClose(); }} className="w-full max-w-2xl transform overflow-hidden rounded-3xl bg-background text-left align-middle shadow-2xl border border-white/10 transition-all flex flex-col max-h-[90vh] text-white">
           {/* Top Banner & Header */}
-          <div className="relative bg-[#080B11] p-6 sm:p-7 text-white border-b border-white/10">
+          <div className="relative bg-background p-6 sm:p-7 text-white border-b border-white/10">
             <button
               onClick={onClose}
               className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
@@ -106,7 +106,7 @@ export default function UserProfileDetailModal({
                       className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl object-cover border border-white/15"
                     />
                   ) : (
-                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-[#0F1422] text-white border border-white/15 flex items-center justify-center font-bold text-xl font-display">
+                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-background text-white border border-white/15 flex items-center justify-center font-bold text-xl font-display">
                       {initials}
                     </div>
                   )}
@@ -156,7 +156,7 @@ export default function UserProfileDetailModal({
                       onClose();
                       onOpenMessage(user);
                     }}
-                    className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#0F1422] hover:bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-white/10 cursor-pointer"
+                    className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-background hover:bg-white/10 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-white/10 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5 text-white" />
                     <span>Message</span>
@@ -254,7 +254,7 @@ export default function UserProfileDetailModal({
                   href={user.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-[#0F1422] hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
+                  className="px-2.5 py-1 rounded-lg bg-background hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
                 >
                   <Github className="w-3 h-3 text-white" />
                   <span>GitHub</span>
@@ -265,7 +265,7 @@ export default function UserProfileDetailModal({
                   href={user.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-[#0F1422] hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
+                  className="px-2.5 py-1 rounded-lg bg-background hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
                 >
                   <Linkedin className="w-3 h-3 text-white" />
                   <span>LinkedIn</span>
@@ -276,7 +276,7 @@ export default function UserProfileDetailModal({
                   href={user.leetcodeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-[#0F1422] hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
+                  className="px-2.5 py-1 rounded-lg bg-background hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
                 >
                   <Code2 className="w-3 h-3 text-white" />
                   <span>LeetCode</span>
@@ -287,7 +287,7 @@ export default function UserProfileDetailModal({
                   href={user.portfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded-lg bg-[#0F1422] hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
+                  className="px-2.5 py-1 rounded-lg bg-background hover:bg-white/10 text-slate-200 flex items-center gap-1.5 transition-colors border border-white/10"
                 >
                   <Globe className="w-3 h-3 text-white" />
                   <span>Website</span>
@@ -297,7 +297,7 @@ export default function UserProfileDetailModal({
           </div>
 
           {/* Navigation Tab Bar */}
-          <div className="flex items-center gap-1 px-6 border-b border-white/10 bg-[#0C101A] overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 px-6 border-b border-white/10 bg-background overflow-x-auto no-scrollbar">
             {[
               { id: "overview", label: "Overview", icon: Briefcase },
               { id: "projects", label: `Projects (${user.projects?.length || 0})`, icon: FolderGit2 },
@@ -330,7 +330,7 @@ export default function UserProfileDetailModal({
               <div className="space-y-6">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Bio</h3>
-                  <p className="text-xs text-white leading-relaxed mt-2 bg-[#0F1422] p-4 rounded-2xl border border-white/10">
+                  <p className="text-xs text-white leading-relaxed mt-2 bg-background p-4 rounded-2xl border border-white/10">
                     {user.bio || "No bio added yet."}
                   </p>
                 </div>
@@ -344,7 +344,7 @@ export default function UserProfileDetailModal({
                       {user.skills.map((skill, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#0F1422] border border-white/10 text-white"
+                          className="px-3 py-1.5 rounded-xl text-xs font-medium bg-background border border-white/10 text-white"
                         >
                           {skill}
                         </span>
@@ -484,7 +484,7 @@ export default function UserProfileDetailModal({
           </div>
 
           {/* Modal Footer */}
-          <div className="p-4 bg-[#080B11] border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <div className="p-4 bg-background border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Public Verified Student Portfolio</span>

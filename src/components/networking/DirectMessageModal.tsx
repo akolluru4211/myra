@@ -143,7 +143,7 @@ export default function DirectMessageModal({
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#E5E5E5] flex flex-col">
+        <div className="w-screen max-w-md bg-white shadow-2xl border-l border-border flex flex-col">
           {/* Header */}
           <div className="bg-black text-white p-4 sm:p-5 flex items-center justify-between border-b border-neutral-800">
             <div className="flex items-center gap-3 min-w-0">
@@ -185,7 +185,7 @@ export default function DirectMessageModal({
           </div>
 
           {/* Private Channel Banner */}
-          <div className="bg-neutral-100 border-b border-[#E5E5E5] px-4 py-2 flex items-center justify-between text-[11px] text-neutral-700">
+          <div className="bg-neutral-100 border-b border-border px-4 py-2 flex items-center justify-between text-[11px] text-neutral-700">
             <div className="flex items-center gap-1.5 font-medium">
               <Lock className="w-3.5 h-3.5 text-black shrink-0" />
               <span>Direct Messaging</span>
@@ -202,7 +202,7 @@ export default function DirectMessageModal({
               </div>
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
-                <div className="w-12 h-12 rounded-lg bg-white border border-[#E5E5E5] text-neutral-400 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-lg bg-white border border-border text-neutral-400 flex items-center justify-center">
                   <MessageSquare className="w-6 h-6" />
                 </div>
                 <div>
@@ -235,7 +235,7 @@ export default function DirectMessageModal({
                       className={`max-w-[80%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed ${
                         isMe
                           ? "bg-black text-white"
-                          : "bg-white border border-[#E5E5E5] text-black"
+                          : "bg-white border border-border text-black"
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{msg.message}</p>
@@ -264,7 +264,7 @@ export default function DirectMessageModal({
           {/* Input & Dispatch Form */}
           <form
             onSubmit={handleSendMessage}
-            className="p-3 bg-white border-t border-[#E5E5E5] flex items-center gap-2"
+            className="p-3 bg-white border-t border-border flex items-center gap-2"
           >
             <input
               ref={inputRef}
@@ -273,7 +273,7 @@ export default function DirectMessageModal({
               onChange={(e) => setInput(e.target.value)}
               placeholder={`Message ${peer.name.split(" ")[0]}...`}
               disabled={isSending}
-              className="flex-1 bg-white border border-[#E5E5E5] rounded-lg px-3.5 py-2 text-xs text-black placeholder-neutral-400 focus:outline-none focus:border-black transition-all disabled:opacity-50"
+              className="flex-1 bg-white border border-border rounded-lg px-3.5 py-2 text-xs text-black placeholder-neutral-400 focus:outline-none focus:border-black transition-all disabled:opacity-50"
             />
             <button
               type="submit"

@@ -17,47 +17,47 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
         <defs>
           {/* Main Brain Clay Gradients */}
           <linearGradient id="brainTopLight" x1="40" y1="20" x2="120" y2="140" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fff5eb" />
-            <stop offset="25%" stopColor="#fed7aa" />
-            <stop offset="65%" stopColor="#fb923c" />
-            <stop offset="100%" stopColor="#ea580c" />
+            <stop offset="0%" stopColor="var(--foreground)" />
+            <stop offset="25%" stopColor="var(--brand)" />
+            <stop offset="65%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <linearGradient id="brainLeftLobe" x1="25" y1="35" x2="80" y2="125" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffedd5" />
-            <stop offset="40%" stopColor="#f97316" />
-            <stop offset="100%" stopColor="#c2410c" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="40%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <linearGradient id="brainRightLobe" x1="80" y1="35" x2="135" y2="125" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fdba74" />
-            <stop offset="45%" stopColor="#ea580c" />
-            <stop offset="100%" stopColor="#9a3412" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="45%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           {/* Crevice Ambient Occlusion */}
           <linearGradient id="creviceShadow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7c2d12" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#431407" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.95" />
           </linearGradient>
 
           {/* Lightning Gold Gradients */}
           <linearGradient id="lightningGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fef08a" />
-            <stop offset="50%" stopColor="#facc15" />
-            <stop offset="100%" stopColor="#eab308" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="50%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <linearGradient id="lightningEdge" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#ca8a04" />
+            <stop offset="0%" stopColor="var(--foreground)" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           {/* Specular Highlight */}
           <radialGradient id="specularGlow" cx="45%" cy="30%" r="35%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.75" />
-            <stop offset="50%" stopColor="#ffffff" stopOpacity="0.15" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--foreground)" stopOpacity="0.75" />
+            <stop offset="50%" stopColor="var(--foreground)" stopOpacity="0.15" />
+            <stop offset="100%" stopColor="var(--foreground)" stopOpacity="0" />
           </radialGradient>
 
           {/* Soft Drop Shadow Filter */}
@@ -70,8 +70,8 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
         </defs>
 
         {/* Brain Ground Shadow */}
-        <ellipse cx="80" cy="142" rx="52" ry="14" fill="#000000" fillOpacity="0.12" />
-        <ellipse cx="80" cy="140" rx="42" ry="10" fill="#7c2d12" fillOpacity="0.18" />
+        <ellipse cx="80" cy="142" rx="52" ry="14" fill="var(--foreground)" fillOpacity="0.12" />
+        <ellipse cx="80" cy="140" rx="42" ry="10" fill="var(--brand)" fillOpacity="0.18" />
 
         {/* Left Hemisphere Clay Mass */}
         <g filter="url(#clayShadow)">
@@ -134,28 +134,28 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
         {/* Secondary Sulci (Folds) */}
         <path
           d="M48 62 C58 64 68 62 76 68"
-          stroke="#9a3412"
+          stroke="var(--brand)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeOpacity="0.8"
         />
         <path
           d="M42 90 C54 92 64 88 74 94"
-          stroke="#9a3412"
+          stroke="var(--brand)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeOpacity="0.8"
         />
         <path
           d="M112 62 C102 64 92 62 84 68"
-          stroke="#7c2d12"
+          stroke="var(--brand)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeOpacity="0.8"
         />
         <path
           d="M118 90 C106 92 96 88 86 94"
-          stroke="#7c2d12"
+          stroke="var(--brand)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeOpacity="0.8"
@@ -164,8 +164,8 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
         {/* Smooth Specular Glaze (Clay Luster) */}
         <ellipse cx="60" cy="52" rx="18" ry="10" fill="url(#specularGlow)" transform="rotate(-15 60 52)" />
         <ellipse cx="100" cy="52" rx="14" ry="8" fill="url(#specularGlow)" transform="rotate(15 100 52)" />
-        <circle cx="50" cy="46" r="3.5" fill="#ffffff" fillOpacity="0.9" />
-        <circle cx="94" cy="46" r="2.5" fill="#ffffff" fillOpacity="0.75" />
+        <circle cx="50" cy="46" r="3.5" fill="var(--foreground)" fillOpacity="0.9" />
+        <circle cx="94" cy="46" r="2.5" fill="var(--foreground)" fillOpacity="0.75" />
 
         {/* 3D Golden Lightning Bolt 1 (Large, floating on right) */}
         <g filter="url(#boltGlow)">
@@ -179,7 +179,7 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
           {/* Bolt facet highlight */}
           <path
             d="M128 22 L144 22 L132 46 L124 46 Z"
-            fill="#ffffff"
+            fill="var(--foreground)"
             fillOpacity="0.45"
           />
         </g>

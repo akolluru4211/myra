@@ -165,7 +165,7 @@ function SignupForm() {
     "bg-slate-200",
     "bg-rose-500",
     "bg-amber-500",
-    "bg-[#292825]",
+    "bg-brand-wash",
     "bg-emerald-500",
   ];
 
@@ -347,7 +347,7 @@ function SignupForm() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Jane Doe"
-                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                      className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                     />
                   </div>
                 </div>
@@ -366,7 +366,7 @@ function SignupForm() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="jane@university.edu"
-                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                       />
                     </div>
                   </div>
@@ -382,7 +382,7 @@ function SignupForm() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                       />
                     </div>
                   </div>
@@ -402,7 +402,7 @@ function SignupForm() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="8+ chars with numbers"
-                        className="w-full pl-10 pr-10 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                        className="w-full pl-10 pr-10 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                       />
                       <button
                         type="button"
@@ -427,7 +427,7 @@ function SignupForm() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-type password"
-                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                        className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                       />
                     </div>
                   </div>
@@ -435,11 +435,11 @@ function SignupForm() {
 
                 {/* Password Strength Checklist */}
                 {password.length > 0 && (
-                  <div className="p-3.5 rounded-2xl bg-[#f7f6f4] border border-neutral-200/90 space-y-2 animate-in fade-in">
+                  <div className="p-3.5 rounded-2xl bg-background border border-neutral-200/90 space-y-2 animate-in fade-in">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-600 font-medium text-[11px]">Password Strength:</span>
                       <span className={`font-bold text-[11px] ${
-                        strengthScore >= 3 ? "text-emerald-700" : strengthScore === 2 ? "text-[#292825]" : "text-amber-700"
+                        strengthScore >= 3 ? "text-emerald-700" : strengthScore === 2 ? "text-foreground" : "text-amber-700"
                       }`}>
                         {strengthLabels[strengthScore] || "Moderate"}
                       </span>
@@ -491,11 +491,11 @@ function SignupForm() {
                           setEdMailHandle(name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 15));
                         }
                       }}
-                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-[#292825] focus:ring-[#57534e] cursor-pointer"
+                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-foreground focus:ring-brand cursor-pointer"
                     />
                     <div className="flex-1 text-xs text-slate-700">
                       <div className="font-bold flex items-center gap-1.5 text-slate-900">
-                        <Mail className="w-3.5 h-3.5 text-[#292825]" />
+                        <Mail className="w-3.5 h-3.5 text-foreground" />
                         <span>Create my EdMail address (Optional)</span>
                       </div>
                       <p className="text-[11px] text-slate-500 font-normal">
@@ -506,7 +506,7 @@ function SignupForm() {
 
                   {wantsEdMail && (
                     <div className="pt-1.5 space-y-1.5 animate-in fade-in">
-                      <div className="flex items-center rounded-xl border border-neutral-300 bg-white focus-within:border-[#57534e] focus-within:ring-2 focus-within:ring-[#57534e]/20 overflow-hidden">
+                      <div className="flex items-center rounded-xl border border-neutral-300 bg-white focus-within:border-border focus-within:ring-2 focus-within:ring-brand/20 overflow-hidden">
                         <input
                           type="text"
                           value={edMailHandle}
@@ -549,9 +549,9 @@ function SignupForm() {
                     <button
                       type="button"
                       onClick={() => setShowReferral(true)}
-                      className="inline-flex items-center gap-1.5 text-xs text-[#292825] hover:text-[#44403c] font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs text-foreground hover:text-foreground font-semibold transition-colors cursor-pointer"
                     >
-                      <Gift className="w-3.5 h-3.5 text-[#292825]" />
+                      <Gift className="w-3.5 h-3.5 text-foreground" />
                       <span>Have an ambassador referral code?</span>
                     </button>
                   ) : (
@@ -578,7 +578,7 @@ function SignupForm() {
                           value={referralCode}
                           onChange={(e) => setReferralCode(e.target.value)}
                           placeholder="e.g. CAMPUS-2026-VIP"
-                          className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 uppercase placeholder:normal-case font-mono focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20"
+                          className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-white border border-neutral-300 rounded-xl text-slate-900 uppercase placeholder:normal-case font-mono focus:border-border focus:ring-2 focus:ring-brand/20"
                         />
                       </div>
                     </div>
@@ -601,15 +601,15 @@ function SignupForm() {
                       required
                       checked={termsAgreed}
                       onChange={(e) => setTermsAgreed(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-[#292825] focus:ring-[#57534e] cursor-pointer"
+                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-foreground focus:ring-brand cursor-pointer"
                     />
                     <span>
                       I agree to the{" "}
-                      <Link href="/terms" target="_blank" className="font-bold text-[#292825] hover:text-[#44403c] underline underline-offset-2">
+                      <Link href="/terms" target="_blank" className="font-bold text-foreground hover:text-foreground underline underline-offset-2">
                         Terms of Service
                       </Link>
                       {" "}and{" "}
-                      <Link href="/privacy" target="_blank" className="font-bold text-[#292825] hover:text-[#44403c] underline underline-offset-2">
+                      <Link href="/privacy" target="_blank" className="font-bold text-foreground hover:text-foreground underline underline-offset-2">
                         Privacy Policy
                       </Link>.
                     </span>
@@ -621,7 +621,7 @@ function SignupForm() {
                       required
                       checked={ageConsent}
                       onChange={(e) => setAgeConsent(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-[#292825] focus:ring-[#57534e] cursor-pointer"
+                      className="mt-0.5 w-4 h-4 rounded border-neutral-300 text-foreground focus:ring-brand cursor-pointer"
                     />
                     <span>
                       I confirm I am 18+ or have parental / guardian consent to register on EdWorld Co.
@@ -677,7 +677,7 @@ function SignupForm() {
                       onPaste={handlePaste}
                       disabled={loading}
                       aria-label={`Digit ${idx + 1} of 6`}
-                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-neutral-300 text-slate-900 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all shadow-2xs"
+                      className="w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl bg-white border border-neutral-300 text-slate-900 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all shadow-2xs"
                     />
                   ))}
                 </div>
@@ -703,7 +703,7 @@ function SignupForm() {
                       type="button"
                       onClick={handleResendOtp}
                       disabled={loading}
-                      className="font-bold text-[#292825] hover:text-[#44403c] transition-colors flex items-center gap-1 cursor-pointer"
+                      className="font-bold text-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCw className="w-3 h-3" />
                       <span>Resend OTP</span>
@@ -743,9 +743,9 @@ export default function SignupPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center">
+        <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="p-6 border-neutral-200 flex items-center gap-3 border-b">
-            <Loader2 className="w-5 h-5 animate-spin text-[#292825]" />
+            <Loader2 className="w-5 h-5 animate-spin text-foreground" />
             <span className="text-sm font-semibold text-slate-800">Loading sign up...</span>
           </div>
         </div>

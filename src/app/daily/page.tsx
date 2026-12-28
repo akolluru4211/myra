@@ -179,7 +179,7 @@ export default function DailyChallengePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
           <div>
             <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <Link href="/dashboard" className="hover:text-[#2563EB]">Dashboard</Link>
+              <Link href="/dashboard" className="hover:text-brand">Dashboard</Link>
               <span>/</span>
               <span className="text-slate-800 font-semibold">Daily challenge</span>
             </div>
@@ -194,7 +194,7 @@ export default function DailyChallengePage() {
         <section className="border-t border-slate-200 py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-xl">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#4338CA]">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-background text-brand">
                 {new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
               </span>
               <span className="text-xs font-semibold text-slate-400">
@@ -214,15 +214,15 @@ export default function DailyChallengePage() {
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-semibold text-slate-700">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                <CheckCircle2 className="w-4 h-4 text-brand" />
                 1 DSA Problem (+50 XP)
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                <CheckCircle2 className="w-4 h-4 text-brand" />
                 3 Aptitude MCQs (+100 XP)
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#2563EB]" />
+                <CheckCircle2 className="w-4 h-4 text-brand" />
                 1 STAR Drill (+50 XP)
               </span>
             </div>
@@ -232,12 +232,12 @@ export default function DailyChallengePage() {
           <div className="flex flex-wrap items-center gap-5 self-start md:self-center">
             <div className="relative w-24 h-24 flex items-center justify-center">
               <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r={radius} stroke="#E2E8F0" strokeWidth="8" fill="none" />
+                <circle cx="50" cy="50" r={radius} stroke="var(--foreground)" strokeWidth="8" fill="none" />
                 <circle
                   cx="50"
                   cy="50"
                   r={radius}
-                  stroke="#5C59E8"
+                  stroke="var(--brand)"
                   strokeWidth="8"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
@@ -260,7 +260,7 @@ export default function DailyChallengePage() {
               <div className="text-xs font-bold text-slate-900">
                 Total XP Bonus
               </div>
-              <div className="text-lg font-black font-display text-[#2563EB]">
+              <div className="text-lg font-black font-display text-brand">
                 +{completedCount * 40} XP
               </div>
               <div className="text-[10px] text-slate-400">
@@ -277,15 +277,15 @@ export default function DailyChallengePage() {
           <section className="border-t border-slate-200 py-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-background text-brand flex items-center justify-center shrink-0">
                   <Code2 className="w-5 h-5 stroke-[2]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#4338CA]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-background text-brand">
                       Task 1 • DSA Practice
                     </span>
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1E40AF] border border-blue-200/60">
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-background text-brand border border-blue-200/60">
                       Beginner
                     </span>
                   </div>
@@ -296,11 +296,11 @@ export default function DailyChallengePage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-bold text-[#2563EB] bg-[#EFF6FF] px-3 py-1 rounded-full">
+                <span className="text-xs font-bold text-brand bg-background px-3 py-1 rounded-full">
                   +50 XP
                 </span>
                 {taskDone.dsa ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1E40AF] text-xs font-bold border border-blue-200/60">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background text-brand text-xs font-bold border border-blue-200/60">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Completed</span>
                   </span>
@@ -328,7 +328,7 @@ export default function DailyChallengePage() {
               <span className="text-xs text-slate-400">Target Time: 15 minutes</span>
               <Link
                 href="/dsa"
-                className="px-5 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20 active:scale-95 transition-all"
+                className="px-5 py-2.5 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-indigo-500/20 active:scale-95 transition-all"
               >
                 <span>Launch DSA Code Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -341,11 +341,11 @@ export default function DailyChallengePage() {
             <section className="border-t border-slate-200 py-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#1E40AF] border border-blue-200/60 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-background text-brand border border-blue-200/60 flex items-center justify-center shrink-0">
                     <Brain className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-amber-800 border border-blue-200/60">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-background text-amber-800 border border-blue-200/60">
                       Task 2 • Quantitative Aptitude
                     </span>
                     <h3 className="text-base font-bold text-slate-900 mt-1 font-display">
@@ -353,7 +353,7 @@ export default function DailyChallengePage() {
                     </h3>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#2563EB] bg-[#EFF6FF] px-3 py-1 rounded-full shrink-0">
+                <span className="text-xs font-bold text-brand bg-background px-3 py-1 rounded-full shrink-0">
                   +35 XP
                 </span>
               </div>
@@ -373,9 +373,9 @@ export default function DailyChallengePage() {
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isSelected
                           ? isCorrect
-                            ? "bg-[#EFF6FF] border-emerald-300 text-emerald-900"
+                            ? "bg-background border-emerald-300 text-emerald-900"
                             : "bg-rose-50 border-rose-300 text-rose-900"
-                          : "bg-[#EFF6FF] border-blue-100 hover:border-blue-200 text-slate-800"
+                          : "bg-background border-blue-100 hover:border-blue-200 text-slate-800"
                       }`}
                     >
                       <span className="w-6 h-6 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-xs font-bold shrink-0">
@@ -388,9 +388,9 @@ export default function DailyChallengePage() {
               </div>
 
               {selectedAnswers["apt_1"] && (
-                <div className="p-3.5 rounded-2xl bg-[#EFF6FF]/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand" />
                     <span>Explanation:</span>
                   </div>
                   <p>{quantQuestion.explanation}</p>
@@ -416,7 +416,7 @@ export default function DailyChallengePage() {
                     </h3>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#2563EB] bg-[#EFF6FF] px-3 py-1 rounded-full shrink-0">
+                <span className="text-xs font-bold text-brand bg-background px-3 py-1 rounded-full shrink-0">
                   +35 XP
                 </span>
               </div>
@@ -435,9 +435,9 @@ export default function DailyChallengePage() {
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isSelected
                           ? isCorrect
-                            ? "bg-[#EFF6FF] border-emerald-300 text-emerald-900"
+                            ? "bg-background border-emerald-300 text-emerald-900"
                             : "bg-rose-50 border-rose-300 text-rose-900"
-                          : "bg-[#EFF6FF] border-blue-100 hover:border-blue-200 text-slate-800"
+                          : "bg-background border-blue-100 hover:border-blue-200 text-slate-800"
                       }`}
                     >
                       <span className="w-6 h-6 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-xs font-bold shrink-0">
@@ -450,9 +450,9 @@ export default function DailyChallengePage() {
               </div>
 
               {selectedAnswers["apt_2"] && (
-                <div className="p-3.5 rounded-2xl bg-[#EFF6FF]/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand" />
                     <span>Explanation:</span>
                   </div>
                   <p>{logicalQuestion.explanation}</p>
@@ -466,11 +466,11 @@ export default function DailyChallengePage() {
             <section className="border-t border-slate-200 py-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#1E40AF] border border-blue-200/60 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-background text-brand border border-blue-200/60 flex items-center justify-center shrink-0">
                     <Brain className="w-5 h-5 stroke-[2]" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-purple-800 border border-blue-200/60">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-background text-purple-800 border border-blue-200/60">
                       Task 4 • Verbal Aptitude
                     </span>
                     <h3 className="text-base font-bold text-slate-900 mt-1 font-display">
@@ -478,7 +478,7 @@ export default function DailyChallengePage() {
                     </h3>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-[#2563EB] bg-[#EFF6FF] px-3 py-1 rounded-full shrink-0">
+                <span className="text-xs font-bold text-brand bg-background px-3 py-1 rounded-full shrink-0">
                   +30 XP
                 </span>
               </div>
@@ -497,9 +497,9 @@ export default function DailyChallengePage() {
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isSelected
                           ? isCorrect
-                            ? "bg-[#EFF6FF] border-emerald-300 text-emerald-900"
+                            ? "bg-background border-emerald-300 text-emerald-900"
                             : "bg-rose-50 border-rose-300 text-rose-900"
-                          : "bg-[#EFF6FF] border-blue-100 hover:border-blue-200 text-slate-800"
+                          : "bg-background border-blue-100 hover:border-blue-200 text-slate-800"
                       }`}
                     >
                       <span className="w-6 h-6 rounded-lg bg-white border border-blue-200 flex items-center justify-center text-xs font-bold shrink-0">
@@ -512,9 +512,9 @@ export default function DailyChallengePage() {
               </div>
 
               {selectedAnswers["apt_3"] && (
-                <div className="p-3.5 rounded-2xl bg-[#EFF6FF]/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-background/60 border border-blue-200 text-xs text-indigo-900 space-y-1">
                   <div className="font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brand" />
                     <span>Explanation:</span>
                   </div>
                   <p>{verbalQuestion.explanation}</p>
@@ -539,7 +539,7 @@ export default function DailyChallengePage() {
                   </h3>
                 </div>
               </div>
-              <span className="text-xs font-bold text-[#2563EB] bg-[#EFF6FF] px-3 py-1 rounded-full shrink-0">
+              <span className="text-xs font-bold text-brand bg-background px-3 py-1 rounded-full shrink-0">
                 +50 XP
               </span>
             </div>
@@ -550,17 +550,17 @@ export default function DailyChallengePage() {
 
             {/* STAR Response Guidelines */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-semibold text-slate-600">
-              <div className="p-2.5 rounded-xl bg-[#EFF6FF] border border-blue-100 text-center">
-                <span className="text-[#2563EB] font-bold">S</span>ituation (20s)
+              <div className="p-2.5 rounded-xl bg-background border border-blue-100 text-center">
+                <span className="text-brand font-bold">S</span>ituation (20s)
               </div>
-              <div className="p-2.5 rounded-xl bg-[#EFF6FF] border border-blue-100 text-center">
-                <span className="text-[#2563EB] font-bold">T</span>ask (15s)
+              <div className="p-2.5 rounded-xl bg-background border border-blue-100 text-center">
+                <span className="text-brand font-bold">T</span>ask (15s)
               </div>
-              <div className="p-2.5 rounded-xl bg-[#EFF6FF] border border-blue-100 text-center">
-                <span className="text-[#2563EB] font-bold">A</span>ction (40s)
+              <div className="p-2.5 rounded-xl bg-background border border-blue-100 text-center">
+                <span className="text-brand font-bold">A</span>ction (40s)
               </div>
-              <div className="p-2.5 rounded-xl bg-[#EFF6FF] border border-blue-100 text-center">
-                <span className="text-[#2563EB] font-bold">R</span>esult (15s)
+              <div className="p-2.5 rounded-xl bg-background border border-blue-100 text-center">
+                <span className="text-brand font-bold">R</span>esult (15s)
               </div>
             </div>
 
@@ -573,7 +573,7 @@ export default function DailyChallengePage() {
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-md ${
                     isRecording
                       ? "bg-rose-600 text-white animate-pulse"
-                      : "bg-[#2563EB] hover:bg-[#1D4ED8] text-white"
+                      : "bg-brand hover:bg-brand text-white"
                   }`}
                 >
                   {isRecording ? <Square className="w-5 h-5 fill-white" /> : <Mic className="w-5 h-5" />}
@@ -589,7 +589,7 @@ export default function DailyChallengePage() {
               </div>
 
               {interviewSubmitted && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1E40AF] text-xs font-bold border border-blue-200/60">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-background text-brand text-xs font-bold border border-blue-200/60">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Drill Verified</span>
                 </span>

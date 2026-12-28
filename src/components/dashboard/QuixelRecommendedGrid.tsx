@@ -119,7 +119,7 @@ export default function QuixelRecommendedGrid() {
           <Link
             key={item.id}
             href={`/learn#${item.slug}`}
-            className="relative overflow-hidden rounded-[28px] bg-[#fbfcfd] hover:bg-white border border-neutral-200/90 p-5 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] group flex flex-col justify-between min-h-[148px]"
+            className="relative overflow-hidden rounded-[28px] bg-background hover:bg-white border border-neutral-200/90 p-5 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] group flex flex-col justify-between min-h-[148px]"
           >
             {/* Organic Pastel Cutout Puddle in Bottom-Right */}
             <div

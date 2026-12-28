@@ -30,11 +30,11 @@ export default function EdworldFooter() {
           {/* Brand & Mission (2 cols on lg) */}
           <div className="lg:col-span-2 space-y-3.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#5C59E8] text-white flex items-center justify-center font-black text-base shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-brand-wash text-white flex items-center justify-center font-black text-base shadow-xs">
                 E
               </div>
               <span className="font-black text-base tracking-tight text-slate-900">
-                Ed<span className="text-[#5C59E8]">World Co.</span>
+                Ed<span className="text-brand">World Co.</span>
               </span>
             </div>
 
@@ -44,18 +44,18 @@ export default function EdworldFooter() {
 
             <div className="space-y-1.5 pt-1 text-xs">
               <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#5C59E8] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
                 <span>Operating Headquarters: <strong>Hyderabad, Telangana, India</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#5C59E8] shrink-0" />
-                <span>Grievance & Support: <a href="mailto:edworld.eden@gmail.com" className="font-bold text-slate-800 hover:text-[#5C59E8] hover:underline">edworld.eden@gmail.com</a></span>
+                <Mail className="w-3.5 h-3.5 text-brand shrink-0" />
+                <span>Grievance & Support: <a href="mailto:edworld.eden@gmail.com" className="font-bold text-slate-800 hover:text-brand hover:underline">edworld.eden@gmail.com</a></span>
               </div>
             </div>
 
             {/* Real-time Status line */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-brand-wash animate-pulse" />
               <span>All systems operational &bull; 99.98% Uptime</span>
             </div>
           </div>
@@ -67,32 +67,32 @@ export default function EdworldFooter() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/practice" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/practice" className="hover:text-brand transition-colors">
                   AI Mock Interviews
                 </Link>
               </li>
               <li>
-                <Link href="/resumes" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/resumes" className="hover:text-brand transition-colors">
                   ATS Resume Builder
                 </Link>
               </li>
               <li>
-                <Link href="/career" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/career" className="hover:text-brand transition-colors">
                   Career OS & Radar
                 </Link>
               </li>
               <li>
-                <Link href="/jobs" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/jobs" className="hover:text-brand transition-colors">
                   Verified Job Board
                 </Link>
               </li>
               <li>
-                <Link href="/dsa" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/dsa" className="hover:text-brand transition-colors">
                   DSA Interactive Studio
                 </Link>
               </li>
               <li>
-                <Link href="/mobile" className="hover:text-[#5C59E8] transition-colors font-semibold text-[#5C59E8]">
+                <Link href="/mobile" className="hover:text-brand transition-colors font-semibold text-brand">
                   Mobile Prototype (390×844)
                 </Link>
               </li>
@@ -106,17 +106,17 @@ export default function EdworldFooter() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/privacy" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/privacy" className="hover:text-brand transition-colors">
                   Privacy Policy (DPDP 2023)
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/terms" className="hover:text-brand transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/refund" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/refund" className="hover:text-brand transition-colors">
                   Refund & Cancellation Policy
                 </Link>
               </li>
@@ -124,13 +124,13 @@ export default function EdworldFooter() {
                 <button
                   type="button"
                   onClick={handleOpenCookiePreferences}
-                  className="hover:text-[#5C59E8] transition-colors text-left cursor-pointer"
+                  className="hover:text-brand transition-colors text-left cursor-pointer"
                 >
                   Cookie Preferences
                 </button>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[#5C59E8] transition-colors">
+                <Link href="/about" className="hover:text-brand transition-colors">
                   About EdWorld Co.
                 </Link>
               </li>
@@ -153,11 +153,11 @@ export default function EdworldFooter() {
                   placeholder="Enter college email..."
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-full border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#5C59E8] min-h-[44px]"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-full border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-border min-h-[44px]"
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 rounded-full bg-[#5C59E8] text-white flex items-center justify-center hover:bg-[#4E4AC8] transition-colors cursor-pointer text-xs font-bold"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 rounded-full bg-brand text-white flex items-center justify-center hover:bg-brand transition-colors cursor-pointer text-xs font-bold"
                   aria-label="Subscribe"
                 >
                   <span className="hidden sm:inline mr-1">Subscribe</span>
@@ -185,7 +185,7 @@ export default function EdworldFooter() {
             <span className="flex items-center gap-1 font-semibold text-slate-700">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> 99.98% Uptime &bull; ISO 27001 &amp; DPDP 2023 Aligned
             </span>
-            <Link href="/terms" className="hover:text-[#5C59E8]">Legal Disclaimers</Link>
+            <Link href="/terms" className="hover:text-brand">Legal Disclaimers</Link>
           </div>
         </div>
       </div>

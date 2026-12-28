@@ -40,9 +40,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [selectedLanguage, setSelectedLanguage] = useState<"English" | "Hindi">("English");
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-12">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-12">
       {/* Top Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-2xs">
+      <div className="sticky top-0 z-20 bg-white dark:bg-background px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -69,10 +69,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
             Account & Security
           </h3>
-          <div className="rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
             <div className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-brand flex items-center justify-center">
                   <User className="w-4 h-4" />
                 </div>
                 <div>
@@ -111,7 +111,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
             Appearance & Language
           </h3>
-          <div className="rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
             {/* Theme Toggle */}
             <div className="p-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -133,7 +133,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onClick={onToggleTheme}
                 className={cn(
                   "w-12 h-7 rounded-full transition-colors relative flex items-center p-0.5 cursor-pointer",
-                  isDarkMode ? "bg-[#3D3BF3]" : "bg-slate-300 dark:bg-slate-700"
+                  isDarkMode ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                 )}
                 aria-label="Toggle dark mode"
               >
@@ -165,7 +165,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedLanguage(selectedLanguage === "English" ? "Hindi" : "English")}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-[#3D3BF3] dark:text-[#5856FF] min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-brand dark:text-brand min-h-[36px] cursor-pointer"
               >
                 {selectedLanguage}
               </button>
@@ -178,10 +178,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
             Notification Alerts
           </h3>
-          <div className="rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
             <div className="p-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-950 text-[#FF6B00] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-950 text-brand flex items-center justify-center">
                   <Bell className="w-4 h-4" />
                 </div>
                 <div>
@@ -199,7 +199,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onClick={() => setPushNotifs(!pushNotifs)}
                 className={cn(
                   "w-12 h-7 rounded-full transition-colors relative flex items-center p-0.5 cursor-pointer",
-                  pushNotifs ? "bg-[#3D3BF3]" : "bg-slate-300 dark:bg-slate-700"
+                  pushNotifs ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                 )}
                 aria-label="Toggle push notifications"
               >
@@ -227,7 +227,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 onClick={() => setEmailAlerts(!emailAlerts)}
                 className={cn(
                   "w-12 h-7 rounded-full transition-colors relative flex items-center p-0.5 cursor-pointer",
-                  emailAlerts ? "bg-[#3D3BF3]" : "bg-slate-300 dark:bg-slate-700"
+                  emailAlerts ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                 )}
                 aria-label="Toggle email alerts"
               >
@@ -247,7 +247,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">
             Privacy & Recruitment
           </h3>
-          <div className="rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
             <div className="p-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
@@ -285,7 +285,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
         {/* SECTION 5: HELP & LOGOUT */}
         <div className="space-y-2 pt-2">
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors">
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 flex items-center justify-between cursor-pointer hover:bg-slate-50 transition-colors">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center">
                 <HelpCircle className="w-4 h-4" />

@@ -32,14 +32,14 @@ export default function StyleGuidePage() {
   };
 
   const colorTokens = [
-    { name: "Liquid Canvas", hex: "#F8FAFC", tw: ".liquid-mesh-canvas", role: "Iridescent mesh background with ambient drifting orbs" },
-    { name: "Frosted Glass Card", hex: "rgba(255, 255, 255, 0.68)", tw: ".liquid-glass-card", role: "Translucent backdrop-blur-xl card panels" },
-    { name: "Glass Border Highlight", hex: "rgba(255, 255, 255, 0.8)", tw: "border-white/80", role: "Specular rim reflection lighting" },
-    { name: "Text High Contrast", hex: "#0F172A", tw: "text-slate-900", role: "Headings, titles, high-contrast labels" },
-    { name: "Text Secondary Slate", hex: "#475569", tw: "text-slate-600", role: "Subtitles, body copy, descriptions" },
-    { name: "Liquid Primary Glow", hex: "#2563EB", tw: ".liquid-btn-primary", role: "Specular radial highlight call-to-actions" },
-    { name: "Liquid Pill Capsule", hex: "rgba(255, 255, 255, 0.7)", tw: ".liquid-pill", role: "Filter pills, badges, interactive chips" },
-    { name: "Frosted Input Surface", hex: "rgba(255, 255, 255, 0.65)", tw: ".liquid-input", role: "Frosted glass inputs with blue focus rings" },
+    { name: "Cream canvas", hex: "#F3F1E8", tw: "bg-background", role: "Quiet page background" },
+    { name: "Paper surface", hex: "#FBFDF8", tw: "bg-card", role: "Forms, menus and raised surfaces" },
+    { name: "Deep forest", hex: "#0F3D36", tw: "text-brand-deep", role: "Headings and emphasis" },
+    { name: "Ink", hex: "#0B1D17", tw: "text-foreground", role: "Readable body text" },
+    { name: "Muted ink", hex: "#47645B", tw: "text-ink-muted", role: "Supporting labels and descriptions" },
+    { name: "Forest action", hex: "#0F6B5B", tw: "bg-brand", role: "Primary actions with light text" },
+    { name: "Mint", hex: "#7FE0C7", tw: "bg-mint-300", role: "Decorative accents on forest panels" },
+    { name: "Mint wash", hex: "#CFF5EA", tw: "bg-brand-wash", role: "Selected rows and gentle highlights" },
   ];
 
   return (

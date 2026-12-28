@@ -62,18 +62,18 @@ const STAGES: StageOption[] = [
     colorScheme: {
       accent: "indigo",
       border: "border-slate-200",
-      borderHover: "hover:border-[#5B47B8] active:border-[#5B47B8]",
-      bgHover: "hover:bg-[#F5F3FF]/60",
-      badgeBg: "bg-[#F5F3FF]",
-      badgeText: "text-[#5B47B8]",
-      badgeBorder: "border-[#DDD6FE]",
-      iconBg: "bg-[#F5F3FF]",
-      iconText: "text-[#5B47B8]",
-      iconHoverBg: "group-hover:bg-[#5B47B8] group-hover:text-white",
-      pillHoverBg: "group-hover:bg-[#5B47B8]",
+      borderHover: "hover:border-border active:border-border",
+      bgHover: "hover:bg-brand-wash/60",
+      badgeBg: "bg-brand-wash",
+      badgeText: "text-foreground",
+      badgeBorder: "border-border",
+      iconBg: "bg-brand-wash",
+      iconText: "text-foreground",
+      iconHoverBg: "group-hover:bg-brand-wash group-hover:text-white",
+      pillHoverBg: "group-hover:bg-brand-wash",
       pillHoverText: "group-hover:text-white",
-      modalPillBg: "bg-[#F5F3FF] text-[#5B47B8] border-[#DDD6FE]",
-      modalPillText: "text-[#5B47B8]",
+      modalPillBg: "bg-brand-wash text-foreground border-border",
+      modalPillText: "text-foreground",
     },
   },
   {
@@ -89,18 +89,18 @@ const STAGES: StageOption[] = [
     colorScheme: {
       accent: "purple",
       border: "border-slate-200",
-      borderHover: "hover:border-[#7C3AED] active:border-[#7C3AED]",
-      bgHover: "hover:bg-[#FAF5FF]/60",
-      badgeBg: "bg-[#FAF5FF]",
-      badgeText: "text-[#7C3AED]",
-      badgeBorder: "border-[#E9D5FF]",
-      iconBg: "bg-[#FAF5FF]",
-      iconText: "text-[#7C3AED]",
-      iconHoverBg: "group-hover:bg-[#7C3AED] group-hover:text-white",
-      pillHoverBg: "group-hover:bg-[#7C3AED]",
+      borderHover: "hover:border-border active:border-border",
+      bgHover: "hover:bg-brand-wash/60",
+      badgeBg: "bg-brand-wash",
+      badgeText: "text-foreground",
+      badgeBorder: "border-border",
+      iconBg: "bg-brand-wash",
+      iconText: "text-foreground",
+      iconHoverBg: "group-hover:bg-brand-wash group-hover:text-white",
+      pillHoverBg: "group-hover:bg-brand-wash",
       pillHoverText: "group-hover:text-white",
-      modalPillBg: "bg-[#FAF5FF] text-[#7C3AED] border-[#E9D5FF]",
-      modalPillText: "text-[#7C3AED]",
+      modalPillBg: "bg-brand-wash text-foreground border-border",
+      modalPillText: "text-foreground",
     },
   },
 ];
@@ -214,9 +214,9 @@ export default function CareerStageSection() {
       <div className="w-full max-w-sm sm:max-w-md mx-auto pt-1 sm:pt-2">
         <Link
           href="/auth/login"
-          className="w-full min-h-[52px] h-[52px] sm:h-[56px] px-6 rounded-2xl bg-[#0F1117] hover:bg-black text-white text-xs sm:text-sm font-black shadow-md hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 border border-slate-800 focus-visible:ring-2 focus-visible:ring-[#D7FC51]"
+          className="w-full min-h-[52px] h-[52px] sm:h-[56px] px-6 rounded-2xl bg-background hover:bg-black text-white text-xs sm:text-sm font-black shadow-md hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 border border-slate-800 focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <UserCheck className="w-4 h-4 text-[#D7FC51]" />
+          <UserCheck className="w-4 h-4 text-brand" />
           <span>Sign In to Your Workspace</span>
           <ArrowRight className="w-4 h-4 text-slate-400" />
         </Link>
@@ -275,7 +275,7 @@ export default function CareerStageSection() {
                 onClick={handleContinueSignUp}
                 className="w-full min-h-[48px] py-3 px-5 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-slate-900"
               >
-                <UserPlus className="w-4 h-4 text-[#D7FC51]" />
+                <UserPlus className="w-4 h-4 text-brand" />
                 <span>Continue with {selectedStage.title}</span>
                 <ArrowRight className="w-4 h-4 text-slate-400 ml-auto" />
               </button>

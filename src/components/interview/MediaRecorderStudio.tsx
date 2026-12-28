@@ -443,7 +443,7 @@ export default function MediaRecorderStudio({
   const currentPaceWpm = secondsElapsed > 0 ? Math.round((currentWordCount / secondsElapsed) * 60) : 0;
 
   return (
-    <div className="relative bg-[#080C14] rounded-3xl overflow-hidden border border-white/10 shadow-2xl text-white select-none font-sans">
+    <div className="relative bg-background rounded-3xl overflow-hidden border border-white/10 shadow-2xl text-white select-none font-sans">
       
       {/* Fullscreen Lockdown Controller */}
       <FullScreenLockdownModal
@@ -461,7 +461,7 @@ export default function MediaRecorderStudio({
       />
 
       {/* Top Meeting Room Navigation Bar */}
-      <div className="px-5 py-3.5 bg-[#0C111E] border-b border-white/10 flex items-center justify-between flex-wrap gap-3">
+      <div className="px-5 py-3.5 bg-background border-b border-white/10 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-bold tracking-wide">
             <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
@@ -482,7 +482,7 @@ export default function MediaRecorderStudio({
 
         <div className="flex items-center gap-3">
           {/* Timer Display */}
-          <div className="text-xs font-mono font-bold bg-[#141B2D] px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5 text-slate-200">
+          <div className="text-xs font-mono font-bold bg-background px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5 text-slate-200">
             <Clock className="w-3.5 h-3.5 text-emerald-400" />
             <span>
               {recordingState === "recording" ? `${secondsElapsed}s / ${suggestedDurationSeconds}s` : `${suggestedDurationSeconds}s Target`}
@@ -534,7 +534,7 @@ export default function MediaRecorderStudio({
         </div>
 
         {/* RIGHT TILE: Candidate Webcam Feed & Live Transcription */}
-        <div className={`${isScratchpadOpen ? "lg:col-span-7" : "lg:col-span-6"} relative min-h-[420px] bg-[#0E131F] rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between p-4 sm:p-5 shadow-xl transition-all duration-300`}>
+        <div className={`${isScratchpadOpen ? "lg:col-span-7" : "lg:col-span-6"} relative min-h-[420px] bg-background rounded-3xl overflow-hidden border border-white/10 flex flex-col justify-between p-4 sm:p-5 shadow-xl transition-all duration-300`}>
           
           {/* Top Video Header */}
           <div className="flex items-center justify-between z-10 pb-2">
@@ -651,7 +651,7 @@ export default function MediaRecorderStudio({
                 value={liveTranscript}
                 onChange={(e) => setLiveTranscript(e.target.value)}
                 placeholder="Type your response using the STAR method (Situation, Task, Action, Result)..."
-                className="w-full p-3 rounded-2xl bg-[#141B2D] border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400 transition-all font-mono"
+                className="w-full p-3 rounded-2xl bg-background border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400 transition-all font-mono"
               />
             </div>
           ) : (
@@ -812,7 +812,7 @@ export default function MediaRecorderStudio({
 
       {/* Collapsible Slide-Out Technical Scratchpad Drawer */}
       {isScratchpadOpen && (
-        <div className="p-4 bg-[#0C111E] border-t border-white/10 transition-all animate-in slide-in-from-bottom-2">
+        <div className="p-4 bg-background border-t border-white/10 transition-all animate-in slide-in-from-bottom-2">
           <div className="flex items-center justify-between pb-2">
             <div className="flex items-center gap-2">
               <FileCode2 className="w-4 h-4 text-indigo-400" />
@@ -832,7 +832,7 @@ export default function MediaRecorderStudio({
             value={scratchpadText}
             onChange={(e) => setScratchpadText(e.target.value)}
             placeholder="// Sketch your approach, system components, API contracts, or STAR points here...&#10;function solution() {&#10;  // draft logic&#10;}"
-            className="w-full p-3 rounded-2xl bg-[#080C14] border border-white/10 text-xs font-mono text-emerald-300 focus:outline-none focus:border-indigo-400"
+            className="w-full p-3 rounded-2xl bg-background border border-white/10 text-xs font-mono text-emerald-300 focus:outline-none focus:border-indigo-400"
           />
         </div>
       )}

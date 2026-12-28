@@ -60,7 +60,7 @@ export default function QuixelStreakCard({
             <div
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs transition-transform duration-200 group-hover:scale-105 ${
                 d.active
-                  ? "bg-[#dcf443] text-black shadow-[0_4px_10px_rgba(220,244,67,0.4)] border border-[#cbe334]"
+                  ? "bg-brand-wash text-black shadow-[0_4px_10px_rgba(220,244,67,0.4)] border border-border"
                   : "bg-neutral-100 text-neutral-400 border border-neutral-200"
               }`}
             >

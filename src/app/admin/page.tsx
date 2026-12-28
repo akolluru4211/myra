@@ -226,7 +226,7 @@ export default function AdminHubPage() {
       <div className="border-blue-200/80 p-6 space-y-4 border-b">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-blue-200">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-background text-brand border border-blue-200">
               Staff Control Center
             </span>
             <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 mt-1">
@@ -239,7 +239,7 @@ export default function AdminHubPage() {
               href="/admin/users"
               className="px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-blue-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition-all shadow-2xs"
             >
-              <Users className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Users className="w-3.5 h-3.5 text-brand" />
               <span>User Directory</span>
             </Link>
             <Link
@@ -253,7 +253,7 @@ export default function AdminHubPage() {
               type="button"
               onClick={() => setShowManageQueue((prev) => !prev)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                showManageQueue ? "bg-slate-900 text-white" : "bg-[#EFF6FF] hover:bg-blue-100 border border-blue-200 text-[#1E40AF]"
+                showManageQueue ? "bg-slate-900 text-white" : "bg-background hover:bg-blue-100 border border-blue-200 text-brand"
               }`}
             >
               <Hammer className="w-3.5 h-3.5" />
@@ -269,7 +269,7 @@ export default function AdminHubPage() {
             onClick={() => setStatusFilter("pending")}
             className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
               statusFilter === "pending"
-                ? "bg-[#EFF6FF] border-amber-300 ring-2 ring-amber-400/20"
+                ? "bg-background border-amber-300 ring-2 ring-amber-400/20"
                 : "bg-slate-50 hover:bg-slate-100/80 border-blue-200/80"
             }`}
           >
@@ -288,7 +288,7 @@ export default function AdminHubPage() {
             onClick={() => setStatusFilter("changes_requested")}
             className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
               statusFilter === "changes_requested"
-                ? "bg-[#EFF6FF] border-purple-300 ring-2 ring-purple-400/20"
+                ? "bg-background border-purple-300 ring-2 ring-purple-400/20"
                 : "bg-slate-50 hover:bg-slate-100/80 border-blue-200/80"
             }`}
           >
@@ -307,13 +307,13 @@ export default function AdminHubPage() {
             onClick={() => setStatusFilter("all")}
             className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
               statusFilter === "all"
-                ? "bg-[#EFF6FF] border-indigo-300 ring-2 ring-indigo-400/20"
+                ? "bg-background border-indigo-300 ring-2 ring-indigo-400/20"
                 : "bg-slate-50 hover:bg-slate-100/80 border-blue-200/80"
             }`}
           >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-500 uppercase font-mono">Total Requests</span>
-              <Layers className="w-4 h-4 text-[#2563EB]" />
+              <Layers className="w-4 h-4 text-brand" />
             </div>
             <div className="text-2xl font-black font-display text-slate-900 mt-1">
               {counts.total_count}
@@ -326,7 +326,7 @@ export default function AdminHubPage() {
             onClick={() => setStatusFilter("approved")}
             className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
               statusFilter === "approved"
-                ? "bg-[#EFF6FF] border-emerald-300 ring-2 ring-emerald-400/20"
+                ? "bg-background border-emerald-300 ring-2 ring-emerald-400/20"
                 : "bg-slate-50 hover:bg-slate-100/80 border-blue-200/80"
             }`}
           >
@@ -511,12 +511,12 @@ export default function AdminHubPage() {
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded font-mono ${
                         item.status === "approved"
-                          ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
+                          ? "bg-background text-brand border border-blue-200"
                           : item.status === "declined"
                           ? "bg-rose-50 text-rose-700 border border-rose-200"
                           : item.status === "changes_requested"
-                          ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
-                          : "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
+                          ? "bg-background text-brand border border-blue-200"
+                          : "bg-background text-brand border border-blue-200"
                       }`}
                     >
                       {item.status.toUpperCase()}
@@ -540,7 +540,7 @@ export default function AdminHubPage() {
                   </div>
 
                   {item.applicant_feedback && (
-                    <div className="text-[11px] text-[#1E40AF] bg-[#EFF6FF] p-2 rounded-lg border border-purple-100">
+                    <div className="text-[11px] text-brand bg-background p-2 rounded-lg border border-purple-100">
                       Feedback: {item.applicant_feedback}
                     </div>
                   )}
@@ -556,7 +556,7 @@ export default function AdminHubPage() {
                       setApplicantFeedback("");
                       setErrorMsg(null);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold transition-all cursor-pointer shadow-2xs"
                   >
                     Review &amp; Decide
                   </button>
@@ -573,7 +573,7 @@ export default function AdminHubPage() {
           <div className="bg-white rounded-3xl border border-blue-200 max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto font-sans">
             <div className="flex items-center justify-between border-b border-blue-100 pb-3">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#2563EB] bg-[#EFF6FF] px-2 py-0.5 rounded">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-brand bg-background px-2 py-0.5 rounded">
                   Staff Review
                 </span>
                 <h3 className="text-base font-black font-display text-slate-900 mt-1">
@@ -705,7 +705,7 @@ export default function AdminHubPage() {
                 type="button"
                 onClick={handleTakeAction}
                 disabled={processing}
-                className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
               >
                 {processing ? "Recording..." : `Confirm ${actionType?.toUpperCase()}`}
               </button>

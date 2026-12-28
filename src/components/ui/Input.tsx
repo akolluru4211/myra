@@ -31,7 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             className={`
               w-full border-none outline-none rounded-[15px] p-3.5
-              bg-[#e2e8f0] text-slate-900 text-sm font-medium
+              bg-background text-slate-900 text-sm font-medium
               shadow-[inset_2px_4px_8px_rgba(15,23,42,0.15),inset_-2px_-2px_6px_rgba(255,255,255,0.8)]
               transition-all duration-300 ease-in-out
               placeholder:text-slate-400

@@ -120,7 +120,7 @@ export default function JobDetailsPage() {
 
   if (!job || job.id !== jobId) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-[#FAF8F5] text-stone-900 font-sans">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 bg-background text-stone-900 font-sans">
         <p className="text-sm font-semibold text-stone-500">Loading Job Details...</p>
       </div>
     );
@@ -146,7 +146,7 @@ export default function JobDetailsPage() {
 
   if (!isAdult && user) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 bg-[#FAF8F5] font-sans text-stone-900">
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-6 bg-background font-sans text-stone-900">
         <div className="max-w-md w-full border-stone-200 p-8 text-center space-y-6 border-b">
           <div className="w-16 h-16 rounded-2xl bg-stone-100 border border-stone-200 text-stone-800 flex items-center justify-center mx-auto">
             <AlertCircle className="w-8 h-8" />
@@ -169,7 +169,7 @@ export default function JobDetailsPage() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF8F5] py-8 px-4 sm:px-6 lg:px-8 xl:px-10 text-stone-900 font-sans">
+    <div className="min-h-[calc(100vh-4rem)] bg-background py-8 px-4 sm:px-6 lg:px-8 xl:px-10 text-stone-900 font-sans">
       <div className="max-w-6xl mx-auto space-y-6 lg:space-y-8">
         {/* Top Breadcrumb & Actions */}
         <div className="flex items-center justify-between">

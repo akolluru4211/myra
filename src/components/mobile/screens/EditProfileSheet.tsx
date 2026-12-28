@@ -71,7 +71,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
 
       {/* Bottom Sheet Container */}
       <div
-        className="relative z-10 w-full max-w-[420px] max-h-[88vh] bg-white dark:bg-[#161922] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
+        className="relative z-10 w-full max-w-[420px] max-h-[88vh] bg-white dark:bg-background rounded-t-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300 border-t border-slate-200 dark:border-slate-800"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Draggable Handle */}
@@ -153,7 +153,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
               rows={3}
               value={formData.about}
               onChange={(e) => setFormData({ ...formData, about: e.target.value })}
-              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#161922] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#3D3BF3] focus:ring-2 focus:ring-[#3D3BF3]/15 leading-relaxed"
+              className="w-full text-xs sm:text-sm p-3 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-background text-slate-800 dark:text-slate-200 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/15 leading-relaxed"
               placeholder="Tell recruiters and peers about your passions and coding journey..."
             />
           </div>
@@ -204,13 +204,13 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
                     handleAddSkill();
                   }
                 }}
-                className="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#161922] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#3D3BF3]"
+                className="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-background text-slate-800 dark:text-slate-200 focus:outline-none focus:border-border"
               />
 
               <select
                 value={newSkillLevel}
                 onChange={(e) => setNewSkillLevel(e.target.value as any)}
-                className="text-xs px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#161922] text-slate-700 dark:text-slate-300 focus:outline-none"
+                className="text-xs px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-background text-slate-700 dark:text-slate-300 focus:outline-none"
               >
                 <option value="Beginner">Beginner</option>
                 <option value="Intermediate">Intermediate</option>
@@ -220,7 +220,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="p-2 rounded-xl bg-[#3D3BF3] text-white hover:bg-[#2E2CD4] flex items-center justify-center min-w-[38px] cursor-pointer"
+                className="p-2 rounded-xl bg-brand text-white hover:bg-brand flex items-center justify-center min-w-[38px] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -229,7 +229,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
         </div>
 
         {/* Sticky Save Button at Bottom */}
-        <div className="p-4 bg-white dark:bg-[#161922] border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
+        <div className="p-4 bg-white dark:bg-background border-t border-slate-100 dark:border-slate-800 flex gap-2.5">
           <MobileButton
             variant="outline"
             size="md"

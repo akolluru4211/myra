@@ -404,7 +404,7 @@ export default function ProfilePage() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-800 hover:underline"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#5C59E8]" />
+              <ExternalLink className="w-3.5 h-3.5 text-brand" />
               <span>Public Portfolio</span>
             </Link>}
             <button
@@ -413,7 +413,7 @@ export default function ProfilePage() {
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 isEditing
                   ? "bg-slate-900 text-white"
-                  : "bg-[#EEF0FD] hover:bg-[#E0E3FA] text-[#3730A3] border border-indigo-200"
+                  : "bg-background hover:bg-background text-brand border border-indigo-200"
               }`}
             >
               {isEditing ? <X className="w-3.5 h-3.5" /> : <Pencil className="w-3.5 h-3.5" />}
@@ -427,7 +427,7 @@ export default function ProfilePage() {
         {/* ========================================================================= */}
         <section id="connect-qr" className="space-y-4">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-bold text-[#fae3a3]">
+            <h2 className="text-base font-bold text-brand">
               EdWorld Digital Student ID &amp; Connect QR
             </h2>
           </div>
@@ -451,21 +451,21 @@ export default function ProfilePage() {
             </div>
 
             {connectQrValue && (
-              <div className="rounded-3xl border border-[#e7bf61]/40 bg-[#151515] p-6 flex flex-col items-center text-center space-y-4 shadow-[0_0_28px_rgba(231,191,97,0.14)]">
-                <div className="flex items-center gap-2 text-xs font-extrabold text-[#fae3a3] uppercase tracking-wider">
-                  <QrCode className="w-4 h-4 text-[#e7bf61]" />
+              <div className="rounded-3xl border border-border/40 bg-background p-6 flex flex-col items-center text-center space-y-4 shadow-[0_0_28px_rgba(231,191,97,0.14)]">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-brand uppercase tracking-wider">
+                  <QrCode className="w-4 h-4 text-brand" />
                   <span>Scan to Connect</span>
                 </div>
                 <div className="p-4 rounded-2xl bg-white shadow-inner">
                   <QrCodeView value={connectQrValue} size={220} />
                 </div>
-                <p className="text-xs text-[#c2a878]">
+                <p className="text-xs text-brand">
                   Ask a peer to scan this QR from their EdWorld mobile scanner to connect instantly.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowQrModal(true)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#fae3a3] via-[#e7bf61] to-[#d5a749] text-[#17120a] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
                 >
                   <Maximize2 className="w-4 h-4" />
                   <span>Large Full-Screen QR</span>
@@ -476,13 +476,13 @@ export default function ProfilePage() {
 
           {showQrModal && connectQrValue && (
             <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="w-full max-w-md rounded-3xl border border-[#e7bf61]/60 bg-[#151515] p-6 sm:p-8 flex flex-col items-center text-center space-y-5 shadow-[0_0_50px_rgba(231,191,97,0.25)]">
+              <div className="w-full max-w-md rounded-3xl border border-border/60 bg-background p-6 sm:p-8 flex flex-col items-center text-center space-y-5 shadow-[0_0_50px_rgba(231,191,97,0.25)]">
                 <div className="w-full flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-[#fae3a3]">{displayName} &bull; Connect QR</span>
+                  <span className="text-sm font-extrabold text-brand">{displayName} &bull; Connect QR</span>
                   <button
                     type="button"
                     onClick={() => setShowQrModal(false)}
-                    className="p-2 rounded-xl bg-[#202020] text-[#c2a878] hover:text-white cursor-pointer"
+                    className="p-2 rounded-xl bg-background text-brand hover:text-white cursor-pointer"
                     aria-label="Close large QR modal"
                   >
                     <X className="w-4 h-4" />
@@ -491,7 +491,7 @@ export default function ProfilePage() {
                 <div className="p-5 rounded-3xl bg-white">
                   <QrCodeView value={connectQrValue} size={320} className="w-[min(74vw,320px)] h-[min(74vw,320px)]" />
                 </div>
-                <p className="text-xs text-[#c2a878]">
+                <p className="text-xs text-brand">
                   Hold your peer&apos;s phone camera over this large QR code to connect on EdWorld Co.
                 </p>
               </div>
@@ -508,7 +508,7 @@ export default function ProfilePage() {
           <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center">
                   <BarChart3 className="w-4 h-4" />
                 </div>
                 <div>
@@ -519,7 +519,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setIsEditing((prev) => !prev)}
-                className="text-xs font-bold text-[#5C59E8] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>{isEditing ? "Hide Details Editor" : "Edit profile"}</span>
@@ -528,10 +528,10 @@ export default function ProfilePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
-                { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-[#5C59E8]" },
+                { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-brand-wash" },
                 { label: "Verified Certifications", pct: Math.min(100, Math.max(10, certs.length * 25)), detail: `${certs.length} earned`, color: "bg-amber-500" },
               ].map((bar) => (
-                <div key={bar.label} className="p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 space-y-2">
+                <div key={bar.label} className="p-3.5 rounded-2xl bg-background border border-slate-100 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-slate-800">{bar.label}</span>
                     <span className="font-mono text-slate-500">{bar.detail}</span>
@@ -556,7 +556,7 @@ export default function ProfilePage() {
             <div className="space-y-6 border-b border-blue-100 pb-6">
               <div className="border-b border-slate-100 pb-4">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center font-bold">
                     <User className="w-4 h-4" />
                   </div>
                   <span>Personal &amp; Professional Identity</span>
@@ -582,9 +582,9 @@ export default function ProfilePage() {
 
               <form onSubmit={handleSave} className="space-y-5">
                 {/* Profile Photo Uploader */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F9FD] border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 sm:p-5 rounded-2xl bg-background border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-2xl bg-white text-[#5C59E8] font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden border border-slate-200/80 shadow-xs">
+                    <div className="w-16 h-16 rounded-2xl bg-white text-brand font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden border border-slate-200/80 shadow-xs">
                       {avatarUrl ? (
                         <Image unoptimized width={128} height={128} src={avatarUrl} alt="Profile Photo" className="w-full h-full object-cover" />
                       ) : (
@@ -600,8 +600,8 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="flex items-center gap-2 self-start sm:self-auto">
-                    <label className="px-4 py-2 rounded-2xl bg-[#EEF0FD] hover:bg-[#E0E3FA] text-[#3730A3] border border-indigo-100/60 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-all shadow-xs">
-                      <Upload className="w-3.5 h-3.5 text-[#5C59E8]" />
+                    <label className="px-4 py-2 rounded-2xl bg-background hover:bg-background text-brand border border-indigo-100/60 text-xs font-bold cursor-pointer flex items-center gap-1.5 transition-all shadow-xs">
+                      <Upload className="w-3.5 h-3.5 text-brand" />
                       <span>{isUploadingPhoto ? "Processing..." : avatarUrl ? "Change Photo" : "Upload Photo"}</span>
                       <input
                         type="file"
@@ -650,10 +650,10 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Portfolio Username & Custom Link */}
-                <div className="space-y-2 p-4 rounded-2xl bg-[#F8F9FD] border border-slate-100">
+                <div className="space-y-2 p-4 rounded-2xl bg-background border border-slate-100">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#5C59E8]" />
+                      <Sparkles className="w-3.5 h-3.5 text-brand" />
                       <span>Portfolio Username</span>
                     </label>
                     <span className="text-[11px] font-mono text-slate-500">
@@ -728,7 +728,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Public Portfolio Visibility Toggle */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FD] border border-slate-100 flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-background border border-slate-100 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">Public portfolio visibility</span>
                     <span className="text-[11px] text-slate-500">Allow your portfolio to be viewed publicly at edworld.co.in/{username || profile?.username || "username"}</span>
@@ -740,12 +740,12 @@ export default function ProfilePage() {
                       onChange={(e) => setIsPublic(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#5C59E8]" />
+                    <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-wash" />
                   </label>
                 </div>
 
                 {/* Connection Birthday Visibility Toggle */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FD] border border-slate-100 flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-background border border-slate-100 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">Show birthday to connections</span>
                     <span className="text-[11px] text-slate-500">
@@ -759,7 +759,7 @@ export default function ProfilePage() {
                       onChange={(e) => setShowBirthdayToConnections(e.target.checked)}
                       className="sr-only peer"
                     />
-                    <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#5C59E8]" />
+                    <div className="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-wash" />
                   </label>
                 </div>
 
@@ -767,7 +767,7 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={saveState === "saving"}
-                    className="px-6 py-2.5 rounded-2xl bg-[#5C59E8] hover:bg-[#4F46E5] text-white text-xs font-bold transition-all shadow-md shadow-indigo-500/20 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-2.5 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-bold transition-all shadow-md shadow-indigo-500/20 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     <span>{saveState === "saving" ? "Saving..." : "Save Changes"}</span>
@@ -780,7 +780,7 @@ export default function ProfilePage() {
             <div className="p-6 sm:p-8 border-slate-100/80 space-y-6 border-b">
               <div className="border-b border-slate-100 pb-4">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center font-bold">
                     <Target className="w-4 h-4" />
                   </div>
                   <span>Career Direction &amp; Goals</span>
@@ -848,7 +848,7 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+                    <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center font-bold">
                       <Award className="w-4 h-4" />
                     </div>
                     <span>Certifications &amp; Credentials</span>
@@ -858,7 +858,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setShowAddCert(!showAddCert)}
-                  className="px-4 py-2 rounded-2xl bg-[#5C59E8] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20 cursor-pointer"
+                  className="px-4 py-2 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-indigo-500/20 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Certificate</span>
@@ -866,7 +866,7 @@ export default function ProfilePage() {
               </div>
 
               {showAddCert && (
-                <form onSubmit={handleAddCert} className="p-5 rounded-2xl bg-[#F8F9FD] border border-slate-100 space-y-4">
+                <form onSubmit={handleAddCert} className="p-5 rounded-2xl bg-background border border-slate-100 space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Certificate Title *</label>
@@ -921,7 +921,7 @@ export default function ProfilePage() {
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-2xl bg-[#5C59E8] hover:bg-[#4F46E5] text-white text-xs font-bold shadow-md shadow-indigo-500/20 cursor-pointer"
+                      className="px-5 py-2 rounded-2xl bg-brand hover:bg-brand text-white text-xs font-bold shadow-md shadow-indigo-500/20 cursor-pointer"
                     >
                       Save Credential
                     </button>
@@ -930,20 +930,20 @@ export default function ProfilePage() {
               )}
 
               {certs.length === 0 ? (
-                <div className="p-6 text-center rounded-2xl bg-[#F8F9FD] border border-dashed border-slate-200">
+                <div className="p-6 text-center rounded-2xl bg-background border border-dashed border-slate-200">
                   <p className="text-xs text-slate-400 italic">No certifications added yet. Click &apos;Add Certificate&apos; to showcase credentials.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {certs.map((c) => (
-                    <div key={c.id} className="p-4 rounded-2xl border border-slate-100 bg-[#F8F9FD] flex items-center justify-between gap-3 hover:border-indigo-100 transition-all">
+                    <div key={c.id} className="p-4 rounded-2xl border border-slate-100 bg-background flex items-center justify-between gap-3 hover:border-indigo-100 transition-all">
                       <div>
                         <h4 className="font-bold text-xs text-slate-900">{c.name}</h4>
                         <p className="text-[11px] text-slate-500 mt-0.5">{c.issuer} {c.issue_date ? `• ${c.issue_date}` : ""}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         {c.url && (
-                          <a href={c.url} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg text-slate-400 hover:text-[#5C59E8] transition-colors" title="View credential">
+                          <a href={c.url} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg text-slate-400 hover:text-brand transition-colors" title="View credential">
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         )}
@@ -966,7 +966,7 @@ export default function ProfilePage() {
             <div className="p-6 sm:p-8 border-slate-100/80 space-y-5 border-b">
               <div className="border-b border-slate-100 pb-4">
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+                  <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center font-bold">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <span>Account &amp; Security</span>
@@ -974,7 +974,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Email Verification Status */}
-              <div className="p-4 rounded-2xl bg-[#F8F9FD] border border-slate-100 flex items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-background border border-slate-100 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Primary Email</span>
                   <span className="text-xs font-mono font-bold text-slate-800 truncate block mt-0.5">{user?.email}</span>
@@ -986,13 +986,13 @@ export default function ProfilePage() {
               </div>
 
               {/* Session Security Status */}
-              <div className="p-4 rounded-2xl bg-[#F8F9FD] border border-slate-100 flex items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-background border border-slate-100 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block tracking-wider">Authentication</span>
                   <span className="text-xs font-medium text-slate-700 block mt-0.5">Secure Cloud Session</span>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#EEF0FD] text-[#5C59E8] text-[10px] font-bold border border-indigo-100 flex items-center gap-1.5 shrink-0 shadow-2xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#5C59E8]" />
+                <span className="px-3 py-1 rounded-full bg-background text-brand text-[10px] font-bold border border-indigo-100 flex items-center gap-1.5 shrink-0 shadow-2xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand" />
                   <span>Active</span>
                 </span>
               </div>
@@ -1001,14 +1001,14 @@ export default function ProfilePage() {
             {/* 4F. WORKSPACE NOTIFICATIONS */}
             <div className="p-6 sm:p-8 border-slate-100/80 space-y-4 border-b">
               <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-4">
-                <div className="w-8 h-8 rounded-xl bg-[#EEF0FD] text-[#5C59E8] flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center font-bold">
                   <Bell className="w-4 h-4" />
                 </div>
                 <span>Notification Preferences</span>
               </h3>
 
               <div className="space-y-2.5">
-                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
+                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-background border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
                   <span className="font-semibold text-slate-800">Interview &amp; Feedback Alerts</span>
                   <input
                     type="checkbox"
@@ -1018,7 +1018,7 @@ export default function ProfilePage() {
                   />
                 </label>
 
-                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
+                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-background border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
                   <span className="font-semibold text-slate-800">Mentor &amp; Peer Messages</span>
                   <input
                     type="checkbox"
@@ -1028,7 +1028,7 @@ export default function ProfilePage() {
                   />
                 </label>
 
-                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F9FD] border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
+                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-background border border-slate-100 cursor-pointer text-xs transition-all hover:border-indigo-100">
                   <span className="font-semibold text-slate-800">Job Match &amp; Application Updates</span>
                   <input
                     type="checkbox"

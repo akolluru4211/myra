@@ -8,26 +8,26 @@ import {records,payslips,staffRequest,saveCandidate,moveCandidateStage,processLe
 import {PayrollForm} from "@/components/PayrollForm";
 import { runHRInsightAgent, runRecruitmentAgent, AgentInsight } from "@/lib/ai-agents";
 import { logInternalAction } from "@/lib/services/internal-audit-service";
-import { 
-  Candidate, 
+import {
+  Candidate,
   CandidateStage,
-  TeamMember, 
-  LeaveRequest, 
-  PayrollRecord, 
-  EmployeeDocument 
+  TeamMember,
+  LeaveRequest,
+  PayrollRecord,
+  EmployeeDocument
 } from "@/lib/types";
-import { 
-  Users, 
-  UserPlus, 
-  FileCheck, 
-  DollarSign, 
-  FolderLock, 
-  Sparkles, 
-  CheckCircle2, 
-  XCircle, 
-  Clock, 
-  Plus, 
-  Search, 
+import {
+  Users,
+  UserPlus,
+  FileCheck,
+  DollarSign,
+  FolderLock,
+  Sparkles,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Plus,
+  Search,
   RefreshCw,
   ShieldCheck,
   UserCheck,
@@ -60,7 +60,7 @@ export default function HRWorkspacePage() {
   const [payroll, setPayroll] = useState<PayrollRecord[]>([]);
   const [documents, setDocuments] = useState<EmployeeDocument[]>([]);
   const [aiInsights, setAiInsights] = useState<AgentInsight[]>([]);
-  
+
   const [loading, setLoading] = useState(true);
   const [aiLoading, setAiLoading] = useState(false);
   const [filterStage, setFilterStage] = useState<string>("ALL");
@@ -75,10 +75,10 @@ export default function HRWorkspacePage() {
   const [newCandDept, setNewCandDept] = useState("Engineering");
   const [newCandExp, setNewCandExp] = useState(2);
 
-  const isAuthorized = 
-    role === "HR" || 
-    role === "FOUNDER" || 
-    role === "SUPER_ADMIN" || 
+  const isAuthorized =
+    role === "HR" ||
+    role === "FOUNDER" ||
+    role === "SUPER_ADMIN" ||
     role === "ADMIN" ||
     user?.role === "HR" ||
     user?.role === "FOUNDER";
@@ -222,10 +222,10 @@ export default function HRWorkspacePage() {
 
   if (authLoading || (!isAuthorized && typeof window !== "undefined")) {
     return (
-      <div className="min-h-screen bg-[#FCFCFB] flex items-center justify-center text-[#5E6573]">
-        <div className="flex items-center gap-3 p-6 border-[#EBECEF] border-b">
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex items-center gap-3 p-6 border-border border-b">
           <RefreshCw className="w-5 h-5 animate-spin text-emerald-600" />
-          <span className="text-sm font-semibold text-[#13141B]">Verifying HR Authentication &amp; RBAC Permissions...</span>
+          <span className="text-sm font-semibold text-foreground">Verifying HR Authentication &amp; RBAC Permissions...</span>
         </div>
       </div>
     );
@@ -233,7 +233,7 @@ export default function HRWorkspacePage() {
 
   const filteredCandidates = candidates.filter(c => {
     const matchesStage = filterStage === "ALL" || c.currentStage === filterStage;
-    const matchesQuery = 
+    const matchesQuery =
       c.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.appliedRole.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.email.toLowerCase().includes(searchQuery.toLowerCase());
@@ -241,31 +241,31 @@ export default function HRWorkspacePage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
-      
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1536px] mx-auto font-sans selection:bg-brand-wash/20 selection:text-brand">
+
       {/* Top Header Card */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-[#EBECEF] border-b">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 p-6 sm:p-8 border-border border-b">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#13141B] text-white flex items-center gap-1.5 font-mono">
+            <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-background text-white flex items-center gap-1.5 font-mono">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
               <span>HR TALENT &amp; PEOPLE OPERATIONS</span>
             </span>
-            <span className="text-xs text-[#5E6573] font-mono">
+            <span className="text-xs text-foreground font-mono">
               Strict RBAC Verified &bull; Real Database Telemetry
             </span>
           </div>
           {problem && <p role="alert">{problem}</p>}
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#13141B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
             Human Resources Management Portal
           </h1>
-          <p className="text-xs sm:text-sm text-[#5E6573]">
+          <p className="text-xs sm:text-sm text-foreground">
             Candidate pipelines, team roster, leave approvals, payroll disbursals, and staff provisioning.
           </p>
         </div>
 
         <div className="flex items-center flex-wrap gap-2.5">
-          <button 
+          <button
             onClick={handleRunAiAnalysis}
             disabled={aiLoading}
             className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
@@ -283,9 +283,9 @@ export default function HRWorkspacePage() {
           <button
             onClick={loadData}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] border border-[#E8ECF2] text-xs font-bold text-[#13141B] transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
+            className="px-4 py-2.5 rounded-xl bg-background hover:bg-background border border-border text-xs font-bold text-foreground transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#5E6573] ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-foreground ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
           </button>
         </div>
@@ -293,32 +293,32 @@ export default function HRWorkspacePage() {
 
       {/* KPI Stats Row (Real Postgres Records Only) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Active Candidates</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">{candidates.length}</div>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Active Candidates</span>
+          <div className="text-2xl sm:text-3xl font-black text-foreground mt-1">{candidates.length}</div>
           <span className="text-[11px] text-emerald-600 font-semibold mt-1 block">Live Inbound Pipeline</span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Staff Headcount</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">{team.length}</div>
-          <span className="text-[11px] text-[#5E6573] font-semibold mt-1 block">Verified Directory</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Staff Headcount</span>
+          <div className="text-2xl sm:text-3xl font-black text-foreground mt-1">{team.length}</div>
+          <span className="text-[11px] text-foreground font-semibold mt-1 block">Verified Directory</span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Pending Leaves</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Pending Leaves</span>
           <div className="text-2xl sm:text-3xl font-black text-amber-600 mt-1">
             {leaves.filter(l => l.status === "PENDING").length}
           </div>
           <span className="text-[11px] text-amber-700 font-semibold mt-1 block">Requires Decision</span>
         </div>
-        <div className="p-5 border-[#EBECEF] border-b">
-          <span className="text-xs font-bold text-[#5E6573] uppercase tracking-wider block">Payroll Records</span>
-          <div className="text-2xl sm:text-3xl font-black text-[#13141B] mt-1">{payroll.length}</div>
-          <span className="text-[11px] text-[#5E6573] font-semibold mt-1 block">Current Pay Cycle</span>
+        <div className="p-5 border-border border-b">
+          <span className="text-xs font-bold text-foreground uppercase tracking-wider block">Payroll Records</span>
+          <div className="text-2xl sm:text-3xl font-black text-foreground mt-1">{payroll.length}</div>
+          <span className="text-[11px] text-foreground font-semibold mt-1 block">Current Pay Cycle</span>
         </div>
       </div>
 
       {/* Main Tab Navigation */}
-      <div className="flex border-b border-[#EBECEF] gap-2 overflow-x-auto pb-px">
+      <div className="flex border-b border-border gap-2 overflow-x-auto pb-px">
         {[
           { id: "recruitment", label: "Recruitment Pipeline", icon: UserPlus, count: candidates.length },
           { id: "people", label: "Staff & Leaves", icon: Users, count: leaves.filter(l => l.status === "PENDING").length },
@@ -333,16 +333,16 @@ export default function HRWorkspacePage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as HRTab)}
               className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer rounded-t-xl ${
-                active 
-                  ? "border-[#13141B] text-[#13141B] bg-white shadow-xs" 
-                  : "border-transparent text-[#5E6573] hover:text-[#13141B] hover:bg-white/50"
+                active
+                  ? "border-border text-foreground bg-white shadow-xs"
+                  : "border-transparent text-foreground hover:text-foreground hover:bg-white/50"
               }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.label}</span>
               {typeof tab.count === "number" && (
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                  active ? "bg-[#13141B] text-white" : "bg-[#F4F6FB] text-[#5E6573]"
+                  active ? "bg-background text-white" : "bg-background text-foreground"
                 }`}>
                   {tab.count}
                 </span>
@@ -355,26 +355,26 @@ export default function HRWorkspacePage() {
       {/* Main Tab Content */}
       <main>
         {loading ? (
-          <div className="py-24 text-center text-[#5E6573] border-[#EBECEF] border-b">
+          <div className="py-24 text-center text-foreground border-border border-b">
             <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-emerald-600" />
-            <p className="text-sm font-bold text-[#13141B]">Loading verified HR data...</p>
+            <p className="text-sm font-bold text-foreground">Loading verified HR data...</p>
           </div>
         ) : (
           <>
             {/* TAB 1: RECRUITMENT PIPELINE */}
             {activeTab === "recruitment" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-2 flex-1 max-w-md">
                       <div className="relative w-full">
-                        <Search className="w-4 h-4 text-[#5E6573] absolute left-3 top-3" />
+                        <Search className="w-4 h-4 text-foreground absolute left-3 top-3" />
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={e => setSearchQuery(e.target.value)}
                           placeholder="Search candidates by name, role, email..."
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-[#13141B] placeholder:text-[#8E95A5] text-xs focus:outline-none focus:border-[#13141B]"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-background border border-border text-foreground placeholder:text-foreground text-xs focus:outline-none focus:border-border"
                         />
                       </div>
                     </div>
@@ -383,7 +383,7 @@ export default function HRWorkspacePage() {
                       <select
                         value={filterStage}
                         onChange={e => setFilterStage(e.target.value)}
-                        className="px-3 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-[#13141B] text-xs font-semibold focus:outline-none focus:border-[#13141B]"
+                        className="px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-xs font-semibold focus:outline-none focus:border-border"
                       >
                         <option value="ALL">All Stages ({candidates.length})</option>
                         {PIPELINE_STAGES.map(st => (
@@ -393,7 +393,7 @@ export default function HRWorkspacePage() {
 
                       <button
                         onClick={() => setShowAddCandidate(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" /> Add Candidate
                       </button>
@@ -401,37 +401,37 @@ export default function HRWorkspacePage() {
                   </div>
 
                   {filteredCandidates.length === 0 ? (
-                    <div className="p-12 text-center border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <UserPlus className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-sm font-bold text-[#13141B]">No candidate applications found</p>
-                      <p className="text-xs text-[#5E6573] mt-1">Inbound applicants and scheduled candidates will appear here.</p>
+                    <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <UserPlus className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-sm font-bold text-foreground">No candidate applications found</p>
+                      <p className="text-xs text-foreground mt-1">Inbound applicants and scheduled candidates will appear here.</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
                       {filteredCandidates.map(cand => (
-                        <div key={cand.id} className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] hover:border-slate-300 transition-all flex flex-col justify-between shadow-2xs">
+                        <div key={cand.id} className="p-5 rounded-2xl bg-background border border-border hover:border-slate-300 transition-all flex flex-col justify-between shadow-2xs">
                           <div>
                             <div className="flex items-start justify-between gap-2 mb-2">
                               <div>
-                                <h3 className="text-sm font-bold text-[#13141B]">{cand.fullName}</h3>
+                                <h3 className="text-sm font-bold text-foreground">{cand.fullName}</h3>
                                 <p className="text-xs text-indigo-700 font-semibold">{cand.appliedRole}</p>
                               </div>
-                              <span className="text-[10px] px-2 py-0.5 rounded-md bg-white text-[#13141B] border border-[#EBECEF] font-bold">
+                              <span className="text-[10px] px-2 py-0.5 rounded-md bg-white text-foreground border border-border font-bold">
                                 {cand.experienceYears}y exp
                               </span>
                             </div>
-                            <p className="text-xs text-[#5E6573] mb-1 font-mono">{cand.email} • {cand.phone}</p>
-                            <p className="text-xs text-[#5E6573] mb-4">Department: <strong className="text-[#13141B]">{cand.department}</strong></p>
+                            <p className="text-xs text-foreground mb-1 font-mono">{cand.email} • {cand.phone}</p>
+                            <p className="text-xs text-foreground mb-4">Department: <strong className="text-foreground">{cand.department}</strong></p>
                           </div>
 
-                          <div className="pt-3 border-t border-[#EBECEF]">
-                            <label className="block text-[10px] uppercase font-bold text-[#5E6573] mb-1.5">
+                          <div className="pt-3 border-t border-border">
+                            <label className="block text-[10px] uppercase font-bold text-foreground mb-1.5">
                               Stage Progression
                             </label>
                             <select
                               value={cand.currentStage}
                               onChange={e => handleMoveStage(cand.id, e.target.value as CandidateStage)}
-                              className="w-full px-3 py-2 rounded-xl bg-white border border-[#E8ECF2] text-xs font-bold text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                              className="w-full px-3 py-2 rounded-xl bg-white border border-border text-xs font-bold text-foreground focus:outline-none focus:border-border"
                             >
                               {PIPELINE_STAGES.map(st => (
                                 <option key={st} value={st}>{st}</option>
@@ -450,11 +450,11 @@ export default function HRWorkspacePage() {
             {activeTab === "people" && (
               <div className="space-y-6">
                 {/* Pending Leaves Radar */}
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">Pending Leave Requests</h2>
-                      <p className="text-xs text-[#5E6573]">Review time-off requests submitted by team members</p>
+                      <h2 className="text-base font-bold text-foreground">Pending Leave Requests</h2>
+                      <p className="text-xs text-foreground">Review time-off requests submitted by team members</p>
                     </div>
                     <span className="text-xs px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">
                       {leaves.filter(l => l.status === "PENDING").length} Pending
@@ -462,25 +462,25 @@ export default function HRWorkspacePage() {
                   </div>
 
                   {leaves.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <Clock className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No leave requests in queue</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <Clock className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No leave requests in queue</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {leaves.map(req => (
-                        <div key={req.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div key={req.id} className="p-4 rounded-2xl bg-background border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="text-sm font-bold text-[#13141B]">{req.employeeName}</h3>
-                              <span className="text-[10px] px-2 py-0.5 rounded-md bg-white border border-[#EBECEF] text-[#13141B] font-bold">
+                              <h3 className="text-sm font-bold text-foreground">{req.employeeName}</h3>
+                              <span className="text-[10px] px-2 py-0.5 rounded-md bg-white border border-border text-foreground font-bold">
                                 {req.leaveType} ({req.daysCount} Days)
                               </span>
                             </div>
-                            <p className="text-xs text-[#5E6573] mt-1">
-                              Duration: <strong className="text-[#13141B]">{req.startDate}</strong> to <strong className="text-[#13141B]">{req.endDate}</strong> • Department: {req.department}
+                            <p className="text-xs text-foreground mt-1">
+                              Duration: <strong className="text-foreground">{req.startDate}</strong> to <strong className="text-foreground">{req.endDate}</strong> • Department: {req.department}
                             </p>
-                            <p className="text-xs text-[#13141B] mt-1.5 italic">"{req.reason}"</p>
+                            <p className="text-xs text-foreground mt-1.5 italic">"{req.reason}"</p>
                           </div>
 
                           <div className="flex items-center gap-2 self-end sm:self-center">
@@ -514,15 +514,15 @@ export default function HRWorkspacePage() {
                 </div>
 
                 {/* Team Directory */}
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B]">Employee &amp; Staff Directory</h2>
-                      <p className="text-xs text-[#5E6573]">Total headcount: {team.length} active staff accounts</p>
+                      <h2 className="text-base font-bold text-foreground">Employee &amp; Staff Directory</h2>
+                      <p className="text-xs text-foreground">Total headcount: {team.length} active staff accounts</p>
                     </div>
                     <Link
                       href="/hr/provision-account"
-                      className="px-3.5 py-1.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] border border-[#E8ECF2] text-xs font-bold text-[#13141B] transition flex items-center gap-1.5"
+                      className="px-3.5 py-1.5 rounded-xl bg-background hover:bg-background border border-border text-xs font-bold text-foreground transition flex items-center gap-1.5"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       <span>Provision Staff</span>
@@ -531,14 +531,14 @@ export default function HRWorkspacePage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {team.map(member => (
-                      <div key={member.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] flex items-start gap-3 shadow-2xs">
-                        <div className="w-10 h-10 rounded-xl bg-[#13141B] flex items-center justify-center font-bold text-white text-xs shrink-0">
+                      <div key={member.id} className="p-4 rounded-2xl bg-background border border-border flex items-start gap-3 shadow-2xs">
+                        <div className="w-10 h-10 rounded-xl bg-background flex items-center justify-center font-bold text-white text-xs shrink-0">
                           {member.name ? member.name.charAt(0).toUpperCase() : "U"}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="text-xs font-bold text-[#13141B] truncate">{member.name}</h3>
+                          <h3 className="text-xs font-bold text-foreground truncate">{member.name}</h3>
                           <p className="text-xs text-indigo-700 font-semibold truncate">{member.designation}</p>
-                          <p className="text-[11px] text-[#5E6573] truncate font-mono mt-0.5">{member.workEmail}</p>
+                          <p className="text-[11px] text-foreground truncate font-mono mt-0.5">{member.workEmail}</p>
                         </div>
                       </div>
                     ))}
@@ -550,22 +550,22 @@ export default function HRWorkspacePage() {
             {/* TAB 3: COMPENSATION */}
             {activeTab === "compensation" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">Payroll &amp; Disbursal Records</h2>
-                    <p className="text-xs text-[#5E6573]">Salary disbursement records with internal audit logging</p>
+                    <h2 className="text-base font-bold text-foreground">Payroll &amp; Disbursal Records</h2>
+                    <p className="text-xs text-foreground">Salary disbursement records with internal audit logging</p>
                   </div>
 
                   <PayrollForm team={team} reload={loadData}/>
                   {payroll.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <DollarSign className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No payroll records logged in current cycle</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <DollarSign className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No payroll records logged in current cycle</p>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-2xl border border-[#EBECEF]">
-                      <table className="w-full text-xs text-left text-[#13141B]">
-                        <thead className="bg-[#F4F6FB] text-[#5E6573] uppercase text-[10px] border-b border-[#EBECEF] font-bold">
+                    <div className="overflow-x-auto rounded-2xl border border-border">
+                      <table className="w-full text-xs text-left text-foreground">
+                        <thead className="bg-background text-foreground uppercase text-[10px] border-b border-border font-bold">
                           <tr>
                             <th className="py-3 px-4">Employee</th>
                             <th className="py-3 px-4">Department</th>
@@ -574,12 +574,12 @@ export default function HRWorkspacePage() {
                             <th className="py-3 px-4">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EBECEF] bg-white">
+                        <tbody className="divide-y divide-border bg-white">
                           {payroll.map(rec => (
-                            <tr key={rec.id} className="hover:bg-[#FCFCFB]">
-                              <td className="py-3 px-4 font-bold text-[#13141B]">{rec.employeeName}</td>
-                              <td className="py-3 px-4 text-[#5E6573]">{rec.department}</td>
-                              <td className="py-3 px-4 text-[#5E6573]">{rec.payPeriod}</td>
+                            <tr key={rec.id} className="hover:bg-background">
+                              <td className="py-3 px-4 font-bold text-foreground">{rec.employeeName}</td>
+                              <td className="py-3 px-4 text-foreground">{rec.department}</td>
+                              <td className="py-3 px-4 text-foreground">{rec.payPeriod}</td>
                               <td className="py-3 px-4 text-emerald-700 font-bold font-mono">₹{rec.netPay.toLocaleString("en-IN")}</td>
                               <td className="py-3 px-4">
                                 <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold ${
@@ -602,26 +602,26 @@ export default function HRWorkspacePage() {
             {/* TAB 4: DOCUMENTS */}
             {activeTab === "documents" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-4 border-b">
+                <div className="p-6 border-border space-y-4 border-b">
                   <div>
-                    <h2 className="text-base font-bold text-[#13141B]">HR Documents &amp; Company Policies</h2>
-                    <p className="text-xs text-[#5E6573]">Official contracts, compliance guidelines, and staff handbooks</p>
+                    <h2 className="text-base font-bold text-foreground">HR Documents &amp; Company Policies</h2>
+                    <p className="text-xs text-foreground">Official contracts, compliance guidelines, and staff handbooks</p>
                   </div>
 
                   {documents.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
-                      <FolderLock className="w-8 h-8 mx-auto mb-2 text-[#8E95A5]" />
-                      <p className="text-xs font-semibold text-[#5E6573]">No company documents uploaded</p>
+                    <div className="text-center py-8 border border-dashed border-border rounded-2xl bg-background text-foreground">
+                      <FolderLock className="w-8 h-8 mx-auto mb-2 text-foreground" />
+                      <p className="text-xs font-semibold text-foreground">No company documents uploaded</p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {documents.map(doc => (
-                        <div key={doc.id} className="p-4 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] flex items-start gap-3 shadow-2xs">
+                        <div key={doc.id} className="p-4 rounded-2xl bg-background border border-border flex items-start gap-3 shadow-2xs">
                           <FileCheck className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
                           <div className="min-w-0 flex-1">
-                            <h3 className="text-xs font-bold text-[#13141B] truncate">{doc.title}</h3>
+                            <h3 className="text-xs font-bold text-foreground truncate">{doc.title}</h3>
                             <p className="text-[11px] text-indigo-700 font-semibold">{doc.documentType}</p>
-                            <p className="text-[10px] text-[#5E6573] mt-1 font-mono">{doc.fileSize} &bull; {doc.visibility}</p>
+                            <p className="text-[10px] text-foreground mt-1 font-mono">{doc.fileSize} &bull; {doc.visibility}</p>
                           </div>
                         </div>
                       ))}
@@ -634,14 +634,14 @@ export default function HRWorkspacePage() {
             {/* TAB 5: AI RADAR */}
             {activeTab === "ai_assistant" && (
               <div className="space-y-6">
-                <div className="p-6 border-[#EBECEF] space-y-6 border-b">
+                <div className="p-6 border-border space-y-6 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h2 className="text-base font-bold text-[#13141B] flex items-center gap-2">
+                      <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                         <Sparkles className="w-5 h-5 text-indigo-600" />
                         Claude AI Talent &amp; Pipeline Radar
                       </h2>
-                      <p className="text-xs text-[#5E6573] mt-1">
+                      <p className="text-xs text-foreground mt-1">
                         Automated recruitment screening, onboarding checklist anomaly detection, and leave queue analysis.
                       </p>
                     </div>
@@ -656,13 +656,13 @@ export default function HRWorkspacePage() {
                   </div>
 
                   {aiInsights.length === 0 ? (
-                    <div className="text-center py-12 border border-dashed border-[#EBECEF] rounded-2xl bg-[#FCFCFB] text-[#5E6573]">
+                    <div className="text-center py-12 border border-dashed border-border rounded-2xl bg-background text-foreground">
                       <Sparkles className="w-8 h-8 mx-auto mb-2 text-indigo-400" />
-                      <p className="text-sm font-bold text-[#13141B]">No HR AI insights generated in current session</p>
-                      <p className="text-xs text-[#5E6573] mt-1 mb-4">Run the talent radar agent to review applicant pipeline bottlenecks and time-off distributions.</p>
+                      <p className="text-sm font-bold text-foreground">No HR AI insights generated in current session</p>
+                      <p className="text-xs text-foreground mt-1 mb-4">Run the talent radar agent to review applicant pipeline bottlenecks and time-off distributions.</p>
                       <button
                         onClick={handleRunAiAnalysis}
-                        className="px-4 py-2 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                       >
                         Analyze Pipeline Now
                       </button>
@@ -670,7 +670,7 @@ export default function HRWorkspacePage() {
                   ) : (
                     <div className="space-y-4">
                       {aiInsights.map((insight, idx) => (
-                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-[#FCFCFB] border border-[#EBECEF] shadow-2xs">
+                        <div key={insight.id || idx} className="p-5 rounded-2xl bg-background border border-border shadow-2xs">
                           <div className="flex items-center justify-between gap-2 mb-2">
                             <div className="flex items-center gap-2">
                               <span className={`text-[10px] px-2.5 py-0.5 rounded-md font-bold uppercase ${
@@ -680,11 +680,11 @@ export default function HRWorkspacePage() {
                               }`}>
                                 {insight.category}
                               </span>
-                              <h3 className="text-sm font-bold text-[#13141B]">{insight.headline}</h3>
+                              <h3 className="text-sm font-bold text-foreground">{insight.headline}</h3>
                             </div>
-                            <span className="text-[10px] text-[#5E6573] font-mono">{insight.agentName}</span>
+                            <span className="text-[10px] text-foreground font-mono">{insight.agentName}</span>
                           </div>
-                          <p className="text-xs text-[#5E6573] mb-3">{insight.detail}</p>
+                          <p className="text-xs text-foreground mb-3">{insight.detail}</p>
                           {insight.actionableStep && (
                             <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs text-indigo-900 flex items-center gap-2">
                               <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
@@ -705,73 +705,73 @@ export default function HRWorkspacePage() {
       {/* MODAL: Add Candidate */}
       {showAddCandidate && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="border-[#EBECEF] max-w-md w-full p-6 sm:p-8 border-b">
-            <h3 className="text-base font-extrabold text-[#13141B] mb-4">Add New Candidate</h3>
+          <div className="border-border max-w-md w-full p-6 sm:p-8 border-b">
+            <h3 className="text-base font-extrabold text-foreground mb-4">Add New Candidate</h3>
             <form onSubmit={handleCreateCandidate} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Full Name</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   value={newCandName}
                   onChange={e => setNewCandName(e.target.value)}
                   placeholder="e.g. Priya Sharma"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Email Address</label>
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">Email Address</label>
                 <input
                   type="email"
                   required
                   value={newCandEmail}
                   onChange={e => setNewCandEmail(e.target.value)}
                   placeholder="priya@domain.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Phone Number</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Phone Number</label>
                   <input
                     type="tel"
                     value={newCandPhone}
                     onChange={e => setNewCandPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Exp (Years)</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Exp (Years)</label>
                   <input
                     type="number"
                     min={0}
                     value={newCandExp}
                     onChange={e => setNewCandExp(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Applied Role</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Applied Role</label>
                   <input
                     type="text"
                     required value={newCandRole}
                     onChange={e => setNewCandRole(e.target.value)}
                     placeholder="Full Stack Engineer"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground focus:outline-none focus:border-border"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">Department</label>
+                  <label className="block text-xs font-bold text-foreground uppercase mb-1">Department</label>
                   <select
                     value={newCandDept}
                     onChange={e => setNewCandDept(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] font-semibold focus:outline-none focus:border-[#13141B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground font-semibold focus:outline-none focus:border-border"
                   >
                     <option value="Engineering">Engineering</option>
                     <option value="Product">Product</option>
@@ -786,13 +786,13 @@ export default function HRWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => setShowAddCandidate(false)}
-                  className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#5E6573] text-xs font-bold transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-foreground text-xs font-bold transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-white text-xs font-bold transition shadow-xs cursor-pointer"
                 >
                   Save Candidate
                 </button>

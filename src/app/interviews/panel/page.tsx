@@ -100,7 +100,7 @@ export default function MockPanelInterviewPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0F15] text-slate-100 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-background text-slate-100 p-4 sm:p-8 font-sans">
       <div className="max-w-4xl mx-auto space-y-6">
         <Link
           href="/interviews"
@@ -113,7 +113,7 @@ export default function MockPanelInterviewPage() {
         <div className="edworld-blue-card flex flex-wrap items-center justify-between gap-4 p-6 rounded-3xl  border border-white/10 shadow-xl">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg">
-              <Users className="w-6 h-6 text-[#D7FC51]" />
+              <Users className="w-6 h-6 text-brand" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export default function MockPanelInterviewPage() {
               />
               <button
                 onClick={startPanel}
-                className="px-6 py-3 rounded-2xl bg-[#D7FC51] hover:bg-[#cbf13f] text-slate-950 font-black text-xs shadow-lg transition-all"
+                className="px-6 py-3 rounded-2xl bg-brand hover:bg-brand text-slate-950 font-black text-xs shadow-lg transition-all"
               >
                 Commence Panel Session
               </button>
@@ -156,11 +156,11 @@ export default function MockPanelInterviewPage() {
                     className={"p-4 sm:p-5 rounded-2xl border space-y-1.5 " + (
                       isUser
                         ? "bg-indigo-950/40 border-indigo-500/40 ml-8"
-                        : "bg-[#151621] border-white/10 mr-8"
+                        : "bg-background border-white/10 mr-8"
                     )}
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className={"font-bold " + (isUser ? "text-indigo-300" : "text-[#D7FC51]")}>
+                      <span className={"font-bold " + (isUser ? "text-indigo-300" : "text-brand")}>
                         {t.name}
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">{t.role}</span>
@@ -184,12 +184,12 @@ export default function MockPanelInterviewPage() {
                   placeholder="Type your response to the panel..."
                   value={userInput}
                   onChange={(e) => setUserInput(e.target.value)}
-                  className="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#D7FC51]"
+                  className="flex-1 px-4 py-3 rounded-2xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-brand"
                 />
                 <button
                   type="submit"
                   disabled={loadingTurn || !userInput.trim()}
-                  className="px-5 py-3 rounded-2xl bg-[#D7FC51] disabled:opacity-50 text-slate-950 font-black text-xs flex items-center gap-1.5"
+                  className="px-5 py-3 rounded-2xl bg-brand disabled:opacity-50 text-slate-950 font-black text-xs flex items-center gap-1.5"
                 >
                   <Send className="w-4 h-4" />
                   <span>Send</span>
@@ -197,14 +197,14 @@ export default function MockPanelInterviewPage() {
               </form>
             ) : (
               <div className="p-6 rounded-3xl bg-emerald-500/20 border border-emerald-500/30 text-center space-y-3">
-                <Award className="w-8 h-8 text-[#D7FC51] mx-auto" />
+                <Award className="w-8 h-8 text-brand mx-auto" />
                 <h3 className="text-base font-black text-white">Panel Interview Completed!</h3>
                 <p className="text-xs text-slate-300 max-w-md mx-auto">
                   You successfully handled technical architecture, engineering leadership, and culture alignment questions.
                 </p>
                 <Link
                   href="/interviews"
-                  className="inline-block px-5 py-2 rounded-xl bg-[#D7FC51] text-slate-950 text-xs font-bold"
+                  className="inline-block px-5 py-2 rounded-xl bg-brand text-slate-950 text-xs font-bold"
                 >
                   Return to Interview Hub
                 </Link>

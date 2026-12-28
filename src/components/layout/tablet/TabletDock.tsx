@@ -81,7 +81,7 @@ export default function TabletDock({ onOpenMyra }: TabletDockProps) {
 
   return (
     <aside
-      className="w-16 sm:w-20 bg-[#1c1d21] text-white flex flex-col items-center justify-between py-6 px-2 select-none shrink-0 rounded-l-[32px] sm:rounded-l-[40px] border-r border-neutral-800/60"
+      className="w-16 sm:w-20 bg-background text-white flex flex-col items-center justify-between py-6 px-2 select-none shrink-0 rounded-l-[32px] sm:rounded-l-[40px] border-r border-neutral-800/60"
       aria-label="Navigation dock"
     >
       {/* Top Nav Cluster */}
@@ -94,7 +94,7 @@ export default function TabletDock({ onOpenMyra }: TabletDockProps) {
               href={item.href}
               className={`relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center transition-all duration-200 group rounded-2xl ${
                 item.isActive
-                  ? "bg-[#fed049] text-neutral-900 shadow-md font-bold scale-105"
+                  ? "bg-brand text-neutral-900 shadow-md font-bold scale-105"
                   : "text-neutral-400 hover:text-white hover:bg-white/10"
               }`}
               title={item.label}
@@ -113,12 +113,12 @@ export default function TabletDock({ onOpenMyra }: TabletDockProps) {
         <button
           type="button"
           onClick={handleOpenMyra}
-          className="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-neutral-400 hover:text-[#fed049] hover:bg-white/10 transition-all rounded-2xl cursor-pointer group"
+          className="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center text-neutral-400 hover:text-brand hover:bg-white/10 transition-all rounded-2xl cursor-pointer group"
           title="Myra AI Career Guide & Copilot"
           aria-label="Ask Myra AI"
         >
           <Headphones className="w-5 h-5 transition-transform group-hover:scale-110 stroke-[1.8]" />
-          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#ff5733] ring-2 ring-[#1c1d21] animate-pulse" />
+          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-brand-wash ring-2 ring-brand animate-pulse" />
         </button>
       </div>
 
@@ -128,7 +128,7 @@ export default function TabletDock({ onOpenMyra }: TabletDockProps) {
           href="/settings"
           className={`w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center transition-all rounded-2xl group ${
             pathname?.startsWith("/settings")
-              ? "bg-[#fed049] text-neutral-900"
+              ? "bg-brand text-neutral-900"
               : "text-neutral-400 hover:text-white hover:bg-white/10"
           }`}
           title="Settings"

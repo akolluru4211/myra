@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import "../styles/tokens.css";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ToastProvider } from "@/lib/toast-context";
@@ -17,7 +18,7 @@ const jetbrainsMono = localFont({
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
+  themeColor: "#f3f1e8",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

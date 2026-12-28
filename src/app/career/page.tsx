@@ -17,10 +17,10 @@ export default function CareerPage() {
   return (
     <section aria-labelledby="career-title" className="mx-auto w-full max-w-6xl pb-6">
       <header className="border-b border-border pb-5">
-        <h1 id="career-title" className="text-4xl font-semibold tracking-tight text-[#173630] sm:text-5xl">
+        <h1 id="career-title" className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           Career workspace
         </h1>
-        <p className="mt-3 max-w-lg text-base leading-relaxed text-[#36554f]">
+        <p className="mt-3 max-w-lg text-base leading-relaxed text-foreground">
           Plan your path, build your resume, and prepare for interviews.
         </p>
       </header>

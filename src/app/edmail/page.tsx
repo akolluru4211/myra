@@ -558,7 +558,7 @@ export default function EdMailWebmailPage() {
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Inbox className="w-3.5 h-3.5 text-[#2563EB]" />
+              <Inbox className="w-3.5 h-3.5 text-brand" />
               <span>Inbox</span>
             </button>
 
@@ -617,7 +617,7 @@ export default function EdMailWebmailPage() {
         {mailboxStatus === "loading" && (
           <div className="flex-1 flex items-center justify-center p-8">
             <div className="text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#2563EB] mx-auto" />
+              <Loader2 className="w-8 h-8 animate-spin text-brand mx-auto" />
               <p className="text-sm font-semibold text-slate-600">Loading student mailbox...</p>
             </div>
           </div>
@@ -638,7 +638,7 @@ export default function EdMailWebmailPage() {
         {mailboxStatus === "unregistered" && (
           <div className="flex-1 max-w-2xl mx-auto w-full p-4 sm:p-8 flex items-center justify-center">
             <div className="border-blue-200 p-6 sm:p-8 space-y-6 w-full border-b">
-              <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] border border-blue-200 flex items-center justify-center text-[#2563EB]">
+              <div className="w-12 h-12 rounded-2xl bg-background border border-blue-200 flex items-center justify-center text-brand">
                 <Mail className="w-6 h-6" />
               </div>
               <div className="space-y-2">
@@ -694,9 +694,9 @@ export default function EdMailWebmailPage() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="p-4 rounded-2xl bg-[#EFF6FF] border border-blue-200 text-emerald-800 text-xs flex items-center gap-2.5"
+                    className="p-4 rounded-2xl bg-background border border-blue-200 text-emerald-800 text-xs flex items-center gap-2.5"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-brand shrink-0" />
                     <span className="font-semibold">{activationSuccess}</span>
                   </div>
                 )}
@@ -705,7 +705,7 @@ export default function EdMailWebmailPage() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Choose your username
                   </label>
-                  <div className="flex items-center rounded-2xl border border-slate-300 bg-white focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#5C59E8]/20 overflow-hidden">
+                  <div className="flex items-center rounded-2xl border border-slate-300 bg-white focus-within:border-border focus-within:ring-2 focus-within:ring-brand/20 overflow-hidden">
                     <input
                       type="text"
                       required
@@ -731,8 +731,8 @@ export default function EdMailWebmailPage() {
                   {usernameAvailability && !checkingUsername && (
                     <div className="pt-1">
                       {usernameAvailability.available ? (
-                        <div className="flex items-center gap-1.5 text-xs text-[#1E40AF] font-semibold">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                        <div className="flex items-center gap-1.5 text-xs text-brand font-semibold">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-brand" />
                           <span>{activationUsername}@{EDMAIL_DOMAIN} is available!</span>
                         </div>
                       ) : (
@@ -752,7 +752,7 @@ export default function EdMailWebmailPage() {
                   <button
                     type="submit"
                     disabled={activatingMailbox || !usernameAvailability?.available}
-                    className="px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3 rounded-2xl bg-brand hover:bg-brand disabled:bg-slate-300 text-white font-bold text-sm shadow-sm transition-all flex items-center gap-2 cursor-pointer"
                   >
                     {activatingMailbox && <Loader2 className="w-4 h-4 animate-spin text-white" />}
                     <span>{activatingMailbox ? "Provisioning..." : "Activate EdMail"}</span>
@@ -776,7 +776,7 @@ export default function EdMailWebmailPage() {
                 {/* Compose Button */}
                 <button
                   onClick={() => setIsComposeOpen(true)}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-brand hover:bg-brand text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Compose</span>
@@ -807,16 +807,16 @@ export default function EdMailWebmailPage() {
                           }}
                           className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                             isActive
-                              ? "bg-[#EFF6FF] text-[#2563EB]"
+                              ? "bg-background text-brand"
                               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
-                            <Icon className={`w-4 h-4 ${isActive ? "text-[#2563EB]" : "text-slate-400"}`} />
+                            <Icon className={`w-4 h-4 ${isActive ? "text-brand" : "text-slate-400"}`} />
                             <span>{folder.label}</span>
                           </div>
                           {folder.count && folder.count > 0 ? (
-                            <span className="px-2 py-0.5 rounded-full text-sm font-extrabold bg-[#2563EB] text-white">
+                            <span className="px-2 py-0.5 rounded-full text-sm font-extrabold bg-brand-wash text-white">
                               {folder.count}
                             </span>
                           ) : null}
@@ -846,11 +846,11 @@ export default function EdMailWebmailPage() {
                           }}
                           className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                             isActive
-                              ? "bg-[#EFF6FF] text-[#2563EB]"
+                              ? "bg-background text-brand"
                               : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                           }`}
                         >
-                          <Icon className={`w-4 h-4 ${isActive ? "text-[#2563EB]" : "text-slate-400"}`} />
+                          <Icon className={`w-4 h-4 ${isActive ? "text-brand" : "text-slate-400"}`} />
                           <span>{tab.label}</span>
                         </button>
                       );
@@ -948,7 +948,7 @@ export default function EdMailWebmailPage() {
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search in mail..."
-                          className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-blue-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
+                          className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-blue-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border"
                         />
                       </div>
                       <button
@@ -963,7 +963,7 @@ export default function EdMailWebmailPage() {
                     <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
                       {loadingMessages ? (
                         <div className="p-8 text-center text-slate-400">
-                          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-[#2563EB]" />
+                          <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2 text-brand" />
                           <span className="text-xs">Loading mail...</span>
                         </div>
                       ) : mailError ? (
@@ -982,7 +982,7 @@ export default function EdMailWebmailPage() {
                               onClick={() => handleOpenMessage(msg)}
                               className={`p-3.5 transition-colors cursor-pointer flex gap-3 ${
                                 isSelected
-                                  ? "bg-[#EFF6FF]/70"
+                                  ? "bg-background/70"
                                   : msg.is_read
                                   ? "bg-white hover:bg-slate-50"
                                   : "bg-slate-50/70 hover:bg-slate-100 font-bold"
@@ -1047,7 +1047,7 @@ export default function EdMailWebmailPage() {
                                 setEventDesc(selectedMessage.snippet || "");
                                 setSaveToEventModalOpen(true);
                               }}
-                              className="px-2.5 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-emerald-100 text-[#1E40AF] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-xl bg-background hover:bg-emerald-100 text-brand text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                               title="Add workshop, exam, or deadline from this email to calendar"
                             >
                               <Calendar className="w-3.5 h-3.5" />
@@ -1060,7 +1060,7 @@ export default function EdMailWebmailPage() {
                                 setCertIssuer(selectedMessage.from_name || "Institution");
                                 setSaveCertModalOpen(true);
                               }}
-                              className="px-2.5 py-1.5 rounded-xl bg-[#EFF6FF] hover:bg-amber-100 text-[#1E40AF] text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-xl bg-background hover:bg-amber-100 text-brand text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
                               title="Save certificate credential"
                             >
                               <Award className="w-3.5 h-3.5" />
@@ -1110,7 +1110,7 @@ export default function EdMailWebmailPage() {
                           </h1>
                           <div className="flex items-start justify-between">
                             <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#2563EB] font-black flex items-center justify-center text-sm">
+                              <div className="w-10 h-10 rounded-2xl bg-background text-brand font-black flex items-center justify-center text-sm">
                                 {(selectedMessage.from_name || selectedMessage.from_address)[0].toUpperCase()}
                               </div>
                               <div>
@@ -1243,7 +1243,7 @@ export default function EdMailWebmailPage() {
                                 : "text-slate-600 hover:text-slate-900"
                             }`}
                           >
-                            <Icon className={`w-3.5 h-3.5 ${isTabActive ? "text-[#2563EB]" : "text-slate-400"}`} />
+                            <Icon className={`w-3.5 h-3.5 ${isTabActive ? "text-brand" : "text-slate-400"}`} />
                             <span>{t.label}</span>
                           </button>
                         );
@@ -1264,7 +1264,7 @@ export default function EdMailWebmailPage() {
                             setEventTitle("");
                             setSaveToEventModalOpen(true);
                           }}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add Event</span>
@@ -1273,7 +1273,7 @@ export default function EdMailWebmailPage() {
 
                       {loadingEvents ? (
                         <div className="p-8 text-center text-slate-400">
-                          <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#2563EB]" />
+                          <Loader2 className="w-5 h-5 animate-spin mx-auto text-brand" />
                         </div>
                       ) : events.length === 0 ? (
                         <div className="p-12 text-center bg-slate-50 rounded-3xl border border-dashed border-slate-300 space-y-2">
@@ -1293,7 +1293,7 @@ export default function EdMailWebmailPage() {
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2">
                                   <span className="font-bold text-sm text-slate-900">{ev.title}</span>
-                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-indigo-700 uppercase">
+                                  <span className="text-sm font-bold px-2 py-0.5 rounded-full bg-background text-indigo-700 uppercase">
                                     {ev.event_type}
                                   </span>
                                 </div>
@@ -1303,7 +1303,7 @@ export default function EdMailWebmailPage() {
                                     <span>{new Date(ev.start_time).toLocaleString()}</span>
                                   </span>
                                   {ev.location_or_link && (
-                                    <span className="flex items-center gap-1 text-[#2563EB] truncate max-w-xs">
+                                    <span className="flex items-center gap-1 text-brand truncate max-w-xs">
                                       <MapPin className="w-3.5 h-3.5" />
                                       <span>{ev.location_or_link}</span>
                                     </span>
@@ -1349,7 +1349,7 @@ export default function EdMailWebmailPage() {
                             setNewDocCategory("study_material");
                             setUploadDocModalOpen(true);
                           }}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload File</span>
@@ -1411,7 +1411,7 @@ export default function EdMailWebmailPage() {
                             setCertTitle("");
                             setSaveCertModalOpen(true);
                           }}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-bold flex items-center gap-1 shadow-xs cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add Certificate</span>
@@ -1436,13 +1436,13 @@ export default function EdMailWebmailPage() {
                                 className="p-4 rounded-2xl bg-white border border-blue-200 shadow-2xs space-y-3"
                               >
                                 <div className="flex items-start justify-between">
-                                  <div className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                                  <div className="w-8 h-8 rounded-xl bg-background text-brand flex items-center justify-center">
                                     <Award className="w-4 h-4" />
                                   </div>
                                   <span
                                     className={`text-sm font-bold px-2 py-0.5 rounded-full ${
                                       doc.is_verified
-                                        ? "bg-[#EFF6FF] text-[#1E40AF] border border-blue-200"
+                                        ? "bg-background text-brand border border-blue-200"
                                         : "bg-slate-100 text-slate-600"
                                     }`}
                                   >
@@ -1486,9 +1486,9 @@ export default function EdMailWebmailPage() {
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-[#EFF6FF]/70 border border-blue-200 text-xs text-indigo-950 space-y-2">
+                  <div className="p-4 rounded-2xl bg-background/70 border border-blue-200 text-xs text-indigo-950 space-y-2">
                     <div className="font-bold flex items-center gap-2 text-indigo-900">
-                      <ShieldCheck className="w-4 h-4 text-[#2563EB]" />
+                      <ShieldCheck className="w-4 h-4 text-brand" />
                       <span>Important Notice Regarding Commercial Student Discounts</span>
                     </div>
                     <p className="leading-relaxed">
@@ -1510,7 +1510,7 @@ export default function EdMailWebmailPage() {
             <div className="w-full max-w-md border-blue-200 p-6 space-y-4 border-b">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 font-bold text-base text-slate-900">
-                  <Calendar className="w-5 h-5 text-[#2563EB]" />
+                  <Calendar className="w-5 h-5 text-brand" />
                   <span>Add to Student Agenda &amp; Calendar</span>
                 </div>
                 <button onClick={() => setSaveToEventModalOpen(false)} className="text-slate-400 hover:text-slate-600">
@@ -1527,7 +1527,7 @@ export default function EdMailWebmailPage() {
                     value={eventTitle}
                     onChange={(e) => setEventTitle(e.target.value)}
                     placeholder="e.g. AI Systems Guest Lecture"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1537,7 +1537,7 @@ export default function EdMailWebmailPage() {
                     <select
                       value={eventType}
                       onChange={(e: any) => setEventType(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                     >
                       <option value="workshop">Workshop</option>
                       <option value="class">Class</option>
@@ -1554,7 +1554,7 @@ export default function EdMailWebmailPage() {
                       required
                       value={eventStart}
                       onChange={(e) => setEventStart(e.target.value)}
-                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                      className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                     />
                   </div>
                 </div>
@@ -1566,7 +1566,7 @@ export default function EdMailWebmailPage() {
                     value={eventLocation}
                     onChange={(e) => setEventLocation(e.target.value)}
                     placeholder="e.g. Google Meet or Room 302"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1614,7 +1614,7 @@ export default function EdMailWebmailPage() {
                     value={certTitle}
                     onChange={(e) => setCertTitle(e.target.value)}
                     placeholder="e.g. Python for Data Science"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1625,7 +1625,7 @@ export default function EdMailWebmailPage() {
                     value={certIssuer}
                     onChange={(e) => setCertIssuer(e.target.value)}
                     placeholder="e.g. Coursera, DeepLearning.AI, or University"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1636,7 +1636,7 @@ export default function EdMailWebmailPage() {
                     value={certVerifyLink}
                     onChange={(e) => setCertVerifyLink(e.target.value)}
                     placeholder="https://..."
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1685,7 +1685,7 @@ export default function EdMailWebmailPage() {
                     value={newDocTitle}
                     onChange={(e) => setNewDocTitle(e.target.value)}
                     placeholder="e.g. Operating Systems Notes"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1700,7 +1700,7 @@ export default function EdMailWebmailPage() {
                   <button
                     type="submit"
                     disabled={uploadingDoc}
-                    className="px-4 py-2 rounded-xl bg-[#2563EB] text-white font-bold text-xs"
+                    className="px-4 py-2 rounded-xl bg-brand text-white font-bold text-xs"
                   >
                     {uploadingDoc ? "Saving..." : "Save File"}
                   </button>
@@ -1732,7 +1732,7 @@ export default function EdMailWebmailPage() {
                   </div>
                 )}
                 {composeSuccess && (
-                  <div className="p-3 rounded-xl bg-[#EFF6FF] border border-blue-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-background border border-blue-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>{composeSuccess}</span>
                   </div>
@@ -1745,7 +1745,7 @@ export default function EdMailWebmailPage() {
                     value={composeTo}
                     onChange={(e) => setComposeTo(e.target.value)}
                     placeholder="To (recipients separated by comma)"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1755,7 +1755,7 @@ export default function EdMailWebmailPage() {
                     value={composeSubject}
                     onChange={(e) => setComposeSubject(e.target.value)}
                     placeholder="Subject"
-                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB]"
+                    className="w-full px-3 py-2 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border"
                   />
                 </div>
 
@@ -1765,7 +1765,7 @@ export default function EdMailWebmailPage() {
                     value={composeBody}
                     onChange={(e) => setComposeBody(e.target.value)}
                     placeholder="Write your email here..."
-                    className="w-full h-full p-3 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-[#2563EB] resize-none"
+                    className="w-full h-full p-3 text-xs border border-blue-200 rounded-xl focus:outline-none focus:border-border resize-none"
                   />
                 </div>
 
@@ -1790,7 +1790,7 @@ export default function EdMailWebmailPage() {
                     <button
                       type="submit"
                       disabled={sendingEmail}
-                      className="px-5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:bg-slate-300 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-5 py-2 rounded-xl bg-brand hover:bg-brand disabled:bg-slate-300 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       {sendingEmail ? (
                         <>

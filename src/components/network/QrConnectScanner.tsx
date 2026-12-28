@@ -275,25 +275,25 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
 
   return (
     <div
-      className={`rounded-3xl border border-[#e7bf61]/35 bg-[#151515] text-[#f3d58e] ${
+      className={`rounded-3xl border border-border/35 bg-background text-brand ${
         compact ? "p-4 space-y-3" : "p-5 space-y-4"
       } shadow-[0_0_24px_rgba(231,191,97,0.1)]`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#2b2416] border border-[#e7bf61]/40 flex items-center justify-center text-[#e7bf61]">
+          <div className="w-9 h-9 rounded-xl bg-background border border-border/40 flex items-center justify-center text-brand">
             <QrCode className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-[#fae3a3]">QR Networking Scanner</h3>
-            <p className="text-[11px] text-[#c2a878]">Scan another student&apos;s Profile QR to connect instantly</p>
+            <h3 className="text-sm font-extrabold text-brand">QR Networking Scanner</h3>
+            <p className="text-[11px] text-brand">Scan another student&apos;s Profile QR to connect instantly</p>
           </div>
         </div>
         {scanning && (
           <button
             type="button"
             onClick={stopCamera}
-            className="p-1.5 rounded-lg bg-[#202020] text-[#c2a878] hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg bg-background text-brand hover:text-white cursor-pointer"
             aria-label="Stop camera"
           >
             <X className="w-4 h-4" />
@@ -302,10 +302,10 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
       </div>
 
       {scanning && (
-        <div className="relative rounded-2xl overflow-hidden border border-[#e7bf61]/60 bg-black aspect-square max-h-64 mx-auto">
+        <div className="relative rounded-2xl overflow-hidden border border-border/60 bg-black aspect-square max-h-64 mx-auto">
           <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-          <div className="pointer-events-none absolute inset-6 border-2 border-[#e7bf61]/80 rounded-2xl flex items-center justify-center">
-            <ScanLine className="w-8 h-8 text-[#e7bf61] animate-pulse" />
+          <div className="pointer-events-none absolute inset-6 border-2 border-border/80 rounded-2xl flex items-center justify-center">
+            <ScanLine className="w-8 h-8 text-brand animate-pulse" />
           </div>
         </div>
       )}
@@ -315,14 +315,14 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
           type="button"
           onClick={scanning ? stopCamera : startCameraScan}
           disabled={connecting}
-          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#fae3a3] via-[#e7bf61] to-[#d5a749] text-[#17120a] font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(231,191,97,0.3)] cursor-pointer disabled:opacity-60"
+          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(231,191,97,0.3)] cursor-pointer disabled:opacity-60"
         >
           <Camera className="w-4 h-4" />
           <span>{scanning ? "Stop Camera" : "Scan QR"}</span>
         </button>
 
-        <label className="py-2.5 px-3 rounded-xl bg-[#202020] hover:bg-[#29251b] border border-[#39352c] text-[#f3d58e] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-          <Upload className="w-4 h-4 text-[#e7bf61]" />
+        <label className="py-2.5 px-3 rounded-xl bg-background hover:bg-background border border-border text-brand font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+          <Upload className="w-4 h-4 text-brand" />
           <span>Upload QR</span>
           <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
         </label>
@@ -340,12 +340,12 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
           value={manualInput}
           onChange={(e) => setManualInput(e.target.value)}
           placeholder="Paste EdWorld connect URL or ID..."
-          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0a0a0a] border border-[#39352c] text-xs text-[#fae3a3] placeholder:text-[#c2a878]/60 focus:outline-none focus:border-[#e7bf61]"
+          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-background border border-border text-xs text-brand placeholder:text-brand/60 focus:outline-none focus:border-border"
         />
         <button
           type="submit"
           disabled={connecting || !manualInput.trim()}
-          className="px-3.5 py-2 rounded-xl bg-[#2b2416] hover:bg-[#39301c] border border-[#e7bf61]/40 text-[#fae3a3] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-background hover:bg-background border border-border/40 text-brand text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {connecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
           <span>Connect</span>
@@ -366,16 +366,16 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
       )}
 
       {connectedUser && (
-        <div className="p-3 rounded-2xl bg-[#1d1a14] border border-[#e7bf61]/40 flex items-center justify-between gap-3">
+        <div className="p-3 rounded-2xl bg-background border border-border/40 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[#fae3a3] truncate">{connectedUser.name}</p>
-            <p className="text-[11px] text-[#c2a878] truncate">
+            <p className="text-xs font-extrabold text-brand truncate">{connectedUser.name}</p>
+            <p className="text-[11px] text-brand truncate">
               {connectedUser.headline || `@${connectedUser.username}`}
             </p>
           </div>
           <Link
             href={connectedUser.portfolioPath}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#e7bf61] text-[#17120a] text-[11px] font-extrabold hover:bg-[#fae3a3] transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand text-foreground text-[11px] font-extrabold hover:bg-brand transition-colors"
           >
             <span>View Portfolio</span>
             <ExternalLink className="w-3.5 h-3.5" />

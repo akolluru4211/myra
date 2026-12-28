@@ -77,7 +77,7 @@ export default function UpgradePromptModal({
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
           <button
             onClick={handleGoToBilling}
-            className="w-full sm:flex-1 py-3 rounded-xl bg-slate-950 hover:bg-black text-[#D7FC51] font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-full sm:flex-1 py-3 rounded-xl bg-slate-950 hover:bg-black text-brand font-black text-xs shadow-md flex items-center justify-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Zap className="w-4 h-4" />
             <span>Upgrade to Pro (₹49/mo)</span>

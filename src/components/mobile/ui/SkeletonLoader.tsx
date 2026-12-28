@@ -17,7 +17,7 @@ export const Skeleton = ({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 
 export const OpportunityCardSkeleton: React.FC = () => {
   return (
-    <div className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
+    <div className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
       <div className="flex items-center gap-3">
         <Skeleton className="w-10 h-10 rounded-xl" />
         <div className="space-y-1.5 flex-1">
@@ -48,7 +48,7 @@ export const OpportunityCardSkeleton: React.FC = () => {
 
 export const NotificationSkeleton: React.FC = () => {
   return (
-    <div className="p-3.5 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 flex items-start gap-3">
+    <div className="p-3.5 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 flex items-start gap-3">
       <Skeleton className="w-9 h-9 rounded-xl flex-shrink-0" />
       <div className="flex-1 space-y-1.5">
         <Skeleton className="h-3 w-3/4 rounded" />

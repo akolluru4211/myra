@@ -108,7 +108,7 @@ export default function CourseOutlinePage() {
     return (
       <div className="font-sans flex min-h-64 flex-col items-center justify-center p-6 text-center">
         <h2 className="text-xl text-slate-800">{loadError ? "Course couldn’t load" : "Course not found"}</h2>
-        <Link href="/learn" className="mt-4 px-4 py-2 rounded-xl bg-[#5C59E8] text-white text-xs">
+        <Link href="/learn" className="mt-4 px-4 py-2 rounded-xl bg-brand text-white text-xs">
           Back to EdLearn Catalog
         </Link>
       </div>
@@ -123,7 +123,7 @@ export default function CourseOutlinePage() {
   const allLessonsCompleted = completedCount === totalLessons && totalLessons > 0;
 
   return (
-    <div className="font-sans min-w-0 bg-[#F4F5FA] pb-12 text-slate-800">
+    <div className="font-sans min-w-0 bg-background pb-12 text-slate-800">
       <header className="border-b border-blue-100 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-6">
           <Link href="/learn" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-blue-800 hover:bg-blue-50">
@@ -148,12 +148,12 @@ export default function CourseOutlinePage() {
         {/* Course Banner */}
         <div className="border-b border-blue-100 px-1 pb-6 sm:px-3 sm:pb-8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs uppercase px-2.5 py-1 rounded bg-indigo-50 text-[#5C59E8] border border-indigo-100">
+            <span className="text-xs uppercase px-2.5 py-1 rounded bg-indigo-50 text-brand border border-indigo-100">
               Course outline
             </span>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
               <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-[#5C59E8]" />
+                <Clock className="w-3.5 h-3.5 text-brand" />
                 {course.estimatedHours} hours
               </span>
 
@@ -176,7 +176,7 @@ export default function CourseOutlinePage() {
               <span className="text-slate-500">
                 {completedCount} of {totalLessons} lessons completed
               </span>
-              <span className="font-bold text-[#5C59E8]">{progressPercent}%</span>
+              <span className="font-bold text-brand">{progressPercent}%</span>
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
               <div
@@ -192,7 +192,7 @@ export default function CourseOutlinePage() {
         {/* Module Outline & Lessons */}
         <div id="course-practice" className="scroll-mt-24 space-y-4">
           <h2 className="text-lg text-slate-900 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#5C59E8]" />
+            <Layers className="w-5 h-5 text-brand" />
             <span>Course Modules &amp; Practice Tasks</span>
           </h2>
 
@@ -231,13 +231,13 @@ export default function CourseOutlinePage() {
                             className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs transition-colors ${
                               isDone
                                 ? "bg-emerald-500 text-white"
-                                : "bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-[#5C59E8]"
+                                : "bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-brand"
                             }`}
                           >
                             {isDone ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : lesIdx + 1}
                           </div>
                           <div>
-                            <div className="text-xs sm:text-sm text-slate-800 group-hover:text-[#5C59E8] transition-colors">
+                            <div className="text-xs sm:text-sm text-slate-800 group-hover:text-brand transition-colors">
                               {lesson.title}
                             </div>
                             <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">

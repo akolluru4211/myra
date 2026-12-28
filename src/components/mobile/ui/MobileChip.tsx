@@ -27,7 +27,7 @@ export const MobileChip: React.FC<MobileChipProps> = ({
   disabled = false,
 }) => {
   const baseClasses =
-    "inline-flex items-center gap-1.5 font-medium rounded-full transition-all duration-150 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3D3BF3]";
+    "inline-flex items-center gap-1.5 font-medium rounded-full transition-all duration-150 select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
   const sizeClasses =
     size === "sm"
@@ -38,10 +38,10 @@ export const MobileChip: React.FC<MobileChipProps> = ({
   if (active) {
     if (variant === "accent") {
       stateClasses =
-        "bg-[#FF6B00] text-white shadow-sm shadow-[#FF6B00]/30 hover:bg-[#E05E00]";
+        "bg-brand-wash text-white shadow-sm shadow-brand/30 hover:bg-brand-wash";
     } else {
       stateClasses =
-        "bg-[#3D3BF3] text-white shadow-sm shadow-[#3D3BF3]/30 hover:bg-[#2E2CD4]";
+        "bg-brand-wash text-white shadow-sm shadow-brand/30 hover:bg-brand-wash";
     }
   } else {
     stateClasses =

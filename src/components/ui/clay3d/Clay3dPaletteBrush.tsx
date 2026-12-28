@@ -16,51 +16,51 @@ export default function Clay3dPaletteBrush({ className = "w-12 h-12" }: Clay3dPa
         <defs>
           {/* Wood Palette Gradients */}
           <linearGradient id="woodSurface" x1="20" y1="20" x2="80" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="25%" stopColor="#f59e0b" />
-            <stop offset="70%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#b45309" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="25%" stopColor="var(--brand)" />
+            <stop offset="70%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <linearGradient id="woodEdge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#92400e" />
-            <stop offset="100%" stopColor="#78350f" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           {/* Paint Dollops Gloss */}
           <radialGradient id="paintEmerald" cx="35%" cy="30%" r="45%">
-            <stop offset="0%" stopColor="#a7f3d0" />
-            <stop offset="60%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#047857" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="60%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </radialGradient>
 
           <radialGradient id="paintRose" cx="35%" cy="30%" r="45%">
-            <stop offset="0%" stopColor="#fbcfe8" />
-            <stop offset="60%" stopColor="#ec4899" />
-            <stop offset="100%" stopColor="#be185d" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="60%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </radialGradient>
 
           <radialGradient id="paintBlue" cx="35%" cy="30%" r="45%">
-            <stop offset="0%" stopColor="#bae6fd" />
-            <stop offset="60%" stopColor="#e7bf61" />
-            <stop offset="100%" stopColor="#966b24" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="60%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </radialGradient>
 
           <radialGradient id="paintPurple" cx="35%" cy="30%" r="45%">
-            <stop offset="0%" stopColor="#e9d5ff" />
-            <stop offset="60%" stopColor="#a855f7" />
-            <stop offset="100%" stopColor="#7e22ce" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="60%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </radialGradient>
 
           {/* Brush Gradients */}
           <linearGradient id="brushHandle" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ef4444" />
-            <stop offset="100%" stopColor="#991b1b" />
+            <stop offset="0%" stopColor="var(--brand)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
           <linearGradient id="brushFerrule" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f8fafc" />
-            <stop offset="50%" stopColor="#cbd5e1" />
-            <stop offset="100%" stopColor="#64748b" />
+            <stop offset="0%" stopColor="var(--foreground)" />
+            <stop offset="50%" stopColor="var(--foreground)" />
+            <stop offset="100%" stopColor="var(--brand)" />
           </linearGradient>
 
           <filter id="palShadow" x="-15%" y="-15%" width="135%" height="135%">
@@ -69,7 +69,7 @@ export default function Clay3dPaletteBrush({ className = "w-12 h-12" }: Clay3dPa
         </defs>
 
         {/* Ambient Ground Shadow */}
-        <ellipse cx="50" cy="88" rx="38" ry="7" fill="#000000" fillOpacity="0.16" />
+        <ellipse cx="50" cy="88" rx="38" ry="7" fill="var(--foreground)" fillOpacity="0.16" />
 
         {/* Palette Board */}
         <g filter="url(#palShadow)">
@@ -85,25 +85,25 @@ export default function Clay3dPaletteBrush({ className = "w-12 h-12" }: Clay3dPa
           />
 
           {/* Thumb Hole */}
-          <ellipse cx="70" cy="56" rx="7" ry="9" fill="#1e1b18" />
-          <ellipse cx="70" cy="55" rx="6" ry="8" fill="#f8fafc" />
+          <ellipse cx="70" cy="56" rx="7" ry="9" fill="var(--foreground)" />
+          <ellipse cx="70" cy="55" rx="6" ry="8" fill="var(--foreground)" />
 
           {/* Paint Dollops */}
           {/* Emerald */}
           <circle cx="34" cy="28" r="6" fill="url(#paintEmerald)" />
-          <circle cx="32" cy="26" r="1.5" fill="#ffffff" fillOpacity="0.8" />
+          <circle cx="32" cy="26" r="1.5" fill="var(--foreground)" fillOpacity="0.8" />
 
           {/* Rose */}
           <circle cx="50" cy="24" r="6.5" fill="url(#paintRose)" />
-          <circle cx="48" cy="22" r="1.5" fill="#ffffff" fillOpacity="0.8" />
+          <circle cx="48" cy="22" r="1.5" fill="var(--foreground)" fillOpacity="0.8" />
 
           {/* Blue */}
           <circle cx="68" cy="30" r="6" fill="url(#paintBlue)" />
-          <circle cx="66" cy="28" r="1.5" fill="#ffffff" fillOpacity="0.8" />
+          <circle cx="66" cy="28" r="1.5" fill="var(--foreground)" fillOpacity="0.8" />
 
           {/* Purple */}
           <circle cx="28" cy="44" r="5.5" fill="url(#paintPurple)" />
-          <circle cx="26" cy="42" r="1.5" fill="#ffffff" fillOpacity="0.8" />
+          <circle cx="26" cy="42" r="1.5" fill="var(--foreground)" fillOpacity="0.8" />
         </g>
 
         {/* 3D Paintbrush crossing across */}
@@ -113,8 +113,8 @@ export default function Clay3dPaletteBrush({ className = "w-12 h-12" }: Clay3dPa
           {/* Ferrule (Metal) */}
           <rect x="41" y="70" width="7" height="10" rx="1.5" fill="url(#brushFerrule)" />
           {/* Bristles Dipped in Paint */}
-          <path d="M41 80 C41 87 43 92 44.5 94 C46 92 48 87 48 80 Z" fill="#ec4899" />
-          <circle cx="44.5" cy="93" r="1.5" fill="#fbcfe8" />
+          <path d="M41 80 C41 87 43 92 44.5 94 C46 92 48 87 48 80 Z" fill="var(--brand)" />
+          <circle cx="44.5" cy="93" r="1.5" fill="var(--brand)" />
         </g>
       </svg>
     </div>

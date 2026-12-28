@@ -67,26 +67,26 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCFCFB] text-[#13141B] flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-[#00D2B4]/20 selection:text-[#0A5245]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans selection:bg-brand-wash/20 selection:text-brand">
       <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-3 text-center">
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
-        <div className="p-6 sm:p-8 border-[#EBECEF] space-y-6 text-center border-b">
+        <div className="p-6 sm:p-8 border-border space-y-6 text-center border-b">
           
-          <div className="w-12 h-12 rounded-2xl bg-[#00D2B4]/10 text-[#0A5245] flex items-center justify-center mx-auto border border-[#00D2B4]/30 shadow-2xs">
-            <Mail className="w-6 h-6 text-[#00D2B4]" />
+          <div className="w-12 h-12 rounded-2xl bg-brand-wash/10 text-brand flex items-center justify-center mx-auto border border-border/30 shadow-2xs">
+            <Mail className="w-6 h-6 text-brand" />
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#13141B]">
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
               Check Your Inbox
             </h1>
-            <p className="text-xs sm:text-sm text-[#5E6573] leading-relaxed">
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed">
               We&apos;ve sent a secure verification link to:
             </p>
             {email ? (
-              <p className="text-xs sm:text-sm font-bold text-[#13141B] font-mono bg-[#F4F6FB] py-2 px-3 rounded-xl border border-[#E8ECF2] break-all">
+              <p className="text-xs sm:text-sm font-bold text-foreground font-mono bg-background py-2 px-3 rounded-xl border border-border break-all">
                 {email}
               </p>
             ) : (
@@ -95,7 +95,7 @@ function VerifyEmailContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="w-full text-center py-2 px-3 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs font-mono"
+                className="w-full text-center py-2 px-3 rounded-xl bg-background border border-border text-xs font-mono"
               />
             )}
           </div>
@@ -118,7 +118,7 @@ function VerifyEmailContent() {
             <button
               onClick={handleResend}
               disabled={!canResend || resending}
-              className="w-full py-2.5 rounded-xl border border-[#E8ECF2] bg-[#F4F6FB] hover:bg-[#EBECEF] disabled:opacity-50 text-[#13141B] font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 rounded-xl border border-border bg-background hover:bg-background disabled:opacity-50 text-foreground font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${resending ? "animate-spin" : ""}`} />
               <span>
@@ -132,17 +132,17 @@ function VerifyEmailContent() {
 
             <Link
               href="/auth/login"
-              className="w-full py-2.5 sm:py-3 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-2xs"
+              className="w-full py-2.5 sm:py-3 rounded-xl bg-background hover:bg-background text-white font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-2xs"
             >
               <span>Proceed to Sign In</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="pt-4 border-t border-[#EBECEF]">
-            <p className="text-xs text-[#5E6573]">
+          <div className="pt-4 border-t border-border">
+            <p className="text-xs text-foreground">
               Need help?{" "}
-              <Link href="/contact" className="font-bold text-[#13141B] hover:underline">
+              <Link href="/contact" className="font-bold text-foreground hover:underline">
                 Contact Support
               </Link>
             </p>
@@ -155,7 +155,7 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FCFCFB]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <VerifyEmailContent />
     </Suspense>
   );

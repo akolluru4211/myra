@@ -162,7 +162,7 @@ export default function BillingPage() {
           email: user?.email,
         },
         theme: {
-          color: "#2563eb",
+          color: "#0f6b5b",
         },
       };
 
@@ -225,20 +225,20 @@ export default function BillingPage() {
 
   return (
     <AuthGuard requireAuth={true}>
-      <div className="w-full text-[#f3d58e] font-sans space-y-8 max-w-7xl mx-auto px-2 sm:px-4 pt-2 pb-16">
+      <div className="w-full text-brand font-sans space-y-8 max-w-7xl mx-auto px-2 sm:px-4 pt-2 pb-16">
         {/* Header */}
         <div className="text-center space-y-4">
           <h1 className="text-2xl sm:text-3xl font-bold">Plans and billing</h1>
           <p className="text-base">Paid access starts after we confirm settlement.</p>
-          <div className="inline-flex items-center gap-1.5 p-1 bg-[#151515] border border-[#39352c] rounded-2xl mt-2">
+          <div className="inline-flex items-center gap-1.5 p-1 bg-background border border-border rounded-2xl mt-2">
             <button
               type="button"
               aria-pressed={billingCycle === "monthly"}
               onClick={() => setBillingCycle("monthly")}
               className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 billingCycle === "monthly"
-                  ? "bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a] shadow-[0_0_14px_rgba(231,191,97,0.3)]"
-                  : "text-[#c2a878] hover:text-[#fae3a3]"
+                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(231,191,97,0.3)]"
+                  : "text-brand hover:text-brand"
               }`}
             >
               Monthly
@@ -249,8 +249,8 @@ export default function BillingPage() {
               onClick={() => setBillingCycle("yearly")}
               className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === "yearly"
-                  ? "bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a] shadow-[0_0_14px_rgba(231,191,97,0.3)]"
-                  : "text-[#c2a878] hover:text-[#fae3a3]"
+                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(231,191,97,0.3)]"
+                  : "text-brand hover:text-brand"
               }`}
             >
               <span>Yearly</span>
@@ -261,14 +261,14 @@ export default function BillingPage() {
 
         {/* Notifications */}
         {actionSuccess && (
-          <div className="p-4 rounded-2xl bg-[#102016] border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-3 shadow-xs">
+          <div className="p-4 rounded-2xl bg-background border border-emerald-500/40 text-emerald-200 text-xs font-bold flex items-center gap-3 shadow-xs">
             <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
             <span>{actionSuccess}</span>
           </div>
         )}
 
         {actionError && (
-          <div className="p-4 rounded-2xl bg-[#241012] border border-rose-500/40 text-rose-200 text-xs font-bold flex items-center justify-between gap-3 shadow-xs">
+          <div className="p-4 rounded-2xl bg-background border border-rose-500/40 text-rose-200 text-xs font-bold flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3">
               <AlertCircle className="w-5 h-5 shrink-0 text-rose-400" />
               <span>{actionError}</span>
@@ -289,13 +289,13 @@ export default function BillingPage() {
           <div
             className={`p-5 rounded-3xl border flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-[0_0_24px_rgba(231,191,97,0.12)] ${
               expirySummary.isExpiringSoon
-                ? "bg-[#1a1306] border-amber-400/50 text-amber-100"
-                : "bg-[#151515] border-[#e7bf61]/40 text-[#f3d58e]"
+                ? "bg-background border-amber-400/50 text-amber-100"
+                : "bg-background border-border/40 text-brand"
             }`}
           >
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-gradient-to-r from-[#fae3a3] to-[#d5a749] text-[#17120a]">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-gradient-to-r from-brand-wash to-brand-wash text-foreground">
                   {isPremium ? "Plus" : "Career Pro"} Active
                 </span>
                 {expirySummary.daysRemaining !== null && (
@@ -303,24 +303,24 @@ export default function BillingPage() {
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
                       expirySummary.isExpiringSoon
                         ? "bg-amber-400/20 text-amber-200 border border-amber-400/40"
-                        : "bg-[#202020] text-[#f3d58e] border border-[#39352c]"
+                        : "bg-background text-brand border border-border"
                     }`}
                   >
                     {expirySummary.daysRemaining} {expirySummary.daysRemaining === 1 ? "day" : "days"} remaining
                   </span>
                 )}
               </div>
-              <div className="text-xs text-[#c2a878] flex flex-wrap items-center gap-x-5 gap-y-1">
+              <div className="text-xs text-brand flex flex-wrap items-center gap-x-5 gap-y-1">
                 {expirySummary.activatedDateLabel && (
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#c2a878]" />
-                    Activated: <strong className="text-[#fae3a3]">{expirySummary.activatedDateLabel}</strong>
+                    <Calendar className="w-3.5 h-3.5 text-brand" />
+                    Activated: <strong className="text-brand">{expirySummary.activatedDateLabel}</strong>
                   </span>
                 )}
                 {expirySummary.expiryDayLabel && (
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#e7bf61]" />
-                    Expires on: <strong className="text-[#fae3a3]">{expirySummary.expiryDayLabel}</strong>
+                    <Calendar className="w-3.5 h-3.5 text-brand" />
+                    Expires on: <strong className="text-brand">{expirySummary.expiryDayLabel}</strong>
                   </span>
                 )}
               </div>
@@ -335,7 +335,7 @@ export default function BillingPage() {
               type="button"
               onClick={handleCancel}
               disabled={isProcessing}
-              className="px-4 py-2 rounded-xl border border-[#39352c] bg-[#202020] hover:bg-[#29251b] text-[#f3d58e] text-xs font-bold transition-colors cursor-pointer shrink-0 self-start md:self-center"
+              className="px-4 py-2 rounded-xl border border-border bg-background hover:bg-background text-brand text-xs font-bold transition-colors cursor-pointer shrink-0 self-start md:self-center"
             >
               Cancel at Period End
             </button>
@@ -439,14 +439,14 @@ export default function BillingPage() {
 
         {/* Direct Quick-Launch Tools Strip for Paying Subscribers */}
         {isPro && (
-          <div className="rounded-3xl border border-[#39352c] bg-[#151515] p-5 sm:p-6 space-y-4">
+          <div className="rounded-3xl border border-border bg-background p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h2 className="text-sm font-extrabold text-[#fae3a3] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#e7bf61]" />
+                <h2 className="text-sm font-extrabold text-brand flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-brand" />
                   <span>Your Unlocked {isPremium ? "Plus" : "Career Pro"} Workspace</span>
                 </h2>
-                <p className="text-xs text-[#c2a878]">
+                <p className="text-xs text-brand">
                   Launch any feature included in your active subscription directly:
                 </p>
               </div>
@@ -467,13 +467,13 @@ export default function BillingPage() {
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#0e0e0e] border border-[#39352c] hover:border-[#e7bf61]/60 hover:shadow-[0_0_14px_rgba(231,191,97,0.16)] text-xs font-bold text-[#f3d58e] transition-all"
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-background border border-border hover:border-border/60 hover:shadow-[0_0_14px_rgba(231,191,97,0.16)] text-xs font-bold text-brand transition-all"
                   >
                     <span className="flex items-center gap-2 truncate">
-                      <Icon className="w-3.5 h-3.5 text-[#e7bf61] shrink-0" />
+                      <Icon className="w-3.5 h-3.5 text-brand shrink-0" />
                       <span className="truncate">{tool.label}</span>
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#c2a878] shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5 text-brand shrink-0" />
                   </Link>
                 );
               })}
@@ -482,39 +482,39 @@ export default function BillingPage() {
         )}
 
         {/* Feature Comparison Matrix */}
-        <div className="rounded-3xl border border-[#39352c] bg-[#151515] overflow-hidden shadow-xs">
-          <div className="px-6 py-4 border-b border-[#39352c] bg-[#101010]">
-            <h2 className="text-sm font-extrabold text-[#fae3a3]">Compare Plan Features</h2>
-            <p className="text-xs text-[#c2a878]">Transparent breakdown of limits and unlocked tools across tiers.</p>
+        <div className="rounded-3xl border border-border bg-background overflow-hidden shadow-xs">
+          <div className="px-6 py-4 border-b border-border bg-background">
+            <h2 className="text-sm font-extrabold text-brand">Compare Plan Features</h2>
+            <p className="text-xs text-brand">Transparent breakdown of limits and unlocked tools across tiers.</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#39352c] text-[#c2a878] font-mono uppercase text-[10px]">
+                <tr className="border-b border-border text-brand font-mono uppercase text-[10px]">
                   <th className="py-3 px-6">Capability</th>
                   <th className="py-3 px-4">Starter (₹0)</th>
-                  <th className="py-3 px-4 text-[#e7bf61]">Career Pro ({proPrice})</th>
-                  <th className="py-3 px-4 text-[#fae3a3]">Plus ({premiumPrice})</th>
+                  <th className="py-3 px-4 text-brand">Career Pro ({proPrice})</th>
+                  <th className="py-3 px-4 text-brand">Plus ({premiumPrice})</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#39352c]/60">
+              <tbody className="divide-y divide-border/60">
                 {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.feature} className="hover:bg-[#202020]/60">
-                    <td className="py-3 px-6 font-semibold text-[#f3d58e]">{row.feature}</td>
-                    <td className="py-3 px-4 text-[#c2a878]">{row.starter}</td>
-                    <td className="py-3 px-4 font-semibold text-[#f3d58e]">
+                  <tr key={row.feature} className="hover:bg-background/60">
+                    <td className="py-3 px-6 font-semibold text-brand">{row.feature}</td>
+                    <td className="py-3 px-4 text-brand">{row.starter}</td>
+                    <td className="py-3 px-4 font-semibold text-brand">
                       {row.pro === "—" ? (
-                        <span className="text-[#c2a878]/50">—</span>
+                        <span className="text-brand/50">—</span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-[#e7bf61] shrink-0" />
+                          <Check className="w-3.5 h-3.5 text-brand shrink-0" />
                           {row.pro}
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-[#fae3a3]">
+                    <td className="py-3 px-4 font-semibold text-brand">
                       <span className="inline-flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5 text-[#e7bf61] shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-brand shrink-0" />
                         {row.premium}
                       </span>
                     </td>
@@ -527,19 +527,19 @@ export default function BillingPage() {
 
         {/* Payment History Log */}
         {paymentHistory.length > 0 && (
-          <div className="rounded-3xl bg-[#151515] p-6 border border-[#39352c] shadow-xs space-y-4">
+          <div className="rounded-3xl bg-background p-6 border border-border shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-[#e7bf61]" />
-                <h2 className="text-base font-extrabold text-[#fae3a3]">Payment History</h2>
+                <Receipt className="w-5 h-5 text-brand" />
+                <h2 className="text-base font-extrabold text-brand">Payment History</h2>
               </div>
-              <span className="text-[11px] font-mono text-[#c2a878]">Payment history</span>
+              <span className="text-[11px] font-mono text-brand">Payment history</span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#39352c] text-[10px] font-mono uppercase text-[#c2a878]">
+                  <tr className="border-b border-border text-[10px] font-mono uppercase text-brand">
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Plan</th>
                     <th className="py-2.5 px-3">Amount</th>
@@ -547,21 +547,21 @@ export default function BillingPage() {
                     <th className="py-2.5 px-3 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#39352c]/60 text-xs">
+                <tbody className="divide-y divide-border/60 text-xs">
                   {paymentHistory.map((item, idx) => (
-                    <tr key={item.id || idx} className="hover:bg-[#202020]/60">
-                      <td className="py-3 px-3 text-[#c2a878] font-mono">
+                    <tr key={item.id || idx} className="hover:bg-background/60">
+                      <td className="py-3 px-3 text-brand font-mono">
                         {item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}
                       </td>
-                      <td className="py-3 px-3 font-bold text-[#fae3a3] capitalize">
+                      <td className="py-3 px-3 font-bold text-brand capitalize">
                         {item.plan || "pro"}
                       </td>
-                      <td className="py-3 px-3 font-mono font-semibold text-[#f3d58e]">
+                      <td className="py-3 px-3 font-mono font-semibold text-brand">
                         ₹{item.amount_inr || 49}
                       </td>
-                      <td className="py-3 px-3 font-mono text-[11px] text-[#c2a878]">
+                      <td className="py-3 px-3 font-mono text-[11px] text-brand">
                         <div>{item.order_id || "—"}</div>
-                        {item.payment_id && <div className="text-[10px] text-[#c2a878]/70">{item.payment_id}</div>}
+                        {item.payment_id && <div className="text-[10px] text-brand/70">{item.payment_id}</div>}
                       </td>
                       <td className="py-3 px-3 text-right">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase">

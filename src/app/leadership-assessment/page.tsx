@@ -57,7 +57,7 @@ export default function LeadershipAssessmentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0F15] text-slate-100 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-background text-slate-100 p-4 sm:p-8 font-sans">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           href="/dashboard"
@@ -70,7 +70,7 @@ export default function LeadershipAssessmentPage() {
         <div className="edworld-blue-card p-6 sm:p-8 rounded-3xl  border border-white/10 shadow-xl space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg">
-              <Award className="w-6 h-6 text-[#D7FC51]" />
+              <Award className="w-6 h-6 text-brand" />
             </div>
             <div>
               <h1 className="text-lg sm:text-xl font-black text-white">Manager &amp; Leadership Self-Assessment</h1>
@@ -84,7 +84,7 @@ export default function LeadershipAssessmentPage() {
 
         {reflection ? (
           <div className="edworld-blue-card p-6 sm:p-8 rounded-3xl  border border-white/10 space-y-5 animate-in fade-in">
-            <h2 className="text-sm font-black text-[#D7FC51] uppercase tracking-wider flex items-center gap-2">
+            <h2 className="text-sm font-black text-brand uppercase tracking-wider flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
               <span>Your Qualitative Leadership Reflection</span>
             </h2>
@@ -119,7 +119,7 @@ export default function LeadershipAssessmentPage() {
             <button
               onClick={handleGenerateReflection}
               disabled={isGenerating}
-              className="w-full py-3.5 rounded-2xl bg-[#D7FC51] text-slate-950 font-black text-xs hover:bg-[#cbf13f] shadow-lg transition-all"
+              className="w-full py-3.5 rounded-2xl bg-brand text-slate-950 font-black text-xs hover:bg-brand shadow-lg transition-all"
             >
               {isGenerating ? "Synthesizing Reflection..." : "Generate Leadership Self-Reflection"}
             </button>

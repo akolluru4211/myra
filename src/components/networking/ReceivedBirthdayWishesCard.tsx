@@ -52,10 +52,10 @@ export default function ReceivedBirthdayWishesCard({ userId }: ReceivedBirthdayW
   if (isLoading || wishes.length === 0) return null;
 
   return (
-    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#EBECEF] shadow-xs space-y-4 font-sans">
+    <div className="bg-white rounded-2xl p-5 sm:p-6 border border-border shadow-xs space-y-4 font-sans">
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#EBECEF] pb-3">
+      <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-2xs">
             <Cake className="w-4 h-4" />
@@ -80,7 +80,7 @@ export default function ReceivedBirthdayWishesCard({ userId }: ReceivedBirthdayW
         {wishes.map((w) => (
           <div
             key={w.id}
-            className="p-3.5 rounded-xl bg-[#FCFCFB] border border-[#EBECEF] space-y-1.5 transition-all"
+            className="p-3.5 rounded-xl bg-background border border-border space-y-1.5 transition-all"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export default function ReceivedBirthdayWishesCard({ userId }: ReceivedBirthdayW
         ))}
       </div>
 
-      <div className="pt-2 border-t border-[#EBECEF] text-[10px] text-zinc-400 flex items-center gap-1">
+      <div className="pt-2 border-t border-border text-[10px] text-zinc-400 flex items-center gap-1">
         <MessageSquareOff className="w-3.5 h-3.5" />
         <span>One-way greetings — strictly private and no reply inbox generated.</span>
       </div>

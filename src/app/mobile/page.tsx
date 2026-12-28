@@ -101,7 +101,7 @@ export default function MobilePrototypePage() {
     <div
       className={cn(
         "min-h-screen w-full flex flex-col items-center justify-center transition-colors duration-300 py-6 sm:py-10 px-3 sm:px-6 select-none",
-        isDarkMode ? "bg-[#080B11] text-slate-100" : "bg-[#0A0E17] text-slate-100"
+        isDarkMode ? "bg-background text-slate-100" : "bg-background text-slate-100"
       )}
     >
       {/* Top Prototype Control Bar (Quick Jump + Simulator Tools) */}
@@ -131,7 +131,7 @@ export default function MobilePrototypePage() {
             <button
               type="button"
               onClick={() => setIsDarkMode(!isDarkMode)}
-              className="px-3 py-1.5 rounded-xl bg-[#0F1422] border border-white/10 text-slate-300 hover:text-white hover:border-white/20 shadow-sm transition-all text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-background border border-white/10 text-slate-300 hover:text-white hover:border-white/20 shadow-sm transition-all text-xs flex items-center gap-1.5 cursor-pointer"
               aria-label="Toggle dark mode"
             >
               {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-400" />}
@@ -149,7 +149,7 @@ export default function MobilePrototypePage() {
                 setIsSimulatingSkeleton(false);
                 setIsSimulatingError(false);
               }}
-              className="px-3 py-1.5 rounded-xl bg-[#0F1422] border border-white/10 text-slate-300 hover:text-white hover:border-white/20 shadow-sm transition-all text-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-background border border-white/10 text-slate-300 hover:text-white hover:border-white/20 shadow-sm transition-all text-xs flex items-center gap-1.5 cursor-pointer"
               aria-label="Reset prototype"
               title="Reset to Splash Screen"
             >
@@ -160,7 +160,7 @@ export default function MobilePrototypePage() {
         </div>
 
         {/* Screen Quick Jump Switcher Bar */}
-        <div className="w-full flex items-center gap-1.5 p-1.5 bg-[#0C101A] rounded-2xl border border-white/10 shadow-lg overflow-x-auto no-scrollbar">
+        <div className="w-full flex items-center gap-1.5 p-1.5 bg-background rounded-2xl border border-white/10 shadow-lg overflow-x-auto no-scrollbar">
           {[
             { id: "splash", label: "1. Splash" },
             { id: "auth", label: "2. Sign Up / OTP" },
@@ -220,7 +220,7 @@ export default function MobilePrototypePage() {
                 className={cn(
                   "px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer min-h-[30px]",
                   isCurrent
-                    ? "bg-[#3D3BF3] text-white shadow-md shadow-[#3D3BF3]/20"
+                    ? "bg-brand text-white shadow-md shadow-brand/20"
                     : "text-slate-400 hover:text-white hover:bg-white/5"
                 )}
               >
@@ -286,15 +286,15 @@ export default function MobilePrototypePage() {
               "tactile-chassis relative flex flex-col transition-all",
               "w-full h-[844px] rounded-3xl overflow-hidden border border-white/15",
               isDarkMode
-                ? "bg-[#0C101A] text-white"
+                ? "bg-background text-white"
                 : "bg-white text-slate-900 border-slate-200"
             )}
           >
             {/* Native Card Console Header (Clean & Spatial) */}
             <div className={cn(
               "h-12 px-4 flex items-center justify-between border-b z-40 select-none",
-              isDarkMode 
-                ? "bg-[#0A0E17]/90 border-white/10 text-slate-200" 
+              isDarkMode
+                ? "bg-background/90 border-white/10 text-slate-200"
                 : "bg-slate-50 border-slate-200 text-slate-700"
             )}>
               <div className="flex items-center gap-2">
@@ -470,10 +470,10 @@ export default function MobilePrototypePage() {
         {/* EdWorld Feature Launch Modal */}
         {activeFeatureModal && (
           <div className="absolute inset-0 z-50 flex items-end justify-center bg-black/60 p-3 animate-in fade-in duration-200">
-            <div className="w-full dark:bg-[#161922] p-5 border-slate-200 dark:border-slate-800 space-y-4 border-b">
+            <div className="w-full dark:bg-background p-5 border-slate-200 dark:border-slate-800 space-y-4 border-b">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#3D3BF3] dark:text-[#5856FF] bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-brand dark:text-brand bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full">
                     EdWorld Co. Signature Studio
                   </span>
                   <h3 className="text-base font-black text-slate-900 dark:text-slate-100 mt-1">
@@ -500,7 +500,7 @@ export default function MobilePrototypePage() {
                 <span className="font-semibold text-slate-700 dark:text-slate-300">
                   Included in Free Student Plan
                 </span>
-                <span className="text-[#FF6B00] font-bold">
+                <span className="text-brand font-bold">
                   {activeFeatureModal.metrics}
                 </span>
               </div>
@@ -515,7 +515,7 @@ export default function MobilePrototypePage() {
                 </button>
                 <a
                   href={activeFeatureModal.href}
-                  className="flex-[2] py-2.5 rounded-xl bg-[#3D3BF3] text-white hover:bg-[#2E2CD4] text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-[#3D3BF3]/20"
+                  className="flex-[2] py-2.5 rounded-xl bg-brand text-white hover:bg-brand text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-brand/20"
                 >
                   Open {activeFeatureModal.name}
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -533,7 +533,7 @@ export default function MobilePrototypePage() {
         <p className="text-xs text-slate-400 flex items-center justify-center gap-2">
           <span>EdWorld Mobile Suite</span>
           <span className="text-white/20">•</span>
-          <span className="text-[#3D3BF3] dark:text-[#5856FF] font-semibold">
+          <span className="text-brand dark:text-brand font-semibold">
             Spatial Deck Engine
           </span>
           <span className="text-white/20">•</span>

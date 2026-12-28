@@ -158,7 +158,7 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
         <div>
           <h2 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 font-display flex items-center gap-2">
             <span>Upcoming Events</span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#2563EB] border border-blue-200 hidden sm:inline-block">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-background text-brand border border-blue-200 hidden sm:inline-block">
               Hackathons & Contests
             </span>
           </h2>
@@ -205,7 +205,7 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
       {/* Loading State */}
       {loading && (
         <div className="py-8 flex items-center justify-center gap-2 text-slate-400 font-mono text-xs bg-white rounded-2xl border border-blue-100">
-          <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+          <Loader2 className="w-4 h-4 animate-spin text-brand" />
           <span>Loading upcoming event banners...</span>
         </div>
       )}
@@ -257,7 +257,7 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
                 className={`${cardWidthClass} group cursor-pointer snap-start flex flex-col justify-between bg-white rounded-2xl border border-blue-100 hover:border-blue-200/80 p-3 transition-all duration-200 shadow-2xs hover:shadow-md select-none`}
               >
                 {/* 16:9 Banner Image Container (1200 x 675 Aspect Ratio) */}
-                <div className="w-full aspect-[16/9] rounded-xl overflow-hidden relative bg-[#EFF6FF] border border-[#BFDBFE] shadow-sm">
+                <div className="w-full aspect-[16/9] rounded-xl overflow-hidden relative bg-background border border-border shadow-sm">
                   {imageUrl ? (
                     <Image
                       src={imageUrl}
@@ -268,10 +268,10 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
                     />
                   ) : (
                     /* Themed 16:9 Graphic Banner with Safe Center Placement */
-                    <div className="w-full h-full bg-[#EFF6FF] border-b border-[#BFDBFE] p-4 sm:p-5 flex flex-col justify-between text-black relative overflow-hidden">
+                    <div className="w-full h-full bg-background border-b border-border p-4 sm:p-5 flex flex-col justify-between text-black relative overflow-hidden">
                       {/* Top Badges inside Banner (Inward padding safe from edges) */}
                       <div className="flex items-center justify-between z-10">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 bg-blue-100 rounded text-[#2563EB] border border-blue-200">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 bg-blue-100 rounded text-brand border border-blue-200">
                           {event.category || "Event"}
                         </span>
                         <span className="text-[10px] font-mono text-slate-600 font-bold">
@@ -293,8 +293,8 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
 
                       {/* Bottom Prize & Mode inside banner */}
                       <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold text-slate-800 z-10 pt-1 border-t border-blue-200">
-                        <span className="flex items-center gap-1 font-bold text-[#2563EB]">
-                          <Trophy className="w-3 h-3 text-[#2563EB] shrink-0" />
+                        <span className="flex items-center gap-1 font-bold text-brand">
+                          <Trophy className="w-3 h-3 text-brand shrink-0" />
                           <span>{event.prize_pool || "Recognition & Certificates"}</span>
                         </span>
                         <span className="text-slate-600 font-mono text-[9px] uppercase tracking-wide">
@@ -323,11 +323,11 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
                 {/* Event Name & Date as Readable Text Below Image (Works even if image fails) */}
                 <div className="pt-2.5 pb-0.5 px-0.5 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#2563EB] transition-colors line-clamp-1">
+                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-brand transition-colors line-clamp-1">
                       {event.title}
                     </h3>
                     {event.is_free && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1E40AF] border border-blue-200 shrink-0">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-background text-brand border border-blue-200 shrink-0">
                         Free
                       </span>
                     )}
@@ -335,7 +335,7 @@ export default function FeaturedEventsCarousel({ userId }: FeaturedEventsCarouse
 
                   <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
                     <span className="flex items-center gap-1 text-slate-600">
-                      <Calendar className="w-3 h-3 text-[#2563EB] shrink-0" />
+                      <Calendar className="w-3 h-3 text-brand shrink-0" />
                       <span>Deadline: {formatEventDate(event.registration_deadline)}</span>
                     </span>
                     <span className="text-[10px] text-slate-400 truncate max-w-[120px]">

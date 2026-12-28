@@ -78,7 +78,7 @@ export function MobileBottomNav({
       <nav
         aria-label="Mobile Bottom Navigation Prototype"
         className={cn(
-          "bg-white border-t border-[#E5E7EB] px-2 py-1 flex items-center justify-around shadow-sm select-none",
+          "bg-white border-t border-border px-2 py-1 flex items-center justify-around shadow-sm select-none",
           className
         )}
       >
@@ -93,7 +93,7 @@ export function MobileBottomNav({
               onClick={() => onTabChange(tab.id)}
               className={cn(
                 "relative flex flex-col items-center justify-center flex-1 min-h-[48px] py-1 px-1 rounded-lg transition-colors duration-150 outline-none",
-                isActive ? "text-[#292825]" : "text-[#6B7280] hover:text-[#111827]"
+                isActive ? "text-foreground" : "text-foreground hover:text-foreground"
               )}
               aria-label={tab.label}
             >
@@ -105,7 +105,7 @@ export function MobileBottomNav({
                   )}
                 />
                 {Boolean(tab.badge && tab.badge > 0) && (
-                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#292825] text-white text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-background text-white text-[9px] font-bold flex items-center justify-center">
                     {tab.badge}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export function MobileBottomNav({
               <span
                 className={cn(
                   "text-[10px] mt-1 font-medium",
-                  isActive ? "font-bold text-[#292825]" : "text-[#6B7280]"
+                  isActive ? "font-bold text-foreground" : "text-foreground"
                 )}
               >
                 {tab.label}

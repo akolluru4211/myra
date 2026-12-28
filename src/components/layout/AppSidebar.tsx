@@ -226,18 +226,18 @@ export default function AppSidebar() {
       </span>
 
       {/* 1. MOBILE TOP HEADER (< lg screens) */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#FCFCFB]/95 backdrop-blur-md border-b border-[#EBECEF] px-4 py-2.5 flex items-center justify-between shadow-2xs">
+      <header className="lg:hidden sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border px-4 py-2.5 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setIsMobileOpen(true)}
             aria-label="Open Navigation Menu"
-            className="p-2 rounded-xl bg-[#F4F6FB] hover:bg-[#EBECEF] text-[#13141B] transition-colors cursor-pointer"
+            className="p-2 rounded-xl bg-background hover:bg-background text-foreground transition-colors cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
 
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#13141B] border border-black/5 p-1 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-background border border-black/5 p-1 flex items-center justify-center shrink-0 shadow-2xs">
               <Image
                 src="/images/edworld-logo.png"
                 alt="Edworld Logo"
@@ -247,21 +247,21 @@ export default function AppSidebar() {
                 priority
               />
             </div>
-            <span className="text-sm font-extrabold tracking-tight text-[#13141B]">
-              EdWorld <span className="text-[#00D2B4]">Co.</span>
+            <span className="text-sm font-extrabold tracking-tight text-foreground">
+              EdWorld <span className="text-brand">Co.</span>
             </span>
           </Link>
         </div>
 
         {user && (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#00D2B4]/10 text-[#0A5245] border border-[#00D2B4]/30">
+            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-brand-wash/10 text-brand border border-border/30">
               {userRoleLabel}
             </span>
             <Link
               href="/profile"
               aria-label="Open User Profile"
-              className="w-8 h-8 rounded-xl bg-[#13141B] text-white font-bold text-xs flex items-center justify-center shadow-2xs"
+              className="w-8 h-8 rounded-xl bg-background text-white font-bold text-xs flex items-center justify-center shadow-2xs"
             >
               {userInitial}
             </Link>
@@ -274,12 +274,12 @@ export default function AppSidebar() {
       <aside
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`hidden lg:flex flex-col sticky top-0 h-screen z-40 bg-[#FCFCFB] border-r border-[#EBECEF] transition-all duration-300 ease-in-out shrink-0 ${
+        className={`hidden lg:flex flex-col sticky top-0 h-screen z-40 bg-background border-r border-border transition-all duration-300 ease-in-out shrink-0 ${
           isExpanded ? "w-64 shadow-xl" : "w-[72px]"
         }`}
       >
         {/* Top Branding & Pin / Collapse Button */}
-        <div className="p-4 border-b border-[#EBECEF] flex items-center justify-between h-16 shrink-0">
+        <div className="p-4 border-b border-border flex items-center justify-between h-16 shrink-0">
           <Link
             href="/"
             className={`flex items-center gap-3 overflow-hidden transition-all ${
@@ -287,7 +287,7 @@ export default function AppSidebar() {
             }`}
             title="Edworld Co. Home"
           >
-            <div className="w-9 h-9 rounded-2xl bg-[#13141B] border border-black/5 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-2xl bg-background border border-black/5 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
               <Image
                 src="/images/edworld-logo.png"
                 alt="Edworld Logo"
@@ -299,10 +299,10 @@ export default function AppSidebar() {
             </div>
             {isExpanded && (
               <div className="flex flex-col min-w-0 animate-in fade-in duration-200">
-                <span className="text-sm font-extrabold tracking-tight text-[#13141B] leading-none">
-                  EdWorld <span className="text-[#00D2B4]">Co.</span>
+                <span className="text-sm font-extrabold tracking-tight text-foreground leading-none">
+                  EdWorld <span className="text-brand">Co.</span>
                 </span>
-                <span className="text-[9px] font-bold text-[#8E95A5] uppercase tracking-wider mt-1 leading-none truncate">
+                <span className="text-[9px] font-bold text-foreground uppercase tracking-wider mt-1 leading-none truncate">
                   {isStaff ? "Organization OS" : "Career Learning OS"}
                 </span>
               </div>
@@ -316,8 +316,8 @@ export default function AppSidebar() {
               title={isCollapsed ? "Pin Sidebar Open" : "Collapse Sidebar (Auto-Hover Mode)"}
               className={`p-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 !isCollapsed
-                  ? "bg-[#13141B] text-[#00D2B4]"
-                  : "text-[#8E95A5] hover:text-[#13141B] hover:bg-[#F4F6FB]"
+                  ? "bg-background text-brand"
+                  : "text-foreground hover:text-foreground hover:bg-background"
               }`}
             >
               <ChevronLeft className={`w-4 h-4 transition-transform ${isCollapsed ? "rotate-180" : ""}`} />
@@ -333,11 +333,11 @@ export default function AppSidebar() {
           {NAV_GROUPS.map((group) => (
             <div key={group.title} className="space-y-1">
               {isExpanded ? (
-                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8E95A5] animate-in fade-in duration-150">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-foreground animate-in fade-in duration-150">
                   {group.title}
                 </div>
               ) : (
-                <div className="border-t border-[#EBECEF] my-2" />
+                <div className="border-t border-border my-2" />
               )}
 
               {group.items.map((item) => {
@@ -356,14 +356,14 @@ export default function AppSidebar() {
                         : "justify-between px-3 py-2 text-xs font-semibold"
                     } ${
                       active
-                        ? "bg-[#13141B] text-white font-bold shadow-2xs"
-                        : "text-[#5E6573] hover:text-[#13141B] hover:bg-[#F4F6FB]"
+                        ? "bg-background text-white font-bold shadow-2xs"
+                        : "text-foreground hover:text-foreground hover:bg-background"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 transition-colors ${
-                          active ? "text-[#00D2B4]" : "text-[#8E95A5] group-hover:text-[#13141B]"
+                          active ? "text-brand" : "text-foreground group-hover:text-foreground"
                         }`}
                       />
                       {isExpanded && <span className="truncate animate-in fade-in duration-150">{item.label}</span>}
@@ -373,8 +373,8 @@ export default function AppSidebar() {
                       <span
                         className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md animate-in fade-in duration-150 ${
                           active
-                            ? "bg-[#00D2B4]/20 text-[#00D2B4]"
-                            : "bg-[#F4F6FB] text-[#5E6573] border border-[#E8ECF2]"
+                            ? "bg-brand-wash/20 text-brand"
+                            : "bg-background text-foreground border border-border"
                         }`}
                       >
                         {item.badge}
@@ -383,10 +383,10 @@ export default function AppSidebar() {
 
                     {/* Floating Tooltip in Collapsed Mode */}
                     {!isExpanded && (
-                      <div className="absolute left-full ml-3 px-2.5 py-1 bg-[#13141B] text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                      <div className="absolute left-full ml-3 px-2.5 py-1 bg-background text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
                         {item.label}
                         {item.badge && (
-                          <span className="ml-1.5 text-[9px] text-[#00D2B4] font-bold">
+                          <span className="ml-1.5 text-[9px] text-brand font-bold">
                             ({item.badge})
                           </span>
                         )}
@@ -401,22 +401,22 @@ export default function AppSidebar() {
 
         {/* User Profile Footer Section */}
         {user ? (
-          <div className="p-3 border-t border-[#EBECEF] bg-[#FCFCFB] shrink-0">
+          <div className="p-3 border-t border-border bg-background shrink-0">
             {isExpanded ? (
               <div className="space-y-2 animate-in fade-in duration-150">
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white transition-colors border border-transparent hover:border-[#E8ECF2] group shadow-2xs"
+                  className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-white transition-colors border border-transparent hover:border-border group shadow-2xs"
                   title="View Profile"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-[#13141B] text-white font-bold text-xs flex items-center justify-center shadow-2xs shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-background text-white font-bold text-xs flex items-center justify-center shadow-2xs shrink-0">
                     {userInitial}
                   </div>
                   <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-xs font-bold text-[#13141B] truncate group-hover:text-[#00D2B4] transition-colors">
+                    <span className="text-xs font-bold text-foreground truncate group-hover:text-brand transition-colors">
                       {displayName}
                     </span>
-                    <span className="text-[10px] text-[#8E95A5] truncate font-mono">
+                    <span className="text-[10px] text-foreground truncate font-mono">
                       {user.email}
                     </span>
                   </div>
@@ -426,14 +426,14 @@ export default function AppSidebar() {
                   <div className="flex items-center gap-2">
                     <Link
                       href="/profile"
-                      className="text-[11px] font-medium text-[#5E6573] hover:text-[#13141B] flex items-center gap-1 transition-colors"
+                      className="text-[11px] font-medium text-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                     >
                       <Settings className="w-3 h-3" />
                       <span>Settings</span>
                     </Link>
                     <Link
                       href="/settings/billing"
-                      className="text-[11px] font-medium text-[#5E6573] hover:text-[#13141B] flex items-center gap-1 transition-colors"
+                      className="text-[11px] font-medium text-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                     >
                       <span>Billing</span>
                     </Link>
@@ -453,22 +453,22 @@ export default function AppSidebar() {
               <div className="flex flex-col items-center gap-2">
                 <Link
                   href="/profile"
-                  className="group relative w-8 h-8 rounded-xl bg-[#13141B] text-white font-bold text-xs flex items-center justify-center shadow-2xs"
+                  className="group relative w-8 h-8 rounded-xl bg-background text-white font-bold text-xs flex items-center justify-center shadow-2xs"
                   aria-label="Profile Settings"
                 >
                   {userInitial}
-                  <div className="absolute left-full ml-3 px-2.5 py-1 bg-[#13141B] text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                  <div className="absolute left-full ml-3 px-2.5 py-1 bg-background text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
                     {displayName}
                   </div>
                 </Link>
 
                 <button
                   onClick={() => logout()}
-                  className="group relative p-1.5 rounded-lg text-[#8E95A5] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="group relative p-1.5 rounded-lg text-foreground hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                   aria-label="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
-                  <div className="absolute left-full ml-3 px-2.5 py-1 bg-[#13141B] text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
+                  <div className="absolute left-full ml-3 px-2.5 py-1 bg-background text-white text-xs font-medium rounded-lg shadow-xl whitespace-nowrap opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity z-50">
                     Sign Out
                   </div>
                 </button>
@@ -476,10 +476,10 @@ export default function AppSidebar() {
             )}
           </div>
         ) : (
-          <div className="p-3 border-t border-[#EBECEF] bg-[#FCFCFB]">
+          <div className="p-3 border-t border-border bg-background">
             <Link
               href="/auth/login"
-              className="w-full py-2 px-3 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white text-xs font-bold text-center block transition-colors shadow-2xs"
+              className="w-full py-2 px-3 rounded-xl bg-background hover:bg-background text-white text-xs font-bold text-center block transition-colors shadow-2xs"
             >
               {isExpanded ? "Sign In" : "In"}
             </Link>
@@ -498,16 +498,16 @@ export default function AppSidebar() {
 
           {/* Off-Canvas Slide Drawer */}
           <div className="fixed inset-y-0 left-0 max-w-full flex">
-            <div className="w-72 max-w-[80vw] bg-[#FCFCFB] border-r border-[#EBECEF] flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-250 ease-out">
+            <div className="w-72 max-w-[80vw] bg-background border-r border-border flex flex-col justify-between shadow-2xl animate-in slide-in-from-left duration-250 ease-out">
               
               {/* Drawer Top Header */}
-              <div className="p-4 border-b border-[#EBECEF] flex items-center justify-between bg-white">
+              <div className="p-4 border-b border-border flex items-center justify-between bg-white">
                 <Link
                   href="/"
                   onClick={() => setIsMobileOpen(false)}
                   className="flex items-center gap-2.5"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-[#13141B] p-1 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-background p-1 flex items-center justify-center shrink-0">
                     <Image
                       src="/images/edworld-logo.png"
                       alt="Edworld Logo"
@@ -517,15 +517,15 @@ export default function AppSidebar() {
                       priority
                     />
                   </div>
-                  <span className="text-sm font-extrabold tracking-tight text-[#13141B]">
-                    EdWorld <span className="text-[#00D2B4]">Co.</span>
+                  <span className="text-sm font-extrabold tracking-tight text-foreground">
+                    EdWorld <span className="text-brand">Co.</span>
                   </span>
                 </Link>
 
                 <button
                   onClick={() => setIsMobileOpen(false)}
                   aria-label="Close Navigation Menu"
-                  className="p-1.5 rounded-lg text-[#8E95A5] hover:text-[#13141B] hover:bg-[#F4F6FB] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-foreground hover:text-foreground hover:bg-background transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -538,7 +538,7 @@ export default function AppSidebar() {
               >
                 {NAV_GROUPS.map((group) => (
                   <div key={group.title} className="space-y-1">
-                    <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#8E95A5]">
+                    <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-foreground">
                       {group.title}
                     </div>
 
@@ -553,20 +553,20 @@ export default function AppSidebar() {
                           onClick={() => setIsMobileOpen(false)}
                           className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                             active
-                              ? "bg-[#13141B] text-white font-bold shadow-2xs"
-                              : "text-[#5E6573] hover:text-[#13141B] hover:bg-[#F4F6FB]"
+                              ? "bg-background text-white font-bold shadow-2xs"
+                              : "text-foreground hover:text-foreground hover:bg-background"
                           }`}
                         >
                           <div className="flex items-center gap-3">
-                            <Icon className={`w-4 h-4 ${active ? "text-[#00D2B4]" : "text-[#8E95A5]"}`} />
+                            <Icon className={`w-4 h-4 ${active ? "text-brand" : "text-foreground"}`} />
                             <span>{item.label}</span>
                           </div>
                           {item.badge && (
                             <span
                               className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md ${
                                 active
-                                  ? "bg-[#00D2B4]/20 text-[#00D2B4]"
-                                  : "bg-[#F4F6FB] text-[#5E6573] border border-[#E8ECF2]"
+                                  ? "bg-brand-wash/20 text-brand"
+                                  : "bg-background text-foreground border border-border"
                               }`}
                             >
                               {item.badge}
@@ -581,20 +581,20 @@ export default function AppSidebar() {
 
               {/* Drawer Footer User Profile */}
               {user ? (
-                <div className="p-4 border-t border-[#EBECEF] bg-white space-y-3">
+                <div className="p-4 border-t border-border bg-white space-y-3">
                   <Link
                     href="/profile"
                     onClick={() => setIsMobileOpen(false)}
-                    className="flex items-center gap-3 p-2 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2]"
+                    className="flex items-center gap-3 p-2 rounded-xl bg-background border border-border"
                   >
-                    <div className="w-8 h-8 rounded-xl bg-[#13141B] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-background text-white font-bold text-xs flex items-center justify-center shrink-0">
                       {userInitial}
                     </div>
                     <div className="flex flex-col min-w-0 flex-1">
-                      <span className="text-xs font-bold text-[#13141B] truncate">
+                      <span className="text-xs font-bold text-foreground truncate">
                         {displayName}
                       </span>
-                      <span className="text-[10px] text-[#8E95A5] truncate font-mono">
+                      <span className="text-[10px] text-foreground truncate font-mono">
                         {user.email}
                       </span>
                     </div>
@@ -605,7 +605,7 @@ export default function AppSidebar() {
                       <Link
                         href="/profile"
                         onClick={() => setIsMobileOpen(false)}
-                        className="text-xs font-medium text-[#5E6573] hover:text-[#13141B] flex items-center gap-1.5"
+                        className="text-xs font-medium text-foreground hover:text-foreground flex items-center gap-1.5"
                       >
                         <Settings className="w-3.5 h-3.5" />
                         <span>Settings</span>
@@ -613,7 +613,7 @@ export default function AppSidebar() {
                       <Link
                         href="/settings/billing"
                         onClick={() => setIsMobileOpen(false)}
-                        className="text-xs font-medium text-[#5E6573] hover:text-[#13141B]"
+                        className="text-xs font-medium text-foreground hover:text-foreground"
                       >
                         <span>Billing</span>
                       </Link>
@@ -632,11 +632,11 @@ export default function AppSidebar() {
                   </div>
                 </div>
               ) : (
-                <div className="p-4 border-t border-[#EBECEF] bg-white">
+                <div className="p-4 border-t border-border bg-white">
                   <Link
                     href="/auth/login"
                     onClick={() => setIsMobileOpen(false)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#13141B] text-white text-xs font-bold text-center block transition-colors shadow-2xs"
+                    className="w-full py-2.5 px-4 rounded-xl bg-background text-white text-xs font-bold text-center block transition-colors shadow-2xs"
                   >
                     Sign In
                   </Link>

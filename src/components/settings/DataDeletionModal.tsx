@@ -66,7 +66,7 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
       aria-labelledby="deletion-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-sans animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-lg bg-white rounded-3xl border border-[#EBECEF] p-6 sm:p-8 space-y-5 shadow-2xl text-[#13141B]">
+      <div className="w-full max-w-lg bg-white rounded-3xl border border-border p-6 sm:p-8 space-y-5 shadow-2xl text-foreground">
         
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -74,10 +74,10 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="deletion-title" className="text-base sm:text-lg font-bold text-[#13141B]">
+              <h2 id="deletion-title" className="text-base sm:text-lg font-bold text-foreground">
                 Delete Account &amp; Erase Personal Data
               </h2>
-              <p className="text-xs text-[#5E6573]">
+              <p className="text-xs text-foreground">
                 Statutory Right to Erasure (DPDP Act 2023 &amp; GDPR)
               </p>
             </div>
@@ -86,7 +86,7 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1 rounded-lg text-[#5E6573] hover:text-[#13141B] hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-foreground hover:text-foreground hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -95,8 +95,8 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
         {completed ? (
           <div className="py-8 text-center space-y-3">
             <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-            <h3 className="text-base font-bold text-[#13141B]">Data Purged Successfully</h3>
-            <p className="text-xs text-[#5E6573]">
+            <h3 className="text-base font-bold text-foreground">Data Purged Successfully</h3>
+            <p className="text-xs text-foreground">
               Your account, resumes, and interview records have been permanently erased. Redirecting to homepage...
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">
+              <label className="block text-xs font-bold text-foreground uppercase mb-1">
                 Optional Reason for Leaving
               </label>
               <input
@@ -129,12 +129,12 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. Found a job, privacy preferences, etc."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] placeholder:text-[#8E95A5] focus:outline-none focus:border-[#13141B]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-foreground focus:outline-none focus:border-border"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">
+              <label className="block text-xs font-bold text-foreground uppercase mb-1">
                 Type <span className="text-rose-600 font-mono font-black">&ldquo;DELETE MY ACCOUNT&rdquo;</span> to confirm:
               </label>
               <input
@@ -143,7 +143,7 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
                 value={confirmationPhrase}
                 onChange={(e) => setConfirmationPhrase(e.target.value)}
                 placeholder="DELETE MY ACCOUNT"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] placeholder:text-[#8E95A5] focus:outline-none focus:border-rose-500 font-mono font-bold"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-foreground focus:outline-none focus:border-rose-500 font-mono font-bold"
               />
             </div>
 
@@ -152,7 +152,7 @@ export default function DataDeletionModal({ isOpen, onClose }: DataDeletionModal
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#13141B] text-xs font-bold transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-foreground text-xs font-bold transition-all cursor-pointer"
               >
                 Cancel
               </button>

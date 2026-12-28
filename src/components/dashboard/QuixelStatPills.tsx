@@ -20,25 +20,25 @@ export default function QuixelStatPills({
     {
       value: points,
       label: "Points",
-      wellBg: "bg-[#fffbeb] border-amber-200/80",
+      wellBg: "bg-brand-wash border-amber-200/80",
       iconComponent: <Clay3dCoin className="w-8 h-8" />,
     },
     {
       value: coursesCount,
       label: "Courses",
-      wellBg: "bg-[#faf5ff] border-purple-200/80",
+      wellBg: "bg-brand-wash border-purple-200/80",
       iconComponent: <Clay3dTarget className="w-8 h-8" />,
     },
     {
       value: certificatesCount,
       label: "Certificates",
-      wellBg: "bg-[#fff7ed] border-orange-200/80",
+      wellBg: "bg-brand-wash border-orange-200/80",
       iconComponent: <Clay3dDiploma className="w-8 h-8" />,
     },
     {
       value: challengesCount,
       label: "Challenges",
-      wellBg: "bg-[#eef2ff] border-indigo-200/80",
+      wellBg: "bg-brand-wash border-indigo-200/80",
       iconComponent: <Clay3dGamepad className="w-8 h-8" />,
     },
   ];

@@ -130,7 +130,7 @@ export const ApplicationsScreen: React.FC = () => {
         );
       case "under_review":
         return (
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-[#3D3BF3] dark:bg-indigo-950/60 dark:text-indigo-300">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-brand dark:bg-indigo-950/60 dark:text-indigo-300">
             {label}
           </span>
         );
@@ -151,11 +151,11 @@ export const ApplicationsScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#F8F9FD] dark:bg-[#0E1017] select-none overflow-y-auto pb-10">
+    <div className="flex flex-col h-full bg-background dark:bg-background select-none overflow-y-auto pb-10">
       {/* Top Header */}
-      <div className="sticky top-0 z-20 bg-white dark:bg-[#161922] px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
+      <div className="sticky top-0 z-20 bg-white dark:bg-background px-4 pt-3 pb-3 border-b border-slate-200 dark:border-slate-800 shadow-2xs">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] dark:text-[#5856FF] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-brand dark:text-brand flex items-center justify-center">
             <Briefcase className="w-4 h-4" />
           </div>
           <div>
@@ -183,7 +183,7 @@ export const ApplicationsScreen: React.FC = () => {
               className={cn(
                 "py-1.5 text-xs font-bold rounded-lg transition-all min-h-[36px] cursor-pointer text-center",
                 activeTab === tab.id
-                  ? "bg-white dark:bg-[#161922] text-[#3D3BF3] dark:text-[#5856FF] shadow-xs"
+                  ? "bg-white dark:bg-background text-brand dark:text-brand shadow-xs"
                   : "text-slate-600 dark:text-slate-400"
               )}
             >
@@ -199,7 +199,7 @@ export const ApplicationsScreen: React.FC = () => {
           filteredApps.map((app) => (
             <div
               key={app.id}
-              className="p-4 rounded-2xl bg-white dark:bg-[#161922] border border-slate-100 dark:border-slate-800 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-indigo-100 dark:hover:border-indigo-900/50 transition-all cursor-pointer"
+              className="p-4 rounded-2xl bg-white dark:bg-background border border-slate-100 dark:border-slate-800 shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-indigo-100 dark:hover:border-indigo-900/50 transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -236,7 +236,7 @@ export const ApplicationsScreen: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <span className="text-[11px] font-extrabold text-[#FF6B00] bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-md inline-block">
+                  <span className="text-[11px] font-extrabold text-brand bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-md inline-block">
                     {app.countdown}
                   </span>
                 </div>
@@ -245,15 +245,15 @@ export const ApplicationsScreen: React.FC = () => {
               {/* Footer row */}
               <div className="mt-3 flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                 <span>{app.appliedDate}</span>
-                <span className="text-[#3D3BF3] dark:text-[#5856FF] font-bold flex items-center gap-0.5">
+                <span className="text-brand dark:text-brand font-bold flex items-center gap-0.5">
                   View Submission <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
             </div>
           ))
         ) : (
-          <div className="p-8 text-center bg-white dark:bg-[#161922] rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-[#3D3BF3] flex items-center justify-center mb-3">
+          <div className="p-8 text-center bg-white dark:bg-background rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col items-center">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-brand flex items-center justify-center mb-3">
               <Briefcase className="w-6 h-6" />
             </div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">

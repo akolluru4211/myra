@@ -110,7 +110,7 @@ function ResetPasswordContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                 />
                 <button
                   type="button"
@@ -136,7 +136,7 @@ function ResetPasswordContent() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#57534e] focus:ring-2 focus:ring-[#57534e]/20 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 text-sm bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-border focus:ring-2 focus:ring-brand/20 transition-all"
                 />
               </div>
             </div>
@@ -167,7 +167,7 @@ function ResetPasswordContent() {
             <button
               type="submit"
               disabled={loading || !isPasswordValid || !passwordsMatch}
-              className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-[#57534e] hover:bg-[#44403c] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 px-6 rounded-xl font-bold text-sm text-white bg-background hover:bg-background transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -201,9 +201,9 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center">
+        <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="p-6 border-slate-200 flex items-center gap-3 border-b">
-            <Loader2 className="w-5 h-5 animate-spin text-[#57534e]" />
+            <Loader2 className="w-5 h-5 animate-spin text-foreground" />
             <span className="text-sm font-semibold text-slate-800">Loading reset...</span>
           </div>
         </div>

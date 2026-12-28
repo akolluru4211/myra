@@ -206,7 +206,7 @@ export default function LessonWorkspacePage() {
 
   if (loading || !activeLesson || !course) {
     return (
-      <div className="min-h-screen bg-[#F4F5FA] flex items-center justify-center font-mono text-xs text-slate-400">
+      <div className="min-h-screen bg-background flex items-center justify-center font-mono text-xs text-slate-400">
         Loading lesson workspace and sandbox environment...
       </div>
     );
@@ -219,7 +219,7 @@ export default function LessonWorkspacePage() {
   const nextLesson = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
 
   return (
-    <div className="min-h-screen bg-[#F4F5FA] font-sans text-slate-800 flex flex-col">
+    <div className="min-h-screen bg-background font-sans text-slate-800 flex flex-col">
       {/* Workspace Top Header */}
       <header className="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 shadow-2xs">
         <div className="flex items-center gap-3">
@@ -256,7 +256,7 @@ export default function LessonWorkspacePage() {
           {nextLesson && (
             <Link
               href={`/learn/${course.slug}/${nextLesson.id}`}
-              className="px-3.5 py-1.5 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs"
+              className="px-3.5 py-1.5 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1 transition-all shadow-xs"
             >
               <span className="hidden sm:inline">Next Lesson</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export default function LessonWorkspacePage() {
             onClick={() => setMobileTab(tab.id as any)}
             aria-pressed={mobileTab === tab.id} className={`min-h-11 rounded-lg px-2 py-2 transition-colors ${
               mobileTab === tab.id
-                ? "bg-[#5C59E8] text-white shadow-xs"
+                ? "bg-brand text-white shadow-xs"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
@@ -299,7 +299,7 @@ export default function LessonWorkspacePage() {
         >
           {/* Concept Explanation */}
           <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#5C59E8] bg-indigo-50 px-2 py-0.5 rounded">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand bg-indigo-50 px-2 py-0.5 rounded">
               Concept
             </span>
             <h2 className="text-lg font-black font-display text-slate-900">
@@ -345,7 +345,7 @@ export default function LessonWorkspacePage() {
 
           {/* Practice Task Prompt */}
           <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#5C59E8] font-mono uppercase tracking-wider">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-brand font-mono uppercase tracking-wider">
               <Code2 className="w-4 h-4" />
               <span>Practice Task</span>
             </div>
@@ -360,7 +360,7 @@ export default function LessonWorkspacePage() {
           {/* Editor Header & Myra Actions Bar */}
           <div className="bg-slate-950 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-              <Code2 className="w-4 h-4 text-[#5C59E8]" />
+              <Code2 className="w-4 h-4 text-brand" />
               <span>Practice Workspace ({course.track})</span>
             </div>
 
@@ -415,7 +415,7 @@ export default function LessonWorkspacePage() {
               type="button"
               onClick={handleRunPractice}
               disabled={evaluating}
-              className="px-5 py-2 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-md active:scale-95 disabled:opacity-50"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>{evaluating ? "Evaluating..." : "Run Tests & Verify"}</span>
@@ -559,7 +559,7 @@ export default function LessonWorkspacePage() {
                 type="button"
                 onClick={handleSubmitCapstone}
                 disabled={evaluating}
-                className="px-5 py-2 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 <span>{evaluating ? "Evaluating..." : "Submit Capstone for Grading"}</span>
               </button>

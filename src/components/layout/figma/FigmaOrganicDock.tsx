@@ -38,7 +38,7 @@ export default function FigmaOrganicDock({ onOpenNotifications }: FigmaOrganicDo
     <aside className="flex flex-col items-center justify-between py-1 shrink-0 select-none">
       
       {/* 1. Organic Vertical Dark Capsule Dock matching reference UI */}
-      <div className="relative w-14 sm:w-16 rounded-[34px] bg-[#121214] text-white p-2 sm:p-2.5 flex flex-col items-center gap-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.38)] border border-neutral-800/80">
+      <div className="relative w-14 sm:w-16 rounded-[34px] bg-background text-white p-2 sm:p-2.5 flex flex-col items-center gap-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.38)] border border-neutral-800/80">
         
         {/* Navigation Items */}
         {navLinks.map((item, idx) => {
@@ -51,13 +51,13 @@ export default function FigmaOrganicDock({ onOpenNotifications }: FigmaOrganicDo
               href={item.href}
               className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all duration-200 group ${
                 isActive
-                  ? "bg-[#28263B] text-white shadow-[0_0_16px_rgba(91,71,184,0.4)] border border-[#5B47B8]/40"
+                  ? "bg-background text-white shadow-[0_0_16px_rgba(91,71,184,0.4)] border border-border/40"
                   : "text-neutral-400 hover:text-white hover:bg-white/10"
               }`}
               title={item.label}
               aria-label={item.label}
             >
-              <Icon className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:scale-110 ${isActive ? "text-[#C4B5FD]" : ""}`} />
+              <Icon className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:scale-110 ${isActive ? "text-brand" : ""}`} />
               {isActive && (
                 <span className="sr-only">(Active)</span>
               )}
@@ -75,13 +75,13 @@ export default function FigmaOrganicDock({ onOpenNotifications }: FigmaOrganicDo
             setHasUnread(false);
             if (onOpenNotifications) onOpenNotifications();
           }}
-          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-neutral-50 border border-[#E5E7EB] shadow-[0_2px_8px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-700 hover:text-black transition-all cursor-pointer active:scale-95"
+          className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-neutral-50 border border-border shadow-[0_2px_8px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-700 hover:text-black transition-all cursor-pointer active:scale-95"
           title="Notifications"
           aria-label="Notifications"
         >
           <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
           {hasUnread && (
-            <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#FF4757] ring-2 ring-white animate-pulse" />
+            <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-brand-wash ring-2 ring-white animate-pulse" />
           )}
         </button>
 
@@ -96,7 +96,7 @@ export default function FigmaOrganicDock({ onOpenNotifications }: FigmaOrganicDo
               console.warn("Logout note:", err);
             }
           }}
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-neutral-50 border border-[#E5E7EB] shadow-[0_2px_8px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-500 hover:text-black transition-all cursor-pointer active:scale-95"
+          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white hover:bg-neutral-50 border border-border shadow-[0_2px_8px_rgba(0,0,0,0.06)] flex items-center justify-center text-neutral-500 hover:text-black transition-all cursor-pointer active:scale-95"
           title="Sign Out"
           aria-label="Sign out"
         >

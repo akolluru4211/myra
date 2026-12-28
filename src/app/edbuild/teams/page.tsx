@@ -274,7 +274,7 @@ function EdBuildContent() {
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10 font-mono">
                   GitHub Proof Verified
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EFF6FF]0/10 text-emerald-300 border border-emerald-500/20 font-mono">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-background0/10 text-emerald-300 border border-emerald-500/20 font-mono">
                   Certificates Enabled
                 </span>
               </div>
@@ -306,7 +306,7 @@ function EdBuildContent() {
                   setEnteredKey("");
                   setIsJoinKeyModalOpen(true);
                 }}
-                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-[#0F1422] hover:bg-white/10 border border-white/10 text-white inline-flex items-center gap-2 cursor-pointer transition-all"
+                className="px-4 py-2.5 rounded-xl font-bold text-xs bg-background hover:bg-white/10 border border-white/10 text-white inline-flex items-center gap-2 cursor-pointer transition-all"
               >
                 <Key className="w-4 h-4 text-white" />
                 <span>Join with Private Key</span>
@@ -328,20 +328,20 @@ function EdBuildContent() {
                 {myGroups.map((group) => (
                   <div
                     key={group.id}
-                    className="tactile-chassis bg-[#0C101A] border border-white/10 hover:border-white/20 p-5 rounded-2xl transition-all flex flex-col justify-between space-y-3 group shadow-xl text-white"
+                    className="tactile-chassis bg-background border border-white/10 hover:border-white/20 p-5 rounded-2xl transition-all flex flex-col justify-between space-y-3 group shadow-xl text-white"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          group.access_type === "private" ? "bg-[#EFF6FF]0/10 text-amber-300 border-amber-500/20" : "bg-blue-500/10 text-blue-300 border-blue-500/20"
+                          group.access_type === "private" ? "bg-background0/10 text-amber-300 border-amber-500/20" : "bg-blue-500/10 text-blue-300 border-blue-500/20"
                         }`}>
                           {group.access_type === "private" ? "Private Room" : "Public Room"}
                         </span>
                         <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                           group.status === "APPROVED"
-                            ? "bg-[#EFF6FF]0/10 text-emerald-300 border-emerald-500/20"
+                            ? "bg-background0/10 text-emerald-300 border-emerald-500/20"
                             : group.status === "PENDING_REVIEW"
-                            ? "bg-[#EFF6FF]0/10 text-amber-300 border-amber-500/20"
+                            ? "bg-background0/10 text-amber-300 border-amber-500/20"
                             : "bg-white/5 text-slate-400 border-white/10"
                         }`}>
                           {group.status}
@@ -389,7 +389,7 @@ function EdBuildContent() {
                   placeholder="Search public groups..."
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-xs bg-[#0F1422] border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-white/30"
+                  className="w-full pl-9 pr-3 py-2 text-xs bg-background border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-white/30"
                 />
               </div>
             </div>
@@ -404,7 +404,7 @@ function EdBuildContent() {
                   return (
                     <div
                       key={group.id}
-                      className="tactile-chassis bg-[#0C101A] border border-white/10 hover:border-white/20 p-6 rounded-3xl transition-all flex flex-col justify-between space-y-4 group text-white shadow-xl"
+                      className="tactile-chassis bg-background border border-white/10 hover:border-white/20 p-6 rounded-3xl transition-all flex flex-col justify-between space-y-4 group text-white shadow-xl"
                     >
                       <div className="space-y-2">
                         {/* Status / Capacity Header */}
@@ -418,7 +418,7 @@ function EdBuildContent() {
                               Room Full
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFF6FF]0/10 text-emerald-300 border border-emerald-500/20">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-background0/10 text-emerald-300 border border-emerald-500/20">
                               {Number(group.team_size) - Number(group.current_members_count)} Slots Open
                             </span>
                           )}
@@ -449,7 +449,7 @@ function EdBuildContent() {
                                 key={mIdx}
                                 href={`/u/${m.user_id}/portfolio`}
                                 title={`View ${m.name}'s Portfolio`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#0F1422] hover:bg-white/10 text-[11px] text-slate-300 font-medium transition-all rounded-lg border border-white/10"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-background hover:bg-white/10 text-[11px] text-slate-300 font-medium transition-all rounded-lg border border-white/10"
                               >
                                 {m.avatar_url ? (
                                   <Image unoptimized width={16} height={16} src={m.avatar_url} alt="" className="w-4 h-4 rounded-full object-cover border border-white/15" />
@@ -497,8 +497,8 @@ function EdBuildContent() {
                 })}
               </div>
             ) : (
-              <div className="tactile-chassis bg-[#0C101A] border border-white/10 p-10 text-center space-y-3 rounded-3xl shadow-xl text-white">
-                <div className="w-12 h-12 rounded-2xl bg-[#0F1422] text-slate-400 flex items-center justify-center mx-auto border border-white/10 shadow-md">
+              <div className="tactile-chassis bg-background border border-white/10 p-10 text-center space-y-3 rounded-3xl shadow-xl text-white">
+                <div className="w-12 h-12 rounded-2xl bg-background text-slate-400 flex items-center justify-center mx-auto border border-white/10 shadow-md">
                   <Users className="w-6 h-6 text-slate-400" />
                 </div>
                 <h3 className="text-base font-bold text-white font-display">No public groups found</h3>
@@ -518,10 +518,10 @@ function EdBuildContent() {
           {/* 4. CREATE GROUP MODAL */}
           {isCreateModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
-              <div className="bg-white border border-[#BFDBFE] shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-black font-sans rounded-3xl">
+              <div className="bg-white border border-border shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden text-black font-sans rounded-3xl">
 
                 {/* Modal Header */}
-                <div className="p-5 sm:p-6 border-b border-blue-200 flex items-center justify-between bg-[#EFF6FF] shrink-0">
+                <div className="p-5 sm:p-6 border-b border-blue-200 flex items-center justify-between bg-background shrink-0">
                   <div>
                     <h3 className="text-lg font-bold text-black font-display">
                       Create an EdBuild Project Group
@@ -544,7 +544,7 @@ function EdBuildContent() {
                 {/* Success View */}
                 {createSuccessData ? (
                   <div className="p-8 text-center space-y-5 my-auto">
-                    <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#2563EB] border border-blue-200 flex items-center justify-center mx-auto shadow-2xs">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-100 text-brand border border-blue-200 flex items-center justify-center mx-auto shadow-2xs">
                       <Check className="w-7 h-7" />
                     </div>
                     <h3 className="text-xl font-bold text-black font-display">
@@ -556,12 +556,12 @@ function EdBuildContent() {
                         <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider block">
                           Your Private Room Join Key
                         </span>
-                        <div className="text-2xl font-mono font-bold text-[#2563EB] tracking-wider select-all">
+                        <div className="text-2xl font-mono font-bold text-brand tracking-wider select-all">
                           {createSuccessData.joinKey}
                         </div>
                         <button
                           onClick={() => handleCopyKey(createSuccessData.joinKey!)}
-                          className="px-4 py-1.5 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-blue-700 text-white inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                          className="px-4 py-1.5 rounded-xl text-xs font-bold bg-brand hover:bg-blue-700 text-white inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
                         >
                           {copiedKey === createSuccessData.joinKey ? (
                             <>
@@ -587,7 +587,7 @@ function EdBuildContent() {
                           setIsCreateModalOpen(false);
                           router.push(`/edbuild/${createSuccessData.groupId}`);
                         }}
-                        className="px-6 py-2.5 rounded-xl font-bold text-xs bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
+                        className="px-6 py-2.5 rounded-xl font-bold text-xs bg-brand hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
                       >
                         Enter Workspace Now
                       </button>
@@ -608,8 +608,8 @@ function EdBuildContent() {
                           onClick={() => setAccessType("public")}
                           className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                             accessType === "public"
-                              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm font-bold"
-                              : "bg-[#EFF6FF] border-blue-200 text-slate-800 hover:border-blue-300"
+                              ? "bg-brand text-white border-border shadow-sm font-bold"
+                              : "bg-background border-blue-200 text-slate-800 hover:border-blue-300"
                           }`}
                         >
                           <div className="flex items-center gap-2 font-bold text-xs">
@@ -626,8 +626,8 @@ function EdBuildContent() {
                           onClick={() => setAccessType("private")}
                           className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                             accessType === "private"
-                              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-sm font-bold"
-                              : "bg-[#EFF6FF] border-blue-200 text-slate-800 hover:border-blue-300"
+                              ? "bg-brand text-white border-border shadow-sm font-bold"
+                              : "bg-background border-blue-200 text-slate-800 hover:border-blue-300"
                           }`}
                         >
                           <div className="flex items-center gap-2 font-bold text-xs">
@@ -655,8 +655,8 @@ function EdBuildContent() {
                             onClick={() => setTeamSize(size)}
                             className={`flex-1 py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                               teamSize === size
-                                ? "bg-[#2563EB] text-white border-[#2563EB] shadow-2xs"
-                                : "bg-[#EFF6FF] border-blue-200 text-slate-700 hover:text-black"
+                                ? "bg-brand text-white border-border shadow-2xs"
+                                : "bg-background border-blue-200 text-slate-700 hover:text-black"
                             }`}
                           >
                             {size}
@@ -676,7 +676,7 @@ function EdBuildContent() {
                         placeholder="e.g. Distributed Rate Limiting Proxy, RAG Copilot..."
                         value={projectName}
                         onChange={(e) => setProjectName(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB]"
+                        className="w-full px-3.5 py-2.5 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border"
                       />
                     </div>
 
@@ -689,7 +689,7 @@ function EdBuildContent() {
                           required
                           value={leaderName}
                           onChange={(e) => setLeaderName(e.target.value)}
-                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB]"
+                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border"
                         />
                       </div>
                       <div className="space-y-1">
@@ -699,7 +699,7 @@ function EdBuildContent() {
                           required
                           value={leaderEmail}
                           onChange={(e) => setLeaderEmail(e.target.value)}
-                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB]"
+                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border"
                         />
                       </div>
                       <div className="space-y-1">
@@ -709,7 +709,7 @@ function EdBuildContent() {
                           placeholder="+91..."
                           value={leaderPhone}
                           onChange={(e) => setLeaderPhone(e.target.value)}
-                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB]"
+                          className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border"
                         />
                       </div>
                     </div>
@@ -718,12 +718,12 @@ function EdBuildContent() {
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-black uppercase tracking-wider flex items-center justify-between">
                         <span>Select Curated Problem Statement (Optional)</span>
-                        <span className="text-[11px] text-[#2563EB] font-medium">Auto-fills</span>
+                        <span className="text-[11px] text-brand font-medium">Auto-fills</span>
                       </label>
                       <select
                         value={selectedProblemPreset}
                         onChange={(e) => handleSelectPreset(e.target.value)}
-                        className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black focus:outline-none focus:border-[#2563EB] cursor-pointer"
+                        className="w-full px-3.5 py-2 text-xs bg-white border border-blue-200 rounded-xl text-black focus:outline-none focus:border-border cursor-pointer"
                       >
                         <option value="">-- Choose a standard industry problem --</option>
                         {PROBLEM_STATEMENTS_DATA.map((p) => (
@@ -755,7 +755,7 @@ function EdBuildContent() {
                         placeholder="Describe the real-world technical problem your team will solve..."
                         value={problemStatement}
                         onChange={(e) => setProblemStatement(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB] leading-relaxed"
+                        className="w-full px-3.5 py-2.5 text-xs bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border leading-relaxed"
                       />
                     </div>
 
@@ -771,7 +771,7 @@ function EdBuildContent() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
+                        className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
                       >
                         {isSubmitting ? "Creating Group..." : accessType === "private" ? "Create Private Group & Key" : "Publish Public Group"}
                       </button>
@@ -785,10 +785,10 @@ function EdBuildContent() {
           {/* 5. JOIN WITH PRIVATE KEY MODAL */}
           {isJoinKeyModalOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-              <div className="border-[#BFDBFE] w-full max-w-md overflow-hidden text-black font-sans border-b">
-                <div className="p-5 border-b border-blue-200 flex items-center justify-between bg-[#EFF6FF]">
+              <div className="border-border w-full max-w-md overflow-hidden text-black font-sans border-b">
+                <div className="p-5 border-b border-blue-200 flex items-center justify-between bg-background">
                   <div className="flex items-center gap-2">
-                    <Key className="w-5 h-5 text-[#2563EB]" />
+                    <Key className="w-5 h-5 text-brand" />
                     <h3 className="text-base font-bold text-black font-display">
                       Join Private EdBuild Workspace
                     </h3>
@@ -809,7 +809,7 @@ function EdBuildContent() {
                       placeholder="e.g. EDBUILD-7X9KP"
                       value={enteredKey}
                       onChange={(e) => setEnteredKey(e.target.value.toUpperCase())}
-                      className="w-full px-3.5 py-3 text-center text-sm font-mono font-bold tracking-wider uppercase bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-[#2563EB]"
+                      className="w-full px-3.5 py-3 text-center text-sm font-mono font-bold tracking-wider uppercase bg-white border border-blue-200 rounded-xl text-black placeholder-slate-400 focus:outline-none focus:border-border"
                     />
                   </div>
 
@@ -831,7 +831,7 @@ function EdBuildContent() {
                     <button
                       type="submit"
                       disabled={isJoiningKey}
-                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#2563EB] hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
+                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-blue-700 text-white cursor-pointer shadow-sm transition-all"
                     >
                       {isJoiningKey ? "Verifying..." : "Join Workspace"}
                     </button>

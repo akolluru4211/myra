@@ -41,7 +41,7 @@ export default function SubscriptionExpiryBanner() {
   const dayLabel = summary.daysRemaining === 1 ? "1 day left" : `${summary.daysRemaining} days left`;
 
   return (
-    <div className="mb-5 rounded-2xl border border-amber-400/50 bg-[#141007]/95 px-4 py-3 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.16)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="mb-5 rounded-2xl border border-amber-400/50 bg-background/95 px-4 py-3 text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.16)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div className="flex items-start sm:items-center gap-3">
         <div className="p-2 rounded-xl bg-amber-400/15 text-amber-300 shrink-0 border border-amber-400/25">
           <AlertTriangle className="w-4 h-4" />

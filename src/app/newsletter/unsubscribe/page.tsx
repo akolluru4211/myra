@@ -41,24 +41,24 @@ function UnsubscribeContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCFCFB] py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center font-sans text-[#13141B]">
-      <div className="w-full max-w-md p-8 border-[#EBECEF] space-y-6 text-center border-b">
+    <div className="min-h-screen bg-background py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center font-sans text-foreground">
+      <div className="w-full max-w-md p-8 border-border space-y-6 text-center border-b">
         
         {success ? (
           <div className="space-y-4">
             <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h1 className="text-xl font-extrabold text-[#13141B]">
+            <h1 className="text-xl font-extrabold text-foreground">
               You Have Been Unsubscribed
             </h1>
-            <p className="text-xs text-[#5E6573] leading-relaxed">
+            <p className="text-xs text-foreground leading-relaxed">
               Your email preferences have been updated. You will no longer receive platform marketing or broadcast announcements from EdWorld Co.
             </p>
             <div className="pt-2">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white font-bold text-xs transition-all shadow-xs"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-background hover:bg-background text-white font-bold text-xs transition-all shadow-xs"
               >
                 <span>Return to Homepage</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -70,10 +70,10 @@ function UnsubscribeContent() {
             <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto">
               <MailX className="w-8 h-8" />
             </div>
-            <h1 className="text-xl font-extrabold text-[#13141B]">
+            <h1 className="text-xl font-extrabold text-foreground">
               Email Unsubscribe
             </h1>
-            <p className="text-xs text-[#5E6573] leading-relaxed">
+            <p className="text-xs text-foreground leading-relaxed">
               We respect your inbox. Enter your email address below to immediately opt out of platform announcements and email updates.
             </p>
 
@@ -85,7 +85,7 @@ function UnsubscribeContent() {
 
             <form onSubmit={handleUnsubscribe} className="space-y-3 pt-2 text-left">
               <div>
-                <label className="block text-xs font-bold text-[#5E6573] uppercase mb-1">
+                <label className="block text-xs font-bold text-foreground uppercase mb-1">
                   Email Address
                 </label>
                 <input
@@ -94,18 +94,18 @@ function UnsubscribeContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F6FB] border border-[#E8ECF2] text-xs text-[#13141B] placeholder:text-[#8E95A5] focus:outline-none focus:border-[#13141B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-foreground focus:outline-none focus:border-border"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#13141B] hover:bg-[#252632] text-white font-bold text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-3 rounded-xl bg-background hover:bg-background text-white font-bold text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#00D2B4]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-brand" />
                     <span>Unsubscribing...</span>
                   </>
                 ) : (
@@ -114,7 +114,7 @@ function UnsubscribeContent() {
               </button>
             </form>
 
-            <div className="pt-2 text-[11px] text-[#5E6573]">
+            <div className="pt-2 text-[11px] text-foreground">
               Need help? Contact <a href="mailto:edworld.eden@gmail.com" className="font-bold underline text-emerald-700">edworld.eden@gmail.com</a>
             </div>
           </div>
@@ -127,7 +127,7 @@ function UnsubscribeContent() {
 
 export default function UnsubscribePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FCFCFB]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <UnsubscribeContent />
     </Suspense>
   );

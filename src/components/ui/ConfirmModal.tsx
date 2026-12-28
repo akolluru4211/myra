@@ -53,7 +53,7 @@ export default function ConfirmModal({
       aria-describedby="confirm-modal-desc"
     >
       <div
-        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-3xl border border-[#E8ECF2] shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-3xl border border-border shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -68,7 +68,7 @@ export default function ConfirmModal({
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 id="confirm-modal-title" className="text-base font-black text-[#181920]">
+              <h3 id="confirm-modal-title" className="text-base font-black text-foreground">
                 {title}
               </h3>
             </div>
@@ -78,22 +78,22 @@ export default function ConfirmModal({
             onClick={onCancel}
             disabled={loading}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-[#8E95A5] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-background hover:bg-background text-foreground flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p id="confirm-modal-desc" className="text-xs text-[#5E6573] leading-relaxed">
+        <p id="confirm-modal-desc" className="text-xs text-foreground leading-relaxed">
           {description}
         </p>
 
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#F0F2F6]">
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-border">
           <button
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl bg-[#F4F6FB] hover:bg-[#E8ECF2] text-xs font-bold text-[#5E6573] transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-background hover:bg-background text-xs font-bold text-foreground transition-colors cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -104,7 +104,7 @@ export default function ConfirmModal({
             className={`px-5 py-2.5 rounded-xl text-xs font-bold text-white transition-all shadow-sm cursor-pointer disabled:opacity-50 ${
               variant === "danger"
                 ? "bg-rose-600 hover:bg-rose-700 active:scale-98"
-                : "bg-[#13141B] hover:bg-[#252632] active:scale-98"
+                : "bg-background hover:bg-background active:scale-98"
             }`}
           >
             {loading ? "Processing..." : confirmLabel}

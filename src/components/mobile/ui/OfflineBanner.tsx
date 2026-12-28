@@ -46,7 +46,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({ onRetry, className
         disabled={retrying}
         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold min-h-[44px] cursor-pointer text-xs flex-shrink-0 transition-colors"
       >
-        <RefreshCw className={cn("w-3.5 h-3.5", retrying && "animate-spin text-[#FF6B00]")} />
+        <RefreshCw className={cn("w-3.5 h-3.5", retrying && "animate-spin text-brand")} />
         <span>{retrying ? "Checking..." : "Retry"}</span>
       </button>
     </div>

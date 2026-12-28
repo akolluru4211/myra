@@ -182,7 +182,7 @@ export default function CampusAmbassadorPage() {
               {/* Referral Code Box */}
               <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between gap-3 flex-wrap">
                 <div>
-                  <div className="text-[10px] font-bold text-[#5C59E8] font-mono uppercase">
+                  <div className="text-[10px] font-bold text-brand font-mono uppercase">
                     Your Campus Referral Code
                   </div>
                   <div className="text-xl sm:text-2xl font-black font-mono text-slate-900 tracking-wider mt-0.5">
@@ -193,7 +193,7 @@ export default function CampusAmbassadorPage() {
                 <button
                   type="button"
                   onClick={handleCopyReferral}
-                  className="px-4 py-2 rounded-xl bg-[#5C59E8] hover:bg-[#4E4BC6] text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                  className="px-4 py-2 rounded-xl bg-brand hover:bg-brand text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
                 >
                   {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedCode ? "Copied!" : "Copy Code"}</span>
@@ -230,7 +230,7 @@ export default function CampusAmbassadorPage() {
               {/* Tasks */}
               <div className="border-slate-200/80 p-5 space-y-3 border-b">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900 font-display">
-                  <ListTodo className="w-4 h-4 text-[#5C59E8]" />
+                  <ListTodo className="w-4 h-4 text-brand" />
                   <span>Assigned Campus Tasks</span>
                 </div>
                 {ambassador.assigned_tasks && ambassador.assigned_tasks.length > 0 ? (

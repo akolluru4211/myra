@@ -71,10 +71,10 @@ export default function GraphBfsDfsVisualizer() {
         <div className="relative w-full max-w-sm h-48 bg-neutral-50 rounded-2xl border border-neutral-200 flex items-center justify-center p-4">
           <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100">
             {/* Edge Lines */}
-            <line x1="50" y1="20" x2="25" y2="55" stroke="#D1D5DC" strokeWidth="1.5" />
-            <line x1="50" y1="20" x2="75" y2="55" stroke="#D1D5DC" strokeWidth="1.5" />
-            <line x1="25" y1="55" x2="15" y2="90" stroke="#D1D5DC" strokeWidth="1.5" />
-            <line x1="75" y1="55" x2="85" y2="90" stroke="#D1D5DC" strokeWidth="1.5" />
+            <line x1="50" y1="20" x2="25" y2="55" stroke="var(--foreground)" strokeWidth="1.5" />
+            <line x1="50" y1="20" x2="75" y2="55" stroke="var(--foreground)" strokeWidth="1.5" />
+            <line x1="25" y1="55" x2="15" y2="90" stroke="var(--foreground)" strokeWidth="1.5" />
+            <line x1="75" y1="55" x2="85" y2="90" stroke="var(--foreground)" strokeWidth="1.5" />
           </svg>
 
           {nodes.map((node) => {

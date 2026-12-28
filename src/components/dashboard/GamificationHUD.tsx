@@ -3,17 +3,17 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/lib/supabase";
-import { 
-  Flame, 
-  Sparkles, 
-  Award, 
-  Trophy, 
-  Zap, 
-  Users, 
-  CheckCircle2, 
-  Video, 
-  Compass, 
-  FolderGit2 
+import {
+  Flame,
+  Sparkles,
+  Award,
+  Trophy,
+  Zap,
+  Users,
+  CheckCircle2,
+  Video,
+  Compass,
+  FolderGit2
 } from "lucide-react";
 
 interface UserStats {
@@ -110,34 +110,34 @@ export default function GamificationHUD() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Total Points */}
         <div className="card-quixel p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#FFF6DC] text-[#FFB800] flex items-center justify-center font-black shadow-inner">
-            <Sparkles className="w-6 h-6 fill-[#FFB800]" />
+          <div className="w-12 h-12 rounded-2xl bg-background text-brand flex items-center justify-center font-black shadow-inner">
+            <Sparkles className="w-6 h-6 fill-current" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#FFB800]">Total Progress</span>
-            <div className="text-2xl font-black text-[#181920]">{stats.points} XP</div>
+            <span className="text-[10px] uppercase font-black tracking-wider text-brand">Total Progress</span>
+            <div className="text-2xl font-black text-foreground">{stats.points} XP</div>
           </div>
         </div>
 
         {/* Current Active Streak */}
         <div className="card-quixel p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#E0FAF6] text-[#00D2B4] flex items-center justify-center font-black shadow-inner">
-            <Flame className="w-6 h-6 fill-[#00D2B4]" />
+          <div className="w-12 h-12 rounded-2xl bg-background text-brand flex items-center justify-center font-black shadow-inner">
+            <Flame className="w-6 h-6 fill-current" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#00D2B4]">Active Streak</span>
-            <div className="text-2xl font-black text-[#181920]">{stats.current_streak} Days</div>
+            <span className="text-[10px] uppercase font-black tracking-wider text-brand">Active Streak</span>
+            <div className="text-2xl font-black text-foreground">{stats.current_streak} Days</div>
           </div>
         </div>
 
         {/* Badges Count */}
         <div className="card-quixel p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#EDE8FD] text-[#7B57FF] flex items-center justify-center font-black shadow-inner">
-            <Award className="w-6 h-6 text-[#7B57FF]" />
+          <div className="w-12 h-12 rounded-2xl bg-background text-brand flex items-center justify-center font-black shadow-inner">
+            <Award className="w-6 h-6 text-brand" />
           </div>
           <div>
-            <span className="text-[10px] uppercase font-black tracking-wider text-[#7B57FF]">Badges Unlocked</span>
-            <div className="text-2xl font-black text-[#181920]">
+            <span className="text-[10px] uppercase font-black tracking-wider text-brand">Badges Unlocked</span>
+            <div className="text-2xl font-black text-foreground">
               {badges.filter(b => b.earned).length} / {badges.length}
             </div>
           </div>
@@ -147,11 +147,11 @@ export default function GamificationHUD() {
       {/* Badges Shelf */}
       <div className="card-quixel p-6 sm:p-8 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-black text-[#181920] flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#7B57FF]" />
+          <h3 className="text-base font-black text-foreground flex items-center gap-2">
+            <Award className="w-5 h-5 text-brand" />
             <span>Mastery &amp; Achievement Badges</span>
           </h3>
-          <span className="text-[10px] font-black uppercase tracking-wider text-[#00D2B4] bg-[#E0FAF6] px-3 py-1 rounded-full border border-[#00D2B4]/30">
+          <span className="text-[10px] font-black uppercase tracking-wider text-brand bg-background px-3 py-1 rounded-full border border-border/30">
             Server-Verified
           </span>
         </div>
@@ -161,12 +161,12 @@ export default function GamificationHUD() {
             <div
               key={b.id}
               className={`p-4 rounded-2xl border text-center space-y-2 transition-all ${
-                b.earned 
-                  ? "bg-[#F4F6FB] border-[#7B57FF]/30 text-[#181920] shadow-sm hover:scale-105" 
-                  : "bg-white border-[#E8ECF2] opacity-40 grayscale"
+                b.earned
+                  ? "bg-background border-border/30 text-foreground shadow-sm hover:scale-105"
+                  : "bg-white border-border opacity-40 grayscale"
               }`}
             >
-              <div className={`w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center mx-auto ${b.earned ? "bg-[#7B57FF] text-white" : "bg-[#F4F6FB] text-[#8E95A5]"}`}>
+              <div className={`w-10 h-10 rounded-2xl shadow-sm flex items-center justify-center mx-auto ${b.earned ? "bg-brand-wash text-white" : "bg-background text-foreground"}`}>
                 {b.code === "first_interview" && <Video className="w-5 h-5" />}
                 {b.code === "first_quest" && <Compass className="w-5 h-5" />}
                 {b.code === "streak_3" && <Flame className="w-5 h-5" />}
@@ -175,8 +175,8 @@ export default function GamificationHUD() {
                 {b.code === "points_500" && <Sparkles className="w-5 h-5" />}
                 {b.code === "problem_solver" && <CheckCircle2 className="w-5 h-5" />}
               </div>
-              <div className="text-xs font-black text-[#181920] truncate">{b.name}</div>
-              <div className="text-[10px] text-[#767E94] line-clamp-2 leading-tight">{b.description}</div>
+              <div className="text-xs font-black text-foreground truncate">{b.name}</div>
+              <div className="text-[10px] text-foreground line-clamp-2 leading-tight">{b.description}</div>
             </div>
           ))}
         </div>
@@ -186,34 +186,34 @@ export default function GamificationHUD() {
       {isCareerTrack && leaderboard.length > 0 && (
         <div className="card-quixel p-6 sm:p-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-black text-[#181920] flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-[#FFB800]" />
+            <h3 className="text-base font-black text-foreground flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-brand" />
               <span>Weekly Connections Leaderboard</span>
             </h3>
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#FF7A50] bg-[#FFEFEA] border border-[#FF7A50]/30 px-3 py-1 rounded-full">
+            <span className="text-[10px] font-black uppercase tracking-wider text-brand bg-background border border-border/30 px-3 py-1 rounded-full">
               Resets Weekly
             </span>
           </div>
 
-          <div className="divide-y divide-[#F0F2F6]">
+          <div className="divide-y divide-border">
             {leaderboard.map(item => (
               <div
                 key={item.userId}
                 className={`py-3 px-3 rounded-2xl flex items-center justify-between text-xs transition-colors ${
-                  item.isCurrentUser ? "bg-[#FFF6DC] font-black border border-[#FFB800]/30" : "text-[#181920] hover:bg-[#F4F6FB]"
+                  item.isCurrentUser ? "bg-background font-black border border-border/30" : "text-foreground hover:bg-background"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <span className={`w-6 text-center font-mono font-black ${
-                    item.rank === 1 ? "text-[#FFB800] text-sm" : item.rank === 2 ? "text-[#8E95A5]" : item.rank === 3 ? "text-[#FF7A50]" : "text-[#8E95A5]"
+                    item.rank === 1 ? "text-brand text-sm" : item.rank === 2 ? "text-foreground" : item.rank === 3 ? "text-brand" : "text-foreground"
                   }`}>
                     #{item.rank}
                   </span>
                   <span className="font-bold">{item.name} {item.isCurrentUser && "(You)"}</span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[#8E95A5] font-mono text-[11px]">{item.currentStreak}d streak</span>
-                  <span className="font-black text-[#181920]">{item.weeklyPoints} XP</span>
+                  <span className="text-foreground font-mono text-[11px]">{item.currentStreak}d streak</span>
+                  <span className="font-black text-foreground">{item.weeklyPoints} XP</span>
                 </div>
               </div>
             ))}

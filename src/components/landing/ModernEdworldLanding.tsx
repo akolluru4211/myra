@@ -52,7 +52,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-white text-black selection:bg-[#2563EB] selection:text-white font-sans overflow-x-hidden flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-white text-black selection:bg-brand-wash selection:text-white font-sans overflow-x-hidden flex flex-col justify-between">
 
       {/* ========================================================================= */}
       {/* 1. STICKY TOP NAVBAR                                                      */}
@@ -62,7 +62,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
 
           {/* Brand Logo & Wordmark */}
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-2xl overflow-hidden bg-[#2563EB] flex items-center justify-center p-1 shadow-sm transition-transform group-hover:scale-105 duration-200">
+            <div className="w-9 h-9 rounded-2xl overflow-hidden bg-brand-wash flex items-center justify-center p-1 shadow-sm transition-transform group-hover:scale-105 duration-200">
               <Image
                 src="/images/edworld-logo.png"
                 alt="Edworld Co. Logo"
@@ -75,7 +75,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
               <span className="font-extrabold text-base sm:text-lg tracking-tight font-display text-black">
                 Edworld
               </span>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-[#2563EB] text-white shadow-xs font-display">
+              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-brand-wash text-white shadow-xs font-display">
                 Co.
               </span>
             </div>
@@ -83,10 +83,10 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
 
           {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-6 text-xs font-bold text-slate-600">
-            <a href="#events" className="hover:text-[#2563EB] transition-colors">
+            <a href="#events" className="hover:text-brand transition-colors">
               Explore events
             </a>
-            <Link href="/pricing" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/pricing" className="hover:text-brand transition-colors">
               Pricing
             </Link>
           </nav>
@@ -102,7 +102,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
 
             <Link
               href="/signup"
-              className="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs tracking-wide transition-all shadow-md shadow-blue-500/15 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand text-white font-extrabold text-xs tracking-wide transition-all shadow-md shadow-blue-500/15 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               Get started
             </Link>
@@ -126,14 +126,14 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
               <a
                 href="#events"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                className="py-2 px-3 rounded-lg hover:bg-background hover:text-brand"
               >
                 Explore events
               </a>
               <Link
                 href="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="py-2 px-3 rounded-lg hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+                className="py-2 px-3 rounded-lg hover:bg-background hover:text-brand"
               >
                 Pricing
               </Link>
@@ -142,14 +142,14 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl border border-blue-200 text-slate-800 text-center font-bold text-xs hover:bg-[#EFF6FF]"
+                className="w-full py-2.5 rounded-xl border border-blue-200 text-slate-800 text-center font-bold text-xs hover:bg-background"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-[#2563EB] text-white text-center font-extrabold text-xs shadow-md shadow-blue-500/15"
+                className="w-full py-2.5 rounded-xl bg-brand text-white text-center font-extrabold text-xs shadow-md shadow-blue-500/15"
               >
                 Get started
               </Link>
@@ -178,7 +178,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               href="/signup"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm sm:text-base tracking-wide transition-all shadow-md shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-brand hover:bg-brand text-white font-extrabold text-sm sm:text-base tracking-wide transition-all shadow-md shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <span>Get started</span>
               <ArrowRight className="w-4 h-4" />
@@ -186,9 +186,9 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
 
             <a
               href="#events"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white hover:bg-[#EFF6FF] border border-blue-200/80 text-slate-800 font-bold text-sm transition-all shadow-2xs"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white hover:bg-background border border-blue-200/80 text-slate-800 font-bold text-sm transition-all shadow-2xs"
             >
-              <Calendar className="w-4 h-4 text-[#2563EB]" />
+              <Calendar className="w-4 h-4 text-brand" />
               <span>Explore events</span>
             </a>
           </div>
@@ -205,12 +205,12 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
         <section id="events" className="mt-8 sm:mt-12 relative z-10">
           <div className="rounded-3xl border border-indigo-100 bg-white p-4 sm:p-5 shadow-[0_10px_30px_rgba(80,90,130,0.06)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#EEF0FD] flex items-center justify-center shrink-0">
-                <Calendar className="w-5 h-5 text-[#2563EB]" />
+              <div className="w-10 h-10 rounded-2xl bg-background flex items-center justify-center shrink-0">
+                <Calendar className="w-5 h-5 text-brand" />
               </div>
               <div className="text-left">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-[#EEF0FD] text-[#4338CA]">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-background text-brand">
                     Upcoming Event
                   </span>
                   <span className="text-xs text-slate-500 font-medium">Dec 15, 2026</span>
@@ -223,7 +223,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
 
             <Link
               href="/signup"
-              className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#EEF0FD] hover:bg-[#E0E3FA] text-[#3730A3] font-bold text-xs transition-colors"
+              className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-background hover:bg-background text-brand font-bold text-xs transition-colors"
             >
               <span>Register Now</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -245,11 +245,11 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
             className="group flex items-center justify-between p-4 rounded-3xl bg-white hover:border-indigo-200 border border-blue-200/70 transition-all shadow-sm"
           >
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#EEF0FD] flex items-center justify-center text-[#2563EB] group-hover:scale-105 transition-transform shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-background flex items-center justify-center text-brand group-hover:scale-105 transition-transform shrink-0">
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-sm font-extrabold text-black group-hover:text-[#2563EB] transition-colors flex items-center gap-2">
+                <span className="text-sm font-extrabold text-black group-hover:text-brand transition-colors flex items-center gap-2">
                   Learn
                 </span>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -257,7 +257,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
           </Link>
 
           {/* Row 2: Build */}
@@ -270,7 +270,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
                 <Code2 className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-sm font-extrabold text-black group-hover:text-[#2563EB] transition-colors flex items-center gap-2">
+                <span className="text-sm font-extrabold text-black group-hover:text-brand transition-colors flex items-center gap-2">
                   Build
                 </span>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -278,7 +278,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
           </Link>
 
           {/* Row 3: Prepare */}
@@ -287,11 +287,11 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
             className="group flex items-center justify-between p-4 rounded-3xl bg-white hover:border-indigo-200 border border-blue-200/70 transition-all shadow-sm"
           >
             <div className="flex items-center gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-background flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shrink-0">
                 <Briefcase className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-sm font-extrabold text-black group-hover:text-[#2563EB] transition-colors flex items-center gap-2">
+                <span className="text-sm font-extrabold text-black group-hover:text-brand transition-colors flex items-center gap-2">
                   Prepare
                 </span>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
@@ -299,7 +299,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
                 </p>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
           </Link>
         </section>
 
@@ -381,7 +381,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
       <footer className="border-t border-blue-200 bg-white mt-12 py-8 text-xs text-slate-500">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg overflow-hidden bg-[#2563EB] flex items-center justify-center p-0.5">
+            <div className="w-6 h-6 rounded-lg overflow-hidden bg-brand-wash flex items-center justify-center p-0.5">
               <Image
                 src="/images/edworld-logo.png"
                 alt="Edworld Logo"
@@ -396,22 +396,22 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-slate-600 font-medium">
-            <Link href="/pricing" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/pricing" className="hover:text-brand transition-colors">
               Pricing
             </Link>
-            <Link href="/login" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/login" className="hover:text-brand transition-colors">
               Sign In
             </Link>
-            <Link href="/privacy" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/privacy" className="hover:text-brand transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/terms" className="hover:text-brand transition-colors">
               Terms
             </Link>
-            <Link href="/cookies" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/cookies" className="hover:text-brand transition-colors">
               Cookies
             </Link>
-            <Link href="/contact" className="hover:text-[#2563EB] transition-colors">
+            <Link href="/contact" className="hover:text-brand transition-colors">
               Contact
             </Link>
           </div>

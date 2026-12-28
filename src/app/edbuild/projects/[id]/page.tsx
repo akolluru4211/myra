@@ -384,7 +384,7 @@ export default function EdBuildProjectWorkspacePage() {
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
                 placeholder="Add a Kanban task..."
-                className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs text-black"
+                className="flex-1 min-w-0 w-full sm:min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs text-black"
               />
               <select value={taskPriority} onChange={(e) => setTaskPriority(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
                 <option value="low">Low</option>

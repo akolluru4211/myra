@@ -143,7 +143,7 @@ export default function StudentPortfolioViewPage() {
                 href={profile.githubUrl.startsWith("http") ? profile.githubUrl : `https://${profile.githubUrl}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-[#080B11] border border-white/10 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-background border border-white/10 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <Github className="w-3.5 h-3.5" />
                 <span>GitHub</span>
@@ -155,7 +155,7 @@ export default function StudentPortfolioViewPage() {
                 href={profile.portfolioUrl.startsWith("http") ? profile.portfolioUrl : `https://${profile.portfolioUrl}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-[#080B11] border border-white/10 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-background border border-white/10 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>Website</span>
@@ -200,7 +200,7 @@ export default function StudentPortfolioViewPage() {
             {projects.map((proj: any) => (
               <div
                 key={proj.id}
-                className="p-6 rounded-3xl bg-[#0C101A] border border-white/10 hover:border-emerald-500/40 transition-all flex flex-col justify-between space-y-4 group"
+                className="p-6 rounded-3xl bg-background border border-white/10 hover:border-emerald-500/40 transition-all flex flex-col justify-between space-y-4 group"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -288,7 +288,7 @@ export default function StudentPortfolioViewPage() {
             {profile.certifications.map((cert: any) => (
               <div
                 key={cert.id}
-                className="p-5 rounded-3xl bg-[#0C101A] border border-white/10 hover:border-emerald-500/40 transition-all flex items-center justify-between gap-4"
+                className="p-5 rounded-3xl bg-background border border-white/10 hover:border-emerald-500/40 transition-all flex items-center justify-between gap-4"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -338,7 +338,7 @@ export default function StudentPortfolioViewPage() {
               return (
                 <span
                   key={idx}
-                  className="px-3 py-1 rounded-xl bg-[#080B11] border border-white/10 text-xs font-semibold text-slate-300"
+                  className="px-3 py-1 rounded-xl bg-background border border-white/10 text-xs font-semibold text-slate-300"
                 >
                   {name}
                 </span>
