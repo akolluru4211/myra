@@ -7,6 +7,8 @@ import { eventId } from "./january";
 import Image from "next/image";
 import Deck from "./Deck";
 import CalendarMenu from "./CalendarMenu";
+import StudentDashboard from "./StudentDashboard";
+import { readEdThonProgress } from "@/lib/edthon-dashboard";
 import { teammates } from "@/lib/edthon-submission";
 import { Trophy, MapPin, Clock, FileText, CheckCircle2, ArrowUpRight } from "lucide-react";
 import styles from "./events.module.css";
@@ -113,7 +115,11 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
       coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata') as closed,
     r.id as entry_id,r.link_id,r.amount,r.registered_at,r.refunded_at
     from public.edthon_events e left join public.edthon_entries r on r.event_id=e.id and r.user_id=$1
-    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid) and coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now() and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
+    where e.is_visible and (e.invitee_id is null or e.invitee_id=$1::uuid)
+    and (coalesce(e.ends_at,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata')>now()
+      or ($2::uuid is not null and (r.id is not null or exists(select 1 from public.edthon_members enrolled
+        where enrolled.event_id=e.id and enrolled.user_id=$1 and enrolled.verified_at is not null))))
+    and ($2::uuid is null or e.id=$2) order by e.event_date`,[session?.userId ?? null,single ? eventId : null]);
   const {rows:members} = session && rows.some(e=>e.id===eventId) ? await queryDb(`select m.id,m.email,m.full_name,m.institution,m.phone,m.area,m.verified_at,m.sent_at,m.joined_notice_message_id,m.user_id<>r.user_id as teammate,r.problem_id,r.final_result,r.project_url is not null as submitted,r.team_name,r.user_id=$1 as lead,m.user_id=$1 as self,r.registered_at
     from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id join auth.users u on u.id=$1
     where m.event_id=$2 and r.refunded_at is null and (r.user_id=$1 or m.user_id=$1 or (m.email=lower(u.email) and u.email_confirmed_at is not null))
@@ -129,7 +135,17 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
     } catch { status = "pending"; }
   }
   let publishedRubric=null;
-  if(single){try{publishedRubric=(await queryDb("select version,criteria from public.edthon_rubrics where event_id=$1 and published_at is not null",[eventId])).rows[0]??null;}catch{/* Existing event remains available before the optional workflow migration. */}}
+  let progress=null;
+  let progressUnavailable=false;
+  if (single) {
+    const [team, rubric] = await Promise.allSettled([
+      session && rows.some(e=>e.id===eventId) ? readEdThonProgress(session.userId,eventId) : Promise.resolve(null),
+      queryDb("select version,criteria from public.edthon_rubrics where event_id=$1 and published_at is not null",[eventId]),
+    ]);
+    if (team.status === "fulfilled") progress=team.value;
+    else progressUnavailable=true;
+    if (rubric.status === "fulfilled") publishedRubric=rubric.value.rows[0]??null;
+  }
   const dateFormat = new Intl.DateTimeFormat("en-IN", {day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
   const timed = new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
   return <section className={styles.page+(single?" "+styles.single:"")}>
@@ -144,7 +160,9 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
         const outcome = event.final_result || (joined && joined.final_result);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          {single ? <Campaign rubric={publishedRubric} closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
+          {single && progress && <StudentDashboard entry={progress} startsAt={event.starts_at} endsAt={event.ends_at} registrationDeadline={event.deadline} eventId={event.id}/>}
+          {single && progressUnavailable && <p role="status" className="p-5">Team progress is temporarily unavailable. Your registration and submissions are unchanged.</p>}
+          {single ? progress ? <details className={styles.eventOverview}><summary>Event details and problem statements</summary><Campaign rubric={publishedRubric} closed={event.closed} enrolled/></details> : <Campaign rubric={publishedRubric} closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
             <Image src={event.id===eventId ? "/edthon-poster.png" : event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
           </a> : <div className={styles.banner}>
             <div>
@@ -155,18 +173,18 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
           </div>}
           <div id={single ? "registration" : undefined} className={styles.body}>
             {single && status && Object.hasOwn(messages,status) && status!=="registered" && <p role="status">{messages[status as keyof typeof messages]}</p>}
-            {single ? <h2>Registration</h2> : <h2>{event.title}</h2>}
+            {single ? <h2>{progress ? "Registration & submissions" : "Registration"}</h2> : <h2>{event.title}</h2>}
             {single && <a href="/ed-thon" className="underline">All EdThons</a>}
 
             {event.id===eventId && <Share/>}
-            {event.starts_at && <p>{timed.format(event.starts_at)} – {timed.format(event.ends_at)} IST</p>}
-            {event.team_size && <strong>Teams of up to {event.team_size}</strong>}
+            {!progress && event.starts_at && <p>{timed.format(event.starts_at)} – {timed.format(event.ends_at)} IST</p>}
+            {!progress && event.team_size && <strong>Teams of up to {event.team_size}</strong>}
             <div className={styles.meta}>
               <span><MapPin size={17} aria-hidden/>{event.venue}</span>
               <b>{fee}{event.price_paise ? event.id===eventId ? " / team" : " / student" : ""}</b>
             </div>
-            <p className="whitespace-pre-wrap">{event.description}</p>
-            <p className={styles.row}><Clock size={17} aria-hidden/>Registration deadline · {event.deadline} IST</p>
+            {!progress && <p className="whitespace-pre-wrap">{event.description}</p>}
+            {!progress && <p className={styles.row}><Clock size={17} aria-hidden/>Registration deadline · {event.deadline} IST</p>}
             {event.has_pdf && <a href={"/api/edthon/material?kind=pdf&id="+event.id} target="_blank" rel="noopener noreferrer" className={styles.pdf}>
               <FileText size={18} aria-hidden/>Problem statement (PDF)<ArrowUpRight size={16} aria-hidden/>
             </a>}
@@ -181,8 +199,8 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                 <summary>Update my registration details</summary>
                 <form action={updateContact}><Details participant={m}/><button className={styles.action}>Save my details</button></form>
               </details>)}
-              {lead && <details open={!event.registered_at} className={styles.work}>
-                <summary>{event.team_name} · {members.filter(m=>m.verified_at).length}/{members.length} verified</summary>
+              {lead && <details id="team-contacts" open={!event.registered_at} className={styles.work}>
+                <summary>{progress ? "Team contact details and invitations" : `${event.team_name} · ${members.filter(m=>m.verified_at).length}/${members.length} verified`}</summary>
                 {members.map(m=><div key={m.id} className="py-2 break-words"><p>{m.full_name || m.email}{m.institution ? " · "+m.institution : ""} · {m.verified_at ? "Verified" : m.sent_at ? "Invited" : "Not sent"}</p>
                   {m.full_name && <p>{m.email}{m.phone ? " · "+m.phone : ""}{m.area ? " · "+m.area : ""}</p>}
                   {m.teammate && m.verified_at && !m.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={m.id}/><button className="underline">Retry team confirmation email</button></form>}
@@ -194,25 +212,26 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                 <input type="hidden" name="invite" value={m.id}/>
                 <button className={styles.action}>Confirm my details</button>
               </form>)}
-              {event.refunded_at ? <p>Refunded</p> : outcome ? <p role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
-                <section><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
+              {event.refunded_at ? <p>Refunded</p> : outcome ? <p id="submission" role="status">{outcome==="winner" ? "Congratulations! Your project won EdThon 2027." : (event.project_url || joined?.submitted) ? "Your final project was not selected as a winner. Thank you for participating." : "The presentation round is complete. Your team was not selected for the next round."} Check your registered email for your certificate.</p> : joined ?
+                <section id="submission"><p role="status">{joined.team_name} · {joined.registered_at ? "Team enrolled. Your lead submits the project." : "Details verified. Waiting for the full team."}</p>
                   {!joined.joined_notice_message_id && <form action={retryJoinNotice}><input type="hidden" name="member" value={joined.id}/><button className="underline">Retry confirmation email to team lead</button></form>}
-                  {joined.registered_at && <CalendarMenu eventId={event.id}/>}</section>
+                  {joined.registered_at && !progress && <CalendarMenu eventId={event.id}/>}</section>
                 : lead && !event.registered_at ? <p>{event.closed ? "Registration closed." : "Waiting for teammates to verify their details."}</p> : event.registered_at ?
                 <section aria-label="Enrollment confirmation">
                   <p role="status" className={styles.row}><CheckCircle2 size={19} aria-hidden/>You’re enrolled</p>
-                  <CalendarMenu eventId={event.id}/>
-                  {event.team_size && <div className={styles.work}>
-                    <p>Team · {["You", ...(event.teammates ?? [])].join(", ")}</p>
+                  {!progress && <CalendarMenu eventId={event.id}/>}
+                  {event.team_size && <div id="submission" className={styles.work}>
+                    {!progress && <p>Team · {["You", ...(event.teammates ?? [])].join(", ")}</p>}
                     <p>Submit by {timed.format(event.ends_at)} IST</p>
                     {event.uploaded && <p role="status">{event.deck_review==="approved" ? "Slides approved" : event.deck_review==="revise" ? "Changes requested. Upload revised slides." : "Slides submitted. Waiting for admin review."}</p>}
-                    {event.deck_review!=="approved" && <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
+                    {event.ends_at && new Date(event.ends_at).getTime()<=Date.now() && <p role="status">The submission window is closed.</p>}
+                    {(!event.ends_at || new Date(event.ends_at).getTime()>Date.now()) && event.deck_review!=="approved" && <form action="/api/edthon/submission" method="post" encType="multipart/form-data">
                       <input type="hidden" name="event" value={event.id}/>
                       <strong>1. {event.uploaded ? "Presentation saved" : "Upload your presentation"}</strong>
                       <Deck/>
                       <button className={styles.action}>{event.uploaded ? "Replace slides" : "Upload slides"}</button>
                     </form>}
-                    {event.uploaded && event.deck_review==="approved" && <form action="/api/edthon/submission" method="post">
+                    {(!event.ends_at || new Date(event.ends_at).getTime()>Date.now()) && event.uploaded && event.deck_review==="approved" && <form action="/api/edthon/submission" method="post">
                       <input type="hidden" name="event" value={event.id}/>
                       <label>2. GitHub repository or Vercel deployment
                         <input type="url" name="project" required defaultValue={event.project_url ?? ""} placeholder="https://github.com/team/project"/>

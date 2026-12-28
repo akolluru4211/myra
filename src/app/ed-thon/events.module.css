@@ -1,4 +1,8 @@
 .page {max-width: 72rem; margin-inline:auto}
+.eventOverview{border-block:1px solid #574625;background:#090909;color:#edc55f}
+.eventOverview>summary{padding:18px max(18px,calc((100% - 66rem)/2));cursor:pointer;font-size:1rem;font-weight:600;min-height:48px}
+.eventOverview>summary:focus-visible{outline:3px solid #edc55f;outline-offset:-4px}
+.work[id],.actions [id]{scroll-margin-top:6rem}
 .single {max-width:none; width:100%; margin:0; padding:0}
 .single .grid {display:block; margin:0}
 .single .grid .card {border:0!important; border-radius:0!important}
