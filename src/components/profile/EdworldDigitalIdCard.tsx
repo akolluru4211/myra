@@ -117,7 +117,7 @@ export default function EdworldDigitalIdCard({
   return (
     <div className="space-y-3">
       {/* Redesigned Interactive Digital Student ID Card */}
-      <div className="rounded-3xl border border-border/45 bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash p-5 sm:p-6 text-brand shadow-[0_0_30px_rgba(231,191,97,0.12)] space-y-5">
+      <div className="rounded-3xl border border-border/45 bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash p-5 sm:p-6 text-brand shadow-[0_0_30px_rgba(15,107,91,0.12)] space-y-5">
         {/* Top Brand & Verification Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/20 pb-3.5">
           <div className="flex items-center gap-2">

@@ -280,7 +280,7 @@ export default function MobilePrototypePage() {
 
       {/* 3D Spatial Native Card Deck (Replacing Fake iOS Screen Chassis) */}
       <div className="w-full max-w-[390px] relative">
-        <SpatialTiltCard maxTilt={4} glowColor="rgba(61, 59, 243, 0.25)" className="w-full">
+        <SpatialTiltCard maxTilt={4} glowColor="rgba(15,107,91, 0.25)" className="w-full">
           <div
             className={cn(
               "tactile-chassis relative flex flex-col transition-all",

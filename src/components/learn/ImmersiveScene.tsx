@@ -39,19 +39,19 @@ export default function ImmersiveScene({ steps }: { steps: readonly (readonly [s
       .catch(() => {});
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#08172d");
+    scene.background = new THREE.Color("#0f3d36");
     const camera = new THREE.PerspectiveCamera(52, 1, 0.05, 30);
     camera.position.set(0, 1.45, 0);
     const geometry = new THREE.BoxGeometry(0.22, 0.22, 0.22);
     const panels = steps.map(([title, detail], index) => {
       const x = (index - (steps.length - 1) / 2) * 0.92;
-      const block = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#85b8d8" }));
+      const block = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: "#7fe0c7" }));
       block.position.set(x, 1.46, -2.9);
       const canvas = document.createElement("canvas");
       canvas.width = 512;
       canvas.height = 384;
       const context = canvas.getContext("2d")!;
-      context.fillStyle = "#142b49";
+      context.fillStyle = "#0b1d17";
       context.fillRect(0, 0, 512, 384);
       context.fillStyle = "#ffffff";
       context.font = "bold 28px sans-serif";
@@ -99,7 +99,7 @@ export default function ImmersiveScene({ steps }: { steps: readonly (readonly [s
     renderer.setAnimationLoop((time) => {
       panels.forEach(({ block, label }, index) => {
         const selected = index === activeStep.current;
-        block.material.color.set(selected ? "#edc775" : "#526a87");
+        block.material.color.set(selected ? "#1ca88a" : "#0f6b5b");
         if (!reducedMotion && selected) block.rotation.y = time * 0.0007;
         label.material.opacity = selected ? 1 : 0.65;
       });

@@ -23,8 +23,8 @@ export default function ConceptFigure({title}: {title:string}) {
         <path d={triangle ? "M38 96H282" : "M38 96L160 118L282 96"} stroke="var(--brand)" strokeDasharray={triangle ? "6 4" : undefined} strokeWidth="3" fill="none"/>
         {(triangle ? ["A","B","C"] : ["A","B","D","C"]).map((label,i)=>
           <g key={label} transform={`translate(${[38,160,282,160][i]} ${[96,30,96,118][i]})`}>
-            <circle r="19" stroke="var(--brand)" fill="var(--foreground)"/>
-            <text y="6" textAnchor="middle" fill="#f5d58d" fontSize="18">{label}</text>
+            <circle r="19" stroke="var(--brand)" fill="var(--brand-wash)"/>
+            <text y="6" textAnchor="middle" fill="#0f3d36" fontSize="18">{label}</text>
           </g>)}
       </svg><figcaption>{text}</figcaption>
     </figure>;
@@ -39,8 +39,8 @@ export default function ConceptFigure({title}: {title:string}) {
         const height = value/Math.max(...values)*100;
         return <g key={i} transform={`translate(${step*(i+0.5)} 0)`}>
           <rect x="-18" y={130-height} width="36" height={height} rx="4" fill="var(--brand)"/>
-          <text textAnchor="middle" fontSize="16" y={123-height} fill="#f5d58d">{value}</text>
-          <text textAnchor="middle" fontSize="15" y="151" fill="#e8dcc1">{labels[i]}</text>
+          <text textAnchor="middle" fontSize="16" y={123-height} fill="#0f3d36">{value}</text>
+          <text textAnchor="middle" fontSize="15" y="151" fill="#47645b">{labels[i]}</text>
         </g>;
       })}
     </svg>

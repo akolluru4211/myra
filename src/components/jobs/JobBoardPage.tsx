@@ -498,7 +498,7 @@ export default function JobBoardPage({ internshipsOnly = false }: { internshipsO
                 return (
                   <div
                     key={job.id}
-                    className="min-w-0 p-4 sm:p-5 rounded-2xl bg-white border border-blue-100/80 hover:border-slate-300 shadow-[0_10px_30px_rgba(80,90,130,0.06)] transition-all flex flex-col justify-between space-y-4 group text-slate-900"
+                    className="min-w-0 p-4 sm:p-5 rounded-2xl bg-white border border-blue-100/80 hover:border-slate-300 shadow-[0_10px_30px_rgba(15,107,91,0.06)] transition-all flex flex-col justify-between space-y-4 group text-slate-900"
                   >
                     <div className="space-y-3.5">
                       {/* Top Row: Avatar + Title + Match Badge */}

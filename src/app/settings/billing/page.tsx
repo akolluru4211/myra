@@ -237,7 +237,7 @@ export default function BillingPage() {
               onClick={() => setBillingCycle("monthly")}
               className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 billingCycle === "monthly"
-                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(231,191,97,0.3)]"
+                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(15,107,91,0.3)]"
                   : "text-brand hover:text-brand"
               }`}
             >
@@ -249,7 +249,7 @@ export default function BillingPage() {
               onClick={() => setBillingCycle("yearly")}
               className={`min-h-11 px-5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 billingCycle === "yearly"
-                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(231,191,97,0.3)]"
+                  ? "bg-gradient-to-r from-brand-wash to-brand-wash text-foreground shadow-[0_0_14px_rgba(15,107,91,0.3)]"
                   : "text-brand hover:text-brand"
               }`}
             >
@@ -287,7 +287,7 @@ export default function BillingPage() {
         {/* Active Subscription & 10-Day Expiry Countdown Bar */}
         {isPro && (
           <div
-            className={`p-5 rounded-3xl border flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-[0_0_24px_rgba(231,191,97,0.12)] ${
+            className={`p-5 rounded-3xl border flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-[0_0_24px_rgba(15,107,91,0.12)] ${
               expirySummary.isExpiringSoon
                 ? "bg-background border-amber-400/50 text-amber-100"
                 : "bg-background border-border/40 text-brand"
@@ -467,7 +467,7 @@ export default function BillingPage() {
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-background border border-border hover:border-border/60 hover:shadow-[0_0_14px_rgba(231,191,97,0.16)] text-xs font-bold text-brand transition-all"
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-background border border-border hover:border-border/60 hover:shadow-[0_0_14px_rgba(15,107,91,0.16)] text-xs font-bold text-brand transition-all"
                   >
                     <span className="flex items-center gap-2 truncate">
                       <Icon className="w-3.5 h-3.5 text-brand shrink-0" />

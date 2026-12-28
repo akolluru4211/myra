@@ -16,7 +16,7 @@ export default function SpatialTiltCard({
   className,
   maxTilt = 12,
   perspective = 1000,
-  glowColor = "rgba(79, 70, 229, 0.2)",
+  glowColor = "rgba(15,107,91, 0.2)",
   ...props
 }: SpatialTiltCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);

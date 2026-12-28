@@ -14,7 +14,7 @@ export default function QuixelJobBoardCard({
   roleTags = ["Full-Stack Dev", "UI/UX Engineer", "Quality Assurance", "Product Manager"],
 }: QuixelJobBoardCardProps) {
   return (
-    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[36px] bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash text-white p-6 sm:p-7 shadow-[0_16px_36px_rgba(79,70,229,0.3)] transition-all hover:shadow-[0_20px_48px_rgba(79,70,229,0.4)] group flex flex-col justify-between">
+    <div className="relative overflow-hidden rounded-[32px] sm:rounded-[36px] bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash text-white p-6 sm:p-7 shadow-[0_16px_36px_rgba(15,107,91,0.3)] transition-all hover:shadow-[0_20px_48px_rgba(15,107,91,0.4)] group flex flex-col justify-between">
       
       {/* Subtle Ambient Radial Lighting & Organic Light Violet Puddle */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none transform translate-x-16 -translate-y-16" />

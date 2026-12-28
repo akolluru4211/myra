@@ -244,7 +244,7 @@ export default function NetworkPage() {
     <div className="w-full text-slate-900 font-sans space-y-6 animate-in fade-in duration-200">
       {/* Real-Time Toast Notification */}
       {notificationToast && (
-        <div className="fixed top-20 right-6 z-50 bg-background text-brand px-4 py-3 rounded-xl shadow-[0_0_24px_rgba(231,191,97,0.2)] border border-border/40 flex items-center gap-3">
+        <div className="fixed top-20 right-6 z-50 bg-background text-brand px-4 py-3 rounded-xl shadow-[0_0_24px_rgba(15,107,91,0.2)] border border-border/40 flex items-center gap-3">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <p className="text-xs font-semibold">{notificationToast.message}</p>
         </div>
@@ -258,7 +258,7 @@ export default function NetworkPage() {
         <button
           type="button"
           onClick={() => setShowQrScanner((v) => !v)}
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground text-xs font-extrabold cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground text-xs font-extrabold cursor-pointer shadow-[0_0_16px_rgba(15,107,91,0.3)]"
         >
           {showQrScanner ? "Hide QR Scanner" : "Scan QR to Connect"}
         </button>
@@ -340,7 +340,7 @@ export default function NetworkPage() {
                     onClick={() => setActiveTab(tab.id as any)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer border ${
                       isActive
-                        ? "bg-brand text-foreground font-bold border-border shadow-[0_0_12px_rgba(231,191,97,0.3)]"
+                        ? "bg-brand text-foreground font-bold border-border shadow-[0_0_12px_rgba(15,107,91,0.3)]"
                         : "bg-background text-brand hover:text-brand border-border"
                     }`}
                   >

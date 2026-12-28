@@ -75,13 +75,13 @@ export default function StudentMyra() {
 
   return <dialog ref={dialog} aria-label="Myra" className="student-myra"
     onClose={() => window.dispatchEvent(new CustomEvent("close-myra-copilot"))}>
-    <div className="flex items-center gap-3 border-b border-[var(--border)] p-4">
+    <div className="flex min-w-0 shrink-0 items-center gap-2 border-b border-[var(--border)] p-4">
       <Image src="/images/myra-dashboard.jpg" alt="" width={44} height={44} className="size-11 rounded-full object-cover" />
-      <strong className="flex-1 text-lg">Myra</strong>
+      <strong className="min-w-0 flex-1 text-lg">Myra</strong>
       <button disabled={!!busy} onClick={() => { setTurns([]); setDraft(""); setError(""); }}>Clear</button>
       <button aria-label="Close Myra" className="grid size-11 place-items-center" onClick={() => dialog.current?.close()}><X /></button>
     </div>
-    <div role="log" ref={log} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
+    <div role="log" aria-label="Myra quick guide conversation" aria-live="polite" aria-busy={!!busy} ref={log} className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
       {!turns.length && !busy && <>
         <h2 className="text-xl font-semibold">What’s next{profile?.targetRole ? " for " + profile.targetRole : ""}?</h2>
         {["Plan my next step", "Plan my study session", "Practise a project interview", "Improve my résumé", "Find job matches"].map((label,i) =>
@@ -99,7 +99,7 @@ export default function StudentMyra() {
       {busy && <p>{busy}<br />Thinking…</p>}
       {error && <p role="alert">{error}</p>}
     </div>
-    <form className="border-t border-[var(--border)] p-4" onSubmit={e => { e.preventDefault(); ask(draft); }}>
+    <form className="shrink-0 border-t border-[var(--border)] p-4" onSubmit={e => { e.preventDefault(); ask(draft); }}>
       <label className="flex items-center gap-2 text-sm min-h-11"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />
         {ai ? "AI receives chat, role, course progress and project title." : "Enable AI for detailed answers"}</label>
       <div className="mt-3 flex items-end gap-2">

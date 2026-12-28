@@ -111,7 +111,7 @@ export default function DailyHabitHeroCard({ userId, className = "" }: DailyHabi
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-blue-100/80 shadow-[0_10px_30px_rgba(80,90,130,0.06)] p-6 sm:p-7 space-y-6 text-slate-900 ${className}`}
+      className={`bg-white rounded-3xl border border-blue-100/80 shadow-[0_10px_30px_rgba(15,107,91,0.06)] p-6 sm:p-7 space-y-6 text-slate-900 ${className}`}
     >
       {/* Top Header Row: Title, Coral Streak Pill & Circular Gauge */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">

@@ -76,7 +76,7 @@ export default function Clay3dAlphabetBlocks({ className = "w-12 h-12" }: Clay3d
           <text
             x="54"
             y="46"
-            fill="#713f12"
+            fill="#0f3d36"
             fontSize="15"
             fontWeight="900"
             fontFamily="sans-serif"

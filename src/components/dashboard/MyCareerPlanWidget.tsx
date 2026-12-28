@@ -171,7 +171,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
 
   return (
     <div className="card-quixel p-5 sm:p-7 relative overflow-hidden bg-white border border-border rounded-3xl shadow-sm space-y-6">
-      <BorderBeam size={280} duration={14} colorFrom="#D7FC51" colorTo="#7B57FF" />
+      <BorderBeam size={280} duration={14} colorFrom="#0f6b5b" colorTo="#0f6b5b" />
 
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
@@ -225,7 +225,7 @@ export default function MyCareerPlanWidget({ userId, userName = "Learner" }: MyC
             </div>
           </div>
 
-          <div className="w-14 h-14 rounded-full border-4 border-border border-t-[#7B57FF] flex items-center justify-center font-black text-sm text-brand bg-white shadow-sm">
+          <div className="w-14 h-14 rounded-full border-4 border-border border-t-[#0f6b5b] flex items-center justify-center font-black text-sm text-brand bg-white shadow-sm">
             {todayPercent}%
           </div>
         </div>

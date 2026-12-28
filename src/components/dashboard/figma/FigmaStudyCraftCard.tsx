@@ -11,7 +11,7 @@ export default function FigmaStudyCraftCard({ onOpenGuide }: FigmaStudyCraftCard
   return (
     <div
       onClick={onOpenGuide}
-      className="relative overflow-hidden rounded-[36px] bg-background hover:bg-brand-wash/90 border border-amber-200/70 p-6 sm:p-7 shadow-[0_12px_36px_rgba(254,240,138,0.3)] transition-all duration-300 hover:shadow-[0_16px_44px_rgba(250,204,21,0.3)] group cursor-pointer flex flex-col justify-between"
+      className="relative overflow-hidden rounded-[36px] bg-background hover:bg-brand-wash/90 border border-amber-200/70 p-6 sm:p-7 shadow-[0_12px_36px_rgba(15,107,91,0.3)] transition-all duration-300 hover:shadow-[0_16px_44px_rgba(15,107,91,0.3)] group cursor-pointer flex flex-col justify-between"
     >
       <div className="relative z-10 flex items-center justify-between">
         <h3 className="text-xl sm:text-2xl font-black text-black tracking-tight">Study Craft</h3>

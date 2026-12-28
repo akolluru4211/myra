@@ -203,7 +203,7 @@ export default function ModernEdworldLanding({ onViewComingSoon }: ModernEdworld
         {/* UPCOMING EVENT (Compact Card)                                           */}
         {/* ----------------------------------------------------------------------- */}
         <section id="events" className="mt-8 sm:mt-12 relative z-10">
-          <div className="rounded-3xl border border-indigo-100 bg-white p-4 sm:p-5 shadow-[0_10px_30px_rgba(80,90,130,0.06)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="rounded-3xl border border-indigo-100 bg-white p-4 sm:p-5 shadow-[0_10px_30px_rgba(15,107,91,0.06)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-2xl bg-background flex items-center justify-center shrink-0">
                 <Calendar className="w-5 h-5 text-brand" />

@@ -62,10 +62,10 @@ export default function Clay3dBrain({ className = "w-20 h-20 sm:w-24 sm:h-24", s
 
           {/* Soft Drop Shadow Filter */}
           <filter id="clayShadow" x="-10%" y="-10%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#7c2d12" floodOpacity="0.25" />
+            <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#0b1d17" floodOpacity="0.25" />
           </filter>
           <filter id="boltGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#eab308" floodOpacity="0.45" />
+            <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#7fe0c7" floodOpacity="0.45" />
           </filter>
         </defs>
 

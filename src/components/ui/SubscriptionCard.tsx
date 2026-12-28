@@ -63,29 +63,29 @@ export const SubscriptionCard: React.FC<SubscriptionCardProps> = ({
   const palette =
     variant === "premium"
       ? {
-          card: "bg-brand-wash text-foreground border border-border/55 shadow-[0_0_32px_rgba(231,191,97,0.16)]",
+          card: "bg-brand-wash text-foreground border border-border/55 shadow-[0_0_32px_rgba(15,107,91,0.16)]",
           badge: "bg-brand-wash/20 text-foreground border-border/40",
-          price: "text-foreground [text-shadow:0_0_16px_rgba(231,191,97,0.35)]",
+          price: "text-foreground [text-shadow:0_0_16px_rgba(15,107,91,0.35)]",
           period: "text-foreground",
           desc: "text-foreground",
           divider: "border-border",
           featText: "text-foreground/90",
           check: "text-foreground",
-          btn: "bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash hover:from-brand-wash hover:to-brand-wash text-foreground font-extrabold shadow-[0_0_20px_rgba(231,191,97,0.35)]",
+          btn: "bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash hover:from-brand-wash hover:to-brand-wash text-foreground font-extrabold shadow-[0_0_20px_rgba(15,107,91,0.35)]",
           activeBox: "bg-brand-wash/80 border-border/35 text-foreground",
           icon: <Crown className="w-4 h-4 text-brand" />,
         }
       : variant === "pro"
       ? {
-          card: "bg-brand-wash text-foreground border-2 border-border/70 shadow-[0_0_36px_rgba(231,191,97,0.2)]",
+          card: "bg-brand-wash text-foreground border-2 border-border/70 shadow-[0_0_36px_rgba(15,107,91,0.2)]",
           badge: "bg-brand-wash/15 text-foreground border-border/35",
-          price: "text-foreground [text-shadow:0_0_14px_rgba(231,191,97,0.3)]",
+          price: "text-foreground [text-shadow:0_0_14px_rgba(15,107,91,0.3)]",
           period: "text-foreground",
           desc: "text-foreground",
           divider: "border-border",
           featText: "text-foreground/90",
           check: "text-foreground",
-          btn: "bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash hover:from-brand-wash hover:to-brand-wash text-foreground font-extrabold shadow-[0_0_20px_rgba(231,191,97,0.35)]",
+          btn: "bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash hover:from-brand-wash hover:to-brand-wash text-foreground font-extrabold shadow-[0_0_20px_rgba(15,107,91,0.35)]",
           activeBox: "bg-brand-wash/80 border-border/35 text-foreground",
           icon: <Zap className="w-4 h-4 text-brand" />,
         }

@@ -238,7 +238,7 @@ export default function ModernEdworldNavbar({ sidebarVisible = false }: { sideba
                   aria-expanded={isProfileMenuOpen}
                   className="inline-flex items-center gap-1.5 px-2 py-1.5 min-h-11 text-xs font-semibold text-brand hover:text-brand transition-colors touch-target"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-wash to-brand-wash text-foreground flex items-center justify-center font-extrabold text-[10px] shadow-[0_0_12px_rgba(231,191,97,0.45)]">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-wash to-brand-wash text-foreground flex items-center justify-center font-extrabold text-[10px] shadow-[0_0_12px_rgba(15,107,91,0.45)]">
                     {initials || "U"}
                   </div>
                   <span className="hidden xl:inline max-w-[90px] truncate text-brand font-bold">{studentName}</span>

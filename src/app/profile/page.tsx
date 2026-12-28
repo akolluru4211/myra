@@ -451,7 +451,7 @@ export default function ProfilePage() {
             </div>
 
             {connectQrValue && (
-              <div className="rounded-3xl border border-border/40 bg-background p-6 flex flex-col items-center text-center space-y-4 shadow-[0_0_28px_rgba(231,191,97,0.14)]">
+              <div className="rounded-3xl border border-border/40 bg-background p-6 flex flex-col items-center text-center space-y-4 shadow-[0_0_28px_rgba(15,107,91,0.14)]">
                 <div className="flex items-center gap-2 text-xs font-extrabold text-brand uppercase tracking-wider">
                   <QrCode className="w-4 h-4 text-brand" />
                   <span>Scan to Connect</span>
@@ -465,7 +465,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setShowQrModal(true)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(231,191,97,0.3)]"
+                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_16px_rgba(15,107,91,0.3)]"
                 >
                   <Maximize2 className="w-4 h-4" />
                   <span>Large Full-Screen QR</span>
@@ -476,7 +476,7 @@ export default function ProfilePage() {
 
           {showQrModal && connectQrValue && (
             <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="w-full max-w-md rounded-3xl border border-border/60 bg-background p-6 sm:p-8 flex flex-col items-center text-center space-y-5 shadow-[0_0_50px_rgba(231,191,97,0.25)]">
+              <div className="w-full max-w-md rounded-3xl border border-border/60 bg-background p-6 sm:p-8 flex flex-col items-center text-center space-y-5 shadow-[0_0_50px_rgba(15,107,91,0.25)]">
                 <div className="w-full flex items-center justify-between">
                   <span className="text-sm font-extrabold text-brand">{displayName} &bull; Connect QR</span>
                   <button
@@ -1014,7 +1014,7 @@ export default function ProfilePage() {
                     type="checkbox"
                     checked={notifyTasks}
                     onChange={(e) => setNotifyTasks(e.target.checked)}
-                    className="accent-[#5C59E8] w-4 h-4 rounded-md cursor-pointer"
+                    className="accent-[#0f6b5b] w-4 h-4 rounded-md cursor-pointer"
                   />
                 </label>
 
@@ -1024,7 +1024,7 @@ export default function ProfilePage() {
                     type="checkbox"
                     checked={notifyLeaves}
                     onChange={(e) => setNotifyLeaves(e.target.checked)}
-                    className="accent-[#5C59E8] w-4 h-4 rounded-md cursor-pointer"
+                    className="accent-[#0f6b5b] w-4 h-4 rounded-md cursor-pointer"
                   />
                 </label>
 
@@ -1034,7 +1034,7 @@ export default function ProfilePage() {
                     type="checkbox"
                     checked={notifyPayroll}
                     onChange={(e) => setNotifyPayroll(e.target.checked)}
-                    className="accent-[#5C59E8] w-4 h-4 rounded-md cursor-pointer"
+                    className="accent-[#0f6b5b] w-4 h-4 rounded-md cursor-pointer"
                   />
                 </label>
               </div>

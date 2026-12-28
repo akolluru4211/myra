@@ -60,7 +60,7 @@ export default function QuixelStreakCard({
             <div
               className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-black text-xs transition-transform duration-200 group-hover:scale-105 ${
                 d.active
-                  ? "bg-brand-wash text-black shadow-[0_4px_10px_rgba(220,244,67,0.4)] border border-border"
+                  ? "bg-brand-wash text-black shadow-[0_4px_10px_rgba(15,107,91,0.4)] border border-border"
                   : "bg-neutral-100 text-neutral-400 border border-neutral-200"
               }`}
             >
@@ -93,10 +93,10 @@ export default function QuixelStreakCard({
                   width: `${item.percent}%`,
                   backgroundImage: `repeating-linear-gradient(
                     -45deg,
-                    #14b8a6,
-                    #14b8a6 6px,
-                    #0d9488 6px,
-                    #0d9488 12px
+                    #1ca88a,
+                    #1ca88a 6px,
+                    #0f6b5b 6px,
+                    #0f6b5b 12px
                   )`,
                 }}
               />

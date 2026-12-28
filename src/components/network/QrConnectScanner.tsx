@@ -277,7 +277,7 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
     <div
       className={`rounded-3xl border border-border/35 bg-background text-brand ${
         compact ? "p-4 space-y-3" : "p-5 space-y-4"
-      } shadow-[0_0_24px_rgba(231,191,97,0.1)]`}
+      } shadow-[0_0_24px_rgba(15,107,91,0.1)]`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -315,7 +315,7 @@ export default function QrConnectScanner({ onConnected, compact = false }: QrCon
           type="button"
           onClick={scanning ? stopCamera : startCameraScan}
           disabled={connecting}
-          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(231,191,97,0.3)] cursor-pointer disabled:opacity-60"
+          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-brand-wash via-brand-wash to-brand-wash text-foreground font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_16px_rgba(15,107,91,0.3)] cursor-pointer disabled:opacity-60"
         >
           <Camera className="w-4 h-4" />
           <span>{scanning ? "Stop Camera" : "Scan QR"}</span>

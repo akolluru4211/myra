@@ -19,7 +19,7 @@ export default function AntiOcrQuestionCanvas({
   category,
   fontSize = 17,
   lineHeight = 26,
-  textColor = "#111827",
+  textColor = "#0b1d17",
   antiOcrStrength = "high",
   watermarkText = "EDWORLD-SECURED",
   className = "",
@@ -145,7 +145,7 @@ export default function AntiOcrQuestionCanvas({
 
     // If blacked out due to screenshot / focus loss, render black security shield directly in canvas pixels
     if (isBlackedOut) {
-      ctx.fillStyle = "#090A0F";
+      ctx.fillStyle = "#0b1d17";
       ctx.fillRect(0, 0, dimensions.width, calculatedHeight);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = `700 13px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
@@ -167,13 +167,13 @@ export default function AntiOcrQuestionCanvas({
     // Produces high-frequency chromatic & luminance aliasing on smartphone CMOS camera sensors
     if (antiOcrStrength === "high") {
       // Horizontal micro-scanlines
-      ctx.fillStyle = "rgba(15, 23, 42, 0.022)";
+      ctx.fillStyle = "rgba(15,107,91, 0.022)";
       for (let y = 0; y < calculatedHeight; y += 2.5) {
         ctx.fillRect(0, y, dimensions.width, 0.7);
       }
 
       // Diagonal Moiré cross-grating (defeats phone camera autofocus & lens de-warping)
-      ctx.strokeStyle = "rgba(37, 99, 235, 0.032)";
+      ctx.strokeStyle = "rgba(15,107,91, 0.032)";
       ctx.lineWidth = 0.6;
       ctx.beginPath();
       for (let x = -calculatedHeight; x < dimensions.width + calculatedHeight; x += 6) {
@@ -183,7 +183,7 @@ export default function AntiOcrQuestionCanvas({
       ctx.stroke();
 
       // Counter-diagonal subtle chromatic grating
-      ctx.strokeStyle = "rgba(220, 38, 38, 0.024)";
+      ctx.strokeStyle = "rgba(15,107,91, 0.024)";
       ctx.lineWidth = 0.5;
       ctx.beginPath();
       for (let x = -calculatedHeight; x < dimensions.width + calculatedHeight; x += 8) {

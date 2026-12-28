@@ -5,7 +5,7 @@ import React, { useRef, useState, useCallback } from "react";
 interface SpotlightCardProps {
   children: React.ReactNode;
   className?: string;
-  spotlightColor?: string; // e.g. "rgba(123, 87, 255, 0.12)" or "rgba(0, 210, 180, 0.15)"
+  spotlightColor?: string; // e.g. "rgba(15,107,91, 0.12)" or "rgba(15,107,91, 0.15)"
   spotlightSize?: number; // size in px, default 350
   borderGlow?: boolean;
 }
@@ -13,7 +13,7 @@ interface SpotlightCardProps {
 export default function SpotlightCard({
   children,
   className = "",
-  spotlightColor = "rgba(123, 87, 255, 0.12)",
+  spotlightColor = "rgba(15,107,91, 0.12)",
   spotlightSize = 320,
   borderGlow = true,
 }: SpotlightCardProps) {

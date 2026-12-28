@@ -13,7 +13,7 @@ export default function FigmaLearningProgressCard() {
       dateTag: "8/09",
       percent: 43,
       strokeColor: "#f97316", // Warm Orange
-      fillColor: "rgba(249, 115, 22, 0.12)",
+      fillColor: "rgba(15,107,91, 0.12)",
       strategy: "Read one short book/guide (Rich Dad, Poor Dad or How the Stock Market Works).",
       wavePath: "M0,28 C25,28 35,8 60,18 C85,28 95,8 120,24 L120,40 L0,40 Z",
       strokePath: "M0,28 C25,28 35,8 60,18 C85,28 95,8 120,24",
@@ -23,7 +23,7 @@ export default function FigmaLearningProgressCard() {
       dateTag: "12/10",
       percent: 74,
       strokeColor: "#a855f7", // Vibrant Purple
-      fillColor: "rgba(168, 85, 247, 0.12)",
+      fillColor: "rgba(15,107,91, 0.12)",
       strategy: "Read one short book/guide (Rich Dad, Poor Dad or How the Stock Market Works).",
       wavePath: "M0,24 C25,24 35,32 60,14 C85,-2 95,24 120,18 L120,40 L0,40 Z",
       strokePath: "M0,24 C25,24 35,32 60,14 C85,-2 95,24 120,18",

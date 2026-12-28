@@ -57,7 +57,7 @@ export default function FigmaTopBar({
         {/* Purple Crest Emblem matching reference UI */}
         <Link
           href="/dashboard"
-          className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash flex items-center justify-center text-white shadow-[0_8px_20px_rgba(91,71,184,0.35)] shrink-0 hover:scale-105 transition-transform relative overflow-hidden group"
+          className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-wash via-brand-wash to-brand-wash flex items-center justify-center text-white shadow-[0_8px_20px_rgba(15,107,91,0.35)] shrink-0 hover:scale-105 transition-transform relative overflow-hidden group"
           title="EdWorld Co."
         >
           {/* Subtle concentric crest line overlay */}

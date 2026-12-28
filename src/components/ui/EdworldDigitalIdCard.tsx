@@ -119,7 +119,7 @@ export default function EdworldDigitalIdCard({
       <div
         id="edworld-digital-id-card"
         ref={cardRef}
-        className="relative overflow-hidden rounded-3xl bg-white text-slate-900 p-6 sm:p-8 border border-slate-100/80 shadow-[0_10px_30px_rgba(80,90,130,0.06)] transition-all hover:border-indigo-100/80"
+        className="relative overflow-hidden rounded-3xl bg-white text-slate-900 p-6 sm:p-8 border border-slate-100/80 shadow-[0_10px_30px_rgba(15,107,91,0.06)] transition-all hover:border-indigo-100/80"
       >
         {/* Subtle Ambient Mesh Tint Gradients */}
         <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-indigo-50/70 via-purple-50/40 to-transparent rounded-full blur-3xl pointer-events-none" />

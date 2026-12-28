@@ -1458,6 +1458,11 @@ dialog.student-myra {
 .student-myra button { min-height: 44px; }
 .student-myra button:disabled { opacity: .65; }
 .student-myra textarea { max-height: 25dvh; }
+.student-myra :is(p,button,label,textarea) {font-size:1rem;line-height:1.5;}
+.student-myra :is(p,small) {overflow-wrap:anywhere;}
+.student-myra label input[type=checkbox] {flex-shrink:0;width:1.125rem;height:1.125rem;accent-color:var(--brand);}
+.student-myra button > img {flex-shrink:0;}
+.student-myra form {padding-bottom:max(1rem,env(safe-area-inset-bottom));}
 @media (max-width: 32rem) {
   dialog.student-myra {
     margin: 0;
@@ -1610,4 +1615,21 @@ dialog.student-myra {
 @media screen {
  body :is(button,input[type=submit]):disabled {opacity:.55;cursor:not-allowed;box-shadow:none;}
  body .bg-brand-deep :is(.btn-primary,.btn-primary-elevated) {--gold-button:var(--mint);--gold-button-hover:#a5ecda;--brand-ink:var(--foreground);--action-ink:var(--foreground);}
+}
+
+/* A mint inset must reset a forest parent's light text context. */
+@media screen {
+  body :is(.bg-brand-wash,.bg-surface-muted,.bg-surface-hover,.bg-mint,.bg-paper-soft,
+    .bg-blue-50,.bg-blue-100,.bg-emerald-50,.bg-emerald-100,.bg-indigo-50,.bg-indigo-100,
+    .bg-slate-50,.bg-slate-100,.bg-neutral-50,.bg-neutral-100) {
+    --theme-copy:var(--foreground);
+    --theme-heading:var(--brand-deep);
+    --text-muted:var(--muted-ink);
+    color:var(--theme-copy);
+  }
+  body :is(button,a,[role=button]):is(.bg-brand,.bg-emerald-600,.bg-blue-600,.btn-primary):hover:not(:disabled) {
+    --theme-copy:var(--brand-ink);
+    --theme-heading:var(--brand-ink);
+    color:var(--brand-ink)!important;
+  }
 }

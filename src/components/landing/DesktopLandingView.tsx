@@ -41,7 +41,7 @@ const DESKTOP_STAGES: Record<StageKey, DesktopStageInfo> = {
     key: "student",
     badge: "AGES 16–18 • COLLEGE & CAMPUS",
     badgeColor: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    accentColor: "#00D2B4",
+    accentColor: "#1ca88a",
     title: "Student & Campus Enterprise",
     subtitle: "Projects, Coding Portfolios & Campus Placements",
     description: "Connect coursework to tangible career readiness. Benchmark problem solving in our live simulator, assemble verified GitHub projects, and step confidently into placements.",
@@ -66,7 +66,7 @@ const DESKTOP_STAGES: Record<StageKey, DesktopStageInfo> = {
     key: "pro",
     badge: "AGES 18+ • CAREER ACCELERATION",
     badgeColor: "bg-amber-50 text-amber-900 border-amber-200",
-    accentColor: "#D7FC51",
+    accentColor: "#0f6b5b",
     title: "Working Professional Acceleration",
     subtitle: "ATS Optimization, STAR Drills & Salary Growth",
     description: "Designed for engineers and high-growth professionals. Pass strict corporate screening filters with keyword-calibrated resumes, master live AI mock interviews, and command top compensation.",
@@ -241,7 +241,7 @@ export default function DesktopLandingView() {
           <div id="student-campus" className="scroll-mt-24">
             <Interactive3DCard maxTilt={6} depth={14} className="h-full">
               <SpotlightCard
-                spotlightColor="rgba(0, 210, 180, 0.16)"
+                spotlightColor="rgba(15,107,91, 0.16)"
                 spotlightSize={340}
                 className="bg-white rounded-3xl p-8 border border-slate-200/90 shadow-sm hover:shadow-xl flex flex-col justify-between h-full space-y-6 card-lift-glow"
               >
@@ -321,12 +321,12 @@ export default function DesktopLandingView() {
           <div id="pro-acceleration" className="scroll-mt-24">
             <Interactive3DCard maxTilt={6} depth={14} className="h-full">
               <SpotlightCard
-                spotlightColor="rgba(215, 252, 81, 0.22)"
+                spotlightColor="rgba(15,107,91, 0.22)"
                 spotlightSize={360}
                 className="relative bg-slate-950 text-white rounded-3xl p-8 border border-slate-800 shadow-xl hover:shadow-2xl flex flex-col justify-between h-full space-y-6 card-lift-glow overflow-hidden"
               >
                 {/* Border Beam Animation around featured Pro Card */}
-                <BorderBeam size={220} duration={10} colorFrom="#D7FC51" colorTo="#00D2B4" />
+                <BorderBeam size={220} duration={10} colorFrom="#0f6b5b" colorTo="#1ca88a" />
 
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">

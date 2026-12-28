@@ -41,40 +41,40 @@ const SECTOR_META: Record<SectorType, {
 }> = {
   junior: {
     badgeLabel: "Junior Discovery &bull; Ages 13–15",
-    accentColor: "#7B57FF",
-    secondaryAccent: "#EDE8FD",
+    accentColor: "#0f6b5b",
+    secondaryAccent: "#cff5ea",
     trackIcon: Compass,
     targetAudience: "Early Engineering Students",
     ageBand: "Ages 13–15",
   },
   explorer: {
     badgeLabel: "Student & Explorer &bull; Ages 16–18",
-    accentColor: "#00D2B4",
-    secondaryAccent: "#E0FAF6",
+    accentColor: "#1ca88a",
+    secondaryAccent: "#cff5ea",
     trackIcon: GraduationCap,
     targetAudience: "Pre-College & University Students",
     ageBand: "Ages 16–18",
   },
   college: {
     badgeLabel: "College Career OS &bull; Degrees & Placement",
-    accentColor: "#D7FC51",
-    secondaryAccent: "#13141B",
+    accentColor: "#0f6b5b",
+    secondaryAccent: "#0f3d36",
     trackIcon: GraduationCap,
     targetAudience: "College Students & Grads",
     ageBand: "College Track",
   },
   working_professional: {
     badgeLabel: "Professional Career OS &bull; 18+ Experienced",
-    accentColor: "#D7FC51",
-    secondaryAccent: "#13141B",
+    accentColor: "#0f6b5b",
+    secondaryAccent: "#0f3d36",
     trackIcon: Briefcase,
     targetAudience: "Working Professionals",
     ageBand: "18+ Career",
   },
   career: {
     badgeLabel: "College & Professional Career OS &bull; Placement to Seniority",
-    accentColor: "#D7FC51",
-    secondaryAccent: "#13141B",
+    accentColor: "#0f6b5b",
+    secondaryAccent: "#0f3d36",
     trackIcon: Briefcase,
     targetAudience: "College & Career Track",
     ageBand: "College & 18+ Career",
@@ -213,9 +213,9 @@ export default function SectorLandingPage({
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold shadow-sm transition-all animate-in fade-in"
             style={{
-              backgroundColor: isMaximalist ? meta.secondaryAccent : "rgba(255, 255, 255, 0.05)",
-              color: isMaximalist ? meta.accentColor : meta.accentColor,
-              border: isMaximalist ? `1px solid ${meta.accentColor}30` : "1px solid rgba(255, 255, 255, 0.1)",
+              backgroundColor: "var(--brand-wash)",
+              color: "var(--brand-deep)",
+              border: "1px solid var(--border)",
             }}
           >
             <meta.trackIcon className="w-3.5 h-3.5" />

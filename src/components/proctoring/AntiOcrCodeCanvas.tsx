@@ -106,13 +106,13 @@ export default function AntiOcrCodeCanvas({
     ctx.scale(dpr, dpr);
 
     // 1. Dark Terminal Background
-    ctx.fillStyle = "#0F1117";
+    ctx.fillStyle = "#0b1d17";
     ctx.fillRect(0, 0, containerWidth, totalHeight);
 
     if (isBlackedOut) {
-      ctx.fillStyle = "#090A0F";
+      ctx.fillStyle = "#0b1d17";
       ctx.fillRect(0, 0, containerWidth, totalHeight);
-      ctx.fillStyle = "#F87171";
+      ctx.fillStyle = "#7fe0c7";
       ctx.font = `700 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -126,7 +126,7 @@ export default function AntiOcrCodeCanvas({
 
     // 2. High-Frequency Dark-Mode Moiré Interference Grid
     // Disrupts mobile camera exposure and creates rainbow aliasing on CMOS sensors
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.055)";
+    ctx.strokeStyle = "rgba(15,107,91, 0.055)";
     ctx.lineWidth = 0.6;
     ctx.beginPath();
     for (let x = -totalHeight; x < containerWidth + totalHeight; x += 5) {
@@ -135,7 +135,7 @@ export default function AntiOcrCodeCanvas({
     }
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(168, 85, 247, 0.045)";
+    ctx.strokeStyle = "rgba(15,107,91, 0.045)";
     ctx.lineWidth = 0.5;
     ctx.beginPath();
     for (let y = 0; y < totalHeight; y += 3) {
@@ -169,7 +169,7 @@ export default function AntiOcrCodeCanvas({
       const y = paddingY + lineIdx * lineHeight;
 
       // Draw Line Number
-      ctx.fillStyle = "#64748B";
+      ctx.fillStyle = "#a5ecda";
       ctx.fillText(String(lineIdx + 1).padStart(2, " "), 10, y);
 
       // Draw Code Characters
@@ -182,7 +182,7 @@ export default function AntiOcrCodeCanvas({
         }
 
         const jitterY = ((lineIdx + cIdx) % 2 === 0) ? 0.35 : -0.35;
-        ctx.fillStyle = "#F1F5F9";
+        ctx.fillStyle = "#fbfdf8";
         ctx.fillText(ch, cursorX, y + jitterY);
 
         // Micro-cut across glyph to break OCR character segmentation

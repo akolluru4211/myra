@@ -48,7 +48,7 @@ export default function ContinueDsaWidget({ userId, className = "" }: ContinueDs
   const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   return (
-    <div className={`bg-white rounded-3xl border border-blue-100/80 shadow-[0_10px_30px_rgba(80,90,130,0.06)] p-6 space-y-4 font-sans ${className}`}>
+    <div className={`bg-white rounded-3xl border border-blue-100/80 shadow-[0_10px_30px_rgba(15,107,91,0.06)] p-6 space-y-4 font-sans ${className}`}>
       {/* Header */}
       <div className="flex items-center justify-between border-b border-blue-100 pb-3">
         <div className="flex items-center gap-2">

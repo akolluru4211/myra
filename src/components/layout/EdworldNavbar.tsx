@@ -68,7 +68,7 @@ export default function EdworldNavbar() {
           {/* Left: Brand Logo & Tagline matching Main UI Crest */}
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-wash via-brand-wash to-brand-wash text-white flex items-center justify-center font-black text-xl shadow-[0_4px_12px_rgba(91,71,184,0.3)] group-hover:scale-105 transition-transform">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-wash via-brand-wash to-brand-wash text-white flex items-center justify-center font-black text-xl shadow-[0_4px_12px_rgba(15,107,91,0.3)] group-hover:scale-105 transition-transform">
                 E
               </div>
               <div className="flex flex-col">
