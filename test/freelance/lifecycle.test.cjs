@@ -29,6 +29,7 @@ test("freelance request, assignment, payment, delivery and access controls",asyn
    if(id==="next/headers")return {headers:()=>new Headers({host:"localhost"}),cookies:()=>({get:()=>undefined})};
    if(id==="@/lib/auth/verified-session")return {resolveVerifiedSession:async()=>actor?{userId:actor}:null};
    if(id==="@/lib/auth/admin-role")return load("src/lib/auth/admin-role.ts");
+   if(id==="@/lib/otp-service")return {validateSession:()=>({valid:false})};
    if(id==="@/lib/db-server")return {getDbPool:()=>db};
    if(id==="@/lib/supabase/server")return {createClient:()=>({auth:{getUser:async()=>({data:{user:actor?{id:actor,email:actor+"@example.test",email_confirmed_at:"2026-01-01"}:null},error:null})}})};
    if(id==="@supabase/supabase-js")return {createClient:()=>({storage:{from:()=>bucket}})};
@@ -63,6 +64,10 @@ test("freelance request, assignment, payment, delivery and access controls",asyn
   await post(api,{action:"profile",name:"X"},401);
   for(const id of ids){actor=id;await post(api,{action:"profile",name:"Member "+id[0],intro:"A student",skills:["design"],availability:"available",adult:true,conduct:true});}
   await query('alter table public.profiles add column age_band text');
+  await query('alter table public.profiles add column email text, add column is_admin boolean default false');
+  actor=ids[2];
+  const verifiedAdmin=await load('src/lib/auth/server-auth.ts').resolveAuthenticatedUser({headers:new Headers(),cookies:{get:()=>undefined}});
+  assert.equal(verifiedAdmin.role,'ADMIN'); // Missing optional is_teacher must not discard the server role.
   await query("update public.profiles set age_band='16-18' where id=$1",[ids[3]]);
   actor=ids[3];await post(api,{action:'profile',name:'Minor',adult:true},403);
   await post(api,{action:'mentor_apply',experience:'I have experience tutoring and reviewing student projects.'},403);
