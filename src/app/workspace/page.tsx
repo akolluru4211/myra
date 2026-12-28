@@ -8,7 +8,10 @@ function Workspace(){
  const choose=useCallback(async(workspace:string)=>{setBusy(true);setError('');try{
  const r=await fetch('/api/workspace',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspace})});
  if(r.status===401){router.replace('/login?next='+encodeURIComponent('/workspace?mode='+workspace));return;}
- const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save your workspace.');window.dispatchEvent(new CustomEvent('edworld-workspace-changed',{detail:d.workspace}));router.replace(d.destination);
+ const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save your workspace.');window.dispatchEvent(new CustomEvent('edworld-workspace-changed',{detail:d.workspace}));
+ // A prior workspace may have cached a dashboard redirect. Start a fresh document
+ // only when switching workspace; regular project and task actions remain in place.
+ window.location.replace(d.destination);
  }catch(e){setError(e instanceof Error?e.message:'Could not save your workspace.');}finally{setBusy(false);}},[router]);
  useEffect(()=>{const mode=params.get('mode');if(mode==='student'||mode==='freelancer'){if(!started.current){started.current=true;void choose(mode);}return;}let active=true;fetch('/api/workspace').then(async r=>{
  if(r.status===401){router.replace('/login?next=%2Fworkspace');return;}const d=await r.json();if(r.ok&&active)router.replace(d.destination||(d.workspace==='freelancer'?'/freelance':'/dashboard'));
