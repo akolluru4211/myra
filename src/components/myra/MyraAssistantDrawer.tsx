@@ -243,7 +243,12 @@ export default function MyraAssistantDrawer() {
               {error && (
                 <div role="alert" className={styles.error}>
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
+                  <div className="min-w-0"><p>{error}</p>
+                    <button type="button" className={styles.guideButton} onClick={() => {
+                      dialog.current?.close();
+                      window.dispatchEvent(new CustomEvent("open-myra-copilot", {detail:{prompt:input,mode:"guide"}}));
+                    }}>Open Myra study guide <span aria-hidden="true">→</span></button>
+                  </div>
                 </div>
               )}
             </div>

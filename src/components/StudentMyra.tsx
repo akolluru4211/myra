@@ -24,6 +24,7 @@ export default function StudentMyra() {
     function open(event: Event) {
       const prompt = (event as CustomEvent).detail?.prompt;
       if (typeof prompt === "string") setDraft(prompt);
+      if ((event as CustomEvent).detail?.mode === "guide") setAi(false);
       if (!dialog.current?.open) dialog.current?.showModal();
       input.current?.focus();
     }
