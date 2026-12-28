@@ -241,7 +241,8 @@ export async function middleware(req: NextRequest) {
   // 1. Always allow static files, internal Next.js assets, and favicon
   if (
     originalPathname.startsWith("/_next") ||
-    originalPathname === "/edthon-jan-2027.png" ||
+    ["/edthon-jan-2027.png", "/edthon-team.png", "/edthon-poster.png", "/logo.png",
+      "/apple-touch-icon.png", "/apple-icon.png", "/icon.png", "/splash.png", "/manifest.json"].includes(originalPathname) ||
     originalPathname.startsWith("/images") ||
     originalPathname.startsWith("/extensions") ||
     originalPathname.startsWith("/favicon.ico") ||

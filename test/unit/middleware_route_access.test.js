@@ -80,6 +80,18 @@ function createMiddlewareInstance(options = {}) {
 }
 
 describe("Middleware Route Access, Subdomains & Preview Token Suite", () => {
+  it("serves known public brand assets without opening similarly named private routes",async()=>{
+    const mw=createMiddlewareInstance();
+    for(const asset of ['/edthon-team.png','/edthon-poster.png','/logo.png','/splash.png','/manifest.json']){
+      const response=await mw.middleware(new NextRequest('https://www.edworld.co.in'+asset));
+      assert.equal(response.status,200,asset);assert.equal(response.headers.get('location'),null,asset);
+      assert.equal(response.headers.get('x-middleware-next'),'1',asset);
+    }
+    const privateRoute=await mw.middleware(new NextRequest('https://www.edworld.co.in/edthon-team.png/private'));
+    assert.equal(privateRoute.status,307);
+    const privateApi=await mw.middleware(new NextRequest('https://www.edworld.co.in/api/private.png'));
+    assert.equal(privateApi.status,401);
+  });
   // 1. Exact public matching vs similarly named private routes
   it("1. Exact public matching does not leak similarly named private routes", async () => {
     const mw = createMiddlewareInstance();
