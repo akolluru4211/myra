@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, CheckCircle2, Clock3, UserRound } from "lucide-react";
 import { EdThonProgress, nextEdThonStep } from "@/lib/edthon-dashboard";
 import CalendarMenu from "./CalendarMenu";
@@ -21,8 +22,11 @@ export default function StudentDashboard({ entry, startsAt, endsAt, registration
       {entry.registered_at && !entry.refunded_at && <CalendarMenu eventId={eventId}/>}
     </header>
     <div className={styles.next}>
-      <div><p className={styles.eyebrow}>NEXT STEP</p><h2>{next.title}</h2><p>{next.detail}</p></div>
-      <Link className={styles.primary} href={next.href}>{next.label}<ArrowRight size={18} aria-hidden/></Link>
+      <div className={styles.nextBody}><p className={styles.eyebrow}>NEXT STEP</p><h2>{next.title}</h2><p>{next.detail}</p>
+        <Link className={styles.primary} href={next.href}>{next.label}<ArrowRight size={18} aria-hidden/></Link>
+      </div>
+      <Image src="/edthon-team.png" width={1672} height={941} sizes="(max-width:700px) 100vw, (max-width:1100px) 40vw, 420px"
+        alt="Students collaborating on a project at a laptop" className={styles.teamImage}/>
     </div>
     <ol className={styles.stages} aria-label="Submission progress">
       {[["Enrolled", !!entry.registered_at], ["Slides uploaded", entry.uploaded], ["Slides approved", entry.deck_review === "approved"], ["Project submitted", entry.submitted]].map(([label, done]) =>
@@ -44,5 +48,14 @@ export default function StudentDashboard({ entry, startsAt, endsAt, registration
         <p>Slides need approval before your lead can submit the project link.</p>
       </section>
     </div>
+    <details className={styles.preparation}>
+      <summary>What should our submission include?</summary>
+      <ul>
+        <li><strong>Presentation:</strong> your problem ID, who needs the solution, your approach and a short demo plan.</li>
+        <li><strong>Project link:</strong> a repository or deployed demo reviewers can open, with clear setup or usage steps.</li>
+        <li><strong>Your contribution:</strong> what each teammate built, tested or researched. Record your own work after submitting.</li>
+      </ul>
+      <p>Keep passwords, API keys and private student data out of slides and repositories.</p>
+    </details>
   </section>;
 }
