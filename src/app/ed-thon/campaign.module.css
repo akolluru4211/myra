@@ -45,4 +45,13 @@
 .campaign .social a {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 18px;border:1px solid var(--lime);border-radius:8px;color:var(--lime)!important;text-decoration:none;font-weight:bold;white-space:nowrap}
 .social a:hover {background:var(--background)}
 .social a:focus-visible {outline:3px solid var(--brand);outline-offset:4px}
+.passport{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);width:min(100%,1100px);margin-inline:auto;padding:clamp(24px,4vw,48px) 5%;align-items:center;border-bottom:1px solid var(--border);scroll-margin-top:24px}
+.passport>div,.passport figure{min-width:0}.passport h2{font-size:clamp(1.65rem,3.2vw,2.4rem);line-height:1.15;letter-spacing:-.025em;margin:8px 0 16px;color:var(--theme-heading)}
+.passport p{margin-block:12px;line-height:1.6}.passport .eyebrow{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted)}
+.passport ol{padding-left:22px;margin-block:16px}.passport li{padding:5px 0}.passport figure{margin:0}.passport img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center 35%;border-radius:12px}
+.passport figcaption{font-size:.875rem;line-height:1.5;color:var(--text-muted);margin-top:10px}
+.campaign .passportAction{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:700;background:var(--action-fill)!important;color:var(--action-ink)!important;-webkit-text-fill-color:var(--action-ink)!important}
+.passportAction:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.campaign .briefs summary{min-height:44px;line-height:1.45;overflow-wrap:anywhere;padding-block:6px}.campaign .briefs p{line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:700px){.passport{grid-template-columns:minmax(0,1fr)}.passport figure{grid-row:1}.passport img{aspect-ratio:16/9}.campaign .passportAction{width:100%;box-sizing:border-box}.campaign .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;text-align:left;padding-inline:5%}.campaign .links a{display:flex;align-items:center;min-height:44px}.campaign{font-size:16px}}
 @media(max-width:600px){.social{flex-direction:column;align-items:flex-start}.campaign .social a{box-sizing:border-box;width:100%;white-space:normal}}

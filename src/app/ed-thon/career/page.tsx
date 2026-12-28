@@ -5,14 +5,15 @@ import {studentData} from '@/lib/edthon-career/read';
 import {runForm} from '@/lib/edthon-career/forms';
 import {guidance,score} from '@/lib/edthon-career/rules';
 import CareerSnapshot from '@/components/edthon/CareerSnapshot';
+import styles from './career.module.css';
 export const dynamic='force-dynamic';
 export default async function Career({searchParams}:{searchParams:{status?:string;share?:string}}){
  async function save(form:FormData){'use server';let token;try{token=(await runForm(form)).token;}catch{redirect('/ed-thon/career?status=error');}redirect('/ed-thon/career?status=saved'+(token?'&share='+token:''));}
  const a=await actor();if(!a)redirect('/login?redirectUrl=%2Fed-thon%2Fcareer');
  let data;try{data=await studentData(a);}catch{return <main className="p-6"><h1>EdThon contributions</h1><p>This optional workspace is temporarily unavailable. Your registration and submissions are unchanged.</p><Link href="/ed-thon/2027">Back to EdThon</Link></main>;}
  const {members,own,rubric,feedback,issues}=data;
- const box='block w-full rounded border border-amber-800 bg-black text-white p-3';
- return <main className="mx-auto max-w-4xl p-5 space-y-6"><Link href="/ed-thon/2027#registration">← EdThon registration and submission</Link><h1 className="text-3xl font-bold">My contribution and Career Passport</h1>
+ const box='block w-full rounded border border-border bg-card text-foreground p-3';
+ return <main className={styles.workspace}><Link href="/ed-thon/2027#registration">← EdThon registration and submission</Link><h1>My contribution and Career Passport</h1>
  <p>Submit project → Confirm my contribution → Receive feedback → Preview passport → Download or optionally share.</p>
  {searchParams.status && <p role="status">{searchParams.status==='saved'?'Saved.':'Could not save. Check the submission window, required fields, described HTTPS evidence links and your permissions.'}</p>}
  <section><h2 className="text-xl font-bold">Judging criteria</h2>{!rubric?<p>No judging rubric has been published for this event yet.</p>:<><p>Rubric version {rubric.version}. Scores assess the team project; individual reviews are separate.</p><ul>{rubric.criteria.map((c:any)=><li key={c.key}>{c.label}: {c.weight}%</li>)}</ul><p>{guidance.map((g,i)=>`${i} = ${g}`).join(' · ')}</p><p>Total = sum((criterion score / 5) × criterion weight), out of 100.</p></>}</section>
@@ -22,7 +23,7 @@ export default async function Career({searchParams}:{searchParams:{status?:strin
  {[['role','My role',100],['work','Specific work completed',3000],['skills','Skills used and evidence supporting each skill',1500],['reflection','Learning reflection',1500]].map(([key,label,max])=><label key={key} className="block">{label}<textarea name={String(key)} required={key!=='reflection'} maxLength={Number(max)} defaultValue={m.content?.[key]||''} className={box}/></label>)}
  <label className="block">Evidence: one HTTPS URL | short description per line<textarea name="evidenceLinks" required rows={4} maxLength={28000} defaultValue={m.content?.evidence?.map((e:any)=>e.url+' | '+e.description).join('\n')||''} className={box}/></label>
  {m.user_id===a.id?<label className="block"><input name="confirm" type="checkbox"/> I confirm this record accurately describes my contribution.</label>:<p>You may draft this member’s contribution. Only they can confirm it.</p>}
- <button className="rounded bg-amber-300 text-black px-4 py-3">Save contribution</button></form>
+ <button className={styles.primary}>Save contribution</button></form>
  <details><summary>About contribution revisions</summary><p>Edits are retained privately. Changing confirmed evidence invalidates its review. Issued passport versions remain unchanged.</p></details>
  </section>)}
  {own && <><section className="border-t py-4"><h2 className="font-bold text-xl">Published feedback</h2>{!feedback.length?<p>Not reviewed. Draft and unpublished feedback is private.</p>:feedback.map((f:any,i:number)=><article key={i} className="py-3"><h3>{f.member_id?'My individual contribution':'Team project'}</h3><p>Reviewer reviewed · {f.reviewer} · {f.reviewed_at?.toISOString?.()||String(f.reviewed_at)}</p><p>Evidence checked: {f.evidence}</p><p>Strengths: {f.strengths}</p><p>Priority improvement: {f.improvement}</p><p>Next step: {f.next}</p><p>{f.decision==='corrections'?'Corrections requested':'Reviewed'}</p>{!f.member_id&&rubric&&<p>Project score: {score(rubric.criteria,f.scores)}/100</p>}</article>)}</section>

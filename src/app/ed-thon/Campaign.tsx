@@ -1,5 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { Instagram, ArrowUpRight } from "lucide-react";
 import styles from "./campaign.module.css";
 
@@ -48,7 +50,7 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
     </div>
     <Countdown/>
     <nav className={styles.links} aria-label="EdThon sections">
-      <a href="#challenges">Challenges</a><a href="#rewards">What you get</a><a href="#judging">Judging criteria</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
+      <a href="#challenges">Challenges</a><a href="#passport">Career Passport</a><a href="#rewards">What you get</a><a href="#judging">Judging criteria</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
     </nav>
     <aside className={styles.social} aria-label="EdThon Instagram updates">
       <div><strong>Follow the EdThon journey</strong><p>Find event updates on Instagram. Following is optional.</p></div>
@@ -56,6 +58,14 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
         <Instagram size={20} aria-hidden="true"/> Follow @edworld.co.in <ArrowUpRight size={18} aria-hidden="true"/>
       </a>
     </aside>
+    <section id="passport" className={styles.passport} aria-labelledby="passport-heading">
+      <div><p className={styles.eyebrow}>Your work, explained</p><h2 id="passport-heading">Build with a team. Show your own contribution.</h2>
+        <p>Your Career Passport brings your EdThon project, individual role and any published reviewer feedback into one record.</p>
+        <ol><li>Describe what you built and link your evidence.</li><li>Confirm your contribution and receive feedback.</li><li>After organiser issuance, download a PDF or choose to share a link.</li></ol>
+        <Link href="/ed-thon/career" className={styles.passportAction}>{enrolled?'Record my contribution':'Explore Career Passport'} <ArrowUpRight size={18} aria-hidden="true"/></Link>
+      </div>
+      <figure><Image src="/edthon-team.png" width={1536} height={1024} sizes="(max-width: 700px) 92vw, 440px" alt="Students collaborating on a project"/><figcaption>Turn a team project into a clear story of your own work.</figcaption></figure>
+    </section>
     <div className={styles.briefs}>
       <h2 id="challenges">Pick a problem</h2>
       <p>Build solo or bring up to three teammates. Choose one challenge and show how your prototype handles the tricky part.</p>
@@ -83,6 +93,13 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
       <details><summary>When does registration close?</summary><p>All teammates must confirm their details before 6 PM IST on 23 January 2027.</p></details>
       <details><summary>What files do we need?</summary><p>Prepare one .ppt, .pptx or .pdf up to 4 MB. After approval the lead can paste a GitHub repository or a live Vercel link. Submit before 6 PM IST on 24 January.</p></details>
       <details><summary>My invitation is missing. What can I do?</summary><p>Check spam and confirm the email address with your lead. The lead can resend pending invitations from the team section below.</p></details>
+      <details><summary>What is the EdThon Career Passport?</summary><p>A project record with your role, student-confirmed contribution, evidence links, any published individual feedback and the result recorded by EdWorld.</p></details>
+      <details><summary>How does the passport help with jobs or internships?</summary><p>Use its project summary and factual résumé bullet in applications. Practise explaining your decisions and contribution in interviews. It does not guarantee a job or certify every skill you list.</p></details>
+      <details><summary>Is it different from the participation certificate?</summary><p>Yes. The certificate recognises participation. The passport explains your individual work and clearly distinguishes student-confirmed claims from reviewer feedback.</p></details>
+      <details><summary>Can every teammate get their own passport?</summary><p>Yes. Each verified participant records and confirms their own contribution. The lead can enter a draft, but cannot confirm it on a teammate’s behalf.</p></details>
+      <details><summary>When can I download it?</summary><p>An organiser must issue a passport after participation and your contribution are confirmed. Until then, your workspace shows a draft. Published feedback appears only when it is available.</p></details>
+      <details><summary>Who can see my passport?</summary><p>It is private by default. You can optionally create a shareable link with a QR code and revoke it later. The public record excludes contact details and private notes.</p></details>
+      <details><summary>What happens if I update my contribution?</summary><p>Your edits are retained as revisions and can require a new review. Already issued passport versions stay unchanged; an organiser can issue a new version.</p></details>
       <p>Need help? <a href="mailto:office@edworld.co.in">office@edworld.co.in</a></p>
     </div>
   </div>
