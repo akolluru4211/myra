@@ -64,7 +64,7 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
         <ol><li>Describe what you built and link your evidence.</li><li>Confirm your contribution and receive feedback.</li><li>After organiser issuance, download a PDF or choose to share a link.</li></ol>
         <Link href="/ed-thon/career" className={styles.passportAction}>{enrolled?'Record my contribution':'Explore Career Passport'} <ArrowUpRight size={18} aria-hidden="true"/></Link>
       </div>
-      <figure><Image src="/edthon-team.png" width={1536} height={1024} sizes="(max-width: 700px) 92vw, 440px" alt="Students collaborating on a project"/><figcaption>Turn a team project into a clear story of your own work.</figcaption></figure>
+      <figure><Image src="/edthon-team.png" unoptimized width={1536} height={1024} sizes="(max-width: 700px) 92vw, 440px" alt="Students collaborating on a project"/><figcaption>Turn a team project into a clear story of your own work.</figcaption></figure>
     </section>
     <div className={styles.briefs}>
       <h2 id="challenges">Pick a problem</h2>
