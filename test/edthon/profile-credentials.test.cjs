@@ -3,6 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),ts=require('typescript');
 const {PGlite}=require('@electric-sql/pglite');
 function load(path,modules={}){const out={};new Function('exports','require',ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(out,id=>{if(!(id in modules))throw Error(id);return modules[id];});return out;}
+test('certificate downloads bundle their assets and render a real PNG without email delivery',async()=>{
+ const config=(await import('../../next.config.mjs')).default;
+ const assets=config.experimental.outputFileTracingIncludes['/api/edthon/certificate'];
+ for(const resource of ['edthon-logo.png','noto-sans-v27-latin-regular.ttf','resvg-js-linux-x64-gnu'])assert(assets.some(p=>p.includes(resource)));
+ const api=load('src/lib/edthon-certificate.ts',{'node:fs':fs,'node:path':require('node:path'),'@resvg/resvg-js':require('@resvg/resvg-js')});
+ const png=await api.certificate('Local render check','participation','LOCAL-RENDER-ONLY');
+ assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
+ assert.equal(png.readUInt32BE(16),1500);assert.equal(png.readUInt32BE(20),1000);assert(png.length>15000);
+});
 test('EdThon certificate download requires ownership, verified membership and an organiser decision',async()=>{
  const db=new PGlite();let user={id:'11111111-1111-4111-8111-111111111111'},rendered=0;
  const member='22222222-2222-4222-8222-222222222222',event='2e42bff1-4563-44de-859b-5ab001232027';

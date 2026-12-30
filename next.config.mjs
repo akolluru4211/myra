@@ -1,3 +1,5 @@
+const certificateAssets = ["./src/lib/edthon-logo.png", "./node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf", "./node_modules/@resvg/resvg-js-linux-x64-gnu/*.node"];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -6,7 +8,8 @@ const nextConfig = {
   experimental: {
     serverComponentsExternalPackages: ["@resvg/resvg-js"],
     outputFileTracingIncludes: {
-      "/admin/ed-thon": ["./src/lib/edthon-logo.png", "./node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf", "./node_modules/@resvg/resvg-js-linux-x64-gnu/*.node"],
+      "/admin/ed-thon": certificateAssets,
+      "/api/edthon/certificate": certificateAssets,
       "/api/ai/myra": ["./rag/index/chunks.jsonl"],
     },
   },

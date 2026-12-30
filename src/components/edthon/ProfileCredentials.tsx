@@ -22,17 +22,21 @@ export default function ProfileCredentials({ userId }: { userId?: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) { setRecords([]); return; }
     const controller = new AbortController();
     setState('loading'); setRecords([]);
     const timeout = setTimeout(() => { controller.abort(); setState('error'); }, 15000);
     fetch('/api/profile/edthon-credentials', { credentials: 'include', signal: controller.signal })
       .then(async response => { if (!response.ok) throw Error(); return response.json(); })
-      .then(data => { if (!controller.signal.aborted) { setRecords(data.credentials); setState('ready'); } })
+      .then(data => {
+        if (!Array.isArray(data.credentials)) throw Error('Invalid credentials response');
+        if (!controller.signal.aborted) { setRecords(data.credentials); setState('ready'); }
+      })
       .catch(() => { if (!controller.signal.aborted) setState('error'); })
       .finally(() => clearTimeout(timeout));
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [userId, attempt]);
+  if (!userId) return <section className={styles.credentials}><p>Sign in to see your EdThon credentials.</p></section>;
   return <section className={styles.credentials} aria-labelledby="edthon-credentials-title">
     <div><h2 id="edthon-credentials-title">EdThon credentials</h2><p>Your organiser-issued certificates and Career Passports. Private until you choose to share.</p></div>
     {state === 'loading' && <p role="status">Loading your credentials…</p>}
