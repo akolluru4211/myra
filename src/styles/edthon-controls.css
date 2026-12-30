@@ -1,0 +1,24 @@
+.edthon-workspace { min-width: 0; }
+.edthon-workspace :is(button, summary, [role="button"]) {
+  min-height: var(--control-height);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.edthon-workspace button { border-radius: var(--control-radius); }
+.edthon-workspace :is(button, a, summary, input, textarea, select):focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.edthon-workspace summary { cursor: pointer; align-content: center; }
+.edthon-settings { display: grid; gap: 1rem; padding-block: 1rem; }
+.edthon-settings label { min-width: 0; font-weight: 600; }
+.edthon-settings button, .edthon-admin details form button:not([class]) {
+  width: fit-content; padding: .65rem 1rem; background: var(--action-fill);
+  color: var(--action-ink); font-weight: 600;
+}
+.edthon-notice { padding: 1rem clamp(1rem, 4vw, 2rem); border-inline-start: 3px solid var(--brand);
+  color: var(--foreground); background: var(--surface-muted); overflow-wrap: anywhere; }
+.edthon-notice h2 { font-size: 1.15rem; font-weight: 650; }
+.edthon-notice p { white-space: pre-line; margin-block: .4rem; }

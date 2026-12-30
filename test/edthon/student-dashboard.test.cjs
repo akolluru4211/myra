@@ -35,10 +35,11 @@ test('dashboard roster is scoped to a lead or verified teammate and excludes tea
   const lead=id(1),mate=id(2),invited=id(3),stranger=id(4),event=id(10),entry=id(20);
   const query=async(sql,args=[])=>db.query(sql,args);
   try {
-    await db.exec(`create table edthon_events(id uuid primary key,is_visible boolean,invitee_id uuid);
+    await db.exec(`create table edthon_events(id uuid primary key,is_visible boolean,invitee_id uuid,ends_at timestamptz);
       create table edthon_entries(id uuid primary key,event_id uuid,user_id uuid,team_name text,registered_at timestamptz,
-        refunded_at timestamptz,deck bytea,deck_review text,project_url text,final_result text);
+        submitted_at timestamptz,deck_version integer,refunded_at timestamptz,deck bytea,deck_review text,project_url text,final_result text);
       create table edthon_members(id uuid primary key,entry_id uuid,user_id uuid,email text,full_name text,verified_at timestamptz);`);
+    await db.exec(fs.readFileSync('supabase/migrations/20261231000001_edthon_event_updates.sql','utf8'));
     await query('insert into edthon_events values($1,true,null)',[event]);
     await query("insert into edthon_entries(id,event_id,user_id,team_name,registered_at)values($1,$2,$3,'Team',now())",[entry,event,lead]);
     for(const [n,user,email,name,verified] of [[30,lead,'lead@example.test','Lead',true],[31,mate,'mate@example.test','Teammate',true],[32,invited,'private-invite@example.test','',false]]) {
@@ -56,7 +57,7 @@ test('dashboard roster is scoped to a lead or verified teammate and excludes tea
     // Execute the page's real event-selection query: past events stay private
     // except for their own lead/verified members on the explicit event page.
     await db.exec(`alter table edthon_events add title text,add description text,add venue text,add poster text,
-      add team_size int,add starts_at timestamptz,add ends_at timestamptz,add event_date date,
+      add team_size int,add starts_at timestamptz,add event_date date,
       add price_paise int,add terms text,add problem_pdf bytea,add registration_deadline timestamptz;
       alter table edthon_entries add problem_id text,add teammates text[],add team_contributions jsonb,
       add link_id text,add amount int;

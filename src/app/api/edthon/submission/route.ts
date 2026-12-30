@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       const bytes = Buffer.from(await file.arrayBuffer());
       const type = deckType(file.name,bytes);
       if (!type) return back("deckError");
-      const result = await queryDb("update public.edthon_entries r set deck=$3,deck_type=$4,deck_version=deck_version+1,deck_review='pending',reviewed_at=null,reviewer_id=null"+scope+" and r.deck_review is distinct from 'approved'",[id,user.userId,bytes,type]);
+      const result = await queryDb("update public.edthon_entries r set deck=$3,deck_type=$4,deck_filename=$5,deck_received_at=now(),deck_version=deck_version+1,deck_review='pending',reviewed_at=null,reviewer_id=null"+scope+" and now()<coalesce(e.slide_deadline,e.project_deadline,e.ends_at) and r.deck_review is distinct from 'approved'",[id,user.userId,bytes,type,file.name.slice(-240)]);
       return back(result.rowCount ? "uploaded" : "unavailable");
     }
     const url = projectLink(String(form.get("project")));
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const notes=projectContributions(form.getAll("member").map(String),form.getAll("projectRole").map(String),
       form.getAll("contribution").map(String),roster.map(m=>m.id));
     if(!notes) return back("contributionError");
-    const result = await queryDb("update public.edthon_entries r set project_url=$3,team_contributions=$4::jsonb,submitted_at=now()"+scope+" and r.deck is not null and r.deck_review='approved'",[id,user.userId,url,JSON.stringify(notes)]);
+    const result = await queryDb("update public.edthon_entries r set project_url=$3,team_contributions=$4::jsonb,submitted_at=now(),project_version=project_version+1,mentor_notes=null"+scope+" and now()<coalesce(e.project_deadline,e.ends_at) and r.deck is not null and r.deck_review='approved'",[id,user.userId,url,JSON.stringify(notes)]);
     return back(result.rowCount ? "submitted" : "unavailable");
   } catch { return back("error"); }
 }

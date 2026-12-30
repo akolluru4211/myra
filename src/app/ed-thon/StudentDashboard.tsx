@@ -44,10 +44,22 @@ export default function StudentDashboard({ entry, startsAt, endsAt, registration
       <section className={styles.deadlines} aria-labelledby="deadlines-heading"><h2 id="deadlines-heading">Key dates</h2>
         <dl><div><dt>Registration closes</dt><dd>{registrationDeadline} IST</dd></div>
           <div><dt>Hackathon starts</dt><dd>{format(startsAt)}</dd></div>
+          <div><dt>Slides due</dt><dd>{format(entry.slide_deadline ?? endsAt)}</dd></div>
           <div><dt>Project deadline</dt><dd>{format(endsAt)}</dd></div></dl>
         <p>Slides need approval before your lead can submit the project link.</p>
       </section>
     </div>
+    {entry.registered_at && !entry.refunded_at && !entry.final_result && !entry.submitted && (() => {
+      const needsSlides = !entry.uploaded || entry.deck_review === "revise";
+      const due = needsSlides ? entry.slide_deadline ?? endsAt : endsAt;
+      const remaining = due ? new Date(due).getTime() - Date.now() : 0;
+      return remaining > 0 && remaining <= 86400000 && (needsSlides || entry.deck_review === "approved") &&
+        <p className="edthon-notice" role="status">{needsSlides ? "Your presentation" : "Your final project"} is due within 24 hours · {format(due)}.</p>;
+    })()}
+    {(entry.uploaded || entry.submitted) && <section className="edthon-notice"><h2>Submission receipts</h2>
+      {entry.uploaded && <p><strong>{entry.deck_filename || "Presentation"}</strong> · Version {entry.deck_version} · {entry.deck_review || "Pending review"}{entry.deck_received_at && <> · Received {format(entry.deck_received_at)}</>}</p>}
+      {entry.submitted && <p><strong>Final project</strong>{!!entry.project_version && <> · Version {entry.project_version}</>}{entry.submitted_at && <> · Received {format(entry.submitted_at)}</>} · {entry.final_result ? "Reviewed" : "Awaiting review"}</p>}
+    </section>}
     <details className={styles.preparation}>
       <summary>What should our submission include?</summary>
       <ul>

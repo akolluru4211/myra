@@ -107,7 +107,7 @@ async function register(form: FormData) {
 export default async function EdThonPage({searchParams}: {searchParams:{event?:string;status?:string;invite?:string;razorpay_payment_link_id?:string}}) {
   const session = await resolveVerifiedSession(cookies().get("edworld_session")?.value);
   const single = searchParams.event === "2027";
-  const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,
+  const {rows} = await queryDb(`select e.id,e.title,e.description,e.venue,e.poster,e.team_size,e.starts_at,e.ends_at,e.slide_deadline,e.project_deadline,e.announcement,e.announcement_at,
     r.problem_id,r.final_result,r.team_name,r.deck_review,r.teammates,r.team_contributions,r.deck is not null as uploaded,r.project_url,e.event_date::text,e.price_paise,
     e.terms,e.problem_pdf is not null as has_pdf,
     to_char(coalesce(e.registration_deadline,(e.event_date+1)::timestamp at time zone 'Asia/Kolkata' - interval '1 minute') at time zone 'Asia/Kolkata','DD Mon YYYY, HH24:MI') as deadline,
@@ -160,7 +160,9 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
         const outcome = event.final_result || (joined && joined.final_result);
         const fee = event.price_paise ? "₹"+(event.price_paise/100).toLocaleString("en-IN") : "Free";
         return <li key={event.id} className={styles.card}>
-          {single && progress && <StudentDashboard entry={progress} startsAt={event.starts_at} endsAt={event.ends_at} registrationDeadline={event.deadline} eventId={event.id}/>}
+          {single && progress && <StudentDashboard entry={progress} startsAt={event.starts_at} endsAt={event.project_deadline ?? event.ends_at} registrationDeadline={event.deadline} eventId={event.id}/>}
+          {event.announcement && <aside className="edthon-notice" aria-label="Organiser announcement"><h2>Organiser update</h2><small>{timed.format(new Date(event.announcement_at))} IST</small><p>{event.announcement}</p></aside>}
+          {!progress && (event.slide_deadline || event.project_deadline) && <aside className="edthon-notice"><h2>Submission deadlines</h2><p>Slides · {timed.format(new Date(event.slide_deadline ?? event.project_deadline ?? event.ends_at))} IST</p><p>Project · {timed.format(new Date(event.project_deadline ?? event.ends_at))} IST</p></aside>}
           {single && progressUnavailable && <p role="status" className="p-5">Team progress is temporarily unavailable. Your registration and submissions are unchanged.</p>}
           {single ? progress ? <details className={styles.eventOverview}><summary>Event details and problem statements</summary><Campaign rubric={publishedRubric} closed={event.closed} enrolled/></details> : <Campaign rubric={publishedRubric} closed={event.closed} enrolled={!!(lead || joined || event.registered_at)}/> : event.poster ? <a href={event.id===eventId && !single ? "/ed-thon/2027" : event.poster} aria-label={event.id===eventId && !single ? "View EdThon registration" : "Open full event poster"}>
             <Image src={event.id===eventId ? "/edthon-poster.png" : event.poster} alt="EdThon 24-hour hackathon, January 23–24" width={1600} height={1200} unoptimized className="w-full h-auto"/>
