@@ -69,8 +69,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Title and issuer are required" }, { status: 400 });
     }
 
-    // Only trusted platform or institutional integration can grant verified status
-    const isVerified = source === "edworld_issued";
+    // This is a student upload endpoint. Only server-side issuance workflows may verify credentials.
+    const isVerified = false;
 
     const { data: newCert, error } = await supabase
       .from("student_certificates")
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
         filename: filename || null,
         storage_path: storagePath || null,
         byte_size: byteSize,
-        source: source === "edworld_issued" ? "edworld_issued" : source === "email_attachment" ? "email_attachment" : "upload",
+        source: source === "email_attachment" ? "email_attachment" : "upload",
         source_message_id: sourceMessageId || null,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

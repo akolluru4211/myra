@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
-import {actor} from '@/lib/edthon-career/service';
+import {actor,publicPassport} from '@/lib/edthon-career/service';
 import {studentData} from '@/lib/edthon-career/read';
 import {runForm} from '@/lib/edthon-career/forms';
 import {guidance,score} from '@/lib/edthon-career/rules';
 import CareerSnapshot from '@/components/edthon/CareerSnapshot';
+import LinkedInShare from '@/components/edthon/LinkedInShare';
+import {passportCaption} from '@/lib/edthon-career/sharing';
 import styles from './career.module.css';
 export const dynamic='force-dynamic';
 export default async function Career({searchParams}:{searchParams:{status?:string;share?:string}}){
@@ -12,6 +14,10 @@ export default async function Career({searchParams}:{searchParams:{status?:strin
  const a=await actor();if(!a)redirect('/login?redirectUrl=%2Fed-thon%2Fcareer');
  let data;try{data=await studentData(a);}catch{return <main className="p-6"><h1>EdThon contributions</h1><p>This optional workspace is temporarily unavailable. Your registration and submissions are unchanged.</p><Link href="/ed-thon/2027">Back to EdThon</Link></main>;}
  const {members,own,rubric,feedback,issues}=data;
+ let sharedUrl:string|undefined;
+ if(searchParams.share&&/^[a-f0-9]{64}$/.test(searchParams.share)&&issues.length){
+  try{const shared=await publicPassport(searchParams.share);if(shared?.passportId===issues[0].snapshot.passportId&&shared?.version===issues[0].snapshot.version)sharedUrl='https://www.edworld.co.in/ed-thon/passports/'+searchParams.share;}catch{/* Keep private sharing available when lookup fails. */}
+ }
  const box='block w-full rounded border border-border bg-card text-foreground p-3';
  return <main className={styles.workspace}><Link href="/ed-thon/2027#registration">← EdThon registration and submission</Link><h1>My contribution and Career Passport</h1>
  <p>Submit project → Confirm my contribution → Receive feedback → Preview passport → Download or optionally share.</p>
@@ -31,6 +37,7 @@ export default async function Career({searchParams}:{searchParams:{status?:strin
  <form action={save} className="space-y-3"><input type="hidden" name="op" value="notes"/><input type="hidden" name="member" value={own.id}/>{[['course','Optional course',200],['summary','Portfolio/project summary',3000],['resume','Resume bullet',1000],['next','Next learning step',1000]].map(([key,label,max])=><label className="block" key={key}>{label}<textarea name={String(key)} maxLength={Number(max)} defaultValue={own[key==='resume'?'resume_bullet':key==='next'?'next_step':key]||''} className={box}/></label>)}<p>Use recorded facts only. Do not invent skills, metrics or deployment claims.</p><button className="rounded border px-4 py-3">Save career notes</button></form></section>
  <section><h2 className="font-bold text-xl">Issued passports</h2>{!issues.length?<p>Not issued. No passport download is available yet.</p>:issues.map((issue:any)=><details key={issue.id}><summary>Version {issue.version} · {String(issue.issued_at)}</summary><CareerSnapshot data={issue.snapshot}/><a className="underline" href={'/api/edthon/career?issue='+issue.id+(searchParams.share?'&share='+encodeURIComponent(searchParams.share):'')}>Download Career Passport PDF</a></details>)}</section>
  {!!issues.length&&<section><h2 className="font-bold">Optional public sharing</h2><p>Disabled by default. Sharing publishes your issued project record and published individual feedback. Contact details and private notes are excluded.</p><form action={save}><input type="hidden" name="op" value="share"/><input type="hidden" name="member" value={own.id}/><label><input type="checkbox" name="confirm" required/> I agree to share my latest issued passport publicly.</label><button className="block border px-4 py-3">Create new public link</button></form><form action={save}><input type="hidden" name="op" value="revoke"/><input type="hidden" name="member" value={own.id}/><button className="border px-4 py-3">Revoke all my public links</button></form>{searchParams.share&&/^[a-f0-9]{64}$/.test(searchParams.share)&&<><a className="underline break-all" href={'/ed-thon/passports/'+searchParams.share}>Open shared passport and QR code</a><p>Copy this link now. It is shown only when generated. A new link revokes the old one.</p></>}</section>}
- <nav className="flex flex-wrap gap-5"><Link href="/career/evidence">Career Evidence</Link><Link href="/resumes">Resume Studio</Link><Link href="/interviews">Interview practice</Link><Link href="/ed-thon/reviews">Assigned reviewer workspace</Link></nav></>}
+ {!!issues.length&&<section><h2>Tell your project story</h2><p>Use your own contribution in your post. To include a public verification link, enable optional sharing above first.</p><LinkedInShare caption={passportCaption(issues[0].snapshot,sharedUrl)} publicUrl={sharedUrl}/></section>}
+ <nav className="flex flex-wrap gap-5"><Link href="/profile">My certificates &amp; profile</Link><Link href="/career/evidence">Career Evidence</Link><Link href="/resumes">Resume Studio</Link><Link href="/interviews">Interview practice</Link><Link href="/ed-thon/reviews">Assigned reviewer workspace</Link></nav></>}
  </main>;
 }

@@ -47,6 +47,7 @@ import { QrCodeView } from "@/components/ui/QrCodeView";
 import { UserDomainItem, UserDomainPriority, SkillLevel } from "@/lib/types";
 import { DOMAIN_CATALOG } from "@/lib/services/career-learning-os";
 import CareerPathPicker from "@/components/career/CareerPathPicker";
+import ProfileCredentials from "@/components/edthon/ProfileCredentials";
 
 export default function ProfilePage() {
   const { user, profile, role, updateUserProfile } = useAuth();
@@ -843,6 +844,8 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            <ProfileCredentials userId={user?.uid} />
+
             {/* 4C. CERTIFICATIONS & LICENSES */}
             <div className="p-6 sm:p-8 border-slate-100/80 space-y-5 border-b">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -853,7 +856,7 @@ export default function ProfilePage() {
                     </div>
                     <span>Certifications &amp; Credentials</span>
                   </h2>
-                  <p className="text-xs text-slate-500 mt-1">Verified certificates and industry engineering achievements.</p>
+                  <p className="text-xs text-slate-500 mt-1">Credentials you add yourself. Organiser-issued EdThon credentials appear above.</p>
                 </div>
                 <button
                   type="button"
