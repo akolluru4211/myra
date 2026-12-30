@@ -141,18 +141,6 @@ const curatedCareers: (Opportunity & { deadline: string })[] = [
     summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
   },
   {
-    id: "unstop-airasilicon-verification-1866847",
-    title: "Silicon Verification Engineer",
-    organization: "AiraSilicon",
-    location: "Hyderabad · On-site",
-    url: "https://unstop.com/jobs/silicon-verification-engineer-airasilicon-1866847",
-    deadline: "2026-12-30T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "job",
-    eligibility: "Fresh graduates with digital logic fundamentals",
-    summary: "Full-time silicon verification role; SystemVerilog knowledge is relevant.",
-  },
-  {
     id: "unstop-pulse-grid-software-intern-1869000",
     title: "Software Developer Internship",
     organization: "Pulse-Grid",
