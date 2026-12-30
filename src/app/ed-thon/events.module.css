@@ -56,3 +56,17 @@ details.work {margin-top:14px}
 @media(max-width:380px){.calendar nav{grid-template-columns:1fr}}
 
 .page :is(button,.action),.single .body>.action,.calendar summary,.calendar nav a{border-radius:var(--control-radius,12px);min-height:var(--control-height,44px);font-family:var(--font-sans);font-weight:600;line-height:1.35;box-shadow:none;}
+
+.registrationDialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(36rem, calc(100% - 2rem)); max-height: 86dvh;
+  padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--card); color: var(--foreground);
+  border: 1px solid var(--border); border-radius: var(--control-radius);
+}
+.registrationDialog::backdrop { background: rgb(var(--foreground-rgb) / .65); }
+.registrationDialog header { position: sticky; top: 0; z-index: 1; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; background:var(--card); border-bottom:1px solid var(--border); }
+.registrationDialog header h2 { font-size:1.2rem; font-weight:650; }
+.registrationDialog header button { padding:.5rem .9rem; color:var(--brand-deep); background:var(--surface-muted); }
+.registrationDialog .work { margin:0; padding:1rem; }
+html:has(.registrationDialog[open]) { overflow:hidden; }

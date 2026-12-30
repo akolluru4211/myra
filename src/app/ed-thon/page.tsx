@@ -7,6 +7,7 @@ import { eventId } from "./january";
 import Image from "next/image";
 import Deck from "./Deck";
 import CalendarMenu from "./CalendarMenu";
+import RegistrationDialog from "./RegistrationDialog";
 import StudentDashboard from "./StudentDashboard";
 import { readEdThonProgress } from "@/lib/edthon-dashboard";
 import { teammates } from "@/lib/edthon-submission";
@@ -254,9 +255,8 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                     </form>}
                   </div>}
                 </section> : event.closed ? <p>Registration closed.</p> :
-                !session && event.team_size ? <a className={styles.action} href={"/login?redirectUrl="+encodeURIComponent(single ? "/ed-thon/2027"+(searchParams.invite ? "?invite="+encodeURIComponent(searchParams.invite) : "")+"#registration" : "/ed-thon")}>Sign in to register or join with your invited email</a> :
-                event.id===eventId && members.length>0 ? null : event.id===eventId ? <details open={single} className={styles.work}>
-                  <summary className={styles.action}>Register your team</summary>
+                !session && event.team_size ? (event.id===eventId ? <RegistrationDialog><a className={styles.action} href={"/login?redirectUrl="+encodeURIComponent(single ? "/ed-thon/2027"+(searchParams.invite ? "?invite="+encodeURIComponent(searchParams.invite) : "")+"#registration" : "/ed-thon")}>Sign in to register or join with your invited email</a></RegistrationDialog> : <a className={styles.action} href={"/login?redirectUrl="+encodeURIComponent(single ? "/ed-thon/2027"+(searchParams.invite ? "?invite="+encodeURIComponent(searchParams.invite) : "")+"#registration" : "/ed-thon")}>Sign in to register or join with your invited email</a>) :
+                event.id===eventId && members.length>0 ? null : event.id===eventId ? <RegistrationDialog>
                   <form action={registerTeam}>
                     <label>Problem statement
                       <select name="problem" required defaultValue="" className="block w-full min-w-0 max-w-full rounded-lg border bg-black p-3 text-amber-200">
@@ -270,7 +270,7 @@ export default async function EdThonPage({searchParams}: {searchParams:{event?:s
                     {[1,2,3].map(i=><label key={i}>Teammate {i} email (optional)<input name="email" type="email" autoComplete="off" maxLength={254}/></label>)}
                     <button className={styles.action}>Register and send invitations</button>
                   </form>
-                </details> :
+                </RegistrationDialog> :
                 <form action={register} className={styles.work}>
                   {event.team_size && <fieldset>
                     <legend>You’re the lead. Add your teammates.</legend>

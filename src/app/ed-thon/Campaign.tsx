@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import { RegistrationLink } from "./RegistrationDialog";
 import Image from "next/image";
 import Link from "next/link";
 import { Instagram, ArrowUpRight } from "lucide-react";
@@ -44,13 +45,13 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
         <strong>24 hours. One working demo.</strong>
         <p>23–24 January 2027 · 6 PM to 6 PM IST</p>
         <p>Online · 1–4 students · Free entry</p>
-        <a href="#registration">{enrolled ? "View my team" : closed ? "Registration closed" : "Register your team"} ↓</a>
+        <RegistrationLink>{enrolled ? "View my team" : closed ? "Registration closed" : "Register your team"} →</RegistrationLink>
         <a className={styles.url} href="https://edthon.edworld.co.in">edthon.edworld.co.in ↗</a>
       </div>
     </div>
     <Countdown/>
     <nav className={styles.links} aria-label="EdThon sections">
-      <a href="#challenges">Challenges</a><a href="#passport">Career Passport</a><a href="#rewards">What you get</a><a href="#judging">Judging criteria</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><a href="#registration">Registration ↓</a>
+      <a href="#challenges">Challenges</a><a href="#passport">Career Passport</a><a href="#rewards">What you get</a><a href="#judging">Judging criteria</a><a href="#steps">How to enter</a><a href="#faq">FAQs</a><RegistrationLink>Registration</RegistrationLink>
     </nav>
     <aside className={styles.social} aria-label="EdThon Instagram updates">
       <div><strong>Follow the EdThon journey</strong><p>Find event updates on Instagram. Following is optional.</p></div>
@@ -76,7 +77,7 @@ export default function Campaign({closed,enrolled,rubric}:{closed:boolean;enroll
         <p><b>Problem</b> {problem}</p>
         <p><b>What to build</b> {goal}</p>
         <p><b>Example</b> {example}</p>
-        <a href="#registration">Register your team ↓</a>
+        <RegistrationLink problem={id}>Register your team →</RegistrationLink>
       </details>)}
       <h2 id="rewards">What you get</h2>
       <ul>
