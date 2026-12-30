@@ -17,6 +17,7 @@ Make one promise easy to understand and complete: build something real and expla
 - Lint: no warnings or errors. TypeScript check: passed.
 - Local browser: 360px, 768px and 1440px widths; no horizontal page overflow. Caption copying confirmed. Normal external anchor targets and noopener/noreferrer checked. No LinkedIn post was published.
 - Local responsive preview used temporary labelled sample content; the real contact page was restored, and no production records/accounts were created.
+- Live signed-out route smoke check: 110 static page routes requested once, 108 resolved with HTTP 200 (including expected login redirects). `/mobile` and `/styleguide` returned intentional production-only 404s. No HTTP 5xx or detected unexpected-error page. Eighty routes ended at login, so this does not verify their signed-in features.
 
 ## Remaining launch gates
 - A fresh student authentication/recovery and full normal-entry-point journey need an authenticated staging environment. The isolated checkout lacks local Supabase configuration; local session requests correctly report unavailable rather than bypassing authentication.
