@@ -141,18 +141,6 @@ const curatedCareers: (Opportunity & { deadline: string })[] = [
     summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
   },
   {
-    id: "unstop-pulse-grid-software-intern-1869000",
-    title: "Software Developer Internship",
-    organization: "Pulse-Grid",
-    location: "Remote",
-    url: "https://unstop.com/internships/software-developer-internship-pulse-grid-1869000",
-    deadline: "2026-12-31T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    eligibility: "Students or recent graduates with JavaScript and basic SQL",
-    summary: "Six-month unpaid internship; see the listing for full terms.",
-  },
-  {
     id: "unstop-polycab-pgt-sales-1755458",
     title: "Polycab Hiring Challenge – PGT 2027",
     organization: "Polycab",
