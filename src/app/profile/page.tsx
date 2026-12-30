@@ -530,7 +530,7 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
                 { label: "Profile Strength", pct: Math.min(100, Math.max(10, profileStrength)), detail: `${profileStrength}% complete`, color: "bg-brand-wash" },
-                { label: "Verified Certifications", pct: Math.min(100, Math.max(10, certs.length * 25)), detail: `${certs.length} earned`, color: "bg-amber-500" },
+                { label: "Certificates added", pct: Math.min(100, certs.length * 25), detail: `${certs.length} added`, color: "bg-brand" },
               ].map((bar) => (
                 <div key={bar.label} className="p-3.5 rounded-2xl bg-background border border-slate-100 space-y-2">
                   <div className="flex items-center justify-between text-xs">
@@ -549,6 +549,8 @@ export default function ProfilePage() {
         {/* ========================================================================= */}
         {/* 4. MAIN FORM & INTEGRATIONS GRID (Shown when Edit Profile is clicked)      */}
         {/* ========================================================================= */}
+        <ProfileCredentials userId={user?.uid} />
+
         {isEditing && (
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
           {/* Left 2 Columns: Identity, Career Goals, Certs & Accounts */}
@@ -843,8 +845,6 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-
-            <ProfileCredentials userId={user?.uid} />
 
             {/* 4C. CERTIFICATIONS & LICENSES */}
             <div className="p-6 sm:p-8 border-slate-100/80 space-y-5 border-b">

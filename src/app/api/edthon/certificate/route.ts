@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const { rows: [row] } = await queryDb(`select m.id,m.full_name,r.final_result,r.project_url is not null as submitted
       from public.edthon_members m join public.edthon_entries r on r.id=m.entry_id
       where m.id=$1 and m.user_id=$2 and r.event_id=$3 and m.verified_at is not null and r.refunded_at is null
+      and coalesce(r.team_name,'') not in ('EdWorld QA launch check 20261222','QA Career Passport verification 20261227')
       and r.decided_at is not null and r.final_result in ('winner','participation')`, [member, user.id, eventId]);
     if (!row) return new Response(null, { status: 404, headers });
     const png = await certificate(row.full_name, row.final_result, row.id, row.submitted);

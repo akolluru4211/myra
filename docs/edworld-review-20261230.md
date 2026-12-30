@@ -13,7 +13,7 @@ Make one promise easy to understand and complete: build something real and expla
 
 ## Verification
 - Default automated suite: 357 passed. This suite contains code/unit/integration simulations; its “E2E” labels do not prove live provider or browser operation.
-- EdThon suite: 23 passed, including isolated database tests for ownership, result eligibility, latest-issue de-duplication, refunds and certificate provenance. Release follow-up adds real PNG rendering and server-bundle asset coverage.
+- EdThon suite: 24 passed, including isolated database tests for ownership, result eligibility, latest-issue de-duplication, refunds and certificate provenance. Release follow-up adds real PNG rendering, server-bundle asset coverage and rendering the normal profile entry point without opening the editor.
 - Lint: no warnings or errors. TypeScript check: passed.
 - Local browser: 360px, 768px and 1440px widths; no horizontal page overflow. Caption copying confirmed. Normal external anchor targets and noopener/noreferrer checked. No LinkedIn post was published.
 - Local responsive preview used temporary labelled sample content; the real contact page was restored, and no production records/accounts were created.
@@ -22,6 +22,7 @@ Make one promise easy to understand and complete: build something real and expla
 ## Remaining launch gates
 - A fresh student authentication/recovery and full normal-entry-point journey need an authenticated staging environment. The isolated checkout lacks local Supabase configuration; local session requests correctly report unavailable rather than bypassing authentication.
 - The initial review kept profile/sharing changes local. The user subsequently authorised push and production deployment; the release follow-up includes explicit certificate asset tracing and bounded credential loading. Live results are recorded in the release handoff.
+- The first live release exposed a placement issue inside the profile editor; the follow-up moves credentials into the normal view. Known QA registration names are excluded from student credentials/contribution workspaces without deleting their saved records. The production certificate renderer produced a valid downloadable PNG before QA display filtering was tightened.
 - Live payment acceptance, certificate mail receipt, reviewer decisions and AI scoring were not performed by this review. Existing isolated regression coverage is not a substitute for those checks.
 - Confirm Supabase quota/billing headroom and configured AI provider quota. Do not advertise 10,000 concurrent users until the separate load rehearsal in the launch plan passes.
 - Native iOS/Android app testing and every individual website route are outside the completed browser checks; no whole-platform “bug-free” claim is made.
