@@ -73,4 +73,10 @@
 .fr-site :is(form,section,article,header,nav,fieldset),.fr-site input {min-width:0;}
 .fr-site .fr-actions > svg {flex-shrink:0;}
 .fr-site button,.fr-auth button {min-height:44px;}
+.fr-site :is(.fr-primary,.fr-outline),.fr-auth :is(.fr-primary,.fr-outline) {min-height:var(--control-height,44px);padding:11px 18px;border-radius:var(--control-radius,12px);font-size:.9375rem;line-height:1.35;letter-spacing:0;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,opacity .15s ease;}
+.fr-header nav {gap:6px;}
+.fr-header nav button {border-radius:var(--control-radius,12px);font-weight:600;font-size:.9375rem;line-height:1.35;padding:10px 14px;transition:background-color .15s ease,color .15s ease;}
+.fr-site :is(.fr-primary,.fr-outline,.fr-category,.fr-project)>svg {flex-shrink:0;}
+.fr-form :is(.fr-primary,.fr-outline) {margin-top:4px;}
+.fr-site :is(button,a):active:not(:disabled) {transform:none;}
 @media(max-width:1023px){.fr-site :is(input,textarea,select) {font-size:1rem;}}

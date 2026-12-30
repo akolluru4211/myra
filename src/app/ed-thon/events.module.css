@@ -54,3 +54,5 @@ details.work {margin-top:14px}
 .calendar nav a:focus-visible,.calendar summary:focus-visible {outline:3px solid var(--brand);outline-offset:3px}
 .calendar p {margin-top:10px;line-height:1.5}
 @media(max-width:380px){.calendar nav{grid-template-columns:1fr}}
+
+.page :is(button,.action),.single .body>.action,.calendar summary,.calendar nav a{border-radius:var(--control-radius,12px);min-height:var(--control-height,44px);font-family:var(--font-sans);font-weight:600;line-height:1.35;box-shadow:none;}

@@ -9,3 +9,5 @@
 .workspace button{min-height:48px;max-width:100%;padding:12px 18px;font:inherit;font-weight:600;white-space:normal;overflow-wrap:anywhere}
 .workspace .primary{color:var(--action-ink)!important;background:var(--action-fill)!important;border:1px solid var(--brand);border-radius:8px;-webkit-text-fill-color:var(--action-ink)!important}
 @media(max-width:600px){.workspace form button{width:100%}.workspace nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}.workspace nav a{align-items:flex-start}.workspace p{margin-block:8px}}
+
+.workspace button,.workspace .primary{border-radius:var(--control-radius,12px);font-weight:600;line-height:1.35;box-shadow:none;}

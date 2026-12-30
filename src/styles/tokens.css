@@ -39,4 +39,7 @@
   --workspace-ink: var(--theme-heading);
   --workspace-line: var(--border);
   --workspace-gutter: clamp(1rem, 3vw, 2rem);
+  --control-radius: 12px;
+  --control-height: 44px;
+  --control-height-lg: 48px;
 }

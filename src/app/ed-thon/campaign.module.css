@@ -55,3 +55,5 @@
 .campaign .briefs summary{min-height:44px;line-height:1.45;overflow-wrap:anywhere;padding-block:6px}.campaign .briefs p{line-height:1.65;overflow-wrap:anywhere}
 @media(max-width:700px){.passport{grid-template-columns:minmax(0,1fr)}.passport figure{grid-row:1}.passport img{aspect-ratio:16/9}.campaign .passportAction{width:100%;box-sizing:border-box}.campaign .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;text-align:left;padding-inline:5%}.campaign .links a{display:flex;align-items:center;min-height:44px}.campaign{font-size:16px}}
 @media(max-width:600px){.social{flex-direction:column;align-items:flex-start}.campaign .social a{box-sizing:border-box;width:100%;white-space:normal}}
+
+.campaign :is(.caption a:not(.url),.social a,.passportAction){min-height:var(--control-height-lg,48px);border-radius:var(--control-radius,12px);font-family:var(--font-sans);font-weight:600;line-height:1.35;box-shadow:none;}

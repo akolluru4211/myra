@@ -32,3 +32,6 @@ Make one promise easy to understand and complete: build something real and expla
 2. Instrument only the essential funnel: verified registration, slides submitted, project submitted, contribution confirmed, passport issued and share-button activation. Do not infer an actual LinkedIn post from opening LinkedIn.
 3. Monitor slow queries, auth failures, DB quota and provider limits before promotion; use participant support questions to prioritise improvements.
 4. Launch campus outreach and weekly project demonstrations using the four-week plan. Review actual completion and support data weekly before adding more features.
+
+## Button style follow-up
+The user requested style changes while retaining the palette. Shared actions, freelance navigation and EdThon controls now use consistent rounded geometry, 44–48px touch targets, readable labels and restrained interaction states. Colour tokens were not changed. Local browser checks at 360, 768 and 1440px confirmed 12px radii, 44px freelance action heights and no horizontal document overflow. Shared disabled/loading links no longer navigate. The default suite now has 359 passing checks; the 24 EdThon checks remain passing.

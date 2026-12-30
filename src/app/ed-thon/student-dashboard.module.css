@@ -22,3 +22,5 @@
 .preparation{margin-top:28px;border-top:1px solid var(--border);padding-top:12px;font-size:1rem;line-height:1.6}.preparation summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600}.preparation ul{padding-left:1.25rem;margin:12px 0}.preparation li+li{margin-top:10px}.preparation p{font-size:.9rem}.preparation summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 @media(max-width:700px){.header,.next{align-items:stretch;flex-direction:column;gap:16px}.next{grid-template-columns:minmax(0,1fr)}.nextBody{align-items:stretch}.teamImage{max-height:170px;aspect-ratio:16/9}.header{margin-bottom:16px}.columns{grid-template-columns:minmax(0,1fr);gap:28px}.stages{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.primary{width:100%}.header>div:last-child{margin:0}.dashboard{padding:24px 18px}.verification{font-size:.76rem}.team li{gap:8px}.avatar{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.primary{transition:none}}
+
+.dashboard .primary{border-radius:var(--control-radius,12px);font-family:var(--font-sans);font-weight:600;line-height:1.35;box-shadow:none;}

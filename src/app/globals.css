@@ -1634,3 +1634,24 @@ dialog.student-myra {
     color:var(--brand-ink)!important;
   }
 }
+
+/* Shared control geometry. Palette values stay in tokens.css. */
+@media screen {
+  body :is(.btn-primary,.btn-secondary,.btn-pill-primary,.btn-pill-secondary,
+    .figma-btn-primary,.figma-btn-secondary,.btn-primary-elevated,.btn-secondary-elevated,
+    .btn-neumorphic-primary,.btn-neumorphic,.btn-quixel-primary) {
+    min-height:var(--control-height);border-radius:var(--control-radius)!important;
+    padding:11px 18px;font-family:var(--font-sans);font-weight:600;letter-spacing:0;
+    line-height:1.35;gap:8px;box-shadow:none!important;text-decoration:none;
+    white-space:normal;max-width:100%;
+    transition:background-color .15s ease,border-color .15s ease,opacity .15s ease;
+  }
+  body :is(.btn-primary,.btn-secondary,.btn-pill-primary,.btn-pill-secondary,
+    .figma-btn-primary,.figma-btn-secondary,.btn-primary-elevated,.btn-secondary-elevated,
+    .btn-neumorphic-primary,.btn-neumorphic,.btn-quixel-primary,.edworld-button):is(:hover,:active) {transform:none;}
+  body .edworld-button {border-radius:var(--control-radius);box-shadow:none;}
+  body :is(.btn-primary,.btn-secondary,.btn-pill-primary,.btn-pill-secondary,.edworld-button):focus-visible {outline:2px solid var(--brand);outline-offset:3px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  body :is(.edworld-button,.btn-primary,.btn-secondary,.btn-pill-primary,.btn-pill-secondary) {transition:none;}
+}
