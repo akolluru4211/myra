@@ -125,28 +125,16 @@ export function getOpenHackathons() {
     .sort((a, b) => closingTime(a.deadline) - closingTime(b.deadline));
 }
 
-// Public listings checked against organizer postings on 28 December 2026 (Asia/Kolkata).
+// Public listings checked against organizer postings on 1 January 2027 (Asia/Kolkata).
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
-  {
-    id: "unstop-fortune-analytics-ml-1870932",
-    title: "Machine Learning Engineer Internship",
-    organization: "Fortune Analytics",
-    location: "Remote / hybrid / on-site",
-    url: "https://unstop.com/internships/machine-learning-engineer-internship-fortune-analytics-1870932",
-    deadline: "2026-12-31T00:00:00+05:30",
-    source: "Unstop",
-    employmentType: "internship",
-    eligibility: "Students or recent graduates in CS, AI, data science or related fields",
-    summary: "Three to six months of ML engineering. The listing describes a performance-based or competitive stipend.",
-  },
   {
     id: "unstop-polycab-pgt-sales-1755458",
     title: "Polycab Hiring Challenge – PGT 2027",
     organization: "Polycab",
     location: "India",
     url: "https://unstop.com/jobs/crp-campus-hiring-pgt-sales-2027-aarambh-polycab-1755458",
-    deadline: "2026-12-31T23:59:00+05:30",
+    deadline: "2027-01-31T23:59:00+05:30",
     source: "Unstop",
     employmentType: "job",
     eligibility: "2027 MBA students in marketing or sales with the specified engineering background",
