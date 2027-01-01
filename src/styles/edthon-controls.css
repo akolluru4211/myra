@@ -22,3 +22,27 @@
   color: var(--foreground); background: var(--surface-muted); overflow-wrap: anywhere; }
 .edthon-notice h2 { font-size: 1.15rem; font-weight: 650; }
 .edthon-notice p { white-space: pre-line; margin-block: .4rem; }
+
+.edthon-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: 2rem max(1rem, calc((100% - 66rem) / 2)) max(2rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+.edthon-footer-brand, .edthon-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}
+.edthon-footer-brand { gap: .65rem; font-size: 1.2rem; font-weight: 700; }
+.edthon-footer h2 { font-size: 1rem; font-weight: 650; }
+.edthon-footer ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 2rem; list-style: none; padding: 0; margin: .25rem 0 0; }
+.edthon-footer nav a:hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (min-width: 48rem) {
+  .edthon-footer ul { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
