@@ -72,11 +72,11 @@ const hackathons: (Opportunity & { deadline: string })[] = [
     organization: "Madhav Institute of Technology and Science, Gwalior",
     location: "Online qualifiers · Gwalior final",
     url: "https://unstop.com/hackathons/acm-codenite-2027-madhav-institute-of-technology-and-science-mits-gwalior-1859645",
-    deadline: "2027-01-03T00:00:00+05:30",
+    deadline: "2027-01-10T00:00:00+05:30",
     source: "Unstop",
     teamSize: "3–4",
     eligibility: "Undergraduate and postgraduate students in India",
-    summary: "Registration closes at the start of 3 January IST; the PPT round closes that evening. Shortlisted teams attend the 17 January finale.",
+    summary: "Register before midnight at the start of 10 January IST. Check the organiser’s timeline for the presentation round.",
   },
   {
     id: "singularity-kmv",
@@ -128,6 +128,17 @@ export function getOpenHackathons() {
 // Public listings checked against organizer postings on 1 January 2027 (Asia/Kolkata).
 // Employer feeds remain the primary source for continuously updated openings.
 const curatedCareers: (Opportunity & { deadline: string })[] = [
+  {
+    id: "unstop-unlox-campus-executive-1894617",
+    title: "Campus Executive Internship",
+    organization: "Unlox Academy",
+    location: "Multiple locations",
+    url: "https://unstop.com/internships/campus-executive-internship-unlox-academy-1894617",
+    deadline: "2027-01-06T22:43:00+05:30",
+    source: "Unstop",
+    employmentType: "internship",
+    summary: "Help students discover career resources and manage a campus community.",
+  },
   {
     id: "unstop-polycab-pgt-sales-1755458",
     title: "Polycab Hiring Challenge – PGT 2027",
