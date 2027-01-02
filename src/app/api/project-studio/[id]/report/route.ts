@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Document, HeadingLevel, Packer, Paragraph } from "docx";
+import { capstoneCheckout } from "@/lib/billing/capstone";
 import { jsPDF } from "jspdf";
 import { queryDb } from "@/lib/db-server";
 import { isValidUuid, requireStudioAuth } from "@/lib/studio/studio-auth";
@@ -21,6 +22,15 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const body = await req.json().catch(() => ({}));
     const format = String(body.format || "md").toLowerCase();
+    if (["Year 3 Capstone", "Year 4 Capstone"].includes(p.project_type)) {
+      if (format !== "pdf") return NextResponse.json({ error: "Choose PDF for capstone submissions." }, { status: 400 });
+      try {
+        const checkoutUrl = await capstoneCheckout(params.id, auth.userId);
+        if (checkoutUrl) return NextResponse.json({ checkoutUrl }, { status: 402 });
+      } catch {
+        return NextResponse.json({ error: "Payment could not be verified. If you have paid, try the download again shortly." }, { status: 503 });
+      }
+    }
     const safeName = (p.title || "project_report").replace(/[^a-z0-9_-]+/gi, "_").slice(0, 60);
 
     const sections = [

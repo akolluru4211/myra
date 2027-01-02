@@ -23,6 +23,8 @@ interface ProjectDoc {
   implementation_details: string;
   results: string;
   tech_stack: string[];
+  challenges: string;
+  future_improvements: string;
   readme_markdown: string;
   diagrams: { id: string; type: string; title: string; mermaidCode: string }[];
   is_published: boolean;
@@ -41,6 +43,7 @@ function ProjectStudioWorkspaceContent() {
   const projectId = params?.projectId;
 
   const [tab, setTab] = useState<"overview" | "diagrams" | "evaluate" | "skills" | "export">("overview");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("print") === "1") setTab("export"); }, []);
   const [project, setProject] = useState<ProjectDoc | null>(null);
   const [evaluations, setEvaluations] = useState<{ overall_score: number; disclaimer: string; suggestions: string[] }[]>([]);
   const [evidence, setEvidence] = useState<{ id: string; title: string; evidence_type: string; verification_level: string }[]>([]);
@@ -133,6 +136,9 @@ function ProjectStudioWorkspaceContent() {
           proposedSolution: project.proposed_solution,
           architectureNotes: project.architecture_notes,
           implementationDetails: project.implementation_details,
+          objectives: project.objectives,
+          challenges: project.challenges,
+          futureImprovements: project.future_improvements,
           results: project.results,
           readmeMarkdown: project.readme_markdown,
         }),
@@ -231,7 +237,12 @@ function ProjectStudioWorkspaceContent() {
       credentials: "include",
       body: JSON.stringify({ format }),
     });
-    if (!res.ok) return;
+    if (!res.ok) {
+      const result = await res.json().catch(() => ({}));
+      if (res.status === 402 && result.checkoutUrl) { window.location.assign(result.checkoutUrl); return; }
+      setError(result.error || "Could not download your report. Try again.");
+      return;
+    }
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -314,6 +325,14 @@ function ProjectStudioWorkspaceContent() {
                   <textarea rows={3} value={project.proposed_solution || ""} onChange={(e) => setProject({ ...project, proposed_solution: e.target.value })} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
                 </div>
                 <div>
+                  {project.project_type.endsWith(" Capstone") && ([
+                    ["objectives", "Objectives", "What will you build, and how will you measure success?"],
+                    ["architecture_notes", "Design", "Describe your system, materials, or research method."],
+                    ["implementation_details", "Implementation", "Explain the steps your team completed."],
+                    ["challenges", "Challenges", "Which constraint changed your approach?"],
+                    ["results", "Results", "Record measurements, observations, and test outcomes."],
+                    ["future_improvements", "Future work", "What would you improve next?"]
+                  ] as const).map(([field, label, hint]) => <label key={field} className="block mb-4 text-sm font-semibold">{label}<textarea rows={3} value={project[field] || ""} placeholder={hint} onChange={e => setProject({...project, [field]: e.target.value})} className="block w-full rounded-lg border p-3 font-normal" /></label>)}
                   <label className="block text-xs font-semibold text-slate-700 mb-1">README Markdown</label>
                   <textarea rows={8} value={project.readme_markdown || ""} onChange={(e) => setProject({ ...project, readme_markdown: e.target.value })} className="w-full font-mono text-xs px-3 py-2 border border-slate-300 rounded-lg" />
                 </div>
@@ -393,9 +412,9 @@ function ProjectStudioWorkspaceContent() {
                 <div className="border border-slate-200 rounded-xl p-5 space-y-3">
                   <h3 className="font-bold text-black text-sm flex items-center gap-1.5"><FileText className="w-4 h-4 text-emerald-600" /> Export Project Report</h3>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={() => handleDownloadReport("pdf")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> PDF</button>
-                    <button onClick={() => handleDownloadReport("docx")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> DOCX</button>
-                    <button onClick={() => handleDownloadReport("md")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> Markdown</button>
+                    <button onClick={() => handleDownloadReport("pdf")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> {project.project_type.endsWith(" Capstone") ? "Print / download PDF" : "PDF"}</button>
+                    {project.project_type.endsWith(" Capstone") ? <p className="text-sm">₹599 once for this project. After checkout, return here to download and print your saved report. Later edits are included.</p> : <><button onClick={() => handleDownloadReport("docx")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> DOCX</button>
+                    <button onClick={() => handleDownloadReport("md")} className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg hover:bg-slate-50"><Download className="w-3.5 h-3.5" /> Markdown</button></>}
                   </div>
                 </div>
 

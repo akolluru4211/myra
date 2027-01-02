@@ -43,8 +43,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (!auth) return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     if (!isValidUuid(params.id)) return NextResponse.json({ success: false, error: "Invalid project ID" }, { status: 400 });
 
-    const { rows: existingRows } = await queryDb<{ user_id: string }>(
-      `SELECT user_id FROM public.project_documents WHERE id = $1::uuid LIMIT 1`,
+    const { rows: existingRows } = await queryDb<{ user_id: string; project_type: string }>(
+      `SELECT user_id, project_type FROM public.project_documents WHERE id = $1::uuid LIMIT 1`,
       [params.id]
     );
     if (!existingRows[0]) return NextResponse.json({ success: false, error: "Project not found" }, { status: 404 });
@@ -61,7 +61,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
     };
     addText("title", body.title, 160);
-    addText("project_type", body.projectType, 60);
+    if (!["Year 3 Capstone", "Year 4 Capstone"].includes(existingRows[0].project_type)) addText("project_type", body.projectType, 60);
     addText("problem_statement", body.problemStatement, 4000);
     addText("objectives", body.objectives, 3000);
     addText("proposed_solution", body.proposedSolution, 4000);

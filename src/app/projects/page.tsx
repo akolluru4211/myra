@@ -9,6 +9,8 @@ import {
   FolderKanban, Plus, Github, ArrowRight, Globe, Loader2,
   AlertCircle, CheckCircle2, Layers
 } from "lucide-react";
+import { PROBLEM_STATEMENTS_DATA } from "@/lib/projects/problem-statements-data";
+import { buildCapstoneDraft } from "@/lib/projects/capstone-draft";
 import ProblemStudio from "@/components/project/ProblemStudio";
 import AuthGuard from "@/components/auth/AuthGuard";
 
@@ -27,6 +29,8 @@ interface ProjectDoc {
 
 const PROJECT_TYPES = [
   "Academic Project",
+  "Year 3 Capstone",
+  "Year 4 Capstone",
   "Mini Project",
   "Major Project",
   "Hackathon Project",
@@ -54,9 +58,13 @@ function ProjectStudioContent() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
+  const [briefId, setBriefId] = useState("");
+  const brief = PROBLEM_STATEMENTS_DATA.find(item => item.id === briefId);
+
   // Create form
   const [title, setTitle] = useState("");
   const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
+  const capstone = projectType.endsWith(" Capstone");
   const [problemStatement, setProblemStatement] = useState("");
   const [proposedSolution, setProposedSolution] = useState("");
   const [techStackText, setTechStackText] = useState("");
@@ -118,7 +126,7 @@ function ProjectStudioContent() {
         body: JSON.stringify({
           title: title.trim(),
           projectType,
-          problemStatement: problemStatement.trim(),
+          ...(capstone ? buildCapstoneDraft(title.trim(), problemStatement.trim(), brief) : { problemStatement: problemStatement.trim() }),
           proposedSolution: proposedSolution.trim(),
           techStack: techStackText.split(",").map((s) => s.trim()).filter(Boolean),
           githubUrl: githubUrl.trim() || undefined,
@@ -208,6 +216,11 @@ function ProjectStudioContent() {
         {toast && <div className="p-3 rounded-lg bg-emerald-600 text-white text-sm font-medium flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> {toast}</div>}
         {error && tab !== "problems" && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {error}</div>}
 
+        <section className="py-3">
+          <h2 className="font-semibold">Final-year project maker</h2>
+          <p className="my-2 text-sm">Build your third- or fourth-year project report. Draft and edit for free. Print or download for ₹599 per project.</p>
+          <button type="button" onClick={() => { setProjectType("Year 4 Capstone"); setTab("create"); }} className="underline font-semibold">Start a capstone</button>
+        </section>
         <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           {(
             [
@@ -325,7 +338,20 @@ function ProjectStudioContent() {
 
         {tab === "create" && (
           <form onSubmit={handleCreate} className="max-w-2xl border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 className="font-bold text-black text-lg">Create Project Documentation</h2>
+            <h2 className="font-bold text-black text-lg">{capstone ? "Create your capstone" : "Create Project Documentation"}</h2>
+            {capstone && <label className="block text-sm font-semibold">Project catalogue
+              <select className="mt-1 w-full rounded-lg border p-3" value={briefId} onChange={e => {
+                const selected = PROBLEM_STATEMENTS_DATA.find(item => item.id === e.target.value);
+                setBriefId(e.target.value);
+                setTitle(selected?.title || "");
+                setProblemStatement(selected?.problemStatement || "");
+                setProposedSolution(selected?.starterArchitecture || "");
+                setTechStackText(selected?.techStack.join(", ") || "");
+              }}>
+                <option value="">Use my own title</option>
+                {PROBLEM_STATEMENTS_DATA.map(item => <option key={item.id} value={item.id}>{item.domain} · {item.title}</option>)}
+              </select>
+            </label>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Project Title *</label>
