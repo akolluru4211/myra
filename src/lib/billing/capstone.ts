@@ -4,6 +4,14 @@ const amount = 59900;
 
 // The provider enforces unique reference IDs, including during concurrent checkout.
 export async function capstoneCheckout(projectId: string, userId: string) {
+  const staging = process.env.EDWORLD_ENV === "staging";
+  if (staging && !process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_")) {
+    throw new Error("Staging requires Razorpay test credentials");
+  }
+  const origin = staging ? new URL(process.env.CAPSTONE_STAGING_ORIGIN || "") : new URL("https://www.edworld.co.in");
+  if (staging && (origin.protocol !== "https:" || !origin.hostname.endsWith(".vercel.app"))) {
+    throw new Error("Invalid staging checkout return address");
+  }
   const api = gateway();
   const findLink = async () => {
     const options = { reference_id: projectId, count: 1 };
@@ -15,7 +23,7 @@ export async function capstoneCheckout(projectId: string, userId: string) {
       amount, currency: "INR", accept_partial: false, reference_id: projectId,
       description: "EdProjects capstone report",
       notes: { product: "capstone", userId },
-      callback_url: `https://www.edworld.co.in/projects/${projectId}?print=1`,
+      callback_url: `${origin.origin}/projects/${projectId}?print=1`,
       callback_method: "get"
     };
     try {
